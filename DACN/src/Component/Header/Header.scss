@@ -111,6 +111,11 @@ body {
       display: flex;
       justify-content: center;
 
+      img {
+        width: 120px;
+        height: 85px;
+      }
+
       .header-hamberger-mobile {
         // display: block;
         position: relative;
