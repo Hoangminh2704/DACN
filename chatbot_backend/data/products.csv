@@ -1,0 +1,41 @@
+﻿id,productType,productName,price,state,order,type,brand,size,color,quantity,oldPrice,discount,rating_rate,rating_count
+843832765801,Camera,Đèn cảm ứng thông minh Đèn cảm ứng thông minh...,4900000,new,150,Đèn LED tự động,Panasonic,"XL, S, M, L","Gray, Silver",159,4900000,,3.9,178
+843832765802,Camera,Đèn cảm ứng thông minh Đèn cảm ứng thông minh...,4500000,sold,89,Đèn LED tự động,Lumi,"XL, S, L, M","White, Gray, Black",0,4500000,,4.7,55
+843832765803,Camera,Camera C430 4k Waterproof,4500000,new,245,Cảm biến,Acis,"M, S, XL, L","Black, White",140,6428571,30%,4.0,173
+843832765804,Camera,Đèn cảm ứng thông minh,4500000,contact,120,Đèn LED tự động,Philips,"M, XL, L","Silver, Gray",82,6428571,,4.3,226
+843832765805,Camera,Đèn cảm ứng thông minh,4500000,new,95,Đèn LED tự động,Siemens,"L, S, XL, M","Black, Gold",112,4500000,30%,4.7,165
+843832765806,Camera,Đèn cảm ứng thông minh Đèn cảm ứng thông minh...,4500000,new,78,Đèn LED tự động,Vimar,"S, M, L, XL","Black, Gray",89,4500000,30%,5.0,60
+843832765807,Cổng tự động,Cổng tự động thông minh Pro,8900000,new,65,Cổng tự động,Panasonic,"M, XL, S","Gray, Black",177,8900000,,4.7,170
+843832765808,Khóa cửa,Khóa cửa thông minh vân tay,3200000,new,65,Khóa cửa thông minh,Lumi,"S, XL, M","Silver, Gold",85,3200000,,4.1,119
+843832765809,Công tắc,Công tắc cảm ứng 3 phím,1800000,new,65,Công tắc thông minh,Acis,"L, S, M","Gold, Black, Gray",67,1800000,30%,4.5,460
+8438327658010,Rèm cửa,Rèm cửa tự động thông minh,6500000,new,180,Rèm cửa thông minh,Philips,"M, L, XL, S","Gray, White",42,7647058,15%,4.5,470
+8438327658011,Ổ cắm,Ổ cắm WiFi thông minh,890000,new,320,Ổ cắm thông minh,Siemens,"S, XL, L, M","White, Gold",56,890000,30%,3.9,196
+8438327658012,Bộ điều khiển,Bộ điều khiển trung tâm Galaxy,12500000,new,45,Bộ điều khiển trung tâm,Vimar,"M, XL, S","Silver, Gold",180,12500000,,4.2,499
+8438327658013,Cảm biến,Cảm biến chuyển động PIR,2100000,new,210,Cảm biến,Panasonic,"M, XL, S, L","Silver, Gray",69,2100000,30%,4.8,58
+8438327658014,Điều khiển IR,Bộ điều khiển hồng ngoại Universal,1650000,new,155,Bộ điều khiển hồng ngoại,Lumi,"XL, M, S","Gold, White, Black",13,1650000,,4.3,497
+8438327658015,Cổng tự động,Cổng tự động 2 cánh cao cấp,15200000,contact,25,Cổng tự động,Acis,"L, S, M, XL","Silver, White, Gold",95,15200000,,4.1,361
+8438327658016,Khóa cửa,Khóa cửa mật khẩu + thẻ từ,4800000,new,98,Khóa cửa thông minh,Philips,"S, L, XL, M","White, Silver, Black",78,6000000,20%,3.6,150
+8438327658017,Công tắc,Công tắc cảm ứng 2 phím,1450000,new,275,Công tắc thông minh,Siemens,"M, XL, S","Silver, Gold, Black",100,1450000,30%,3.8,142
+8438327658018,Đèn LED,Đèn LED thông minh RGB,2300000,new,189,Đèn LED tự động,Vimar,"M, XL, S, L","Black, Gray, White",33,2300000,,3.8,290
+8438327658019,Rèm cửa,Rèm cửa điện thông minh Premium,8750000,new,67,Rèm cửa thông minh,Panasonic,"XL, M, L","Black, White, Gray",184,8750000,30%,4.1,496
+8438327658020,Ổ cắm,Ổ cắm thông minh USB-C,1200000,new,340,Ổ cắm thông minh,Lumi,"XL, L, S","Black, Gray",200,1200000,,4.6,371
+8438327658021,Bộ điều khiển,Hub điều khiển thông minh Pro Max,18900000,new,15,Bộ điều khiển trung tâm,Acis,"L, XL, S, M","Gold, Black",111,18900000,30%,3.7,211
+8438327658022,Cảm biến,Cảm biến cửa sổ thông minh,1850000,new,999999,Cảm biến,Philips,"S, XL, L","Black, White",159,1850000,,4.1,316
+8438327658023,Điều khiển IR,Remote IR thông minh AI,2100000,sold,145,Bộ điều khiển hồng ngoại,Siemens,"S, L, XL, M","Gray, Silver",0,2100000,,4.1,326
+8438327658024,Cổng tự động,Motor cổng tự động 800W,5600000,new,78,Cổng tự động,Vimar,"S, M, L","White, Gray, Black",10,5600000,30%,4.8,220
+8438327658025,Khóa cửa,Khóa thông minh Face ID,7200000,new,56,Khóa cửa thông minh,Panasonic,"L, XL, M","Gray, Black, Gold",109,9600000,25%,3.8,473
+8438327658026,Công tắc,Công tắc giọng nói thông minh,2800000,new,167,Công tắc thông minh,Lumi,"L, XL, M","Gray, Black",83,2800000,,3.9,109
+8438327658027,Đèn LED,Bóng đèn LED thông minh E27,580000,new,420,Đèn LED tự động,Acis,"XL, S, L","Gray, Gold",173,580000,,3.9,349
+8438327658028,Rèm cửa,Motor rèm cửa silent,4500000,new,89,Rèm cửa thông minh,Philips,"S, M, L","White, Black, Silver",27,4500000,,4.6,406
+8438327658029,Ổ cắm,Ổ cắm timer thông minh,750000,new,385,Ổ cắm thông minh,Siemens,"S, M, L, XL","Silver, Gold, Gray",112,750000,,3.6,435
+8438327658030,Bộ điều khiển,Gateway IoT thông minh,9800000,new,35,Bộ điều khiển trung tâm,Vimar,"S, M, XL","Gold, Silver, Black",76,9800000,30%,3.9,108
+8438327658031,Cảm biến,Cảm biến khói thông minh,3200000,new,125,Cảm biến,Panasonic,"XL, S, M","Black, Gold, Silver",85,3200000,,4.8,202
+8438327658032,Điều khiển IR,Hub IR điều khiển toàn nhà,3850000,new,95,Bộ điều khiển hồng ngoại,Lumi,"M, S, L, XL","Black, Gray, White",166,3850000,,3.9,59
+8438327658033,Cổng tự động,Bộ điều khiển cổng từ xa,2650000,new,135,Cổng tự động,Acis,"XL, L, M, S","Black, White",119,2650000,,4.7,132
+8438327658034,Khóa cửa,Khóa thông minh Bluetooth 5.0,5400000,new,72,Khóa cửa thông minh,Philips,"L, S, M","White, Black",23,6000000,10%,3.8,376
+8438327658035,Công tắc,Công tắc cảm ứng 4 phím,2200000,new,198,Công tắc thông minh,Siemens,"L, S, XL, M","Silver, Gray, Gold",125,2200000,,4.9,487
+8438327658036,Đèn LED,Dải LED thông minh 5m,1650000,sold,245,Đèn LED tự động,Vimar,"S, XL, M, L","Silver, Black, Gray",0,1650000,,4.0,189
+8438327658037,Rèm cửa,Rèm cửa WiFi điều khiển app,7800000,new,48,Rèm cửa thông minh,Panasonic,"L, S, XL, M","Black, Gold, Gray",94,7800000,30%,4.9,473
+8438327658038,Ổ cắm,Ổ cắm đa năng thông minh 6 lỗ,1950000,new,285,Ổ cắm thông minh,Lumi,"L, XL, M, S","Black, Gold, Gray",23,1950000,,4.1,354
+8438327658039,Cảm biến,Cảm biến nhiệt độ độ ẩm,1380000,new,312,Cảm biến,Acis,"S, XL, L","Gray, Silver",32,1380000,,4.4,486
+8438327658040,Điều khiển IR,Remote thông minh học lệnh,1450000,new,265,Bộ điều khiển hồng ngoại,Philips,"M, L, XL","Black, Gray, White",156,1450000,,3.6,296
