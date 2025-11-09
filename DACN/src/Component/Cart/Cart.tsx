@@ -194,9 +194,8 @@ const CartComponent: React.FC = () => {
                         <input
                           title="Name"
                           type="text"
-                          className={`Customer__infomation-input-item ${
-                            nameError ? "error" : ""
-                          }`}
+                          className={`Customer__infomation-input-item ${nameError ? "error" : ""
+                            }`}
                           placeholder="Họ tên"
                           value={customerName}
                           onChange={(e) => {
@@ -216,9 +215,8 @@ const CartComponent: React.FC = () => {
                         <input
                           title="Phone"
                           type="text"
-                          className={`Customer__infomation-input-item ${
-                            phoneError ? "error" : ""
-                          }`}
+                          className={`Customer__infomation-input-item ${phoneError ? "error" : ""
+                            }`}
                           placeholder="Số điện thoại"
                           value={customerPhone}
                           onChange={(e) => {
@@ -302,6 +300,14 @@ const CartComponent: React.FC = () => {
                         </div>
                         <div className="Payment__content-price-totalCart-value">
                           {formatPrice(cartTotal)}
+                        </div>
+                      </div>
+                      <div className="Payment__content-price-shipping">
+                        <div className="Payment__content-price-shipping-label">
+                          Phí vận chuyển:
+                        </div>
+                        <div className="Payment__content-price-shipping-value">
+                          {formatPrice(20000)}
                         </div>
                       </div>
                       <div className="Payment__content-price-afterCalculate">

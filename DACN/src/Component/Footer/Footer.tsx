@@ -1,6 +1,6 @@
 import React from "react";
 import "./Footer.scss";
-import logo from "../../assets/image/Footer__logo.png";
+import logo from "../../assets/image/logo.png";
 import { PhoneIcon, MailIcon, LocationIcon } from "../../assets/svg/svg";
 const Footer: React.FC = () => {
   return (
