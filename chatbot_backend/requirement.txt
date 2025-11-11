@@ -1,0 +1,21 @@
+# Thư viện xử lý dữ liệu (cho convert_to_csv.py)
+pandas
+
+# Thư viện lõi của LangChain
+langchain
+langchain-core
+langchain-community
+langchain-openai
+
+# Thư viện LLM và Vector Store
+openai
+chromadb
+
+# Thư viện cho API (FastAPI)
+fastapi
+uvicorn[standard]
+
+# Tiện ích (đọc file .env)
+python-dotenv
+
+#pip install -r requirements.txt

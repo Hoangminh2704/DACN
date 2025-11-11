@@ -141,6 +141,7 @@ def read_root():
 
 @app.post("/ask")
 async def ask_question(question: Question):
+    global chat_history  # <-- THÊM DÙNG NÀY VÀO ĐÂY
     """
     Nhận câu hỏi, xử lý bằng Agent và trả về câu trả lời.
     """
@@ -149,16 +150,16 @@ async def ask_question(question: Question):
         # NÂNG CẤP: Gọi Agent Executor thay vì qa_chain
         result = await agent_executor.ainvoke({
             "input": question.query,
-            "chat_history": chat_history  # Đưa lịch sử chat vào
+            "chat_history": chat_history  # <-- SẼ HOẠT ĐỘNG
         })
         
         answer = result.get('output', 'Không tìm thấy câu trả lời.')
         
-        # NÂNG CẤP: Cập nhật lịch sử chat
+        # Cập nhật lịch sử chat
         chat_history.append(HumanMessage(content=question.query))
         chat_history.append(AIMessage(content=answer))
         
-        # Giữ lịch sử chat ngắn (ví dụ: 10 tin nhắn cuối)
+        # Giữ lịch sử chat ngắn
         if len(chat_history) > 10:
             chat_history = chat_history[-10:]
 
@@ -171,6 +172,5 @@ async def ask_question(question: Question):
     except Exception as e:
         print(f"Lỗi khi xử lý câu hỏi: {e}")
         return {"error": str(e)}
-
 # --- 5. CÁCH CHẠY (Giữ nguyên) ---
 # python3 -m uvicorn api:app --reload
