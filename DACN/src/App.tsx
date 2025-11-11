@@ -8,10 +8,12 @@ import ProductDetail from "./Pages/ProductDetail/ProductDetail";
 import Cart from "./Pages/Cart/Cart";
 import OrderPage from "./Pages/Order/Order";
 import Promotion from "./Pages/Promotion/Promotion";
+import { ChatbotWidget } from "./Component/ChatbotWidget"; // Bạn đã import đúng
 
 function App() {
   return (
     <BrowserRouter>
+      {/* Routes chứa các trang sẽ thay đổi */}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/production" element={<Production />} />
@@ -22,7 +24,11 @@ function App() {
         <Route path="/order" element={<OrderPage />} />
         <Route path="/promotion" element={<Promotion />} />
       </Routes>
+
+      {/* Đặt ChatbotWidget ở đây để nó luôn hiển thị */}
+      <ChatbotWidget />
     </BrowserRouter>
   );
 }
+
 export default App;
