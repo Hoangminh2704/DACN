@@ -8,7 +8,7 @@ import ProductDetail from "./Pages/ProductDetail/ProductDetail";
 import Cart from "./Pages/Cart/Cart";
 import OrderPage from "./Pages/Order/Order";
 import Promotion from "./Pages/Promotion/Promotion";
-import { ChatbotWidget } from "./Component/ChatbotWidget"; // Bạn đã import đúng
+import { ChatbotWidget } from "./Component/ChatbotWidget";
 
 function App() {
   return (

@@ -173,4 +173,4 @@ async def ask_question(question: Question):
         print(f"Lỗi khi xử lý câu hỏi: {e}")
         return {"error": str(e)}
 # --- 5. CÁCH CHẠY (Giữ nguyên) ---
-# python3 -m uvicorn api:app --reload
+# python -m uvicorn api:app --reload
