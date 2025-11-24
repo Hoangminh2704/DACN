@@ -119,7 +119,11 @@ export const ChatbotWidget: React.FC = () => {
             ))}
             {isLoading && (
               <div className="message bot">
-                <span className="typing-indicator">...</span>
+                <div className="typing-indicator">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
               </div>
             )}
             {/* Div trống để tự động cuộn */}
