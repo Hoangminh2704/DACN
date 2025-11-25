@@ -11,8 +11,8 @@ export interface ProductDataType {
   type: string;
   description?: string;
   brand: string;
-  size: string[]; // từ 3 đến 4 size
-  color: string[]; // 2 đến 3 color cơ bản
+  size: string[];
+  color: string[];
   quantity: number;
   rating: {
     rate: number;
