@@ -28,7 +28,7 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
 
   // State quản lý màu sắc (dạng text)
   const [colors, setColors] = useState<string[]>([""]);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  // const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>("");
 
   // Xử lý thay đổi input
@@ -64,7 +64,7 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setImageFile(file);
+      // setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result as string);
@@ -86,15 +86,29 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
       return;
     }
 
-    const productData = {
-      ...formData,
-      colors: colors.filter((c) => c.trim() !== ""),
-      image: imageFile,
-      imagePreview,
+    const productData: Partial<ProductType> = {
+      productName: formData.productName,
+      name: formData.productName,
+      brand: formData.brand,
+      productType: formData.productType,
+      category: formData.productType,
+      price: parseFloat(formData.price) || 0,
+      oldPrice: parseFloat(formData.oldPrice) || 0,
+      discount: formData.discount,
+      quantity: parseInt(formData.quantity) || 0,
+      description: formData.description,
+      state: formData.stockStatus,
+      stockStatus: formData.stockStatus as
+        | "In Stock"
+        | "Out of Stock"
+        | "Pre-order",
+      color: colors.filter((c) => c.trim() !== ""),
+      imageUrl: imagePreview,
     };
 
     onSave?.(productData);
     resetForm();
+    onClose();
   };
 
   // Reset form
@@ -111,7 +125,7 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
       stockStatus: "In Stock",
     });
     setColors([""]);
-    setImageFile(null);
+    // setImageFile(null);
     setImagePreview("");
   };
 
@@ -259,7 +273,7 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
                       type="button"
                       className="btn-remove-image"
                       onClick={() => {
-                        setImageFile(null);
+                        // setImageFile(null);
                         setImagePreview("");
                       }}
                     >
