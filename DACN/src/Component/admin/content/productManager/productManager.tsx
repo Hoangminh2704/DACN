@@ -1,170 +1,112 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./ProductManager.scss";
 import AddProductPopup from "../addProductPopup/addProductPopup";
 import ProductDetailModal from "../productDetailPopup/productDetailPopup";
 import type { ProductType } from "../../../../types/product";
 
-// Dữ liệu mẫu với thông tin đầy đủ
-const mockProducts: ProductType[] = [
-  {
-    id: 1,
-    name: "SmartLock Pro X1",
-    sku: "SL-X1-001",
-    category: "Smart Lock",
-    price: 299.99,
-    stockStatus: "In Stock",
-    image: "https://placehold.co/40x40?text=Lock",
-    productName: "SmartLock Pro X1",
-    productType: "Smart Lock",
-    imageUrl: "https://placehold.co/400x400?text=SmartLock",
-    oldPrice: 399.99,
-    state: "In Stock",
-    discount: "25",
-    description: "Advanced smart lock with fingerprint and mobile app control",
-    brand: "SecureHome",
-    color: ["#000000", "#C0C0C0"],
-    quantity: 50,
-  },
-  {
-    id: 2,
-    name: "SecureView 360 Camera",
-    sku: "SV-360-002",
-    category: "Camera",
-    price: 199.99,
-    stockStatus: "In Stock",
-    image: "https://placehold.co/40x40?text=Cam",
-    productName: "SecureView 360 Camera",
-    productType: "Camera",
-    imageUrl: "https://placehold.co/400x400?text=Camera",
-    oldPrice: 249.99,
-    state: "In Stock",
-    discount: "20",
-    description: "360-degree panoramic view camera with night vision",
-    brand: "SecureHome",
-    color: ["#FFFFFF"],
-    quantity: 100,
-  },
-  {
-    id: 3,
-    name: "ClimateControl Smart",
-    sku: "CC-SM-003",
-    category: "Thermostat",
-    price: 179.99,
-    stockStatus: "Out of Stock",
-    image: "https://placehold.co/40x40?text=Thermo",
-    productName: "ClimateControl Smart",
-    productType: "Thermostat",
-    imageUrl: "https://placehold.co/400x400?text=Thermostat",
-    oldPrice: 229.99,
-    state: "Out of Stock",
-    description: "Smart thermostat with learning capability and remote control",
-    brand: "SecureHome",
-    color: ["#FFFFFF", "#000000"],
-    quantity: 0,
-  },
-  {
-    id: 4,
-    name: "LumiSmart RGB Bulb",
-    sku: "LS-RGB-004",
-    category: "Lighting",
-    price: 49.99,
-    stockStatus: "In Stock",
-    image: "https://placehold.co/40x40?text=Bulb",
-    productName: "LumiSmart RGB Bulb",
-    productType: "Smart Bulb",
-    imageUrl: "https://placehold.co/400x400?text=Smart+Bulb",
-    oldPrice: 69.99,
-    state: "In Stock",
-    discount: "30",
-    description:
-      "Multicolor RGB smart bulb, compatible with Alexa and Google Home",
-    brand: "SecureHome",
-    color: ["#FF0000", "#00FF00", "#0000FF"],
-    quantity: 200,
-  },
-  {
-    id: 5,
-    name: "DoorGuard Video Bell",
-    sku: "DG-VB-005",
-    category: "Security",
-    price: 159.99,
-    stockStatus: "In Stock",
-    image: "https://placehold.co/40x40?text=Bell",
-    productName: "DoorGuard Video Bell",
-    productType: "Video Doorbell",
-    imageUrl: "https://placehold.co/400x400?text=Video+Doorbell",
-    oldPrice: 199.99,
-    state: "In Stock",
-    discount: "20",
-    description: "Video doorbell with motion detection and two-way audio",
-    brand: "SecureHome",
-    color: ["#FFFFFF", "#000000"],
-    quantity: 75,
-  },
-  {
-    id: 6,
-    name: "MotionSense Pro",
-    sku: "MS-PRO-006",
-    category: "Security",
-    price: 79.99,
-    stockStatus: "In Stock",
-    image: "https://placehold.co/40x40?text=Motion",
-    productName: "MotionSense Pro",
-    productType: "Motion Sensor",
-    imageUrl: "https://placehold.co/400x400?text=Motion+Sensor",
-    oldPrice: 99.99,
-    state: "In Stock",
-    discount: "20",
-    description: "Advanced motion sensor with adjustable sensitivity",
-    brand: "SecureHome",
-    color: ["#FFFFFF"],
-    quantity: 150,
-  },
-  {
-    id: 7,
-    name: "PowerSmart Plug Mini",
-    sku: "PS-PM-007",
-    category: "Lighting",
-    price: 29.99,
-    stockStatus: "In Stock",
-    image: "https://placehold.co/40x40?text=Plug",
-    productName: "PowerSmart Plug Mini",
-    productType: "Smart Plug",
-    imageUrl: "https://placehold.co/400x400?text=Smart+Plug",
-    oldPrice: 39.99,
-    state: "In Stock",
-    discount: "25",
-    description: "Smart plug with energy monitoring and scheduling",
-    brand: "SecureHome",
-    color: ["#FFFFFF"],
-    quantity: 300,
-  },
-  {
-    id: 8,
-    name: "WindowGuard Sensor",
-    sku: "WG-SEN-008",
-    category: "Security",
-    price: 39.99,
-    stockStatus: "Out of Stock",
-    image: "https://placehold.co/40x40?text=Sensor",
-    productName: "WindowGuard Sensor",
-    productType: "Window Sensor",
-    imageUrl: "https://placehold.co/400x400?text=Window+Sensor",
-    oldPrice: 49.99,
-    state: "Out of Stock",
-    description: "Window sensor with tamper detection and low battery alert",
-    brand: "SecureHome",
-    color: ["#FFFFFF"],
-    quantity: 0,
-  },
-];
+// Format number as Vietnamese đồng (no fractional digits)
+const formatVND = (value: number) => {
+  try {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+      maximumFractionDigits: 0,
+    }).format(value);
+  } catch {
+    // fallback
+    return value.toLocaleString();
+  }
+};
 
 const ProductManager: React.FC = () => {
+  const [products, setProducts] = useState<ProductType[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const PAGE_SIZE = 8;
+
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(
     null
   );
+
+  // Fetch paginated products whenever currentPage changes
+  useEffect(() => {
+    let mounted = true;
+    const controller = new AbortController();
+    const fetchPage = async (page: number) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(`/api/products?page=${page}&limit=${PAGE_SIZE}`, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = await res.json();
+
+        let data: any[] = [];
+        let total = 0;
+        if (Array.isArray(body)) {
+          data = body;
+          total = body.length;
+        } else if (body && Array.isArray(body.products)) {
+          data = body.products;
+          total = typeof body.total === "number" ? body.total : Number(res.headers.get("x-total-count")) || data.length;
+        } else {
+          data = [];
+          total = 0;
+        }
+
+        if (!mounted) return;
+
+        const mapped = (data ?? []).map((p: any) => {
+          const qty = Number(p.quantity ?? 0);
+          const computedStock = qty <= 0 ? "Out of Stock" : "In Stock";
+          return {
+            id: p.id,
+            name: p.name ?? p.productName ?? "",
+            sku: p.sku ?? "",
+            category: p.category ?? "",
+            price: Number(p.price ?? 0),
+            stockStatus: p.stockStatus ?? computedStock,
+            image: p.image ?? p.imageUrl ?? "",
+            productName: p.productName ?? "",
+            productType: p.productType ?? "",
+            imageUrl: p.imageUrl ?? "",
+            oldPrice: p.oldPrice ?? 0,
+            state: p.state ?? "",
+            discount: p.discount ?? undefined,
+            description: p.description ?? "",
+            brand: p.brand ?? "",
+            color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+            quantity: Number(p.quantity ?? 0),
+          } as ProductType;
+        });
+
+        setProducts(mapped);
+        const pages = Math.max(1, Math.ceil((total || mapped.length) / PAGE_SIZE));
+        setTotalPages(pages);
+      } catch (e: any) {
+        if (e.name === 'AbortError') return;
+        setError(String(e?.message ?? e));
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    fetchPage(currentPage);
+
+    return () => {
+      mounted = false;
+      controller.abort();
+    };
+  }, [currentPage]);
+
+  // clamp current page when totalPages changes
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+    if (currentPage < 1) setCurrentPage(1);
+  }, [totalPages]);
 
   const handleAddProduct = (data: any) => {
     console.log("New product data:", data);
@@ -228,52 +170,83 @@ const ProductManager: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {mockProducts.map((product) => (
-              <tr key={product.id}>
-                <td className="checkbox-col">
-                  <input title={`Select ${product.name}`} type="checkbox" />
-                </td>
-                <td
-                  onClick={() => handleViewProduct(product)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <div className="img-wrapper">
-                    <img src={product.image} alt={product.name} />
-                  </div>
-                </td>
-                <td
-                  onClick={() => handleViewProduct(product)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <div className="product-name">{product.name}</div>
-                  <div className="product-sku">SKU: {product.sku}</div>
-                </td>
-                <td className="text-category">{product.category}</td>
-                <td className="text-price">${product.price}</td>
-                <td>
-                  <span
-                    className={`status-badge ${
-                      product.stockStatus === "In Stock"
-                        ? "in-stock"
-                        : "out-stock"
-                    }`}
-                  >
-                    <span className="dot"></span>
-                    {product.stockStatus}
-                  </span>
-                </td>
-                <td>
-                  <div className="action-buttons">
-                    <button className="btn-icon edit">
-                      <span className="material-icons-outlined">edit</span>
-                    </button>
-                    <button className="btn-icon delete">
-                      <span className="material-icons-outlined">delete</span>
-                    </button>
-                  </div>
+            {loading ? (
+              <tr>
+                <td colSpan={7} style={{ textAlign: "center" }}>
+                  Loading products...
                 </td>
               </tr>
-            ))}
+            ) : error ? (
+              <tr>
+                <td colSpan={7} style={{ textAlign: "center", color: "red" }}>
+                  Error: {error}
+                </td>
+              </tr>
+            ) : products.length === 0 ? (
+              <tr>
+                <td colSpan={7} style={{ textAlign: "center" }}>
+                  No products found
+                </td>
+              </tr>
+            ) : (
+              products.map((product) => (
+                <tr key={product.id}>
+                  <td className="checkbox-col">
+                    <input title={`Select ${product.name}`} type="checkbox" />
+                  </td>
+                  <td
+                    onClick={() => handleViewProduct(product)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div className="img-wrapper">
+                      <img src={product.image} alt={product.name} />
+                    </div>
+                  </td>
+                  <td
+                    onClick={() => handleViewProduct(product)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div className="product-name">{product.name}</div>
+                    <div className="product-sku">SKU: {product.sku}</div>
+                  </td>
+                  <td className="text-category">{product.category}</td>
+                  <td className="text-price">{formatVND(Number(product.price ?? 0))}</td>
+                  <td>
+                    {(() => {
+                      const raw = String(product.stockStatus ?? "");
+                      const key = raw.toUpperCase().replace(/\s+/g, "_");
+                      let display = raw;
+                      let cls = "out-stock";
+                      if (key === "IN_STOCK") {
+                        display = "In Stock";
+                        cls = "in-stock";
+                      } else if (key === "OUT_OF_STOCK") {
+                        display = "Out of Stock";
+                        cls = "out-stock";
+                      } else if (key.includes("PRE")) {
+                        display = "Pre-order";
+                        cls = "pre-order";
+                      }
+                      return (
+                        <span className={`status-badge ${cls}`}>
+                          <span className="dot"></span>
+                          {display}
+                        </span>
+                      );
+                    })()}
+                  </td>
+                  <td>
+                    <div className="action-buttons">
+                      <button className="btn-icon edit">
+                        <span className="material-icons-outlined">edit</span>
+                      </button>
+                      <button className="btn-icon delete">
+                        <span className="material-icons-outlined">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )))}
           </tbody>
         </table>
       </div>
@@ -281,13 +254,56 @@ const ProductManager: React.FC = () => {
       {/* --- Pagination --- */}
       <div className="pagination-wrapper">
         <nav className="pagination">
-          <button className="page-item">
+          <button
+            className="page-item"
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
             <span className="material-icons-outlined">chevron_left</span>
           </button>
-          <button className="page-item active">1</button>
-          <button className="page-item">2</button>
-          <button className="page-item">3</button>
-          <button className="page-item">
+
+          {/* Build page items according to rules:
+              - If totalPages <= 6: show all pages
+              - If totalPages > 6: smart ellipsis per spec
+          */}
+          {(() => {
+            const items: (number | "ellipsis")[] = [];
+            if (totalPages <= 6) {
+              for (let i = 1; i <= totalPages; i++) items.push(i);
+            } else {
+              // totalPages > 6
+              if (currentPage <= 3) {
+                // start range
+                items.push(1, 2, 3, "ellipsis", totalPages - 1, totalPages);
+              } else if (currentPage >= totalPages - 2) {
+                // end range (last 3 pages)
+                items.push(1, 2, "ellipsis", totalPages - 2, totalPages - 1, totalPages);
+              } else {
+                // middle
+                items.push(1, 2, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", totalPages);
+              }
+            }
+
+            return items.map((it, idx) =>
+              it === "ellipsis" ? (
+                <span key={`e-${idx}`} className="page-ellipsis">…</span>
+              ) : (
+                <button
+                  key={it}
+                  className={`page-item ${it === currentPage ? "active" : ""}`}
+                  onClick={() => setCurrentPage(it)}
+                >
+                  {it}
+                </button>
+              )
+            );
+          })()}
+
+          <button
+            className="page-item"
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={currentPage >= totalPages}
+          >
             <span className="material-icons-outlined">chevron_right</span>
           </button>
         </nav>

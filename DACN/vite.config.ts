@@ -23,5 +23,15 @@ import react from "@vitejs/plugin-react"; // Đừng quên plugin react nếu ch
 
 export default defineConfig({
   plugins: [react()],
+  // Proxy API calls to backend during development so `/api/*` hits the backend
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:4000",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
   // Không cần custom rollupOptions.input trừ khi bạn biết rõ mình đang làm Multi-page App
 });
