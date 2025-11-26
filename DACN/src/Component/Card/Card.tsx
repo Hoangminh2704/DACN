@@ -14,10 +14,6 @@ import {
 } from "../../Utils/cartUtils";
 import Notification from "../Notification/Notification";
 
-interface CardProps {
-  id: number;
-}
-
 interface ProductData {
   id: number;
   productType: string;
@@ -34,14 +30,17 @@ interface ProductData {
   size: string[];
   color: string[];
   quantity: number;
-  rating: {
+  rating?: {
     rate: number;
     count: number;
   };
 }
 
-const Card: React.FC<CardProps> = ({ id }) => {
-  const [product, setProduct] = useState<ProductData | null>(null);
+interface CardProps {
+  product: ProductData; // Nhận product từ props
+}
+
+const Card: React.FC<CardProps> = ({ product }) => {
   const [showAddToCartPopup, setShowAddToCartPopup] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<string>("");
@@ -50,30 +49,24 @@ const Card: React.FC<CardProps> = ({ id }) => {
     useState<CartItem | null>(null);
   const [isCartHovered, setIsCartHovered] = useState(false);
   const navigate = useNavigate();
+
+  // Initialize selected color and size
+  useEffect(() => {
+    if (product.color && product.color.length > 0) {
+      setSelectedColor(product.color[0]);
+    }
+    if (product.size && product.size.length > 0) {
+      setSelectedSize(product.size[0]);
+    }
+  }, [product]);
+
   const handleProductClick = () => {
-    navigate(`/product/${id}`);
+    navigate(`/product/${product.id}`);
   };
+
   const handlePageChange = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-
-  useEffect(() => {
-    fetch("/src/Data/products.json")
-      .then((response) => response.json())
-      .then((data: ProductData[]) => {
-        const productData = data.find((p) => p.id === id);
-        if (productData) {
-          setProduct(productData);
-          if (productData.color && productData.color.length > 0) {
-            setSelectedColor(productData.color[0]);
-          }
-          if (productData.size && productData.size.length > 0) {
-            setSelectedSize(productData.size[0]);
-          }
-        }
-      })
-      .catch((error) => console.error(error));
-  }, [id]);
 
   const handleAddToCart = () => {
     setShowAddToCartPopup(true);
@@ -91,15 +84,11 @@ const Card: React.FC<CardProps> = ({ id }) => {
     setSelectedSize(size);
   };
 
-  const formatPrice = (price: number | string): string => {
-    console.log("formatPrice Card", typeof price, price);
-    const numPrice = typeof price === "string" ? parseFloat(price) : price;
-    return numPrice.toLocaleString("vi-VN");
+  const formatPrice = (price: number): string => {
+    return price.toLocaleString("vi-VN");
   };
 
   const handleConfirmAddToCart = () => {
-    if (!product) return;
-
     const cartItem = {
       id: product.id,
       productName: product.productName,
@@ -166,9 +155,6 @@ const Card: React.FC<CardProps> = ({ id }) => {
     );
   };
 
-  if (!product) {
-    return null;
-  }
   function updateCartDisplay(): void {
     const cartCountElements = document.querySelectorAll(
       ".header__right-cart-count"

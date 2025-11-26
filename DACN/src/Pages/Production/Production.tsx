@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Header from "../../Component/Header/Header";
-import Slides from "../../Component/Slides/Slides";
+// import Slides from "../../Component/Slides/Slides";
 import Footer from "../../Component/Footer/Footer";
 import Discount from "../../Component/Discount/Discount";
 import Role from "../../Component/Role/Role";
@@ -40,7 +40,7 @@ function Production() {
   return (
     <>
       <Header />
-      <Slides />
+
       <Direction directions="Sản phẩm" />
       <BrandSort
         onBrandClick={handleBrandFilter}

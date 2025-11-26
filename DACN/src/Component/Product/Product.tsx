@@ -4,30 +4,89 @@ import Card from "../Card/Card";
 import banner_product from "../../assets/image/banner_product.png";
 import { RightIcon } from "../../assets/svg/svg";
 
-interface ProductInfo {
+interface ProductData {
   id: number;
+  productType: string;
+  productName: string;
+  imageUrl: string;
+  price: number;
+  oldPrice: number;
+  discount?: string;
+  state: string;
+  order: number;
+  type: string;
+  brand: string;
+  size: string[];
+  color: string[];
+  quantity: number;
+  description?: string;
+  rating?: {
+    rate: number;
+    count: number;
+  };
 }
 
 const Product: React.FC = () => {
-  const [productId, setProductId] = useState<number[]>([]);
+  const [products, setProducts] = useState<ProductData[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetch("/src/data/products.json")
-      .then((response) => response.json())
-      .then((data: ProductInfo[]) => {
-        setProductId(data.map((p) => p.id));
-      })
-      .catch((error) => console.error(error));
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/products?limit=6");
+        const body = await res.json();
+
+        let data: any[] = [];
+        if (Array.isArray(body)) {
+          data = body;
+        } else if (body && Array.isArray(body.products)) {
+          data = body.products;
+        }
+
+        // Map API data to ProductData format
+        const mappedProducts = data.slice(0, 6).map((p: any) => ({
+          id: p.id,
+          productType: p.productType || p.category || "",
+          productName: p.productName || p.name || "",
+          imageUrl: p.imageUrl || p.image || "",
+          price: Number(p.price || 0),
+          oldPrice: Number(p.oldPrice || 0),
+          discount: p.discount,
+          state: p.state || (p.quantity > 0 ? "available" : "sold"),
+          order: p.order || 0,
+          type: p.type || p.productType || "",
+          brand: p.brand || "",
+          size: Array.isArray(p.size) ? p.size : [],
+          color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+          quantity: Number(p.quantity || 0),
+          description: p.description || "",
+          rating: p.rating || { rate: 0, count: 0 },
+        }));
+
+        setProducts(mappedProducts);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
   }, []);
-  const getProduct = productId.slice(0, 6);
+
   return (
     <div className="product">
       <div className="product__header">Sản phẩm mới nhất</div>
       <div className="product__content">
         <div className="product__content-list">
-          {getProduct.map((id) => (
-            <Card key={id} id={id} />
-          ))}
+          {loading ? (
+            <div>Đang tải sản phẩm...</div>
+          ) : (
+            products.map((product) => (
+              <Card key={product.id} product={product} />
+            ))
+          )}
         </div>
         <div className="product__content-banner">
           <div className="product__content-banner-info">
@@ -56,4 +115,5 @@ const Product: React.FC = () => {
     </div>
   );
 };
+
 export default Product;

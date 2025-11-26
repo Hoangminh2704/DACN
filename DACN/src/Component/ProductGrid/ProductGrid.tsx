@@ -13,13 +13,23 @@ interface ProductData {
   productType: string;
   productName: string;
   imageUrl: string;
-  price: string;
+  price: number;
+  oldPrice: number;
   discount?: string;
   state: string;
   order: number;
   type: string;
   brand: string;
+  size: string[];
+  color: string[];
+  quantity: number;
+  description?: string;
+  rating?: {
+    rate: number;
+    count: number;
+  };
 }
+
 interface FilterOptions {
   type: string;
   brand: string;
@@ -37,15 +47,12 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   getCurrentFilter,
 }) => {
   const [products, setProducts] = useState<ProductData[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const productsPerPage = () => {
-    if (window.innerWidth >= 1280) {
-      return 9;
-    } else {
-      return 6;
-    }
-  };
+  const [totalProducts, setTotalProducts] = useState(0);
+  const productsPerPage = window.innerWidth >= 1280 ? 9 : 6;
 
   const productTypeFilters = [
     "Cổng tự động",
@@ -60,6 +67,94 @@ const ProductGrid: React.FC<ProductGridProps> = ({
     "Ổ cắm thông minh",
   ];
 
+  // Fetch products from API
+  useEffect(() => {
+    let mounted = true;
+    const controller = new AbortController();
+
+    const fetchProducts = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        // Build query params
+        const params = new URLSearchParams({
+          page: currentPage.toString(),
+          limit: productsPerPage.toString(),
+        });
+
+        // Add filters if exist
+        if (currentFilter.type) {
+          params.append("type", currentFilter.type);
+        }
+        if (currentFilter.brand) {
+          params.append("brand", currentFilter.brand);
+        }
+
+        const res = await fetch(`/api/products?${params.toString()}`, {
+          signal: controller.signal,
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = await res.json();
+
+        if (!mounted) return;
+
+        // Handle response format
+        let data: any[] = [];
+        let total = 0;
+
+        if (Array.isArray(body)) {
+          data = body;
+          total = body.length;
+        } else if (body && Array.isArray(body.products)) {
+          data = body.products;
+          total = body.total || data.length;
+        }
+
+        // Map API data to ProductData format
+        const mappedProducts = data.map((p: any) => ({
+          id: p.id,
+          productType: p.productType || p.category || "",
+          productName: p.productName || p.name || "",
+          imageUrl: p.imageUrl || p.image || "",
+          price: Number(p.price || 0),
+          oldPrice: Number(p.oldPrice || 0),
+          discount: p.discount,
+          state: p.state || (p.quantity > 0 ? "available" : "sold"),
+          order: p.order || 0,
+          type: p.type || p.productType || "",
+          brand: p.brand || "",
+          size: Array.isArray(p.size) ? p.size : [],
+          color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+          quantity: Number(p.quantity || 0),
+          description: p.description || "",
+          rating: p.rating || { rate: 0, count: 0 },
+        }));
+
+        setProducts(mappedProducts);
+        setTotalProducts(total);
+      } catch (e: any) {
+        if (e.name === "AbortError") return;
+        setError(String(e?.message ?? e));
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    fetchProducts();
+
+    return () => {
+      mounted = false;
+      controller.abort();
+    };
+  }, [currentPage, currentFilter, productsPerPage]);
+
+  // Reset to page 1 when filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [currentFilter]);
+
   const toggleFilter = () => {
     setIsFilterOpen(!isFilterOpen);
   };
@@ -69,57 +164,40 @@ const ProductGrid: React.FC<ProductGridProps> = ({
     onTypeFilter(newType);
   };
 
-  useEffect(() => {
-    fetch("/src/Data/products.json")
-      .then((response) => response.json())
-      .then((data: ProductData[]) => {
-        setProducts(data);
-      })
-      .catch((error) => console.error(error));
-  }, []);
-
-  useEffect(() => {
-    const filter = getCurrentFilter();
-    console.log("Current filter:", filter);
-    setCurrentPage(1);
-  }, [currentFilter, getCurrentFilter]);
-
-  const filteredProducts = products.filter((product) => {
-    const matchesType =
-      !currentFilter.type || product.type === currentFilter.type;
-    const matchesBrand =
-      !currentFilter.brand || product.brand === currentFilter.brand;
-    return matchesType && matchesBrand;
-  });
-
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage());
-  const startIndex = (currentPage - 1) * productsPerPage();
-  const endIndex = startIndex + productsPerPage();
-  const displayedProducts = filteredProducts.slice(startIndex, endIndex);
+  const totalPages = Math.max(1, Math.ceil(totalProducts / productsPerPage));
 
   const handlePageChange = (page: number) => {
-    const maxPages = Math.max(totalPages, 1);
-    if (page >= 1 && page <= maxPages) {
+    if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
       window.scrollTo({ top: 630, behavior: "smooth" });
     }
   };
 
   const renderPagination = () => {
-    const paginationTotalPages = Math.max(totalPages, 1);
-    const pages = [];
-    for (let i = 1; i <= paginationTotalPages; i++) {
-      pages.push(
-        <button
-          key={i}
-          className={`pagination__button ${
-            currentPage === i ? "pagination__button--active" : ""
-          }`}
-          onClick={() => handlePageChange(i)}
-        >
-          {i}
-        </button>
-      );
+    const pageNumbers: (number | string)[] = [];
+
+    if (totalPages < 7) {
+      for (let i = 1; i <= totalPages; i++) {
+        pageNumbers.push(i);
+      }
+    } else {
+      const start = Math.max(1, currentPage - 1);
+      const end = Math.min(totalPages, currentPage + 1);
+
+      for (let i = start; i <= end; i++) {
+        pageNumbers.push(i);
+      }
+
+      if (end < totalPages - 2) {
+        pageNumbers.push("...");
+        pageNumbers.push(totalPages - 2);
+        pageNumbers.push(totalPages - 1);
+        pageNumbers.push(totalPages);
+      } else {
+        for (let i = end + 1; i <= totalPages; i++) {
+          pageNumbers.push(i);
+        }
+      }
     }
 
     return (
@@ -127,14 +205,37 @@ const ProductGrid: React.FC<ProductGridProps> = ({
         <button
           className="pagination__button pagination__button--prev"
           onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
           title="Previous Page"
         >
           <ArrowLeftPagination className="pagination__icon" />
         </button>
-        {pages}
+
+        {pageNumbers.map((page, index) => {
+          if (page === "...") {
+            return (
+              <span key={`ellipsis-${index}`} className="pagination__ellipsis">
+                ...
+              </span>
+            );
+          }
+          return (
+            <button
+              key={page}
+              className={`pagination__button ${
+                currentPage === page ? "pagination__button--active" : ""
+              }`}
+              onClick={() => handlePageChange(page as number)}
+            >
+              {page}
+            </button>
+          );
+        })}
+
         <button
           className="pagination__button pagination__button--next"
           onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage >= totalPages}
           title="Next Page"
         >
           <ArrowRightPagination className="pagination__icon" />
@@ -142,6 +243,10 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       </div>
     );
   };
+
+  const startIndex = (currentPage - 1) * productsPerPage;
+  const endIndex = Math.min(startIndex + productsPerPage, totalProducts);
+
   return (
     <div className="productGrid">
       <div
@@ -156,26 +261,31 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           <div className="productGrid__list-header-text">Tất cả sản phẩm</div>
           <div className="productGrid__list-header-actions">
             <div className="productGrid__list-header-count">
-              Hiển thị {startIndex + 1} -{" "}
-              {Math.min(endIndex, filteredProducts.length)} trong số{" "}
-              {filteredProducts.length} sản phẩm
+              Hiển thị {totalProducts > 0 ? startIndex + 1 : 0} - {endIndex}{" "}
+              trong số {totalProducts} sản phẩm
             </div>
             <div
               className="productGrid__list-header-sort"
-              onClick={() => {
-                toggleFilter();
-                console.log("Current filter popup:", getCurrentFilter());
-              }}
+              onClick={toggleFilter}
             >
               <Sort className="productGrid__list-header-sort-icon" />
               <span className="productGrid__list-header-sort-text">Lọc</span>
             </div>
           </div>
         </div>
-        {displayedProducts.length > 0 ? (
+
+        {loading ? (
+          <div className="productGrid__list-loading">
+            <div className="loading-spinner">Đang tải sản phẩm...</div>
+          </div>
+        ) : error ? (
+          <div className="productGrid__list-error">
+            <div className="error-message">Lỗi: {error}</div>
+          </div>
+        ) : products.length > 0 ? (
           <div className="productGrid__list-items">
-            {displayedProducts.map((product) => (
-              <Card key={product.id} id={product.id} />
+            {products.map((product) => (
+              <Card key={product.id} product={product} />
             ))}
           </div>
         ) : (
@@ -191,6 +301,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 
         {renderPagination()}
       </div>
+
       <div
         className={`productGrid__filter ${
           isFilterOpen ? "productGrid__filter--open" : ""

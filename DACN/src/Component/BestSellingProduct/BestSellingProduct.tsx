@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "./BestSellingProduct.scss";
 import Card from "../Card/Card";
 import { useNavigate } from "react-router-dom";
@@ -16,113 +16,67 @@ interface ProductData {
 }
 
 const BestSellingProduct: React.FC = () => {
-  const [bestSellingProducts, setBestSellingProducts] = useState<ProductData[]>(
-    []
-  );
+  const [products, setProducts] = useState<ProductData[]>([]);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const handleProductClick = (id: number) => {
     navigate(`/product/${id}`);
   };
   useEffect(() => {
-    fetch("/src/data/products.json")
-      .then((response) => response.json())
-      .then((data: ProductData[]) => {
-        const sortedProducts = data
-          .sort((a, b) => b.order - a.order)
-          .slice(0, 5);
-        setBestSellingProducts(sortedProducts);
-      })
-      .catch((error) => console.error(error));
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        // Fetch best selling products (có thể thêm sort param)
+        const res = await fetch("/api/products?limit=6&sort=bestselling");
+        const body = await res.json();
+
+        let data: any[] = [];
+        if (Array.isArray(body)) {
+          data = body;
+        } else if (body && Array.isArray(body.products)) {
+          data = body.products;
+        }
+
+        // Map data tương tự Product.tsx
+        const mappedProducts = data.slice(0, 6).map((p: any) => ({
+          id: p.id,
+          productType: p.productType || p.category || "",
+          productName: p.productName || p.name || "",
+          imageUrl: p.imageUrl || p.image || "",
+          price: Number(p.price || 0),
+          oldPrice: Number(p.oldPrice || 0),
+          discount: p.discount,
+          state: p.state || (p.quantity > 0 ? "available" : "sold"),
+          order: p.order || 0,
+          type: p.type || p.productType || "",
+          brand: p.brand || "",
+          size: Array.isArray(p.size) ? p.size : [],
+          color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+          quantity: Number(p.quantity || 0),
+          description: p.description || "",
+          rating: p.rating || { rate: 0, count: 0 },
+        }));
+
+        setProducts(mappedProducts);
+      } catch (error) {
+        console.error("Error fetching best selling products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
   }, []);
 
-  if (bestSellingProducts.length < 5) {
-    return <div>Loading...</div>;
-  }
-
-  const [bestSeller, ...otherProducts] = bestSellingProducts;
-
-  console.log(bestSeller, otherProducts);
-
   return (
-    <div className="bestSelling">
+    <div className="best-selling-product">
       <div className="bestSelling__header">Sản phẩm bán chạy</div>
-      <div className="bestSelling__content">
-        <div className="bestSelling__content-left">
-          <div className="bestSelling__small-card">
-            <Card id={otherProducts[0].id} />
-          </div>
-          <div className="bestSelling__small-card">
-            <Card id={otherProducts[1].id} />
-          </div>
-        </div>
-
-        <div className="bestSelling__content-middle">
-          <div className="bestSelling__main">
-            <div className="bestSelling__main-header">
-              <span className="bestSelling__main-header-type">
-                {bestSeller.productType}
-              </span>
-              <span
-                className="bestSelling__main-header-name"
-                onClick={() => handleProductClick(bestSeller.id)}
-              >
-                {bestSeller.productName}
-              </span>
-            </div>
-            <div className="bestSelling__main-image">
-              <div
-                className="bestSelling__main-image-wrapper"
-                onClick={() => handleProductClick(bestSeller.id)}
-              >
-                <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-              </div>
-              <div className="bestSelling__main-image-overlay">
-                <div className="bestSelling__main-image-overlay-inner">
-                  <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-                </div>
-                <div className="bestSelling__main-image-overlay-inner">
-                  <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-                </div>
-                <div className="bestSelling__main-image-overlay-inner">
-                  <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-                </div>
-                <div className="bestSelling__main-image-overlay-inner">
-                  <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-                </div>
-                <div className="bestSelling__main-image-overlay-inner">
-                  <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-                </div>
-                <div className="bestSelling__main-image-overlay-inner">
-                  <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-                </div>
-                <div className="bestSelling__main-image-overlay-inner">
-                  <img src={bestSeller.imageUrl} alt={bestSeller.productName} />
-                </div>
-              </div>
-            </div>
-            <div className="bestSelling__main-price">
-              <span className="bestSelling__main-price-old">
-                {bestSeller.oldPrice.toLocaleString("vi-VN")}đ
-              </span>
-
-              <div className="bestSelling__main-price-current">
-                <span className="bestSelling-price">
-                  {bestSeller.price.toLocaleString("vi-VN")}
-                </span>
-                <span className="bestSelling-currency">đ</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bestSelling__content-right">
-          <div className="bestSelling__small-card">
-            <Card id={otherProducts[2].id} />
-          </div>
-          <div className="bestSelling__small-card">
-            <Card id={otherProducts[3].id} />
-          </div>
-        </div>
+      <div className="product-list">
+        {loading ? (
+          <div>Đang tải sản phẩm...</div>
+        ) : (
+          products.map((product) => <Card key={product.id} product={product} />)
+        )}
       </div>
     </div>
   );
