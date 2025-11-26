@@ -1,21 +1,25 @@
-export interface ProductDataType {
+export type ProductDataType = {
   id: number;
-  productType: string;
+  productType: string; 
+  category: string;      
   productName: string;
-  imageUrl: string;
-  oldPrice: number;
+  imageUrl: string;   
+  imageUrls: string[]; 
   price: number;
-  state: string;
-  discount?: string;
+  state: string;      
   order: number;
-  type: string;
-  description?: string;
+  type: string;          
   brand: string;
-  size: string[];
+  size: string[]; 
   color: string[];
+  versions: string[];    
   quantity: number;
   rating: {
     rate: number;
     count: number;
   };
-}
+  oldPrice: number;
+  description: string;
+  link: string;
+};
+
