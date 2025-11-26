@@ -4,8 +4,15 @@ import * as path from "path";
 
 const prisma = new PrismaClient();
 
-const PRODUCTS_PATH =
-    process.env.SEED_PRODUCTS_PATH || path.resolve(__dirname, "../../src/Data/products.json");
+const DATA_DIR = process.env.SEED_DATA_DIR || path.resolve(__dirname, "../../DACN/src/Data");
+const DATA_FILES = (process.env.SEED_PRODUCTS_PATH
+    ? process.env.SEED_PRODUCTS_PATH.split(path.delimiter)
+    : [
+        path.join(DATA_DIR, "cellphones_accessories2.json"),
+        path.join(DATA_DIR, "cellphones_laptops2.json"),
+        path.join(DATA_DIR, "cellphones_phones2.json"),
+    ]).map((p) => path.resolve(p));
+
 const FORCE_CLEAN = process.env.SEED_FORCE_CLEAN === "true" || process.argv.includes("--clean");
 const DRY_RUN = process.env.SEED_DRY === "true" || process.argv.includes("--dry");
 
@@ -23,45 +30,93 @@ function toNumber(v: any, fallback = 0) {
     return Number.isFinite(n) ? n : fallback;
 }
 
-function mapProduct(p: RawProduct) {
-    return {
-        sku: p.id ? String(p.id) : undefined,
-        name: p.productName ?? p.name ?? "",
-        productName: p.productName ?? "",
-        productType: p.productType ?? p.type ?? "",
-        category: p.productType ?? p.category ?? "",
-        price: toNumber(p.price, 0),
-        oldPrice: p.oldPrice != null ? toNumber(p.oldPrice, undefined) : null,
-        state: p.state ?? "",
-        image: p.image ?? p.imageUrl ?? "",
-        imageUrl: p.imageUrl ?? p.image ?? "",
-        brand: p.brand ?? "",
-        color: normalizeColor(p.color),
-        quantity: Math.max(0, Math.floor(toNumber(p.quantity, 0))),
-        description: p.description ?? "",
-        discount: p.discount ?? null,
-    } as any;
+function buildTypedAndMeta(p: RawProduct) {
+    const typed: any = {};
+
+    typed.sourceId = p.id != null ? String(p.id) : null;
+    typed.sku = p.id != null ? String(p.id) : undefined;
+    typed.name = p.productName ?? p.name ?? "";
+    typed.productName = p.productName ?? p.name ?? "";
+    typed.productType = p.productType ?? p.type ?? "";
+    typed.category = p.category ?? p.productType ?? "";
+    typed.brand = p.brand ?? "";
+    typed.price = toNumber(p.price, 0);
+    typed.oldPrice = p.oldPrice != null ? toNumber(p.oldPrice, undefined) : null;
+    typed.quantity = Math.max(0, Math.floor(toNumber(p.quantity, 0)));
+    typed.image = p.image ?? p.imageUrl ?? null;
+    typed.imageUrl = p.imageUrl ?? p.image ?? null;
+    typed.imageUrls = p.imageUrls ?? null;
+    typed.versions = p.versions ?? null;
+    typed.sizes = p.size ?? p.sizes ?? null;
+    typed.state = p.state ?? null;
+    typed.order = p.order != null ? Math.floor(toNumber(p.order, 0)) : null;
+    typed.link = p.link ?? null;
+    typed.description = p.description ?? null;
+    typed.discount = p.discount ?? null;
+    typed.color = normalizeColor(p.color);
+    typed.ratingRate = p.rating?.rate != null ? Number(p.rating.rate) : null;
+    typed.ratingCount = p.rating?.count != null ? Number(p.rating.count) : null;
+
+    // Build meta by shallow copying and removing typed keys
+    const meta: any = { ...p };
+    const keysToRemove = [
+        "id",
+        "productName",
+        "name",
+        "productType",
+        "type",
+        "category",
+        "brand",
+        "price",
+        "oldPrice",
+        "quantity",
+        "image",
+        "imageUrl",
+        "imageUrls",
+        "versions",
+        "size",
+        "sizes",
+        "state",
+        "order",
+        "link",
+        "description",
+        "discount",
+        "color",
+        "rating",
+    ];
+    for (const k of keysToRemove) delete meta[k];
+
+    // attach a source marker
+    if (p._sourceFile) meta._sourceFile = p._sourceFile;
+
+    return { typed, meta };
 }
 
 async function main() {
-    if (!fs.existsSync(PRODUCTS_PATH)) {
-        console.error(`products.json not found at ${PRODUCTS_PATH}`);
+    const missing = DATA_FILES.filter((f) => !fs.existsSync(f));
+    if (missing.length) {
+        console.error("Missing data files:", missing);
         process.exit(1);
     }
 
-    const raw = fs.readFileSync(PRODUCTS_PATH, "utf-8");
-    let products: RawProduct[] = [];
-    try {
-        products = JSON.parse(raw) as RawProduct[];
-    } catch (e) {
-        console.error("Failed to parse products.json:", e);
-        process.exit(1);
+    let rawProducts: RawProduct[] = [];
+    for (const f of DATA_FILES) {
+        const raw = fs.readFileSync(f, "utf-8");
+        try {
+            const arr = JSON.parse(raw) as RawProduct[];
+            // annotate source
+            arr.forEach((x) => (x._sourceFile = path.basename(f)));
+            rawProducts = rawProducts.concat(arr);
+        } catch (e) {
+            console.error(`Failed to parse ${f}:`, e);
+            process.exit(1);
+        }
     }
 
-    console.log(`Seeding ${products.length} products from ${PRODUCTS_PATH}`);
+    console.log(`Loaded ${rawProducts.length} products from ${DATA_FILES.length} files`);
 
     if (FORCE_CLEAN) {
-        console.log("--clean specified: deleting all existing products (dev only)");
+        console.log("--clean specified: deleting all existing products (destructive replace)");
         if (!DRY_RUN) {
             await prisma.product.deleteMany();
         } else {
@@ -72,31 +127,42 @@ async function main() {
     let created = 0;
     let updated = 0;
 
-    for (let i = 0; i < products.length; i++) {
-        const rawP = products[i];
-        const data = mapProduct(rawP);
+    for (let i = 0; i < rawProducts.length; i++) {
+        const rawP = rawProducts[i];
+        const { typed, meta } = buildTypedAndMeta(rawP);
+
+        const dataForDb: any = {
+            ...typed,
+            meta,
+        };
 
         if (DRY_RUN) {
-            console.log(`[DRY] ${i + 1}/${products.length}:`, data.sku ?? data.name);
+            console.log(`[DRY] ${i + 1}/${rawProducts.length}:`, dataForDb.sku ?? dataForDb.name);
             continue;
         }
 
-        // Prefer matching by SKU if present, otherwise by name
-        const matchPredicate = data.sku ? { sku: data.sku } : data.name ? { name: data.name } : null;
+        if (FORCE_CLEAN) {
+            await prisma.product.create({ data: dataForDb });
+            created++;
+            console.log(`Created ${i + 1}/${rawProducts.length} (${dataForDb.sku ?? dataForDb.name})`);
+            continue;
+        }
 
+        // non-destructive mode: try update by sku then create
+        const matchPredicate = dataForDb.sku ? { sku: dataForDb.sku } : dataForDb.name ? { name: dataForDb.name } : null;
         if (matchPredicate) {
             const existing = await prisma.product.findFirst({ where: matchPredicate });
             if (existing) {
-                await prisma.product.update({ where: { id: existing.id }, data });
+                await prisma.product.update({ where: { id: existing.id }, data: dataForDb });
                 updated++;
-                console.log(`Updated ${i + 1}/${products.length} (${data.sku ?? data.name})`);
+                console.log(`Updated ${i + 1}/${rawProducts.length} (${dataForDb.sku ?? dataForDb.name})`);
                 continue;
             }
         }
 
-        await prisma.product.create({ data });
+        await prisma.product.create({ data: dataForDb });
         created++;
-        console.log(`Created ${i + 1}/${products.length} (${data.sku ?? data.name})`);
+        console.log(`Created ${i + 1}/${rawProducts.length} (${dataForDb.sku ?? dataForDb.name})`);
     }
 
     console.log(`Seeding finished. Created: ${created}, Updated: ${updated}`);

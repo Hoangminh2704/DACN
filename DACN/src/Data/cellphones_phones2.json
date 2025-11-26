@@ -1,7 +1,8 @@
 [
     {
-        "id": 7111595003,
+        "id": 1069676566,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Xiaomi 15T 5G 12GB 512GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/x/i/xiaomi-15t-5g-22.jpg",
         "imageUrls": [
@@ -9,7 +10,7 @@
         ],
         "price": 14490000,
         "state": "new",
-        "order": 94,
+        "order": 48,
         "type": "Điện thoại thông minh",
         "brand": "Xiaomi",
         "size": [],
@@ -20,7 +21,7 @@
         "versions": [
             "12GB 512GB"
         ],
-        "quantity": 57,
+        "quantity": 99,
         "rating": {
             "rate": 5.0,
             "count": 5
@@ -30,64 +31,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-xiaomi-15t-5g.html"
     },
     {
-        "id": 9474703467,
+        "id": 1445388678,
         "productType": "Điện thoại",
-        "productName": "OPPO Find X9 12GB 256GB",
-        "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-1_1.jpg",
-        "imageUrls": [
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-1_1.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-4.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-3_1.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-2_1.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-5_1.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-15.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-16.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-19.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-18_2_.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-18.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-17.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-10.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-11.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-12.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-13.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-21.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-24.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-23.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-25.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-26.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-27.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-29.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-30.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-31.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-32.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-6_1.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-7.jpg"
-        ],
-        "price": 22990000,
-        "state": "new",
-        "order": 140,
-        "type": "Điện thoại thông minh",
-        "brand": "OPPO",
-        "size": [],
-        "color": [
-            "Đen",
-            "Xám"
-        ],
-        "versions": [
-            "12GB 256GB"
-        ],
-        "quantity": 99,
-        "rating": {
-            "rate": 5.0,
-            "count": 3
-        },
-        "oldPrice": 5000000,
-        "description": "của OPPO Find X9 12GB 256GB\nOPPO Find X9\nđược trang bị chip Dimensity 9500 5G tối đa 4.21GHz cùng RAM 12GB mang đến hiệu năng mạnh mẽ, phục vụ nhu cầu đa nhiệm, chơi game và quay phim. Máy sở hữu màn hình AMOLED 6.59 inch, độ phân giải 1.5K (1256 x 2760), tần số quét 120Hz, hỗ trợ hiển thị hình ảnh sắc nét. Kèm theo đó là thiết kế viền siêu mỏng, tạo cho người dùng trải nghiệm thị giác đắm chìm.\nĐiện thoại OPPO Find X9 có bao nhiêu phiên bản?\nOPPO Find X9 và OPPO Find X9 Pro đều thuộc dòng flagship\nOPPO Find\ncao cấp, mang đến thiết kế hiện đại cùng nhiều tính năng nổi bật. Bảng so sánh dưới đây sẽ giúp bạn dễ dàng nhận thấy những điểm khác biệt chính giữa hai thế hệ, từ hiệu năng, camera cho đến trải nghiệm người dùng.\nThông số\nOPPO Find X9 12GB 256GB\nOPPO Find X9 Pro 16GB 512GB\nKích thước màn hình\n6.59 inches\n6.78 inches\nCông nghệ màn hình\nAMOLED\nAMOLED\nCamera sau\n50MP OIS (Chính) + 50MP OIS (Tele) + 50MP (Góc rộng) + 2MP (Mono)\n50MP OIS (Chính) + 200MP OIS (Tele) + 50MP (Góc rộng) + 2MP (Mono)\nCamera trước\n32MP f/2.4\n50MP; f/2.0; FOV 90°; Ống kính 5P; Hỗ trợ lấy nét AF\nChipset\nDimensity 9500 5G\nDimensity 9500 5G\nCông nghệ NFC\nCó\nCó\nDung lượng RAM\n12 GB\n16 GB\nBộ nhớ trong\n256 GB\n512 GB\nPin\n7025mAh (Typ)\n7500mAh\nThẻ SIM\nDual nano-SIM hoặc 1 nano-SIM + 1 eSIM\nDual nano-SIM hoặc 1 nano-SIM + 1 eSIM\nHệ điều hành\nColorOS 16.0\nColorOS 16, nền tảng Android 16\nĐộ phân giải màn hình\n1256 x 2760 pixels\nTính năng màn hình\nTần số quét 120Hz, Cảm ứng 240Hz, 1.07 tỷ màu (10-bit), 100% DCI-P3, Độ sáng 1800nits\nĐộ phân giải: 1272 x 2772 (1.5K+), 120Hz refresh rate, 240Hz touch sampling, 1.07 tỷ màu (10-bit), 100% DCI-P3, 800 nits, HBM 1800 nits, Gorilla Glass Victus 2\nLoại CPU\n8 nhân\n8 nhân\nSo sánh thông số OPPO Find X9 và OPPO Find X8\nOPPO luôn mang đến những cải tiến đáng chú ý qua từng thế hệ flagship của mình. Dưới đây là bảng so sánh tổng quan giữa OPPO Find X9 và OPPO Find X8, giúp bạn dễ dàng nhận thấy những khác biệt nổi bật về thiết kế, hiệu năng và công nghệ.\nThông số\nOPPO Find X9 12GB 256GB\nOPPO Find X8 16GB 512GB\nKích thước màn hình\n6.59 inches\n6.59 inches\nCông nghệ màn hình\nAMOLED\nAMOLED\nCamera sau\n50MP OIS (Chính) + 50MP OIS (Tele) + 50MP (Góc rộng) + 2MP (Mono)\n50MP OIS (Chính) + 50MP (Chân dung Tele) + 50MP (Góc rộng)\nCamera trước\n32MP f/2.4\n32MP, khẩu độ F/2.4\nChipset\nDimensity 9500 5G\nMediaTek Dimensity 9400\nCông nghệ NFC\nCó\nCó\nDung lượng RAM\n12 GB\n16 GB\nBộ nhớ trong\n256 GB\n512 GB\nPin\n7025mAh (Typ)\n5630 mAh\nThẻ SIM\nDual nano-SIM hoặc 1 nano-SIM + 1 eSIM\nDual nano-SIM hoặc 1 nano-SIM + 1 eSIM\nHệ điều hành\nColorOS 16.0\nColorOS 15, nền tảng Android 15\nĐộ phân giải màn hình\n1256 x 2760 pixels\n1256 x 2760 pixels\nTính năng màn hình\nTần số quét 120Hz, Cảm ứng 240Hz, 1.07 tỷ màu (10-bit), 100% DCI-P3, Độ sáng 1800nits\nTần số quét: 120Hz, Kính cường lực GG 7i\nĐộ sáng tối đa: 1600 nits\nMàu sắc hiển thị: 1 tỷ màu\nLoại CPU\n8 nhân\n8 nhân\nĐánh giá OPPO Find X9 - Hiệu năng xử lý vượt trội, màn hình hiển thị rõ nét\nĐiện thoại OPPO Find X9 ra mắt với định hướng trở thành mẫu flagship toàn diện, tập trung cải thiện cả phần cứng lẫn trải nghiệm thực tế.\nĐiện thoại OPPO\nkhông chỉ ghi điểm ở khả năng xử lý tác vụ mạnh mẽ, mà còn đem đến nâng cấp đáng kể về màn hình, pin, camera và thiết kế.\nChip Dimensity 9500 5G hiệu năng cao\nĐiện thoại OPPO Find X9 được trang bị chip Dimensity 9500 5G, vi xử lý cao cấp hỗ trợ kiến trúc CPU tối ưu cho cả hiệu năng đơn nhân và đa nhân. Nhờ đó, máy xử lý mượt mà các ứng dụng nặng như edit video, render ảnh hay chơi game cấu hình cao mà vẫn đảm bảo độ ổn định.\nMáy đi kèm\nGPU Arm@Mali Drage MC12,\ngiúp tối ưu khả năng xử lý đồ họa và duy trì tốc độ khung hình ổn định trong các tựa game 3D. Với RAM 12GB và bộ nhớ trong 256GB, OPPO Find X9 giúp người dùng thoải mái mở nhiều ứng dụng cùng lúc mà không giật lag. Chuẩn bộ nhớ UFS 4.x cho tốc độ đọc ghi nhanh, đáp ứng nhu cầu lưu trữ ảnh, video hay game dung lượng lớn.\nCác thông số ấn tượng với cấu hình Find X9:\nCPU nhanh hơn 32%\nGPU mạnh hơn 33%\nKiểm soát nhiệt ổn định hơn 37%\nHiệu suất nguồn cải thiện 13%\nHiệu suất xử lý hình ảnh tối ưu 100%\nCùng với đó,\nthuật toán Trinity Engine 2.0\nđóng vai trò “bộ não điều phối” thông minh, giúp quản lý tài nguyên hệ thống một cách linh hoạt. Nhờ cơ chế tối ưu tự động giữa hiệu suất và điện năng, người dùng có thể tận hưởng trải nghiệm đa nhiệm mượt mà, phản hồi nhanh tức thì, thời lượng pin kéo dài mà không đánh đổi hiệu năng.\nMàn hình 6.59 inch chất lượng cao\nMàn hình OPPO Find X9 sử dụng tấm nền AMOLED 6.59 inch, độ phân giải 1.5K 2760 × 1256 Pixels, mật độ điểm ảnh 460ppi cùng tần số quét 120Hz. Màn hình được bảo vệ bởi kính cường lực Gorilla Glass 7i, mang lại khả năng chống trầy xước và chịu va đập tốt hơn.\nĐộ sáng tối đa đạt 3600 nits, giúp hiển thị rõ ràng ngay cả dưới ánh sáng mạnh. Màn hình đục lỗ được thiết kế viền mỏng chỉ 1.10mm, tạo cảm giác tràn viền ấn tượng và hiện đại. Tỷ lệ hiển thị lớn giúp người dùng đắm chìm khi xem phim hoặc chơi game, đồng thời công nghệ bảo vệ mắt giúp giảm ánh sáng xanh và giảm mỏi mắt khi sử dụng lâu.\nDung lượng pin lớn 7025mAh, hệ thống tản nhiệt đa lớp\nTrang bị công nghệ anode silicon–carbon tiên tiến độc quyền từ OPPO, viên pin dung lượng 7025mAh mang đến khả năng vận hành bền bỉ, tuổi thọ cao và hiệu suất năng lượng tối ưu. Máy hỗ trợ siêu sạc nhanh superVOOC 80W giúp nạp đầy năng lượng trong thời gian ngắn, cùng sạc không dây 50W mang lại sự tiện lợi tối đa. Vói viên pin lớn này:\nGiúp tăng 24,7% dung lượng\nCho thời lượng sử dụng lên đến 5 giờ 19 phút khi quay video 4K 60fps liên tục\nFind X9 được trang bị\nhệ thống tản nhiệt đa lớp thế hệ mới,\nkết hợp tấm than chì hiệu suất cao và buồng hơi diện rộng giúp phân tán nhiệt đều và nhanh chóng. Nhờ đó, máy luôn duy trì trạng thái mát mẻ, ổn định hiệu năng trong mọi tình huống – từ xử lý tác vụ nặng đến chơi game cường độ cao – đảm bảo hiệu suất đỉnh cao không gián đoạn.\nĐộng cơ Phản Hồi Sinh Học\nmang đến chính xác và phản hồi tức thì trong mọi thao tác. Dù bạn gõ phím, vuốt chạm hay chiến game, từng chuyển động đều trở nên nhạy bén, chân thực và giàu cảm xúc, tạo nên trải nghiệm tương tác mượt mà chuẩn flagship.\nHệ thống camera 4 ống kính – nâng cấp toàn diện\nOPPO Find X9 được trang bị hệ thống 4 camera sau bao gồm:\n50MP (góc siêu rộng) – mang đến góc chụp rộng, khẩu độ f/2.0.\n50MP OIS (tele) – hỗ trợ zoom quang học, khẩu độ f/2.1\n50MP (góc rộng) hỗ trợ OIS – mang đến góc chụp rộng, khẩu độ f/1.8.\n2MP (Mono) – hỗ trợ chiều sâu, khẩu độ f/2.4.\nCamera trước có độ phân giải 32MP, khẩu độ f/2.4, đảm bảo ảnh selfie sắc nét và tự nhiên.\nHệ thống camera sau được trang bị đèn flash LED, hỗ trợ chụp thiếu sáng hiệu quả. Công nghệ OIS (chống rung quang học) giúp hình ảnh rõ nét, ổn định hơn khi quay hoặc chụp chuyển động nhanh.\nThiết kế cao cấp, viền màn hình siêu mỏng\nOPPO Find X9 sở hữu thiết kế khung viền hợp kim nhôm, mặt lưng bằng kính cường lực Panda, mang đến cảm giác cao cấp và chắc chắn. Máy có kích thước 156.98 x 73.93 x 7.99mm, trọng lượng 203g, giúp cầm nắm thoải mái dù chứa pin dung lượng lớn.\nSản phẩm có 3 tùy chọn màu sắc: Đen, Hồng và Xám Titan tạo nên vẻ ngoài thanh lịch, hiện đại. Máy được trang bị chuẩn chống nước và bụi IP66, IP68, IP69, bảo vệ thiết bị trong nhiều điều kiện sử dụng khác nhau.\nOPPO Find X9 cho phép thiết bị dễ dàng truy cập mạng 5G đa băng tần cùng các chuẩn hiện đại như OTG, hồng ngoại, NFC, Bluetooth 6.0 và Wi-Fi 6. Bên cạnh đó, cổng USB Type-C đa chức năng được tinh giản để đảm nhiệm cả sạc pin và kết nối tai nghe, mang lại thiết kế liền khối, thanh thoát và hiện đại.\nColor OS 16 - Trải nghiệm mượt mà và nhiều tiện ích thông minh\nVới nền tảng\nThuật Toán Đồ Hoạ Siêu Mượt\nthế hệ mới, mọi cử chỉ chạm, vuốt, cuộn đều được phản hồi\nngay tức thì\n, tạo cảm giác liền mạch và sống động ở từng khung hình. Hệ thống\nHiệu Ứng Đồ Hoạ Liền Mạch\nđược tối ưu toàn diện trên giao diện và ứng dụng, mang lại trải nghiệm mượt mà xuyên suốt - không giật, không ngắt quãng.\nDựa trên kiến trúc\nHiệu Ứng Song Song\nđược nâng cấp thành\nHiệu Ứng Liền Mạch\n, Find X9 xoá bỏ ranh giới giữa các mô-đun hiển thị, cho phép phản hồi độc lập và đồng bộ hoá từng khung hình. Nhờ vậy mang đến trải nghiệm\nthị giác liền mạch, tương tác mượt mà\n,.\nVới\nAI Mind Space\n, mọi thông tin quan trọng trong cuộc sống của bạn - từ công việc, lịch trình cho đến ý tưởng cá nhân - đều được sắp xếp gọn gàng và dễ truy cập. Chỉ cần một lần nhấn, AI sẽ tự động nhận diện, phân loại và đề xuất nội dung liên quan, giúp bạn tìm thấy mọi thứ trong tích tắc.\nDù bạn đang chuẩn bị cho một chuyến đi, hoàn thiện dự án hay đơn giản là tìm lại khoảnh khắc đã lưu,\nAI Mind Space\nluôn hoạt động như một trung tâm trí nhớ thông minh.\nTrợ lý AI Gemini – Kết nối tức thời, giải đáp nhanh chóng\nVới\nGemini Live\n, bạn có thể trò chuyện tự nhiên với AI qua giọng nói hoặc chia sẻ trực tiếp màn hình để cùng khám phá mọi điều bạn đang nhìn thấy. Dù là vật thể, văn bản hay tình huống đời thực, Gemini sẽ\nphân tích và phản hồi ngay lập tức\n, mang đến lời giải thích, ý tưởng hay gợi ý chính xác trong từng ngữ cảnh.\nKhi cần so sánh sản phẩm, tìm thông tin hoặc ra quyết định nhanh, chỉ cần\nnhấn để hỏi\n– Gemini Live sẽ cùng bạn phân tích, đối chiếu và đề xuất lựa chọn tối ưu nhất theo thời gian thực.\nTối ưu kết nối với vi xử lý S1, cấu trúc Ăng-Ten vòm 360° và AI LinkBoost\nĐược thiết kế riêng bởi OPPO,\nvi xử lý kết nối S1\nsử dụng kiến trúc tùy chỉnh để tự động thích ứng theo môi trường tín hiệu thực tế. Dù ở hầm xe, thang máy hay tàu điện ngầm, kết nối của bạn vẫn luôn ổn định, mạnh mẽ và đáng tin cậy.\nCấu trúc ăng-ten vòm 360°\ncho khả năng thu sóng toàn hướng, đảm bảo tín hiệu mạnh hơn, chất lượng thoại rõ hơn và tốc độ truyền tải ổn định trong mọi tư thế cầm nắm.\nBên cạnh đó,\nAI LinkBoost thông minh\ntự động phân tích hành vi sử dụng để tối ưu tốc độ tải lên và tải xuống, mang lại trải nghiệm liền mạch khi livestream, chơi game hoặc gọi video.\nChạm để chia sẻ giữa thiết bị OPPO và Apple, kết nối điện thoại với PC/Macbook\nChỉ một lần chạm, bạn có thể gửi tệp, hình ảnh hoặc video giữa thiết bị OPPO và Apple dễ dàng. Tốc độ truyền nhanh, ổn định và bảo mật giúp mọi khoảnh khắc chia sẻ trở nên tự nhiên, không gián đoạn.\nKết nối điện thoại với PC 1 cách đơn giản:\nHiển thị trực tiếp màn hình điện thoại của bạn trên máy Mac hoặc PC\nKhởi chạy ứng dụng, sao chép nội dung, hoặc trả lời tin nhắn ngay trên máy tính mà không cần chuyển đổi qua lại.\nNhư vậy, các thao tác - từ phím tắt cho đến thao tác cảm ứng - được đồng bộ mượt mà, mang lại một không gian làm việc liền mạch và hiệu quả.\nGhi âm AI, AI Writer tiện ích\nAI Recorder trên OPPO Find X9 tạo phụ đề theo thời gian thực, nhận dạng giọng nói và người phát biểu, đồng thời tự động thêm tiêu đề, thẻ và chủ đề để bạn tìm kiếm nhanh chóng.\nTừ cuộc họp phức tạp đến buổi thảo luận ngắn, mọi thông tin đều được chuyển hoá thành dữ liệu hữu ích - giúp bạn tập trung vào ý tưởng, không bị gián đoạn bởi ghi chép.\nAI Writer\ntrên OPPO Find X9 giúp biến mọi gợi ý thành nội dung hoàn chỉnh - từ bài đăng mạng xã hội, email cho đến bản thảo dài. AI không chỉ hiểu ngữ cảnh mà còn có thể chuyển đổi đoạn văn thành sơ đồ tư duy, bảng tóm tắt hoặc dàn ý chỉ trong vài giây.\nO Lock khoá an toàn, Bảo mật đám mây cá nhân\nHệ thống O Lock được thiết kế để phản ứng tức thì trong tình huống khẩn cấp. Với các công nghệ như khoá bằng cuộc gọi, xác minh kép và mã hoá cấp vi xử lý, dữ liệu của bạn luôn được bảo vệ. Chỉ bạn mới có thể mở khoá - kể cả trong trường hợp thiết bị bị mất hoặc truy cập trái phép.\nDữ liệu cá nhân của bạn được xử lý trong môi trường bảo mật chuyên biệt, tách biệt hoàn toàn khỏi hạ tầng công cộng. Mọi hình ảnh, tệp tin hay thông tin riêng tư đều được mã hoá nhiều lớp, đảm bảo không ai có thể truy cập ngoài bạn.\nCamera OPPO Find X9 có gì đặc biệt?\nVới hệ thống camera được nâng cấp toàn diện, OPPO Find X9 mở ra chuẩn mực mới cho nhiếp ảnh di động - nơi từng khung hình, từng chuyển động đều được ghi lại chân thực, sắc nét và đầy cảm xúc. Từ khả năng chụp chuyên nghiệp đến quay phim điện ảnh, mọi công nghệ đều được tinh chỉnh tỉ mỉ để mang lại trải nghiệm sáng tạo đỉnh cao trong tầm tay bạn.\nCamera chính 50MP - Sáng rõ, nét căng, màu sắc chân thực\nCảm biến 1/1.4”\nthế hệ mới\ntăng khả năng thu sáng đến 57%\n, giúp mỗi bức ảnh sáng rõ hơn và chi tiết hơn trong mọi điều kiện ánh sáng. Thuật toán tái tạo màu thông minh cân chỉnh nhiệt độ màu tự động, đảm bảo màu sắc tự nhiên, trung thực – từ sắc da đến bầu trời xanh.\nVới độ phân giải 50MP, từng khung hình đều sắc nét đến từng chi tiết, kết hợp\ncông nghệ chống rung tiên tiến và xử lý AI\nđể phục hồi vùng sáng – tối chân thực. Kết quả cho ra những bức ảnh có chiều sâu, độ rõ và sắc nét chuyên nghiệp mà không cần chỉnh tay.\nỐng kính tele 200MP hợp tác cùng Hasselblad\nđưa nhiếp ảnh tầm xa lên đẳng cấp mới. Nhờ AI Zoom 120x, bạn có thể thu trọn mọi khoảnh khắc ở xa mà vẫn rõ ràng, giữ nguyên màu sắc và chiều sâu. Dù chụp cảnh xa hay chụp chân dung, mọi chi tiết đều được khắc họa sắc nét, sống động như thể ở ngay trước mắt.\nQuay video 4K120fps Dolby Vision - Mượt mà và chuyên nghiệp\nOPPO Find X9\nhỗ trợ chuẩn quay 4K120fps Dolby Vision\n, kết hợp chống rung OIS + EIS kép để đảm bảo chuyển động mượt mà, chi tiết và ổn định. Mỗi khung hình đều đạt độ phân giải cao, mang màu sắc điện ảnh sống động – sẵn sàng trình chiếu trên màn hình lớn.\nNgười dùng dễ dàng\nghi hình trong không gian màu BT.2020, độ sâu màu 10-bit và 14 stop dynamic range,\ndải màu rộng và độ tương phản cao cho hậu kỳ chuẩn studio. Được chứng nhận bởi A\nCES và Dolby Vision\n, video từ Find X9 tái hiện trọn vẹn sắc độ và ánh sáng, sẵn sàng hậu kỳ chuyên nghiệp với hỗ trợ LUT tích hợp.\nẢnh động & Slo-Mo 4K - Ghi lại mọi chuyển động\nTái hiện khoảnh khắc với\nđộ phân giải 3840×2160 (4K),\ntừng khung hình có thể trở thành ảnh bìa hoàn hảo.\nChế độ Slo-Mo Motion Photo 4K\ngiúp lưu giữ mọi chuyển động mượt mà, sắc nét, tái hiện từng chi tiết một cách chân thực nhất. Bạn cũng có thể tạo ảnh ghép động sáng tạo từ 3 khoảnh khắc yêu thích – biến ký ức thành tác phẩm nghệ thuật.\nHậu kỳ chuyên nghiệp - Sáng tạo không giới hạn\nTừ cắt ghép nhanh đến dựng phim điện ảnh, trình chỉnh sửa tích hợp trên Find X9 mang đến bộ công cụ video, nhạc và bộ lọc mạnh mẽ. Bạn có thể ghép, tách, tinh chỉnh từng khung hình, thêm nhạc nền và xuất video ở HDR 4K120fps. Dựng – chỉnh – chia sẻ, tất cả ngay trên điện thoại, không cần máy tính.\nChế độ XPAN với góc nhìn điện ảnh cổ điển\nChế độ XPAN mang lại góc nhìn điện ảnh tỉ lệ 65:24 cổ điển, với giao diện hoài niệm đặc trưng và màu phim được tinh chỉnh mượt mà. Từng khung hình là sự kết hợp giữa phong cách retro và công nghệ hiện đại, cho trải nghiệm nhiếp ảnh độc đáo.\nKhả năng chụp liên tiếp 10 khung hình/giây\nKhả năng chụp liên tiếp 10 khung hình/giây kết hợp phát hiện chuyển động thông minh giúp bạn bắt trọn mọi khoảnh khắc nhanh chỉ với một thao tác giữ nút chụp. Mọi chuyển động, dù chớp nhoáng, đều được ghi lại sắc nét và đầy năng lượng.\nBộ lọc film cổ điển và cân chỉnh sáng AI - Ánh sáng chuẩn điện ảnh\nBộ lọc Film Classic tái hiện tông màu hoài cổ kết hợp ánh sáng mềm, tạo hiệu ứng vầng sáng rực rỡ và chiều sâu thị giác ấn tượng. Công nghệ AI Portrait Light Balance tự động tinh chỉnh ánh sáng và tông da, đảm bảo gương mặt luôn nổi bật và tự nhiên ngay cả trong ngược sáng hoặc thiếu sáng.\nChân dung Hasselblad - Tự nhiên, chuẩn nghệ thuật\nNhờ Thuật Toán Màu Hasselblad Natural Color Calibration, tông màu da và ánh sáng được tái hiện trung thực, mượt mà và có chiều sâu. Hiệu ứng bokeh tự nhiên giúp tách nền mềm mại, tạo cảm giác chuyên nghiệp như ảnh chụp từ máy medium-format.\nBạn có thể tùy chỉnh ISO, tốc độ, cân bằng trắng hoặc chọn 1 trong 16 tông màu Hasselblad độc quyền. Hỗ trợ RAW Max, JPG Max, ProXDR và Master Motion Photo, giúp bạn tự do sáng tạo với chất lượng điện ảnh thực thụ.\nHình ảnh thực tế được chụp từ OPPO Find X9\nBộ ảnh dưới đây ghi lại những khoảnh khắc thực tế được chụp trực tiếp từ camera của OPPO Find X9. Nhờ hệ thống ống kính tiên tiến và khả năng xử lý hình ảnh vượt trội, mỗi bức ảnh đều thể hiện màu sắc chân thực, độ chi tiết cao và dải sáng ấn tượng.\nẢnh chụp từ camera chính:\nẢnh từ Camera Tele:\nẢnh chụp từ camera góc siêu rộng:\nĐiện thoại OPPO Find X9 giá bao nhiêu?\nTại thời điểm mở bán ở thị trường Việt Nam, OPPO Find X9 cói ba màu tùy chọn bao gồm Đỏ, Đen và Xám Titan. OPPO Find X9 có giá 22.990.000đ cho bản phiên 12GB RAM + 256GB ROM và 26.990.000đ cho bản cao cấp 16GB RAM + 512GB ROM.\nOPPO Find X9 khi nào ra mắt?\nOPPO Find X9 và OPPO Find X9 Pro ra mắt ở thị trường Việt Nam và toàn cầu vào ngày 28/10/2025. Trước đó, sản phẩm bản chuẩn và\nOPPO Find X9 Pro\nra mắt tại Trung Quốc vào tháng 10/2025. Ngay sau đó, sản phẩm bắt đầu được mở bán tại các thị trường trọng điểm với số lượng lớn. Ấn Độ và khu vực Đông Nam Á là những nơi tiếp theo nhanh chóng đón nhận sự xuất hiện của dòng flagship mới này.\nĐiện thoại OPPO Find X9 phù hợp cho người dùng nào?\nOPPO Find X9 là mẫu flagship hướng đến những người yêu công nghệ, đề cao trải nghiệm hiệu năng và nhiếp ảnh di động. Với chip Dimensity 9500 mạnh mẽ, màn hình 6.59 inch sắc nét, cùng AI thế hệ mới tối ưu khả năng chụp ảnh và xử lý hình ảnh, Find X9 mang đến trải nghiệm toàn diện cho người dùng hiện đại.\nNgười dùng thích hiệu năng mạnh, xử lý nhanh:\nNếu bạn thường xuyên chơi game, chỉnh sửa video hay chạy đa nhiệm nặng, Find X9 đáp ứng mượt mà nhờ chip Dimensity 9500 và khả năng tản nhiệt tối ưu. Hiệu năng của máy hướng đến người dùng đòi hỏi tốc độ và sự ổn định.\nNgười yêu thích nhiếp ảnh và sáng tạo nội dung:\nCamera tele 50MP kết hợp AI thế hệ mới giúp xử lý ánh sáng và màu sắc tự nhiên, cho phép bạn chụp rõ chi tiết dù trong điều kiện thiếu sáng. Đây là lựa chọn lý tưởng cho những ai thích ghi lại khoảnh khắc, vlog, hoặc chia sẻ hình ảnh đẹp trên mạng xã hội.\nNgười dùng cần thiết bị pin lâu, sạc nhanh:\nVới viên pin dung lượng 7025mAh, sạc nhanh 80W và sạc không dây 50W, bạn có thể sử dụng liên tục cả ngày mà không lo gián đoạn. Phù hợp cho người bận rộn, thường xuyên di chuyển.\nNgười yêu thích giao diện đẹp, trải nghiệm mượt mà:\nColorOS 16 trên nền Android 16 mang lại thiết kế giao diện tinh tế, hiệu ứng chuyển cảnh tự nhiên và nhiều tính năng cá nhân hóa thông minh. Rất phù hợp với người thích trải nghiệm mới mẻ, trực quan.\nMua OPPO Find X9 chính hãng giá rẻ, nhận quà tặng lên đến 10 triệu tại CellphoneS\nKhi mua điện thoại OPPO Find X9 chính hãng tại CellphoneS, người dùng có cơ hội nhận được\nbộ quà tặng trị giá lên đến 10.000.000đ\n, bao gồm:\nThu cũ đổi mới trợ giá lên đến 4 triệu đồng\nDịch vụ Premium cho Find X9 (Bảo hành 24 tháng, 12 tháng rơi vỡ màn hình, bảo hành tận nơi và toàn cầu).\nBảo hành tận nơi trong 90 phút cho khách hàng ở Hà Nội, Hồ Chí Minh, Đà Nẵng, Hải Phòng, Cần Thơ\nTặng miễn phí 5G Viettel (100GB/30 ngày) dành cho thuê bao Viettel;\nTặng gói Google One AI Premium/ 3 tháng\nXem thêm\nHỏi và đáp\nHãy đặt câu hỏi cho chúng tôi\nCellphoneS sẽ phản hồi trong vòng 1 giờ. Nếu Quý khách gửi câu hỏi sau\n    22h, chúng tôi sẽ trả lời vào sáng hôm sau.\nThông tin có thể thay đổi theo thời gian, vui lòng đặt câu hỏi để nhận\n    được cập nhật mới nhất!\nGửi câu hỏi\nTHÔNG BÁO\nSản phẩm bạn quan tâm:\nSố lượng:\nNhận thông tin khuyến mãi\nĐăng ký nhận tư vấn giá tốt nhất\nOPPO Find X9 12GB 256GB\nGiá cho bạn:\n22.990.000đ\n22.990.000đ\nTrả góp 0%\nTrả góp 0%\nTRẢ GÓP 0%\nTrả trước chỉ từ 0₫\nTRẢ GÓP 0% QUA THẺ\n(Không phí chuyển đổi 3-6 tháng)\nMua Ngay\nLên đầu\nLiên hệ\nTổng đài hỗ trợ miễn phí\nMua hàng - bảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nPhương thức thanh toán\nĐĂNG KÝ NHẬN TIN KHUYẾN MÃI\nNhận ngay voucher 10%\nVoucher sẽ được gửi sau 24h, chỉ áp dụng cho khách hàng\n                mới\nEmail\nSố điện thoại\nTôi đồng ý với điều khoản của CellphoneS\nĐĂNG KÝ NGAY\nThông tin và chính sách\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nDịch vụ và thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nKết nối với CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\nGiá iPhone 17 Pro Max\niPhone 16\n|\niPhone 16 Pro Max\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n              0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n              350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.\nTrang chủ\nDanh mục\nCửa hàng\n0\nThông báo\nTài khoản\nThông tin tài khoản\nĐăng nhập / Đăng ký\nTra cứu thông tin\nSmember\nLịch sử mua hàng\nTra cứu đơn hàng\nTình trạng Bảo Hành\nTra cứu HĐ VAT\nKhách hàng\ndoanh nghiệp\nThông tin liên hệ\nMua hàng\nBảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nTìm cửa hàng gần nhất\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\nKết nối với CellphoneS\nChính sách mua hàng và bảo hành\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nCác thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nPhương thức thanh toán\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\n|\nGiá iPhone 17 Pro Max\n|\niPhone 16\n|\niPhone 16 Pro Max\n|\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\n|\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\n|\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\n|\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\n|\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\n|\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n                0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n                350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.",
-        "link": "https://cellphones.com.vn/dien-thoai-oppo-find-x9.html"
-    },
-    {
-        "id": 5366649808,
-        "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Sony Xperia 10 VII 8GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Sony/dien-thoai-sony-xperia-10-vii-8.jpg",
         "imageUrls": [
@@ -101,7 +47,7 @@
         ],
         "price": 13490000,
         "state": "new",
-        "order": 32,
+        "order": 57,
         "type": "Điện thoại thông minh",
         "brand": "Sony",
         "size": [],
@@ -113,7 +59,7 @@
         "versions": [
             "8GB 128GB"
         ],
-        "quantity": 31,
+        "quantity": 75,
         "rating": {
             "rate": 5.0,
             "count": 1
@@ -123,8 +69,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-sony-xperia-10-vii.html"
     },
     {
-        "id": 8739608800,
+        "id": 6693798065,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "TECNO Spark 40 Pro+ 8GB 256GB (Chỉ có tại CellphoneS)",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Tecno/Spark/dien-thoai-tecno-spark-40-pro-plus-7_1.jpg",
         "imageUrls": [
@@ -139,7 +86,7 @@
         ],
         "price": 5190000,
         "state": "new",
-        "order": 173,
+        "order": 110,
         "type": "Điện thoại thông minh",
         "brand": "Tecno",
         "size": [],
@@ -151,7 +98,7 @@
         "versions": [
             "8GB 256GB"
         ],
-        "quantity": 127,
+        "quantity": 175,
         "rating": {
             "rate": 5.0,
             "count": 2
@@ -161,8 +108,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-tecno-spark-40-pro-plus.html"
     },
     {
-        "id": 3009014584,
+        "id": 3238526769,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy Z Flip7 12GB 256GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_z/Z7-series/dien-thoai-samsung-galaxy-z-flip-7-50.jpg",
         "imageUrls": [
@@ -170,19 +118,19 @@
         ],
         "price": 24990000,
         "state": "new",
-        "order": 227,
+        "order": 85,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
         "color": [
-            "Xanh bóng",
             "Đỏ san hô",
+            "Xanh bóng",
             "Đen tuyền"
         ],
         "versions": [
             "12GB 256GB"
         ],
-        "quantity": 200,
+        "quantity": 79,
         "rating": {
             "rate": 5.0,
             "count": 44
@@ -192,8 +140,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-z-flip-7.html"
     },
     {
-        "id": 8885080604,
+        "id": 7332162531,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Xiaomi POCO X7 Pro 5G 12GB 256GB - Chỉ có tại CellphoneS",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-poco-x7-pro-5g_1.png",
         "imageUrls": [
@@ -215,7 +164,7 @@
         ],
         "price": 9250000,
         "state": "new",
-        "order": 223,
+        "order": 62,
         "type": "Điện thoại thông minh",
         "brand": "Xiaomi",
         "size": [],
@@ -227,7 +176,7 @@
         "versions": [
             "12GB 256GB"
         ],
-        "quantity": 45,
+        "quantity": 179,
         "rating": {
             "rate": 5.0,
             "count": 74
@@ -237,8 +186,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-poco-x7-pro-5g.html"
     },
     {
-        "id": 7145056535,
+        "id": 9180957040,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy Z Fold7 12GB 256GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_z/Z7-series/ZFOLD-7/dien-thoai-samsung-galaxy-z-fold-7-2.jpg",
         "imageUrls": [
@@ -255,19 +205,19 @@
         ],
         "price": 40990000,
         "state": "new",
-        "order": 173,
+        "order": 53,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
         "color": [
             "Xám bóng",
-            "Đen tuyền",
-            "Xanh bóng"
+            "Xanh bóng",
+            "Đen tuyền"
         ],
         "versions": [
             "12GB 256GB"
         ],
-        "quantity": 118,
+        "quantity": 126,
         "rating": {
             "rate": 5.0,
             "count": 119
@@ -277,13 +227,14 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-z-fold-7.html"
     },
     {
-        "id": 8809994505,
+        "id": 2400260369,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy A56 5G 8GB 128GB",
-        "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a56.1_1_1.png",
+        "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a56_1__2_2.png",
         "imageUrls": [
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a56.1_1_1.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a56_1__2_2.png",
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a56.1_1_1.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a56_2__1.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_a/dien-thoai-samsung-galaxy-a56-12.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_a/dien-thoai-samsung-galaxy-a56-3_1.png",
@@ -301,20 +252,20 @@
         ],
         "price": 9510000,
         "state": "new",
-        "order": 279,
+        "order": 166,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
         "color": [
             "Hồng",
-            "Đen",
             "Xám",
+            "Đen",
             "Xanh"
         ],
         "versions": [
             "8GB 128GB"
         ],
-        "quantity": 40,
+        "quantity": 132,
         "rating": {
             "rate": 4.9,
             "count": 16
@@ -324,8 +275,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-a56.html"
     },
     {
-        "id": 2311449311,
+        "id": 8006284958,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy A07 4GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_a/dien-thoai-samsung-galaxy-a07-6_2.jpg",
         "imageUrls": [
@@ -339,19 +291,19 @@
         ],
         "price": 3390000,
         "state": "new",
-        "order": 63,
+        "order": 223,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
         "color": [
             "Xanh lục bảo",
-            "Đen huyền",
-            "Tím bạc"
+            "Tím bạc",
+            "Đen huyền"
         ],
         "versions": [
             "4GB 128GB"
         ],
-        "quantity": 71,
+        "quantity": 25,
         "rating": {
             "rate": 5.0,
             "count": 1
@@ -361,14 +313,15 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-a07.html"
     },
     {
-        "id": 1996721683,
+        "id": 2736579769,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Xiaomi Redmi Note 14 5G 8GB 256GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14-5g_2__2.png",
         "imageUrls": [
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14-5g_2__2.png",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14-5g.1_1.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14-5g_1__2.png",
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14-5g.1_1.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Xiaomi/14-series/dien-thoai-xiaomi-redmi-note-14-5g-1_1.jpg",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Xiaomi/14-series/dien-thoai-xiaomi-redmi-note-14-5g-2_1.jpg",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Xiaomi/14-series/dien-thoai-xiaomi-redmi-note-14-5g-3_1.jpg",
@@ -381,19 +334,19 @@
         ],
         "price": 6690000,
         "state": "new",
-        "order": 17,
+        "order": 52,
         "type": "Điện thoại thông minh",
         "brand": "Xiaomi",
         "size": [],
         "color": [
             "Tím",
-            "Đen",
-            "Xanh lá"
+            "Xanh lá",
+            "Đen"
         ],
         "versions": [
             "8GB 256GB"
         ],
-        "quantity": 43,
+        "quantity": 170,
         "rating": {
             "rate": 4.7,
             "count": 14
@@ -403,8 +356,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-xiaomi-redmi-note-14-5g.html"
     },
     {
-        "id": 3754419562,
+        "id": 2899825687,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy A17 5G 8GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_a/dien-thoai-samsung-galaxy-a17-5g-7_1.jpg",
         "imageUrls": [
@@ -418,7 +372,7 @@
         ],
         "price": 6190000,
         "state": "new",
-        "order": 24,
+        "order": 120,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
@@ -430,7 +384,7 @@
         "versions": [
             "8GB 128GB"
         ],
-        "quantity": 60,
+        "quantity": 42,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -440,8 +394,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-a17-5g.html"
     },
     {
-        "id": 5656969446,
+        "id": 3973820779,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy A26 5G 8GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a26_2_1.png",
         "imageUrls": [
@@ -462,7 +417,7 @@
         ],
         "price": 6570000,
         "state": "new",
-        "order": 14,
+        "order": 50,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
@@ -474,7 +429,7 @@
         "versions": [
             "8GB 128GB"
         ],
-        "quantity": 193,
+        "quantity": 151,
         "rating": {
             "rate": 4.8,
             "count": 6
@@ -484,8 +439,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-a26.html"
     },
     {
-        "id": 6672817673,
+        "id": 1383905376,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Xiaomi 15 Ultra 5G 16GB 1TB",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/p/h/photo_2025-04-16_11-45-37.jpg",
         "imageUrls": [
@@ -493,7 +449,7 @@
         ],
         "price": 30990000,
         "state": "new",
-        "order": 120,
+        "order": 227,
         "type": "Điện thoại thông minh",
         "brand": "Xiaomi",
         "size": [],
@@ -503,7 +459,7 @@
         "versions": [
             "16GB 1TB"
         ],
-        "quantity": 84,
+        "quantity": 173,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -513,8 +469,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-xiaomi-15-ultra-1tb.html"
     },
     {
-        "id": 5790077335,
+        "id": 1145772261,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "HONOR X9c 5G 12GB 256GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Honor/Honor_X/dien-thoai-honor-x9c-5g-4.jpg",
         "imageUrls": [
@@ -527,18 +484,18 @@
         ],
         "price": 7490000,
         "state": "new",
-        "order": 72,
+        "order": 284,
         "type": "Điện thoại thông minh",
         "brand": "HONOR",
         "size": [],
         "color": [
-            "Tím",
-            "Đen"
+            "Đen",
+            "Tím"
         ],
         "versions": [
             "12GB 256GB"
         ],
-        "quantity": 153,
+        "quantity": 90,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -548,8 +505,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-honor-x9c-5g.html"
     },
     {
-        "id": 1991440786,
+        "id": 3480783105,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Nothing Phone 2A Plus 5G 12GB 256GB - Chỉ có tại CellphoneS",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Nothing-phone/dien-thoai-nothing-phone-2a-plus-6.jpg",
         "imageUrls": [
@@ -563,18 +521,18 @@
         ],
         "price": 7890000,
         "state": "new",
-        "order": 213,
+        "order": 279,
         "type": "Điện thoại thông minh",
         "brand": "Khác",
         "size": [],
         "color": [
-            "Đen",
-            "Ghi"
+            "Ghi",
+            "Đen"
         ],
         "versions": [
             "12GB 256GB"
         ],
-        "quantity": 40,
+        "quantity": 61,
         "rating": {
             "rate": 5.0,
             "count": 5
@@ -584,8 +542,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-nothing-phone-2a-plus.html"
     },
     {
-        "id": 1544105468,
+        "id": 4377677115,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Xiaomi 15 5G 12GB 512GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/i/m/image_1262703569.jpg",
         "imageUrls": [
@@ -593,19 +552,19 @@
         ],
         "price": 20490000,
         "state": "new",
-        "order": 60,
+        "order": 283,
         "type": "Điện thoại thông minh",
         "brand": "Xiaomi",
         "size": [],
         "color": [
-            "Trắng",
             "Xanh lá",
+            "Trắng",
             "Đen"
         ],
         "versions": [
             "12GB 512GB"
         ],
-        "quantity": 44,
+        "quantity": 111,
         "rating": {
             "rate": 4.5,
             "count": 2
@@ -615,31 +574,32 @@
         "link": "https://cellphones.com.vn/dien-thoai-xiaomi-15-12gb-512gb.html"
     },
     {
-        "id": 1884011565,
+        "id": 1344707759,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy A06 5G 4GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a06-5g_2.png",
         "imageUrls": [
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a06-5g_2.png",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a06-5g_1__2.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a06-5g_2__2.png",
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a06-5g_1__2.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:56:56/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a06-5g_1__1.png"
         ],
         "price": 3320000,
         "state": "new",
-        "order": 106,
+        "order": 120,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
         "color": [
             "Xanh",
-            "Đen",
-            "Xám"
+            "Xám",
+            "Đen"
         ],
         "versions": [
             "4GB 128GB"
         ],
-        "quantity": 67,
+        "quantity": 80,
         "rating": {
             "rate": 4.9,
             "count": 15
@@ -649,8 +609,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-a06-5g.html"
     },
     {
-        "id": 5177912093,
+        "id": 2845904846,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Tecno Pova 7 8GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:56:56/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-tecno-pova-7_8_.png",
         "imageUrls": [
@@ -658,7 +619,7 @@
         ],
         "price": 4090000,
         "state": "new",
-        "order": 142,
+        "order": 73,
         "type": "Điện thoại thông minh",
         "brand": "Tecno",
         "size": [],
@@ -670,7 +631,7 @@
         "versions": [
             "8GB 128GB"
         ],
-        "quantity": 156,
+        "quantity": 162,
         "rating": {
             "rate": 4.6,
             "count": 7
@@ -680,8 +641,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-tecno-pova-7.html"
     },
     {
-        "id": 1351839490,
+        "id": 9165107667,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy A17 8GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_a/dien-thoai-samsung-galaxy-a17-4.jpg",
         "imageUrls": [
@@ -699,19 +661,19 @@
         ],
         "price": 5190000,
         "state": "new",
-        "order": 264,
+        "order": 236,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
         "color": [
             "Xám",
-            "Đen",
-            "Xanh"
+            "Xanh",
+            "Đen"
         ],
         "versions": [
             "8GB 128GB"
         ],
-        "quantity": 68,
+        "quantity": 127,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -721,8 +683,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-a17.html"
     },
     {
-        "id": 4738534400,
+        "id": 6991511771,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "TECNO SPARK 30 Pro 8GB 256GB Transformer - Chỉ có tại CellphoneS",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:56:56/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-tecno-spark-30-pro-8gb-256gb.png",
         "imageUrls": [
@@ -730,7 +693,7 @@
         ],
         "price": 3990000,
         "state": "new",
-        "order": 118,
+        "order": 207,
         "type": "Điện thoại thông minh",
         "brand": "Tecno",
         "size": [],
@@ -742,7 +705,7 @@
         "versions": [
             "8GB 256GB"
         ],
-        "quantity": 29,
+        "quantity": 64,
         "rating": {
             "rate": 4.7,
             "count": 15
@@ -752,8 +715,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-tecno-spark-30-pro-8gb-256gb.html"
     },
     {
-        "id": 6996725028,
+        "id": 7382681127,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy Z Fold7 12GB 512GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Samsung/samsung_z/Z7-series/ZFOLD-7/dien-thoai-samsung-galaxy-z-fold-7-12gb-512gb-2.jpg",
         "imageUrls": [
@@ -762,19 +726,19 @@
         ],
         "price": 44990000,
         "state": "new",
-        "order": 199,
+        "order": 273,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
         "color": [
-            "Xanh bóng",
             "Xám bóng",
+            "Xanh bóng",
             "Đen tuyền"
         ],
         "versions": [
             "12GB 512GB"
         ],
-        "quantity": 74,
+        "quantity": 46,
         "rating": {
             "rate": 5.0,
             "count": 6
@@ -784,8 +748,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-z-fold-7-12gb-512gb.html"
     },
     {
-        "id": 8123556469,
+        "id": 9486441248,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy A07 8GB 256GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a07-256gb-1.jpg",
         "imageUrls": [
@@ -795,7 +760,7 @@
         ],
         "price": 4490000,
         "state": "new",
-        "order": 136,
+        "order": 198,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
@@ -807,7 +772,7 @@
         "versions": [
             "8GB 256GB"
         ],
-        "quantity": 159,
+        "quantity": 197,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -817,8 +782,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-a07-256gb.html"
     },
     {
-        "id": 3541342996,
+        "id": 3939113651,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Tecno Pova 7 8GB 256GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:56:56/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-tecno-pova-7-256gb_13_.png",
         "imageUrls": [
@@ -826,7 +792,7 @@
         ],
         "price": 4590000,
         "state": "new",
-        "order": 140,
+        "order": 199,
         "type": "Điện thoại thông minh",
         "brand": "Tecno",
         "size": [],
@@ -838,7 +804,7 @@
         "versions": [
             "8GB 256GB"
         ],
-        "quantity": 47,
+        "quantity": 100,
         "rating": {
             "rate": 4.7,
             "count": 6
@@ -848,8 +814,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-tecno-pova-7-256gb.html"
     },
     {
-        "id": 4930366193,
+        "id": 5055040485,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy Z Flip7 12GB 512GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/s/a/samsung-galaxy-z-flip-7-1_2.jpg",
         "imageUrls": [
@@ -857,7 +824,7 @@
         ],
         "price": 28990000,
         "state": "new",
-        "order": 89,
+        "order": 78,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
@@ -869,7 +836,7 @@
         "versions": [
             "12GB 512GB"
         ],
-        "quantity": 55,
+        "quantity": 149,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -879,8 +846,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-z-flip-7-12gb-512gb.html"
     },
     {
-        "id": 3134811407,
+        "id": 7434087596,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Samsung Galaxy S25 Ultra 12GB 256GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-s25-ultra_5.png",
         "imageUrls": [
@@ -903,7 +871,7 @@
         ],
         "price": 27780000,
         "state": "new",
-        "order": 201,
+        "order": 46,
         "type": "Điện thoại thông minh",
         "brand": "Samsung",
         "size": [],
@@ -916,7 +884,7 @@
         "versions": [
             "12GB 256GB"
         ],
-        "quantity": 81,
+        "quantity": 25,
         "rating": {
             "rate": 4.7,
             "count": 39
@@ -926,8 +894,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-samsung-galaxy-s25-ultra.html"
     },
     {
-        "id": 1619437356,
+        "id": 6238837834,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Xiaomi 15T Pro 5G 12GB 512GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/x/i/xiaomi-15t-pro-5g_1.jpg",
         "imageUrls": [
@@ -935,7 +904,7 @@
         ],
         "price": 18990000,
         "state": "new",
-        "order": 239,
+        "order": 18,
         "type": "Điện thoại thông minh",
         "brand": "Xiaomi",
         "size": [],
@@ -946,7 +915,7 @@
         "versions": [
             "12GB 512GB"
         ],
-        "quantity": 194,
+        "quantity": 81,
         "rating": {
             "rate": 5.0,
             "count": 8
@@ -956,8 +925,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-xiaomi-15t-pro-5g.html"
     },
     {
-        "id": 7162048759,
+        "id": 9928597290,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "OPPO FIND N5",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:56:56/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-oppo-find-n5_h_nh_2.png",
         "imageUrls": [
@@ -965,7 +935,7 @@
         ],
         "price": 44180000,
         "state": "new",
-        "order": 115,
+        "order": 169,
         "type": "Điện thoại thông minh",
         "brand": "OPPO",
         "size": [],
@@ -976,7 +946,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 121,
+        "quantity": 55,
         "rating": {
             "rate": 5.0,
             "count": 6
@@ -986,8 +956,9 @@
         "link": "https://cellphones.com.vn/dien-thoai-oppo-find-n5.html"
     },
     {
-        "id": 9440027079,
+        "id": 6015593230,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "OPPO Find X9 Pro 16GB 512GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Oppo/Find/dien-thoai-oppo-find-x9-pro-1_1.jpg",
         "imageUrls": [
@@ -1018,7 +989,7 @@
         ],
         "price": 32990000,
         "state": "new",
-        "order": 43,
+        "order": 252,
         "type": "Điện thoại thông minh",
         "brand": "OPPO",
         "size": [],
@@ -1029,7 +1000,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 134,
+        "quantity": 169,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -1039,14 +1010,15 @@
         "link": "https://cellphones.com.vn/dien-thoai-oppo-find-x9-pro.html"
     },
     {
-        "id": 1221441846,
+        "id": 7529319821,
         "productType": "Điện thoại",
+        "category": "Điện thoại",
         "productName": "Xiaomi Redmi Note 14 6GB 128GB",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14_1__2.png",
         "imageUrls": [
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14_1__2.png",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14.1.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14_1.png",
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:50:50/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-redmi-note-14.1.png",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Realme/Note/dien-thoai-xiaomi-redmi-note-14-18.jpg",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Realme/Note/dien-thoai-xiaomi-redmi-note-14-11.jpg",
             "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Realme/Note/mau-sac-dien-thoai-xiaomi-redmi-note-14-1.jpg",
@@ -1056,19 +1028,19 @@
         ],
         "price": 4390000,
         "state": "new",
-        "order": 268,
+        "order": 187,
         "type": "Điện thoại thông minh",
         "brand": "Xiaomi",
         "size": [],
         "color": [
             "Xanh lá",
-            "Tím",
-            "Đen"
+            "Đen",
+            "Tím"
         ],
         "versions": [
             "6GB 128GB"
         ],
-        "quantity": 139,
+        "quantity": 47,
         "rating": {
             "rate": 4.9,
             "count": 122

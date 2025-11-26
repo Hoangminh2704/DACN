@@ -24,6 +24,15 @@ model Product {
   productName String?
   productType String?
   imageUrl    String?
+  imageUrls   Json?
+  versions    Json?
+  sizes       Json?
+  sourceId    String?
+  link        String?
+  order       Int?
+  ratingRate  Float?
+  ratingCount Int?
+  meta        Json?
   oldPrice    Float?
   state       String?
   discount    String?

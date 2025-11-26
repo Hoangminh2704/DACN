@@ -1,7 +1,8 @@
 [
     {
-        "id": 6621407001,
+        "id": 2382286248,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS Vivobook S14 S3407VA-LY046W",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/Vivobook/laptop-asus-vivobook-s14-s3407va-ly046w-7_1.jpg",
         "imageUrls": [
@@ -14,7 +15,7 @@
         ],
         "price": 18490000,
         "state": "new",
-        "order": 278,
+        "order": 65,
         "type": "Laptop",
         "brand": "Vivo",
         "size": [],
@@ -24,7 +25,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 10,
+        "quantity": 45,
         "rating": {
             "rate": 5.0,
             "count": 5
@@ -34,8 +35,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-vivobook-s14-s3407va-ly046w.html"
     },
     {
-        "id": 1088895761,
+        "id": 1706755959,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Macbook Pro M5 2025",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/macbook/macbook-pro/M5/macbook-pro-2025-1.jpg",
         "imageUrls": [
@@ -54,7 +56,7 @@
         ],
         "price": 0,
         "state": "new",
-        "order": 133,
+        "order": 203,
         "type": "Laptop",
         "brand": "Apple",
         "size": [],
@@ -62,7 +64,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 23,
+        "quantity": 36,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -72,8 +74,9 @@
         "link": "https://cellphones.com.vn/laptop/mac/macbook-pro/macbook-pro-2025.html"
     },
     {
-        "id": 9513824168,
+        "id": 2898017621,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS Gaming V16 V3607VM-RP044W",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/Gaming/laptop-asus-gaming-v16-v3607vm-rp044w-1.jpg",
         "imageUrls": [
@@ -86,7 +89,7 @@
         ],
         "price": 33690000,
         "state": "new",
-        "order": 170,
+        "order": 71,
         "type": "Laptop",
         "brand": "ASUS",
         "size": [],
@@ -96,7 +99,7 @@
         "versions": [
             "16GB 1TB"
         ],
-        "quantity": 24,
+        "quantity": 23,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -106,8 +109,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-gaming-v16-v3607vm-rp044w.html"
     },
     {
-        "id": 8095541815,
+        "id": 5860039594,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Dell Inspiron 14 5440 D0F3W - Nhập khẩu chính hãng",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Dell/Inspiron/laptop-dell-inspiron-14-5440-d0f3w-1.jpg",
         "imageUrls": [
@@ -119,7 +123,7 @@
         ],
         "price": 15990000,
         "state": "new",
-        "order": 78,
+        "order": 150,
         "type": "Laptop",
         "brand": "Dell",
         "size": [],
@@ -129,7 +133,7 @@
         "versions": [
             "24GB 512GB"
         ],
-        "quantity": 22,
+        "quantity": 44,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -139,8 +143,9 @@
         "link": "https://cellphones.com.vn/laptop-dell-inspiron-14-5440-d0f3w.html"
     },
     {
-        "id": 8797125372,
+        "id": 9454196954,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS Gaming V16 V3607VU-RP343W",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/Gaming/laptop-asus-gaming-v16-v3607vu-rp343w-1.jpg",
         "imageUrls": [
@@ -152,7 +157,7 @@
         ],
         "price": 23990000,
         "state": "new",
-        "order": 54,
+        "order": 173,
         "type": "Laptop",
         "brand": "ASUS",
         "size": [],
@@ -162,7 +167,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 31,
+        "quantity": 29,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -172,8 +177,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-gaming-v16-v3607vu-rp343w.html"
     },
     {
-        "id": 3806616799,
+        "id": 4167908663,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS Vivobook S14 S3407QA-SF043WS",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/Vivobook/laptop-asus-vivobook-s14-s3407qa-sf043ws-4.jpg",
         "imageUrls": [
@@ -186,7 +192,7 @@
         ],
         "price": 18990000,
         "state": "new",
-        "order": 84,
+        "order": 15,
         "type": "Laptop",
         "brand": "Vivo",
         "size": [],
@@ -196,7 +202,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 9,
+        "quantity": 29,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -206,8 +212,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-vivobook-s14-s3407qa-sf043ws.html"
     },
     {
-        "id": 1343223562,
+        "id": 6672491795,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Lenovo LOQ 15AHP10 83JG0047VN",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Lenovo/LOQ/laptop-lenovo-loq-15ahp10-83jg0047vn-6_1.jpg",
         "imageUrls": [
@@ -220,7 +227,7 @@
         ],
         "price": 29990000,
         "state": "new",
-        "order": 78,
+        "order": 158,
         "type": "Laptop",
         "brand": "Lenovo",
         "size": [],
@@ -230,7 +237,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 35,
+        "quantity": 31,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -240,8 +247,9 @@
         "link": "https://cellphones.com.vn/laptop-lenovo-loq-15ahp10-83jg0047vn.html"
     },
     {
-        "id": 4464485357,
+        "id": 6875473983,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS Vivobook S16 S3607QA-SH040WS",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/Vivobook/laptop-asus-vivobook-s16-s3607qa-sh040ws-1.jpg",
         "imageUrls": [
@@ -255,7 +263,7 @@
         ],
         "price": 19490000,
         "state": "new",
-        "order": 215,
+        "order": 123,
         "type": "Laptop",
         "brand": "Vivo",
         "size": [],
@@ -265,7 +273,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 25,
+        "quantity": 13,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -275,8 +283,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-vivobook-s16-s3607qa-sh040ws.html"
     },
     {
-        "id": 1370220684,
+        "id": 7663357462,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop MSI Gaming Thin 15 B13UC-3247VN",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/MSI/Thin-15/laptop-msi-gaming-thin-15-b13uc-3247vn-1.jpg",
         "imageUrls": [
@@ -288,7 +297,7 @@
         ],
         "price": 18290000,
         "state": "new",
-        "order": 19,
+        "order": 50,
         "type": "Laptop",
         "brand": "MSI",
         "size": [],
@@ -298,7 +307,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 25,
+        "quantity": 30,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -308,8 +317,9 @@
         "link": "https://cellphones.com.vn/laptop-msi-gaming-thin-15-b13uc-3247vn.html"
     },
     {
-        "id": 7694726000,
+        "id": 1077527173,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Acer Aspire Lite 14 AL14-71M-52GQ",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Acer/Aspire/laptop-acer-aspire-lite-14-al14-71m-52gq-1.jpg",
         "imageUrls": [
@@ -321,7 +331,7 @@
         ],
         "price": 14290000,
         "state": "new",
-        "order": 160,
+        "order": 164,
         "type": "Laptop",
         "brand": "Acer",
         "size": [],
@@ -331,7 +341,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 42,
+        "quantity": 15,
         "rating": {
             "rate": 4.9,
             "count": 8
@@ -341,8 +351,9 @@
         "link": "https://cellphones.com.vn/laptop-acer-aspire-lite-14-al14-71m-52gq.html"
     },
     {
-        "id": 5386676391,
+        "id": 9808013864,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Acer Gaming Nitro V 15 ProPanel ANV15-41-R9M1",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Acer/Nitro/laptop-acer-gaming-nitro-v-15-propanel-anv15-41-r9m1-1.jpg",
         "imageUrls": [
@@ -355,7 +366,7 @@
         ],
         "price": 20990000,
         "state": "new",
-        "order": 41,
+        "order": 62,
         "type": "Laptop",
         "brand": "Acer",
         "size": [],
@@ -365,7 +376,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 49,
+        "quantity": 44,
         "rating": {
             "rate": 4.0,
             "count": 1
@@ -375,8 +386,9 @@
         "link": "https://cellphones.com.vn/laptop-acer-gaming-nitro-v-15-propanel-anv15-41-r9m1.html"
     },
     {
-        "id": 2111013048,
+        "id": 5636866932,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop MSI Modern 14 F13MG-466VN",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/MSI/modern/Modern-14/laptop-msi-modern-14-f13mg-466vn-1.jpg",
         "imageUrls": [
@@ -390,7 +402,7 @@
         ],
         "price": 13990000,
         "state": "new",
-        "order": 81,
+        "order": 84,
         "type": "Laptop",
         "brand": "MSI",
         "size": [],
@@ -400,7 +412,7 @@
         "versions": [
             "24GB 512GB"
         ],
-        "quantity": 19,
+        "quantity": 9,
         "rating": {
             "rate": 5.0,
             "count": 5
@@ -410,8 +422,9 @@
         "link": "https://cellphones.com.vn/laptop-msi-modern-14-f13mg-466vn.html"
     },
     {
-        "id": 8193421809,
+        "id": 3309872226,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS TUF Gaming F16 FX607VJ-RL034W",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/TUF/laptop-asus-tuf-gaming-f16-fx607vj-rl034w-1.jpg",
         "imageUrls": [
@@ -426,7 +439,7 @@
         ],
         "price": 21790000,
         "state": "new",
-        "order": 21,
+        "order": 27,
         "type": "Laptop",
         "brand": "ASUS",
         "size": [],
@@ -436,7 +449,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 38,
+        "quantity": 14,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -446,8 +459,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-tuf-gaming-f16-fx607vj-rl034w.html"
     },
     {
-        "id": 2841601903,
+        "id": 6035740680,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Acer Gaming Aspire 7 A715-59G-57TU",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Acer/Aspire/Aspire-7/laptop-acer-gaming-aspire-7-a715-59g-57tu-1.jpg",
         "imageUrls": [
@@ -459,7 +473,7 @@
         ],
         "price": 18990000,
         "state": "new",
-        "order": 132,
+        "order": 260,
         "type": "Laptop",
         "brand": "Acer",
         "size": [],
@@ -469,7 +483,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 27,
+        "quantity": 14,
         "rating": {
             "rate": 5.0,
             "count": 3
@@ -479,8 +493,9 @@
         "link": "https://cellphones.com.vn/laptop-acer-gaming-aspire-7-a715-59g-57tu.html"
     },
     {
-        "id": 2598658622,
+        "id": 1038680686,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Apple MacBook Air M2 2024 8CPU 8GPU 16GB 256GB I Chính hãng Apple Việt Nam",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/macbook/Air/M2-2023/macbook-air-m2-2022-16gb-3.jpg",
         "imageUrls": [
@@ -491,7 +506,7 @@
         ],
         "price": 19690000,
         "state": "new",
-        "order": 136,
+        "order": 137,
         "type": "Laptop",
         "brand": "Apple",
         "size": [],
@@ -504,7 +519,7 @@
         "versions": [
             "16GB 256GB"
         ],
-        "quantity": 49,
+        "quantity": 29,
         "rating": {
             "rate": 4.9,
             "count": 23
@@ -514,8 +529,9 @@
         "link": "https://cellphones.com.vn/macbook-air-m2-2022-16gb.html"
     },
     {
-        "id": 1869413650,
+        "id": 7527305269,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "MacBook Air M4 13 inch 2025 10CPU 8GPU 16GB 256GB | Chính hãng Apple Việt Nam",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/m/a/macbook_11_1.png",
         "imageUrls": [
@@ -523,20 +539,20 @@
         ],
         "price": 24990000,
         "state": "new",
-        "order": 122,
+        "order": 29,
         "type": "Laptop",
         "brand": "Apple",
         "size": [],
         "color": [
             "Ánh sao",
+            "Đêm xanh thẳm",
             "Bạc",
-            "Xanh da trời",
-            "Đêm xanh thẳm"
+            "Xanh da trời"
         ],
         "versions": [
             "16GB 256GB"
         ],
-        "quantity": 31,
+        "quantity": 28,
         "rating": {
             "rate": 4.9,
             "count": 16
@@ -546,8 +562,9 @@
         "link": "https://cellphones.com.vn/apple-macbook-air-13-m4-10cpu-8gpu-16gb-256gb-2025.html"
     },
     {
-        "id": 5841760781,
+        "id": 7740663358,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS VivoBook Go 14 E1404FA-NK177W",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/Vivobook/laptop-asus-vivobook-go-14-e1404fa-nk177w-4_1.jpg",
         "imageUrls": [
@@ -562,7 +579,7 @@
         ],
         "price": 11890000,
         "state": "new",
-        "order": 66,
+        "order": 278,
         "type": "Laptop",
         "brand": "Vivo",
         "size": [],
@@ -572,7 +589,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 49,
+        "quantity": 45,
         "rating": {
             "rate": 4.8,
             "count": 8
@@ -582,8 +599,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-vivobook-go-14-e1404fa-nk177w.html"
     },
     {
-        "id": 9081037596,
+        "id": 2586400468,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Acer/Aspire/laptop-acer-aspire-lite-16-gen-2-al16-52p-572a-1.png",
         "imageUrls": [
@@ -595,71 +613,9 @@
         ],
         "price": 13990000,
         "state": "new",
-        "order": 96,
+        "order": 85,
         "type": "Laptop",
         "brand": "Acer",
-        "size": [],
-        "color": [
-            "Bạc"
-        ],
-        "versions": [
-            "16GB 512GB"
-        ],
-        "quantity": 27,
-        "rating": {
-            "rate": 5.0,
-            "count": 1
-        },
-        "oldPrice": 14790000,
-        "description": "Laptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A được trang bị con chip Intel Core i5-1334U cùng dung lượng RAM 16GB và ổ cứng SSD dung lượng 512GB. Màn hình laptop kích thước 16 inch với tấm nền IPS 1920x1200 pixels và độ sáng 300 nits. Mẫu\nlaptop Acer Aspire\nnày còn hỗ trợ Wifi 6 và các cổng USB Type-C, USB Type-A, HDMI, jack 3.5 mm và khe microSD.\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A - Kiểu dáng mỏng nhẹ, cấu hình mạnh mẽ\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A được đông đảo giới văn phòng ưa chuộng nhờ có kiểu dáng mỏng nhẹ cùng hiệu năng mạnh mẽ. Đi kèm theo đó là màn hình laptop có kích thước lớn, chất lượng hiển thị sắc nét mang đến những khung hình tự nhiên, sống động.\nMang đến khả năng lưu trữ lớn và đa nhiệm mượt mà\nNhờ có chuẩn RAM DDR5, chiếc laptop nhà Acer có tốc độ bus RAM đạt đến 4800 MT/s giúp bạn xử lý mọi tác vụ mượt mà. Đi kèm theo đó là dung lượng RAM đạt đến 16GB và hỗ trợ mở rộng đến 64GB giúp bạn nâng cao hiệu suất công việc khi có thể xử lý cùng lúc nhiều tác vụ văn phòng.\nĐặc biệt hơn, dòng laptop văn phòng của thương hiệu Acer còn trang bị thêm ổ cứng PCIe NVMe SSD cao cấp mang đến tốc độ đọc, ghi vượt trội. Bên trong ổ cứng SSD là dung lượng tích hợp sẵn 512GB cho phép người dùng lưu trữ kho dữ liệu lớn. Ngoài ra, bạn còn có thể nâng cấp dung lượng ổ cứng SSD trong laptop lên đến 2TB.\nNgoại hình mỏng nhẹ, thanh lịch\nVì là dòng\nlaptop văn phòng\nnên thiết bị ghi điểm với kiểu dáng mỏng nhẹ khi có tổng khối lượng chỉ khoảng 1,7kg. Nhờ có khối lượng nhỏ gọn, bạn có thể mang theo laptop Acer dễ dàng khi công tác dài ngày.\nKết hợp với đó là chất liệu vỏ nhựa cao cấp đảm bảo độ bền cho chiếc laptop được lâu dài theo thời gian sử dụng. Vỏ ngoài của chiếc laptop mang gam màu xám thanh lịch với những đường nét thiết kế tỉ mỉ tạo nên ngoại hình sang trọng cho thiết bị.\nNâng cao hiệu suất làm việc với vi xử lý cao cấp\nBên trong chiếc laptop thương hiệu Acer là con chip Intel Core i5-1334U với xung nhịp trung bình là 3.4GHz và có thể ép xung đến 4.6GHz. Ngoài ra, cấu trúc của chip i5-1334U cũng sở hữu 10 lõi kết hợp với 12 luồng đảm bảo bạn có thể đa nhiệm nhiều tác vụ cùng lúc.\nNgoài ra, chiếc laptop thương hiệu Acer còn tích hợp thêm GPU tích hợp Intel Iris Xe. Với GPU tích hợp chất lượng cao, chiếc laptop sẽ hỗ trợ người dùng xử lý những tác vụ đồ họa cơ bản nhanh chóng.\nViên pin lớn, nhiều cổng kết nối linh hoạt\nNhằm đảm bảo quá trình làm việc của bạn không bị gián đoạn, chiếc laptop Acer còn trang bị viên pin 58Wh có khả năng kéo dài thời gian hoạt động trong nhiều giờ liên tục. Đặc biệt hơn, bạn còn rút ngắn thời gian sạc pin tối đa nhờ có công suất sạc laptop hỗ trợ đến 65W.\nCạnh bên của chiếc laptop Acer bao gồm các cổng kết nối USB Type-C, USB Type-A, HDMI 1.4, jack 3.5mm và khe cắm thẻ nhớ micro SD. Thông qua đa dạng cổng kết nối, người dùng có thể liên kết laptop với nhiều thiết bị ngoại vi.\nMàn hình lớn cùng chất lượng khung hình sắc nét\nKích thước màn hình laptop nhà Acer đạt đến 16 inch mang đến khung hình rộng mở cho người dùng thoải mái làm việc, giải trí. Đặc biệt hơn, chất lượng khung hình của laptop còn sở hữu độ phân giải 1920 x 1200 pixels sắc nét kết hợp cùng tấm nền IPS cao cấp. Nhờ vào đó, chiếc laptop sẽ mang đến khung hình rộng với hình ảnh rõ nét.\nVới độ sáng đạt đến 300 nits, bạn có thể thoải mái làm việc với chiếc laptop trong các điều kiện ánh sáng yếu. Ngoài ra, thiết kế tràn viền trên chiếc laptop còn giúp tối ưu hóa khung hình với tỷ lệ hiển thị 16:10.\nMua ngay laptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A chính hãng tại CellphoneS\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A mang đến trải nghiệm làm việc trọn vẹn cho người dùng nhờ có kiểu dáng mỏng nhẹ cùng cấu hình mạnh mẽ. Khi đặt mua laptop Acer chính hãng tại CellphoneS, bạn sẽ nhận được chương trình khuyến mãi hấp dẫn dành cho Smember. Chọn mua ngay laptop Acer tại CellphoneS bạn nhé.\nXem thêm\nHỏi và đáp\nHãy đặt câu hỏi cho chúng tôi\nCellphoneS sẽ phản hồi trong vòng 1 giờ. Nếu Quý khách gửi câu hỏi sau\n    22h, chúng tôi sẽ trả lời vào sáng hôm sau.\nThông tin có thể thay đổi theo thời gian, vui lòng đặt câu hỏi để nhận\n    được cập nhật mới nhất!\nGửi câu hỏi\nTHÔNG BÁO\nSản phẩm bạn quan tâm:\nSố lượng:\nNhận thông tin khuyến mãi\nĐăng ký nhận tư vấn giá tốt nhất\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A\nGiá cho bạn:\n14.790.000đ\n13.990.000đ\n13.990.000đ\n14.790.000đ\nTrả góp 0%\nTrả góp 0%\nTRẢ GÓP 0%\nTrả trước chỉ từ 0₫\nTRẢ GÓP 0% QUA THẺ\n(Không phí chuyển đổi 3-6 tháng)\nMua Ngay\nLên đầu\nLiên hệ\nTổng đài hỗ trợ miễn phí\nMua hàng - bảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nPhương thức thanh toán\nĐĂNG KÝ NHẬN TIN KHUYẾN MÃI\nNhận ngay voucher 10%\nVoucher sẽ được gửi sau 24h, chỉ áp dụng cho khách hàng\n                mới\nEmail\nSố điện thoại\nTôi đồng ý với điều khoản của CellphoneS\nĐĂNG KÝ NGAY\nThông tin và chính sách\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nDịch vụ và thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nKết nối với CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\nGiá iPhone 17 Pro Max\niPhone 16\n|\niPhone 16 Pro Max\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n              0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n              350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.\nTrang chủ\nDanh mục\nCửa hàng\n0\nThông báo\nTài khoản\nThông tin tài khoản\nĐăng nhập / Đăng ký\nTra cứu thông tin\nSmember\nLịch sử mua hàng\nTra cứu đơn hàng\nTình trạng Bảo Hành\nTra cứu HĐ VAT\nKhách hàng\ndoanh nghiệp\nThông tin liên hệ\nMua hàng\nBảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nTìm cửa hàng gần nhất\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\nKết nối với CellphoneS\nChính sách mua hàng và bảo hành\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nCác thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nPhương thức thanh toán\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\n|\nGiá iPhone 17 Pro Max\n|\niPhone 16\n|\niPhone 16 Pro Max\n|\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\n|\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\n|\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\n|\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\n|\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\n|\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n                0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n                350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.",
-        "link": "https://cellphones.com.vn/laptop-acer-aspire-lite-16-gen-2-al16-52p-572a.html"
-    },
-    {
-        "id": 2572805562,
-        "productType": "Laptop",
-        "productName": "MacBook Pro 14 M5 10CPU 10GPU 16GB 512GB | Chính hãng Apple Việt Nam",
-        "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/m/a/macbook_13.png",
-        "imageUrls": [
-            "https://cdn2.cellphones.com.vn/200x/media/catalog/product/m/a/macbook_13.png"
-        ],
-        "price": 41990000,
-        "state": "new",
-        "order": 129,
-        "type": "Laptop",
-        "brand": "Apple",
-        "size": [],
-        "color": [
-            "Bạc",
-            "Đen Không Gian"
-        ],
-        "versions": [
-            "16GB 512GB"
-        ],
-        "quantity": 18,
-        "rating": {
-            "rate": 0.0,
-            "count": 0
-        },
-        "oldPrice": 41990000,
-        "description": "Macbook Pro 14 inch chip M5 16GB 512GB\ntrang bị chip M5, RAM 16GB cùng ổ cứng SSD 512GB, mang đến hiệu năng mạnh mẽ và đa nhiệm mượt mà trong mọi tác vụ. Máy trang bị màn hình Liquid Retina XDR 14.2 inch sắc nét và hỗ trợ ProMotion 120Hz. Mẫu Macbook Pro này còn sở hữu hệ điều hành macOS Tahoe mới tích hợp Apple Intelligence.\nMacbook Pro 14 inch chip M5 16GB 512GB – Hiệu năng đột phá\nMacbook Pro 14 inch\nlà lựa chọn lý tưởng cho người dùng chuyên nghiệp đang tìm kiếm hiệu năng mạnh mẽ và khả năng tối ưu cao. Với cấu hình chip mới, thiết bị\nMacbook Pro chip M5\nmang lại tốc độ xử lý nhanh hơn và khả năng đồ họa ấn tượng.\nApple Intelligence tối ưu hiệu suất\nMacbook Pro 14 inch này được xây dựng như một nền tảng chuyên biệt cho trí tuệ nhân tạo, nhờ sự kết hợp giữa phần cứng, phần mềm và hệ sinh thái Apple. Chip M5 tích hợp Neural Engine 16 lõi cùng Neural Accelerators trên GPU. Qua đó mang đến khả năng xử lý các tác vụ AI phức tạp và giúp tiết kiệm năng lượng.\nMacbook Pro 14 inch chip M5 16GB 512GB\ncho phép tạo nội dung nhanh, chỉnh sửa hình ảnh hoặc tự động hóa quy trình công việc. Bên cạnh đó, hệ điều hành macOS Tahoe tối ưu hóa khả năng phối hợp giữa AI trên thiết bị. Private Cloud Compute giúp các mô hình ngôn ngữ lớn hoạt động linh hoạt và bảo đảm riêng tư.\nTrải nghiệm mượt mà với Apple Intelligence\nNhờ nền tảng Apple Silicon và khả năng tối ưu đa tầng, máy\nMacbook M5\ncó thể vận hành các ứng dụng AI chuyên dụng. Hệ thống được thiết kế hướng đến học tập, sáng tạo và sản xuất nội dung. Qua đó, mang lại hiệu quả cao cho những tác vụ đòi hỏi khả năng tính toán và xử lý dữ liệu lớn.\nBộ nhớ RAM 16GB và lưu trữ hiệu quả\nMacbook Pro 14 inch chip M5 trang bị bộ nhớ 16GB, cho phép CPU, GPU và Neural Engine truy cập cùng một không gian dữ liệu mà không cần sao chép qua lại. Cấu trúc này giúp giảm độ trễ, tăng tốc xử lý đồng thời, đặc biệt trong các tác vụ đồ họa. Người dùng có thể mở hàng chục ứng dụng nặng cùng lúc mà hệ thống vẫn duy trì độ ổn định.\nMượt mà với 16GB RAM và 512GB SSD\nỔ cứng SSD 512GB trên\nMacBook Pro 14 inch\nchip M5 16GB 512GB\ncó tốc độ truy xuất cao, hỗ trợ quá trình khởi động, mở file và xử lý dữ liệu diễn ra nhanh chóng. Dung lượng này đáp ứng tốt nhu cầu lưu trữ của người dùng. Điều này cũng đồng thời đảm bảo sự cân bằng giữa tốc độ, độ bền và hiệu quả năng lượng.\nThiết kế khung nhôm sang trọng, thân thiện môi trường\nMacbook Pro 14 inch M5 sở hữu thiết kế đặc trưng của Apple với khung nhôm nguyên khối được chế tác từ 100% vật liệu tái chế. Vỏ máy mang đến cảm giác cứng cáp, hiện đại và thân thiện môi trường. Màu sắc trang nhã toát lên vẻ sang trọng, hiện đại và chuyên nghiệp, xứng tầm với hiệu năng mà sản phẩm này mang lại.\nSản phẩm nổi bật với màu Đen Không Gian\nMàn hình viền mỏng kết hợp cùng thiết kế Liquid Glass mang đến cảm giác rộng rãi và tinh tế. Bàn phím Magic Keyboard, trackpad lớn và hệ thống tản nhiệt tối ưu giúp quá trình sử dụng trở nên thoải mái trong thời gian dài. Macbook Pro 14 inch M5 không chỉ là công cụ làm việc mà còn là thiết bị thể hiện đẳng cấp chuyên nghiệp.\nNhanh hơn, thông minh hơn với chip M5\nMacbook Pro\n2025\nvới Apple M5 đánh dấu bước tiến lớn với CPU và GPU được thiết kế lại nhằm tăng hiệu quả xử lý đơn luồng và đa luồng. GPU thế hệ mới tích hợp công cụ dò tia và cơ chế Dynamic Caching. Qua đó, giúp cải thiện đáng kể tốc độ hiển thị hình ảnh và hiệu suất đồ họa.\nNâng tầm hiệu năng với chip Apple M5\nNeural Engine 16 lõi mang đến khả năng xử lý AI gấp 6 lần so với thế hệ M1, hỗ trợ Apple Intelligence và các ứng dụng sáng tạo dựa trên trí tuệ nhân tạo. Nhờ vậy, máy phản hồi nhanh, đa nhiệm mượt mà, đồng thời duy trì mức tiêu thụ điện thấp. Đây là một yếu tố cốt lõi trong hiệu năng bền vững mà Apple hướng tới.\nLàm việc suốt ngày, không cần lo sạc\nMacbook Pro 14 inch M5 sở hữu thời lượng pin lên đến 24 giờ (Theo Apple công bố), tuy nhiên thực tế sẽ có sự khác biệt tùy vào cường độ sử dụng của từng người dùng.\nĐây là mức sử dụng lâu dài và bền bỉ trên Mac tính đến hiện tại. Nhờ khả năng quản lý năng lượng tối ưu của chip M5 và macOS Tahoe, máy duy trì hiệu năng ổn định dù đang sạc hay không.\nMáy được trang bị cổng sạc USB-C\nCông nghệ sạc nhanh cho phép máy đạt 50% dung lượng chỉ trong 30 phút, giúp tiết kiệm thời gian đáng kể. Đây là lựa chọn phù hợp cho người dùng chuyên nghiệp, thường xuyên di chuyển hoặc làm việc ở môi trường ngoài văn phòng.\nSo sánh Macbook Pro 14 inch chip M5 với chip M4 chi tiết\nMacbook Pro 14 inch chip M5 16GB 512GB\nra mắt mang đến nhiều cải tiến so với thế hệ M4 trước đó. Bảng dưới đây giúp người dùng nhìn rõ sự khác biệt giữa hai sản phẩm này:\nTiêu chí\nMacBook Pro 14 inch chip M5 (14 inch)\nMacBook Pro 14 inch  chip M4 (14 inch)\nCPU\nApple M5 10 lõi (4 hiệu năng + 6 tiết kiệm điện), cải thiện tốc độ xử lý và hiệu quả năng lượng\nApple M4 10 lõi (4 hiệu năng + 6 tiết kiệm điện)\nGPU\nCPU 10 lõi với 4 lõi hiệu năng và 6 lõi tiết kiệm điện\nNeural Accelerators\nCông nghệ dò tia tốc độ cao bằng phần cứng\nBăng thông bộ nhớ 153GB/s\nCPU 10 lõi với 4 lõi hiệu năng và 6 lõi tiết kiệm điện\nCông nghệ dò tia tốc độ cao bằng phần cứng\nBăng thông bộ nhớ 120GB/s\nNeural Engine\n16 lõi, tăng tốc độ xử lý AI, hỗ trợ Apple Intelligence\n16 lõi, hỗ trợ Apple Intelligence\nRAM\n16GB Unified Memory\n16GB Unified Memory\nỔ cứng SSD\n512GB\n512GB\nMàn hình\nLiquid Retina XDR 14.2 inch, HDR 1600 nit, hỗ trợ Liquid Glass giảm phản chiếu\nLiquid Retina XDR 14.2 inch, 3024×1964 pixels, 120Hz, HDR 1600 nit\nÂm thanh\n6 loa, Dolby Atmos, micro chuẩn studio độ nhiễu thấp\n6 loa, Âm thanh Không Gian, Dolby Atmos\nKết nối\nWi-Fi 6E, Bluetooth 5.3, 3 cổng Thunderbolt 4, HDMI, SDXC, MagSafe 3\nWi-Fi 6E, Bluetooth 5.3, 3 cổng Thunderbolt 4, HDMI, SDXC, MagSafe 3\nPin\n72.4Wh, thời lượng tương đương, chip M5 quản lý điện năng hiệu quả hơn\n72.4Wh, xem video đến 24 giờ, sạc nhanh 50% trong 30 phút\nNhìn tổng thể, MacBook Pro14 inch chip M5 kế thừa toàn bộ nền tảng vững chắc từ M4 nhưng được tinh chỉnh mạnh về AI, đồ họa và khả năng quản lý năng lượng. Với các cải tiến này, Macbook Pro này đang trở thành lựa chọn đáng chú ý.\nMua ngay Macbook Pro 14 inch chip M5 16GB 512GB chính hãng, uy tín tại CellphoneS\nMua ngay\nMacbook Pro 14 inch chip M5 16GB 512GB\ntại CellphoneS để trải nghiệm dịch vụ mua sắm chuyên nghiệp, uy tín. Khách hàng có thể tham gia chương trình thu cũ đổi mới hoặc chọn hình thức trả góp 0% lãi suất linh hoạt. CellphoneS còn mang đến ưu đãi đặc biệt cho sinh viên cùng khu vực demo trải nghiệm. Máy được cam kết bảo hành chính hãng và nhiều chương trình khuyến mãi hấp dẫn!\nXem thêm\nVideo đánh giá\nMacBook Pro M5 | Siêu mạnh mẽ\nX\nHỏi và đáp\nHãy đặt câu hỏi cho chúng tôi\nCellphoneS sẽ phản hồi trong vòng 1 giờ. Nếu Quý khách gửi câu hỏi sau\n    22h, chúng tôi sẽ trả lời vào sáng hôm sau.\nThông tin có thể thay đổi theo thời gian, vui lòng đặt câu hỏi để nhận\n    được cập nhật mới nhất!\nGửi câu hỏi\nTHÔNG BÁO\nSản phẩm bạn quan tâm:\nSố lượng:\nNhận thông tin khuyến mãi\nĐăng ký nhận tư vấn giá tốt nhất\nMacBook Pro 14 M5 10CPU 10GPU 16GB 512GB | Chính hãng Apple Việt Nam\nGiá cho bạn:\n41.990.000đ\n41.990.000đ\nTrả góp 0%\nTrả góp 0%\nTRẢ GÓP 0%\nTrả trước chỉ từ 0₫\nTRẢ GÓP 0% QUA THẺ\n(Không phí chuyển đổi 3-6 tháng)\nMua Ngay\nLên đầu\nLiên hệ\nTổng đài hỗ trợ miễn phí\nMua hàng - bảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nPhương thức thanh toán\nĐĂNG KÝ NHẬN TIN KHUYẾN MÃI\nNhận ngay voucher 10%\nVoucher sẽ được gửi sau 24h, chỉ áp dụng cho khách hàng\n                mới\nEmail\nSố điện thoại\nTôi đồng ý với điều khoản của CellphoneS\nĐĂNG KÝ NGAY\nThông tin và chính sách\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nDịch vụ và thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nKết nối với CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\nGiá iPhone 17 Pro Max\niPhone 16\n|\niPhone 16 Pro Max\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n              0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n              350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.\nTrang chủ\nDanh mục\nCửa hàng\n0\nThông báo\nTài khoản\nThông tin tài khoản\nĐăng nhập / Đăng ký\nTra cứu thông tin\nSmember\nLịch sử mua hàng\nTra cứu đơn hàng\nTình trạng Bảo Hành\nTra cứu HĐ VAT\nKhách hàng\ndoanh nghiệp\nThông tin liên hệ\nMua hàng\nBảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nTìm cửa hàng gần nhất\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\nKết nối với CellphoneS\nChính sách mua hàng và bảo hành\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nCác thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nPhương thức thanh toán\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\n|\nGiá iPhone 17 Pro Max\n|\niPhone 16\n|\niPhone 16 Pro Max\n|\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\n|\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\n|\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\n|\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\n|\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\n|\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n                0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n                350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.",
-        "link": "https://cellphones.com.vn/macbook-pro-14-inch-m5-16gb-512gb.html"
-    },
-    {
-        "id": 6913874643,
-        "productType": "Laptop",
-        "productName": "Laptop HP 15-FC0086AU A6VV9PA",
-        "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-1.jpg",
-        "imageUrls": [
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-1.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-2.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-3.jpg",
-            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-4.jpg"
-        ],
-        "price": 12690000,
-        "state": "new",
-        "order": 198,
-        "type": "Laptop",
-        "brand": "HP",
         "size": [],
         "color": [
             "Bạc"
@@ -670,6 +626,70 @@
         "quantity": 47,
         "rating": {
             "rate": 5.0,
+            "count": 1
+        },
+        "oldPrice": 14790000,
+        "description": "Laptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A được trang bị con chip Intel Core i5-1334U cùng dung lượng RAM 16GB và ổ cứng SSD dung lượng 512GB. Màn hình laptop kích thước 16 inch với tấm nền IPS 1920x1200 pixels và độ sáng 300 nits. Mẫu\nlaptop Acer Aspire\nnày còn hỗ trợ Wifi 6 và các cổng USB Type-C, USB Type-A, HDMI, jack 3.5 mm và khe microSD.\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A - Kiểu dáng mỏng nhẹ, cấu hình mạnh mẽ\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A được đông đảo giới văn phòng ưa chuộng nhờ có kiểu dáng mỏng nhẹ cùng hiệu năng mạnh mẽ. Đi kèm theo đó là màn hình laptop có kích thước lớn, chất lượng hiển thị sắc nét mang đến những khung hình tự nhiên, sống động.\nMang đến khả năng lưu trữ lớn và đa nhiệm mượt mà\nNhờ có chuẩn RAM DDR5, chiếc laptop nhà Acer có tốc độ bus RAM đạt đến 4800 MT/s giúp bạn xử lý mọi tác vụ mượt mà. Đi kèm theo đó là dung lượng RAM đạt đến 16GB và hỗ trợ mở rộng đến 64GB giúp bạn nâng cao hiệu suất công việc khi có thể xử lý cùng lúc nhiều tác vụ văn phòng.\nĐặc biệt hơn, dòng laptop văn phòng của thương hiệu Acer còn trang bị thêm ổ cứng PCIe NVMe SSD cao cấp mang đến tốc độ đọc, ghi vượt trội. Bên trong ổ cứng SSD là dung lượng tích hợp sẵn 512GB cho phép người dùng lưu trữ kho dữ liệu lớn. Ngoài ra, bạn còn có thể nâng cấp dung lượng ổ cứng SSD trong laptop lên đến 2TB.\nNgoại hình mỏng nhẹ, thanh lịch\nVì là dòng\nlaptop văn phòng\nnên thiết bị ghi điểm với kiểu dáng mỏng nhẹ khi có tổng khối lượng chỉ khoảng 1,7kg. Nhờ có khối lượng nhỏ gọn, bạn có thể mang theo laptop Acer dễ dàng khi công tác dài ngày.\nKết hợp với đó là chất liệu vỏ nhựa cao cấp đảm bảo độ bền cho chiếc laptop được lâu dài theo thời gian sử dụng. Vỏ ngoài của chiếc laptop mang gam màu xám thanh lịch với những đường nét thiết kế tỉ mỉ tạo nên ngoại hình sang trọng cho thiết bị.\nNâng cao hiệu suất làm việc với vi xử lý cao cấp\nBên trong chiếc laptop thương hiệu Acer là con chip Intel Core i5-1334U với xung nhịp trung bình là 3.4GHz và có thể ép xung đến 4.6GHz. Ngoài ra, cấu trúc của chip i5-1334U cũng sở hữu 10 lõi kết hợp với 12 luồng đảm bảo bạn có thể đa nhiệm nhiều tác vụ cùng lúc.\nNgoài ra, chiếc laptop thương hiệu Acer còn tích hợp thêm GPU tích hợp Intel Iris Xe. Với GPU tích hợp chất lượng cao, chiếc laptop sẽ hỗ trợ người dùng xử lý những tác vụ đồ họa cơ bản nhanh chóng.\nViên pin lớn, nhiều cổng kết nối linh hoạt\nNhằm đảm bảo quá trình làm việc của bạn không bị gián đoạn, chiếc laptop Acer còn trang bị viên pin 58Wh có khả năng kéo dài thời gian hoạt động trong nhiều giờ liên tục. Đặc biệt hơn, bạn còn rút ngắn thời gian sạc pin tối đa nhờ có công suất sạc laptop hỗ trợ đến 65W.\nCạnh bên của chiếc laptop Acer bao gồm các cổng kết nối USB Type-C, USB Type-A, HDMI 1.4, jack 3.5mm và khe cắm thẻ nhớ micro SD. Thông qua đa dạng cổng kết nối, người dùng có thể liên kết laptop với nhiều thiết bị ngoại vi.\nMàn hình lớn cùng chất lượng khung hình sắc nét\nKích thước màn hình laptop nhà Acer đạt đến 16 inch mang đến khung hình rộng mở cho người dùng thoải mái làm việc, giải trí. Đặc biệt hơn, chất lượng khung hình của laptop còn sở hữu độ phân giải 1920 x 1200 pixels sắc nét kết hợp cùng tấm nền IPS cao cấp. Nhờ vào đó, chiếc laptop sẽ mang đến khung hình rộng với hình ảnh rõ nét.\nVới độ sáng đạt đến 300 nits, bạn có thể thoải mái làm việc với chiếc laptop trong các điều kiện ánh sáng yếu. Ngoài ra, thiết kế tràn viền trên chiếc laptop còn giúp tối ưu hóa khung hình với tỷ lệ hiển thị 16:10.\nMua ngay laptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A chính hãng tại CellphoneS\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A mang đến trải nghiệm làm việc trọn vẹn cho người dùng nhờ có kiểu dáng mỏng nhẹ cùng cấu hình mạnh mẽ. Khi đặt mua laptop Acer chính hãng tại CellphoneS, bạn sẽ nhận được chương trình khuyến mãi hấp dẫn dành cho Smember. Chọn mua ngay laptop Acer tại CellphoneS bạn nhé.\nXem thêm\nHỏi và đáp\nHãy đặt câu hỏi cho chúng tôi\nCellphoneS sẽ phản hồi trong vòng 1 giờ. Nếu Quý khách gửi câu hỏi sau\n    22h, chúng tôi sẽ trả lời vào sáng hôm sau.\nThông tin có thể thay đổi theo thời gian, vui lòng đặt câu hỏi để nhận\n    được cập nhật mới nhất!\nGửi câu hỏi\nTHÔNG BÁO\nSản phẩm bạn quan tâm:\nSố lượng:\nNhận thông tin khuyến mãi\nĐăng ký nhận tư vấn giá tốt nhất\nLaptop Acer Aspire Lite 16 Gen 2 AL16-52P-572A\nGiá cho bạn:\n14.790.000đ\n13.990.000đ\n13.990.000đ\n14.790.000đ\nTrả góp 0%\nTrả góp 0%\nTRẢ GÓP 0%\nTrả trước chỉ từ 0₫\nTRẢ GÓP 0% QUA THẺ\n(Không phí chuyển đổi 3-6 tháng)\nMua Ngay\nLên đầu\nLiên hệ\nTổng đài hỗ trợ miễn phí\nMua hàng - bảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nPhương thức thanh toán\nĐĂNG KÝ NHẬN TIN KHUYẾN MÃI\nNhận ngay voucher 10%\nVoucher sẽ được gửi sau 24h, chỉ áp dụng cho khách hàng\n                mới\nEmail\nSố điện thoại\nTôi đồng ý với điều khoản của CellphoneS\nĐĂNG KÝ NGAY\nThông tin và chính sách\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nDịch vụ và thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nKết nối với CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\nGiá iPhone 17 Pro Max\niPhone 16\n|\niPhone 16 Pro Max\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n              0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n              350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.\nTrang chủ\nDanh mục\nCửa hàng\n0\nThông báo\nTài khoản\nThông tin tài khoản\nĐăng nhập / Đăng ký\nTra cứu thông tin\nSmember\nLịch sử mua hàng\nTra cứu đơn hàng\nTình trạng Bảo Hành\nTra cứu HĐ VAT\nKhách hàng\ndoanh nghiệp\nThông tin liên hệ\nMua hàng\nBảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nTìm cửa hàng gần nhất\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\nKết nối với CellphoneS\nChính sách mua hàng và bảo hành\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nCác thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nPhương thức thanh toán\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\n|\nGiá iPhone 17 Pro Max\n|\niPhone 16\n|\niPhone 16 Pro Max\n|\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\n|\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\n|\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\n|\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\n|\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\n|\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n                0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n                350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.",
+        "link": "https://cellphones.com.vn/laptop-acer-aspire-lite-16-gen-2-al16-52p-572a.html"
+    },
+    {
+        "id": 5840830117,
+        "productType": "Laptop",
+        "category": "Laptop",
+        "productName": "MacBook Pro 14 M5 10CPU 10GPU 16GB 512GB | Chính hãng Apple Việt Nam",
+        "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/m/a/macbook_13.png",
+        "imageUrls": [
+            "https://cdn2.cellphones.com.vn/200x/media/catalog/product/m/a/macbook_13.png"
+        ],
+        "price": 41990000,
+        "state": "new",
+        "order": 282,
+        "type": "Laptop",
+        "brand": "Apple",
+        "size": [],
+        "color": [
+            "Bạc",
+            "Đen Không Gian"
+        ],
+        "versions": [
+            "16GB 512GB"
+        ],
+        "quantity": 15,
+        "rating": {
+            "rate": 0.0,
+            "count": 0
+        },
+        "oldPrice": 41990000,
+        "description": "Macbook Pro 14 inch chip M5 16GB 512GB\ntrang bị chip M5, RAM 16GB cùng ổ cứng SSD 512GB, mang đến hiệu năng mạnh mẽ và đa nhiệm mượt mà trong mọi tác vụ. Máy trang bị màn hình Liquid Retina XDR 14.2 inch sắc nét và hỗ trợ ProMotion 120Hz. Mẫu Macbook Pro này còn sở hữu hệ điều hành macOS Tahoe mới tích hợp Apple Intelligence.\nMacbook Pro 14 inch chip M5 16GB 512GB – Hiệu năng đột phá\nMacbook Pro 14 inch\nlà lựa chọn lý tưởng cho người dùng chuyên nghiệp đang tìm kiếm hiệu năng mạnh mẽ và khả năng tối ưu cao. Với cấu hình chip mới, thiết bị\nMacbook Pro chip M5\nmang lại tốc độ xử lý nhanh hơn và khả năng đồ họa ấn tượng.\nApple Intelligence tối ưu hiệu suất\nMacbook Pro 14 inch này được xây dựng như một nền tảng chuyên biệt cho trí tuệ nhân tạo, nhờ sự kết hợp giữa phần cứng, phần mềm và hệ sinh thái Apple. Chip M5 tích hợp Neural Engine 16 lõi cùng Neural Accelerators trên GPU. Qua đó mang đến khả năng xử lý các tác vụ AI phức tạp và giúp tiết kiệm năng lượng.\nMacbook Pro 14 inch chip M5 16GB 512GB\ncho phép tạo nội dung nhanh, chỉnh sửa hình ảnh hoặc tự động hóa quy trình công việc. Bên cạnh đó, hệ điều hành macOS Tahoe tối ưu hóa khả năng phối hợp giữa AI trên thiết bị. Private Cloud Compute giúp các mô hình ngôn ngữ lớn hoạt động linh hoạt và bảo đảm riêng tư.\nTrải nghiệm mượt mà với Apple Intelligence\nNhờ nền tảng Apple Silicon và khả năng tối ưu đa tầng, máy\nMacbook M5\ncó thể vận hành các ứng dụng AI chuyên dụng. Hệ thống được thiết kế hướng đến học tập, sáng tạo và sản xuất nội dung. Qua đó, mang lại hiệu quả cao cho những tác vụ đòi hỏi khả năng tính toán và xử lý dữ liệu lớn.\nBộ nhớ RAM 16GB và lưu trữ hiệu quả\nMacbook Pro 14 inch chip M5 trang bị bộ nhớ 16GB, cho phép CPU, GPU và Neural Engine truy cập cùng một không gian dữ liệu mà không cần sao chép qua lại. Cấu trúc này giúp giảm độ trễ, tăng tốc xử lý đồng thời, đặc biệt trong các tác vụ đồ họa. Người dùng có thể mở hàng chục ứng dụng nặng cùng lúc mà hệ thống vẫn duy trì độ ổn định.\nMượt mà với 16GB RAM và 512GB SSD\nỔ cứng SSD 512GB trên\nMacBook Pro 14 inch\nchip M5 16GB 512GB\ncó tốc độ truy xuất cao, hỗ trợ quá trình khởi động, mở file và xử lý dữ liệu diễn ra nhanh chóng. Dung lượng này đáp ứng tốt nhu cầu lưu trữ của người dùng. Điều này cũng đồng thời đảm bảo sự cân bằng giữa tốc độ, độ bền và hiệu quả năng lượng.\nThiết kế khung nhôm sang trọng, thân thiện môi trường\nMacbook Pro 14 inch M5 sở hữu thiết kế đặc trưng của Apple với khung nhôm nguyên khối được chế tác từ 100% vật liệu tái chế. Vỏ máy mang đến cảm giác cứng cáp, hiện đại và thân thiện môi trường. Màu sắc trang nhã toát lên vẻ sang trọng, hiện đại và chuyên nghiệp, xứng tầm với hiệu năng mà sản phẩm này mang lại.\nSản phẩm nổi bật với màu Đen Không Gian\nMàn hình viền mỏng kết hợp cùng thiết kế Liquid Glass mang đến cảm giác rộng rãi và tinh tế. Bàn phím Magic Keyboard, trackpad lớn và hệ thống tản nhiệt tối ưu giúp quá trình sử dụng trở nên thoải mái trong thời gian dài. Macbook Pro 14 inch M5 không chỉ là công cụ làm việc mà còn là thiết bị thể hiện đẳng cấp chuyên nghiệp.\nNhanh hơn, thông minh hơn với chip M5\nMacbook Pro\n2025\nvới Apple M5 đánh dấu bước tiến lớn với CPU và GPU được thiết kế lại nhằm tăng hiệu quả xử lý đơn luồng và đa luồng. GPU thế hệ mới tích hợp công cụ dò tia và cơ chế Dynamic Caching. Qua đó, giúp cải thiện đáng kể tốc độ hiển thị hình ảnh và hiệu suất đồ họa.\nNâng tầm hiệu năng với chip Apple M5\nNeural Engine 16 lõi mang đến khả năng xử lý AI gấp 6 lần so với thế hệ M1, hỗ trợ Apple Intelligence và các ứng dụng sáng tạo dựa trên trí tuệ nhân tạo. Nhờ vậy, máy phản hồi nhanh, đa nhiệm mượt mà, đồng thời duy trì mức tiêu thụ điện thấp. Đây là một yếu tố cốt lõi trong hiệu năng bền vững mà Apple hướng tới.\nLàm việc suốt ngày, không cần lo sạc\nMacbook Pro 14 inch M5 sở hữu thời lượng pin lên đến 24 giờ (Theo Apple công bố), tuy nhiên thực tế sẽ có sự khác biệt tùy vào cường độ sử dụng của từng người dùng.\nĐây là mức sử dụng lâu dài và bền bỉ trên Mac tính đến hiện tại. Nhờ khả năng quản lý năng lượng tối ưu của chip M5 và macOS Tahoe, máy duy trì hiệu năng ổn định dù đang sạc hay không.\nMáy được trang bị cổng sạc USB-C\nCông nghệ sạc nhanh cho phép máy đạt 50% dung lượng chỉ trong 30 phút, giúp tiết kiệm thời gian đáng kể. Đây là lựa chọn phù hợp cho người dùng chuyên nghiệp, thường xuyên di chuyển hoặc làm việc ở môi trường ngoài văn phòng.\nSo sánh Macbook Pro 14 inch chip M5 với chip M4 chi tiết\nMacbook Pro 14 inch chip M5 16GB 512GB\nra mắt mang đến nhiều cải tiến so với thế hệ M4 trước đó. Bảng dưới đây giúp người dùng nhìn rõ sự khác biệt giữa hai sản phẩm này:\nTiêu chí\nMacBook Pro 14 inch chip M5 (14 inch)\nMacBook Pro 14 inch  chip M4 (14 inch)\nCPU\nApple M5 10 lõi (4 hiệu năng + 6 tiết kiệm điện), cải thiện tốc độ xử lý và hiệu quả năng lượng\nApple M4 10 lõi (4 hiệu năng + 6 tiết kiệm điện)\nGPU\nCPU 10 lõi với 4 lõi hiệu năng và 6 lõi tiết kiệm điện\nNeural Accelerators\nCông nghệ dò tia tốc độ cao bằng phần cứng\nBăng thông bộ nhớ 153GB/s\nCPU 10 lõi với 4 lõi hiệu năng và 6 lõi tiết kiệm điện\nCông nghệ dò tia tốc độ cao bằng phần cứng\nBăng thông bộ nhớ 120GB/s\nNeural Engine\n16 lõi, tăng tốc độ xử lý AI, hỗ trợ Apple Intelligence\n16 lõi, hỗ trợ Apple Intelligence\nRAM\n16GB Unified Memory\n16GB Unified Memory\nỔ cứng SSD\n512GB\n512GB\nMàn hình\nLiquid Retina XDR 14.2 inch, HDR 1600 nit, hỗ trợ Liquid Glass giảm phản chiếu\nLiquid Retina XDR 14.2 inch, 3024×1964 pixels, 120Hz, HDR 1600 nit\nÂm thanh\n6 loa, Dolby Atmos, micro chuẩn studio độ nhiễu thấp\n6 loa, Âm thanh Không Gian, Dolby Atmos\nKết nối\nWi-Fi 6E, Bluetooth 5.3, 3 cổng Thunderbolt 4, HDMI, SDXC, MagSafe 3\nWi-Fi 6E, Bluetooth 5.3, 3 cổng Thunderbolt 4, HDMI, SDXC, MagSafe 3\nPin\n72.4Wh, thời lượng tương đương, chip M5 quản lý điện năng hiệu quả hơn\n72.4Wh, xem video đến 24 giờ, sạc nhanh 50% trong 30 phút\nNhìn tổng thể, MacBook Pro14 inch chip M5 kế thừa toàn bộ nền tảng vững chắc từ M4 nhưng được tinh chỉnh mạnh về AI, đồ họa và khả năng quản lý năng lượng. Với các cải tiến này, Macbook Pro này đang trở thành lựa chọn đáng chú ý.\nMua ngay Macbook Pro 14 inch chip M5 16GB 512GB chính hãng, uy tín tại CellphoneS\nMua ngay\nMacbook Pro 14 inch chip M5 16GB 512GB\ntại CellphoneS để trải nghiệm dịch vụ mua sắm chuyên nghiệp, uy tín. Khách hàng có thể tham gia chương trình thu cũ đổi mới hoặc chọn hình thức trả góp 0% lãi suất linh hoạt. CellphoneS còn mang đến ưu đãi đặc biệt cho sinh viên cùng khu vực demo trải nghiệm. Máy được cam kết bảo hành chính hãng và nhiều chương trình khuyến mãi hấp dẫn!\nXem thêm\nVideo đánh giá\nMacBook Pro M5 | Siêu mạnh mẽ\nX\nHỏi và đáp\nHãy đặt câu hỏi cho chúng tôi\nCellphoneS sẽ phản hồi trong vòng 1 giờ. Nếu Quý khách gửi câu hỏi sau\n    22h, chúng tôi sẽ trả lời vào sáng hôm sau.\nThông tin có thể thay đổi theo thời gian, vui lòng đặt câu hỏi để nhận\n    được cập nhật mới nhất!\nGửi câu hỏi\nTHÔNG BÁO\nSản phẩm bạn quan tâm:\nSố lượng:\nNhận thông tin khuyến mãi\nĐăng ký nhận tư vấn giá tốt nhất\nMacBook Pro 14 M5 10CPU 10GPU 16GB 512GB | Chính hãng Apple Việt Nam\nGiá cho bạn:\n41.990.000đ\n41.990.000đ\nTrả góp 0%\nTrả góp 0%\nTRẢ GÓP 0%\nTrả trước chỉ từ 0₫\nTRẢ GÓP 0% QUA THẺ\n(Không phí chuyển đổi 3-6 tháng)\nMua Ngay\nLên đầu\nLiên hệ\nTổng đài hỗ trợ miễn phí\nMua hàng - bảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nPhương thức thanh toán\nĐĂNG KÝ NHẬN TIN KHUYẾN MÃI\nNhận ngay voucher 10%\nVoucher sẽ được gửi sau 24h, chỉ áp dụng cho khách hàng\n                mới\nEmail\nSố điện thoại\nTôi đồng ý với điều khoản của CellphoneS\nĐĂNG KÝ NGAY\nThông tin và chính sách\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nDịch vụ và thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nKết nối với CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\nGiá iPhone 17 Pro Max\niPhone 16\n|\niPhone 16 Pro Max\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n              0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n              350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.\nTrang chủ\nDanh mục\nCửa hàng\n0\nThông báo\nTài khoản\nThông tin tài khoản\nĐăng nhập / Đăng ký\nTra cứu thông tin\nSmember\nLịch sử mua hàng\nTra cứu đơn hàng\nTình trạng Bảo Hành\nTra cứu HĐ VAT\nKhách hàng\ndoanh nghiệp\nThông tin liên hệ\nMua hàng\nBảo hành\n1800.2097\n(7h30 - 22h00)\nKhiếu nại\n1800.2063\n(8h00 - 21h30)\nTìm cửa hàng gần nhất\nMua sắm dễ dàng – Ưu đãi ngập tràn cùng app CellphoneS\nWebsite thành viên\nHệ thống bảo hành và chăm sóc Điện thoại - Máy tính\nTrung tâm bảo hành uỷ quyền Apple\nKênh thông tin giải trí công nghệ cho giới trẻ\nTrang thông tin công nghệ mới nhất\nKết nối với CellphoneS\nChính sách mua hàng và bảo hành\nMua hàng và thanh toán Online\nMua hàng trả góp Online\nMua hàng trả góp bằng thẻ tín dụng\nChính sách giao hàng\nChính sách đổi trả\nTra điểm Smember\nXem ưu đãi Smember\nTra thông tin bảo hành\nTra cứu hoá đơn điện tử\nThông tin hoá đơn mua hàng\nTrung tâm bảo hành chính hãng\nQuy định về việc sao lưu dữ liệu\nChính sách khui hộp sản phẩm Apple\nVAT Refund\nCác thông tin khác\nKhách hàng doanh nghiệp (B2B)\nƯu đãi thanh toán\nQuy chế hoạt động\nChính sách bảo mật thông tin cá nhân\nChính sách Bảo hành\nLiên hệ hợp tác kinh doanh\nTuyển dụng\nDịch vụ bảo hành mở rộng\nPhương thức thanh toán\niPhone Air\n|\niPhone 17\n|\niPhone 17 Pro\n|\nGiá iPhone 17 Pro Max\n|\niPhone 16\n|\niPhone 16 Pro Max\n|\nĐiện thoại\n|\nĐiện thoại iPhone\n|\nXiaomi\n|\nĐiện thoại Samsung Galaxy\n|\nĐiện thoại OPPO\n|\nLaptop\n|\nLaptop Acer\n|\nLaptop Dell\n|\nLaptop HP\n|\nTivi\n|\nTivi Samsung\n|\nTivi Sony\n|\nTivi LG\n|\nĐồ gia dụng\n|\nMáy hút bụi gia đình\n|\nBuild PC\n|\nCamera\n|\nBlack Friday là ngày gì\nCông ty TNHH Thương Mại và Dịch Vụ Kỹ Thuật DIỆU PHÚC - GPĐKKD:\n                0316172372 cấp tại Sở KH & ĐT TP. HCM. Địa chỉ văn phòng:\n                350-352 Võ Văn Kiệt, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam. Điện thoại: 028.7108.9666.",
+        "link": "https://cellphones.com.vn/macbook-pro-14-inch-m5-16gb-512gb.html"
+    },
+    {
+        "id": 1963593368,
+        "productType": "Laptop",
+        "category": "Laptop",
+        "productName": "Laptop HP 15-FC0086AU A6VV9PA",
+        "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-1.jpg",
+        "imageUrls": [
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-1.jpg",
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-2.jpg",
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-3.jpg",
+            "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/theo-kich-thuoc/15-6-inch/HP/laptop-hp-15-fc0086au-a6vv9pa-4.jpg"
+        ],
+        "price": 12690000,
+        "state": "new",
+        "order": 263,
+        "type": "Laptop",
+        "brand": "HP",
+        "size": [],
+        "color": [
+            "Bạc"
+        ],
+        "versions": [
+            "16GB 512GB"
+        ],
+        "quantity": 37,
+        "rating": {
+            "rate": 5.0,
             "count": 2
         },
         "oldPrice": 15190000,
@@ -677,8 +697,9 @@
         "link": "https://cellphones.com.vn/laptop-hp-15-fc0086au-a6vv9pa.html"
     },
     {
-        "id": 9674474505,
+        "id": 6896426673,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop HP 14-EP0220TU B73VWPA V2",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/HP/laptop-hp-14-ep0220tu-b73vwpa-16gb-6.jpg",
         "imageUrls": [
@@ -690,7 +711,7 @@
         ],
         "price": 11290000,
         "state": "new",
-        "order": 165,
+        "order": 133,
         "type": "Laptop",
         "brand": "HP",
         "size": [],
@@ -700,7 +721,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 34,
+        "quantity": 46,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -710,8 +731,9 @@
         "link": "https://cellphones.com.vn/laptop-hp-14-ep0220tu-b73vwpa-16gb.html"
     },
     {
-        "id": 2862556332,
+        "id": 3032672681,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Lenovo LOQ 15IAX9E 83LK0079VN",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Lenovo/LOQ/laptop-lenovo-loq-15iax9e-83lk0079vn-1.jpg",
         "imageUrls": [
@@ -723,7 +745,7 @@
         ],
         "price": 19990000,
         "state": "new",
-        "order": 166,
+        "order": 193,
         "type": "Laptop",
         "brand": "Lenovo",
         "size": [],
@@ -733,7 +755,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 8,
+        "quantity": 39,
         "rating": {
             "rate": 4.7,
             "count": 7
@@ -743,8 +765,9 @@
         "link": "https://cellphones.com.vn/laptop-lenovo-loq-15iax9e-83lk0079vn.html"
     },
     {
-        "id": 2562856403,
+        "id": 6288338745,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS TUF Gaming A15 FA506NCG-HN184W",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Gigabyte/Gaming/laptop-asus-tuf-gaming-a15-fa506ncg-hn184w-1.jpg",
         "imageUrls": [
@@ -757,7 +780,7 @@
         ],
         "price": 20490000,
         "state": "new",
-        "order": 70,
+        "order": 204,
         "type": "Laptop",
         "brand": "ASUS",
         "size": [],
@@ -767,7 +790,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 12,
+        "quantity": 23,
         "rating": {
             "rate": 5.0,
             "count": 1
@@ -777,8 +800,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-tuf-gaming-a15-fa506ncg-hn184w.html"
     },
     {
-        "id": 3637099338,
+        "id": 3699602040,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop ASUS Gaming Vivobook 16X K3605VC-RP431W",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Asus/Vivobook/laptop-asus-vivobook-16x-k3605vc-rp431w-3_1.jpg",
         "imageUrls": [
@@ -790,7 +814,7 @@
         ],
         "price": 18490000,
         "state": "new",
-        "order": 192,
+        "order": 236,
         "type": "Laptop",
         "brand": "Vivo",
         "size": [],
@@ -800,7 +824,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 21,
+        "quantity": 23,
         "rating": {
             "rate": 5.0,
             "count": 3
@@ -810,8 +834,9 @@
         "link": "https://cellphones.com.vn/laptop-asus-vivobook-16x-k3605vc-rp431w.html"
     },
     {
-        "id": 6008592361,
+        "id": 6932625061,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Lenovo IdeaPad Slim 3 14IRH10 83K00008VN",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Lenovo/Ideapad/laptop-lenovo-ideapad-slim-3-14irh10-83k00008vn-5_1.jpg",
         "imageUrls": [
@@ -823,7 +848,7 @@
         ],
         "price": 14990000,
         "state": "new",
-        "order": 252,
+        "order": 92,
         "type": "Laptop",
         "brand": "Lenovo",
         "size": [],
@@ -833,7 +858,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 46,
+        "quantity": 39,
         "rating": {
             "rate": 5.0,
             "count": 6
@@ -843,8 +868,9 @@
         "link": "https://cellphones.com.vn/laptop-lenovo-ideapad-slim-3-14irh10-83k00008vn.html"
     },
     {
-        "id": 2627600022,
+        "id": 6674661677,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "MacBook Air M4 13 inch 2025 10CPU 10GPU 16GB 512GB | Chính hãng Apple Việt Nam",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/m/a/macbook_1__4_1.png",
         "imageUrls": [
@@ -852,20 +878,20 @@
         ],
         "price": 30490000,
         "state": "new",
-        "order": 30,
+        "order": 97,
         "type": "Laptop",
         "brand": "Apple",
         "size": [],
         "color": [
             "Bạc",
-            "Ánh sao",
             "Đêm xanh thẳm",
+            "Ánh sao",
             "Xanh da trời"
         ],
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 45,
+        "quantity": 31,
         "rating": {
             "rate": 5.0,
             "count": 2
@@ -875,8 +901,9 @@
         "link": "https://cellphones.com.vn/apple-macbook-air-13-m4-10cpu-10gpu-16gb-512gb-2025.html"
     },
     {
-        "id": 3381304606,
+        "id": 6259161457,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop HP 14-EP0112TU 8C5L1PA",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/HP/laptop-hp-14-ep0112tu-8c5l1pa-1_1.jpg",
         "imageUrls": [
@@ -888,7 +915,7 @@
         ],
         "price": 15490000,
         "state": "new",
-        "order": 275,
+        "order": 57,
         "type": "Laptop",
         "brand": "HP",
         "size": [],
@@ -898,7 +925,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 49,
+        "quantity": 32,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -908,8 +935,9 @@
         "link": "https://cellphones.com.vn/laptop-hp-14-ep0112tu-8c5l1pa.html"
     },
     {
-        "id": 7461312494,
+        "id": 9278780937,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Lenovo IdeaPad Slim 3 15ABR8 82XM00MDVN",
         "imageUrl": "https://cdn2.cellphones.com.vn/200x/media/catalog/product/g/r/group_659_1__11.png",
         "imageUrls": [
@@ -917,7 +945,7 @@
         ],
         "price": 12490000,
         "state": "new",
-        "order": 205,
+        "order": 273,
         "type": "Laptop",
         "brand": "Lenovo",
         "size": [],
@@ -927,7 +955,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 42,
+        "quantity": 21,
         "rating": {
             "rate": 0.0,
             "count": 0
@@ -937,8 +965,9 @@
         "link": "https://cellphones.com.vn/laptop-lenovo-ideapad-slim-3-15abr8-82xm00mdvn.html"
     },
     {
-        "id": 3391435242,
+        "id": 7361345909,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "MacBook Air M4 13 inch 2025 10CPU 8GPU 16GB 256GB Sạc 70W | Chính hãng Apple Việt Nam",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/macbook/Air/M4/apple-macbook-air-13-m4-10cpu-8gpu-16gb-256gb-2025-sac-70w-2.jpg",
         "imageUrls": [
@@ -951,7 +980,7 @@
         ],
         "price": 25890000,
         "state": "new",
-        "order": 109,
+        "order": 152,
         "type": "Laptop",
         "brand": "Apple",
         "size": [],
@@ -964,7 +993,7 @@
         "versions": [
             "16GB 256GB"
         ],
-        "quantity": 5,
+        "quantity": 36,
         "rating": {
             "rate": 5.0,
             "count": 1
@@ -974,8 +1003,9 @@
         "link": "https://cellphones.com.vn/apple-macbook-air-13-m4-10cpu-8gpu-16gb-256gb-2025-sac-70w.html"
     },
     {
-        "id": 4822078803,
+        "id": 2314875309,
         "productType": "Laptop",
+        "category": "Laptop",
         "productName": "Laptop Gaming Acer Nitro V 15 ProPanel ANV15-41-R7AP",
         "imageUrl": "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/laptop/Acer/laptop-gaming-acer-nitro-v-anv15-41-r7ap-2.jpg",
         "imageUrls": [
@@ -987,7 +1017,7 @@
         ],
         "price": 17390000,
         "state": "new",
-        "order": 125,
+        "order": 19,
         "type": "Laptop",
         "brand": "Acer",
         "size": [],
@@ -997,7 +1027,7 @@
         "versions": [
             "16GB 512GB"
         ],
-        "quantity": 39,
+        "quantity": 6,
         "rating": {
             "rate": 5.0,
             "count": 4
