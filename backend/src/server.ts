@@ -28,7 +28,6 @@ app.get("/api/products", async (req, res) => {
     console.log("Brand:", brand);
     console.log("Page:", page, "Limit:", limit);
 
-    // Build WHERE clause
     const andConditions: any[] = [];
 
     // Search filter
