@@ -16,7 +16,6 @@ from langchain_core.messages import AIMessage, HumanMessage
 from dotenv import load_dotenv
 from supabase import create_client, Client
 
-# --- 1. CÀI ĐẶT VÀ TẢI TÀI NGUYÊN (Tương tự) ---
 
 print("Đang tải tài nguyên...")
 load_dotenv()
@@ -25,7 +24,7 @@ if os.getenv("OPENAI_API_KEY") is None:
     print("Lỗi: OPENAI_API_KEY không được tìm thấy.")
     exit()
 
-# Cấu hình Supabase (dùng chung với process_data.py)
+# Cấu hình Supabase
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
 SUPABASE_PRODUCTS_TABLE = os.getenv("SUPABASE_PRODUCTS_TABLE", "products")
@@ -47,9 +46,9 @@ vector_store_dir = "vector_store"
 embeddings = OpenAIEmbeddings()
 llm = ChatOpenAI(
     model_name="gpt-3.5-turbo",
-    temperature=0.0,   # giảm bịa
-    max_tokens=512     # giới hạn độ dài câu trả lời để tránh lan man / vượt context
-)  # temperature=0 để giảm hallucination
+    temperature=0.0,   
+    max_tokens=512    
+) 
 
 try:
     vector_db = Chroma(
@@ -89,7 +88,6 @@ product_search_tool = create_retriever_tool(
     "Dùng công cụ này để tìm kiếm thông tin chi tiết về sản phẩm, như mô tả, giá cả, thương hiệu, v.v."
 )
 
-# Công cụ 2: Công cụ kiểm tra tồn kho (lấy từ Supabase nếu có, fallback sang mock)
 @tool
 def check_inventory(product_name: str, size: str = None, color: str = None) -> str:
     """
@@ -134,7 +132,6 @@ def check_inventory(product_name: str, size: str = None, color: str = None) -> s
                     % product_name
                 )
 
-            # Thử lấy cột tồn kho với một số tên cột phổ biến
             stock = (
                 row.get("stock")
                 or row.get("quantity")
@@ -142,7 +139,7 @@ def check_inventory(product_name: str, size: str = None, color: str = None) -> s
                 or row.get("qty")
             )
 
-            # Nếu vẫn không có cột tồn kho, trả về thông tin sản phẩm nhưng báo không có dữ liệu stock
+         
             if stock is None:
                 safe_name = (
                     row.get("productName")
