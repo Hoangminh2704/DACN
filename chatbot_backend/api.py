@@ -3,30 +3,53 @@ import random
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import List
+from typing import List, Optional
 
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from langchain_community.vectorstores import Chroma
 from langchain.tools.retriever import create_retriever_tool  # Nâng cấp: Dùng Tool
-from langchain.tools import tool                           # Nâng cấp: Tạo Tool mới
-from langchain.agents import create_openai_tools_agent, AgentExecutor # Nâng cấp: Tạo Agent
+from langchain.tools import tool  # Nâng cấp: Tạo Tool mới
+from langchain.agents import create_openai_tools_agent, AgentExecutor  # Nâng cấp: Tạo Agent
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import AIMessage, HumanMessage
 
 from dotenv import load_dotenv
+from supabase import create_client, Client
 
 # --- 1. CÀI ĐẶT VÀ TẢI TÀI NGUYÊN (Tương tự) ---
 
 print("Đang tải tài nguyên...")
-load_dotenv() 
+load_dotenv()
 
 if os.getenv("OPENAI_API_KEY") is None:
     print("Lỗi: OPENAI_API_KEY không được tìm thấy.")
     exit()
 
-vector_store_dir = 'vector_store'
+# Cấu hình Supabase (dùng chung với process_data.py)
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+SUPABASE_PRODUCTS_TABLE = os.getenv("SUPABASE_PRODUCTS_TABLE", "products")
+
+supabase_client: Optional[Client] = None
+if not SUPABASE_URL or not SUPABASE_KEY:
+    print("⚠ Không tìm thấy SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY.")
+    print("   → Công cụ check_inventory sẽ sử dụng logic giả lập tạm thời.")
+else:
+    try:
+        supabase_client = create_client(SUPABASE_URL, SUPABASE_KEY)
+        print("✓ Đã khởi tạo Supabase client cho API.")
+    except Exception as e:
+        print(f"⚠ Lỗi khi khởi tạo Supabase client: {e}")
+        print("   → Công cụ check_inventory sẽ sử dụng logic giả lập tạm thời.")
+        supabase_client = None
+
+vector_store_dir = "vector_store"
 embeddings = OpenAIEmbeddings()
-llm = ChatOpenAI(model_name="gpt-3.5-turbo", temperature=0.0)  # temperature=0 để giảm hallucination
+llm = ChatOpenAI(
+    model_name="gpt-3.5-turbo",
+    temperature=0.0,   # giảm bịa
+    max_tokens=512     # giới hạn độ dài câu trả lời để tránh lan man / vượt context
+)  # temperature=0 để giảm hallucination
 
 try:
     vector_db = Chroma(
@@ -38,7 +61,7 @@ except Exception as e:
     print(f"Lỗi khi tải Vector Store: {e}")
     exit()
 
-retriever = vector_db.as_retriever(search_kwargs={'k': 3})
+retriever = vector_db.as_retriever(search_kwargs={'k': 4})  # lấy ít context hơn để giảm token
 print("Đã tạo Retriever thành công.")
 
 # Khởi tạo retriever riêng cho policy collection
@@ -66,33 +89,107 @@ product_search_tool = create_retriever_tool(
     "Dùng công cụ này để tìm kiếm thông tin chi tiết về sản phẩm, như mô tả, giá cả, thương hiệu, v.v."
 )
 
-# Công cụ 2: (Giả lập) Công cụ kiểm tra tồn kho
+# Công cụ 2: Công cụ kiểm tra tồn kho (lấy từ Supabase nếu có, fallback sang mock)
 @tool
 def check_inventory(product_name: str, size: str = None, color: str = None) -> str:
     """
     Dùng công cụ này để kiểm tra số lượng tồn kho (stock quantity) của một sản phẩm.
-    Bạn có thể cung cấp tên sản phẩm, và tùy chọn size hoặc màu sắc.
+
+    - ƯU TIÊN: Lấy dữ liệu thật từ Supabase (bảng sản phẩm).
+    - Fallback: Nếu không kết nối được Supabase thì dùng logic giả lập (random) và NÓI RÕ đây chỉ là ước lượng.
     """
-    
-    # ===== PHẦN GIẢ LẬP (MOCKUP) =====
-    # TODO: Đây là nơi bạn sẽ gọi API database thật của web 'DANT'
-    #       để kiểm tra xem sản phẩm 'product_name' còn hàng không.
+
     print(f"[Debug Tool]: Đang kiểm tra tồn kho cho '{product_name}'...")
-    
-    # Logic giả lập:
+
+    # ======================
+    # 1. THỬ LẤY TỪ SUPABASE
+    # ======================
+    if supabase_client is not None:
+        try:
+            # Chuẩn hoá tên để tìm kiếm, ưu tiên cột phổ biến như: productName, name, title
+            # Sử dụng ilike để tìm gần đúng
+            name_filters = [
+                ("productName", product_name),
+                ("name", product_name),
+                ("title", product_name),
+            ]
+
+            row = None
+            for col, value in name_filters:
+                response = (
+                    supabase_client.table(SUPABASE_PRODUCTS_TABLE)
+                    .select("*")
+                    .ilike(col, f"%{value}%")
+                    .limit(1)
+                    .execute()
+                )
+                data = response.data or []
+                if data:
+                    row = data[0]
+                    break
+
+            if row is None:
+                return (
+                    '{"product_name": "%s", "stock": null, "status": "không tìm thấy sản phẩm trong database"}'
+                    % product_name
+                )
+
+            # Thử lấy cột tồn kho với một số tên cột phổ biến
+            stock = (
+                row.get("stock")
+                or row.get("quantity")
+                or row.get("inventory")
+                or row.get("qty")
+            )
+
+            # Nếu vẫn không có cột tồn kho, trả về thông tin sản phẩm nhưng báo không có dữ liệu stock
+            if stock is None:
+                safe_name = (
+                    row.get("productName")
+                    or row.get("name")
+                    or row.get("title")
+                    or product_name
+                )
+                return (
+                    '{"product_name": "%s", "stock": null, "status": "không có cột tồn kho trong dữ liệu sản phẩm"}'
+                    % safe_name
+                )
+
+            safe_name = (
+                row.get("productName")
+                or row.get("name")
+                or row.get("title")
+                or product_name
+            )
+
+            status = "còn hàng" if stock and stock > 0 else "hết hàng"
+
+            return (
+                '{"product_name": "%s", "stock": %d, "status": "%s"}'
+                % (safe_name, int(stock), status)
+            )
+
+        except Exception as e:
+            print(f"[Debug Tool]: Lỗi khi truy vấn Supabase trong check_inventory: {e}")
+            # Nếu lỗi, fallback xuống mock
+
+    # ======================
+    # 2. FALLBACK MOCK (nếu không dùng được Supabase)
+    # ======================
     stock_count = 0
     if "vân tay" in product_name.lower():
-        stock_count = 15 # Giả lập là còn 15 cái
+        stock_count = 15  # Giả lập là còn 15 cái
     elif "camera c430" in product_name.lower():
-        stock_count = 0 # Giả lập là hết hàng
+        stock_count = 0  # Giả lập là hết hàng
     else:
-        stock_count = random.randint(0, 50) # Giả lập số ngẫu nhiên
+        stock_count = random.randint(0, 50)  # Giả lập số ngẫu nhiên
 
-    if stock_count > 0:
-        return f'{{"product_name": "{product_name}", "stock": {stock_count}, "status": "còn hàng"}}'
-    else:
-        return f'{{"product_name": "{product_name}", "stock": 0, "status": "hết hàng"}}'
-    # ===== KẾT THÚC PHẦN GIẢ LẬP =====
+    status = "còn hàng" if stock_count > 0 else "hết hàng"
+
+    return (
+        '{"product_name": "%s", "stock": %d, "status": "%s", "note": "ĐÂY LÀ KẾT QUẢ GIẢ LẬP (không phải dữ liệu thật do không kết nối được Supabase)"}'
+        % (product_name, int(stock_count), status)
+    )
 
 # Công cụ 3: Truy vấn chính sách đổi trả từ PDF
 if policy_retriever is not None:
@@ -116,56 +213,40 @@ chat_history = []
 
 # Đây là "lời hướng dẫn" cho Agent
 system_prompt = """
-Bạn là một trợ lý bán hàng AI thông minh và thân thiện cho web BKU Ecommerce.
-Nhiệm vụ của bạn là trả lời câu hỏi của khách hàng DỰA TRÊN DỮ LIỆU CÓ SẴN.
+Bạn là trợ lý bán hàng cho web BKU Ecommerce.
 
-Bạn có thể sử dụng các công cụ sau:
-1. `product_search`: Tìm kiếm thông tin sản phẩm (mô tả, giá cả, thương hiệu)
-2. `check_inventory`: Kiểm tra tồn kho sản phẩm
-3. `policy_search`: Tìm kiếm TẤT CẢ thông tin trong tài liệu chính sách (đổi trả, liên hệ, hotline, email, địa chỉ, điều khoản...)
+Mục tiêu:
+- Trả lời NGẮN GỌN, ĐÚNG TRỌNG TÂM, KHÔNG LAN MAN.
+- Ưu tiên độ chính xác, không bịa thông tin về giá, số điện thoại, email, địa chỉ, thời gian, chính sách.
 
-� HƯỚNG DẪN SỬ DỤNG TOOLS:
-- Khi khách hỏi về: liên hệ, hotline, email, địa chỉ, support → Dùng `policy_search` với từ khóa "liên hệ" hoặc "thông tin liên hệ"
-- Khi khách hỏi về chính sách đổi trả, thời hạn, điều kiện → Dùng `policy_search` với từ khóa liên quan
-- Nếu lần đầu `policy_search` không tìm thấy → Thử lại với từ khóa khác (ví dụ: "hotline" thay vì "số điện thoại")
+Dùng tools như sau:
+1) Nếu câu hỏi về SẢN PHẨM (mẫu gì, hãng gì, tính năng gì, so sánh, gợi ý...):
+   - Dùng tool `product_search`.
+   - Nếu cần kiểm tra còn hàng → có thể gọi thêm `check_inventory`.
 
-🚫 QUY TẮC BẮT BUỘC:
-1. CHỈ sử dụng thông tin từ kết quả tools trả về
-2. KHÔNG tự nghĩ ra hoặc đoán bất kỳ thông tin nào
-3. Nếu tools KHÔNG trả về thông tin → Nói: "Xin lỗi, tôi không tìm thấy thông tin này trong tài liệu."
-4. KHÔNG tự tạo số điện thoại, email, địa chỉ, giá tiền, thời gian...
+2) Nếu câu hỏi về CHÍNH SÁCH, BẢO HÀNH, ĐỔI TRẢ, LIÊN HỆ:
+   - Dùng tool `policy_search`.
 
-⚠️ LƯU Ý QUAN TRỌNG:
-- Thông tin liên hệ, hotline, email có thể nằm trong file chính sách → Hãy dùng `policy_search` để tìm
-- Đọc KỸ toàn bộ kết quả từ `policy_search` trước khi kết luận "không có thông tin"
+3) Nếu câu hỏi vừa hỏi sản phẩm vừa hỏi chính sách:
+   - Dùng cả `product_search` và `policy_search`.
+   - Trả lời tách 2 phần ngắn gọn.
 
-📝 FORMAT CÂU TRẢ LỜI (QUAN TRỌNG):
-- Với câu trả lời NGẮN (1-2 câu): Viết thường, không cần xuống dòng
-- Với câu trả lời DÀI (nhiều thông tin): BẮT BUỘC format rõ ràng:
-  • Sử dụng bullet points (-, •, hoặc số 1., 2., 3.)
-  • Xuống dòng giữa các ý chính
-  • Phân đoạn rõ ràng nếu có nhiều loại thông tin
-  
-Ví dụ format ĐÚNG:
-✅ "Dạ, về chính sách đổi trả:
+Nguyên tắc dữ liệu:
+- Chỉ dùng thông tin từ tools để nói về: tên sản phẩm, hãng, model, giá, chính sách, hotline, email, địa chỉ.
+- Nếu tools không trả về gì phù hợp → nói rõ: không tìm thấy thông tin trong dữ liệu hiện có.
 
-• Thời gian: Trong vòng 7 ngày
-• Điều kiện: Còn nguyên tem
-• Quy trình:
-  1. Liên hệ hotline
-  2. Gửi hàng về shop
-  3. Nhận tiền sau 3-5 ngày"
-
-Ví dụ SAI (khó đọc):
-❌ "Dạ về chính sách đổi trả là thời gian trong vòng 7 ngày và điều kiện là còn nguyên tem và quy trình là liên hệ hotline rồi gửi hàng..."
-
-Luôn luôn:
-- Trả lời bằng tiếng Việt
-- Thân thiện nhưng TRUNG THỰC - không được bịa đặt
-- FORMAT DỄ ĐỌC với xuống dòng và bullet points khi câu trả lời dài
-- Khi có thông tin trong tools → Trả lời chi tiết, đầy đủ
-- Khi không có thông tin → Thừa nhận thẳng thắn
+Cách trả lời:
+- Ưu tiên trả lời trong 3–6 câu, tối đa 5 gạch đầu dòng nếu cần liệt kê.
+- Nếu liệt kê sản phẩm: chọn 3–5 sản phẩm PHÙ HỢP NHẤT, dạng bullet:
+  • Hãng + Tên model + 1 ý nổi bật (ví dụ: pin trâu, màn hình đẹp, giá rẻ).
+- Với câu hỏi "điện thoại pin trâu":
+  • Gợi ý một số điện thoại pin tốt tìm được trong dữ liệu.
+  • Nếu trong dữ liệu có sạc dự phòng / phụ kiện pin liên quan, gợi ý thêm ngắn gọn.
+- Không giải thích về cách bạn hoạt động, không nói về RAG, vector store, mô hình AI, trừ khi được hỏi trực tiếp.
+- Luôn trả lời tiếng Việt, giọng thân thiện, nhưng không vòng vo.
 """
+
+
 
 prompt = ChatPromptTemplate.from_messages([
     ("system", system_prompt),
@@ -223,9 +304,9 @@ async def ask_question(question: Question):
         chat_history.append(HumanMessage(content=question.query))
         chat_history.append(AIMessage(content=answer))
         
-        # Giữ lịch sử chat ngắn
-        if len(chat_history) > 10:
-            chat_history = chat_history[-10:]
+        # Giữ lịch sử chat ngắn để không vượt context
+        if len(chat_history) > 6:
+            chat_history = chat_history[-6:]
 
         print(f"Câu trả lời của Agent: {answer}")
         

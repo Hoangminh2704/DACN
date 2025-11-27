@@ -35,7 +35,6 @@ function buildTypedAndMeta(p: RawProduct) {
 
     typed.sourceId = p.id != null ? String(p.id) : null;
     typed.sku = p.id != null ? String(p.id) : undefined;
-    typed.name = p.productName ?? p.name ?? "";
     typed.productName = p.productName ?? p.name ?? "";
     typed.productType = p.productType ?? p.type ?? "";
     typed.category = p.category ?? p.productType ?? "";

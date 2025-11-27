@@ -15,7 +15,6 @@ enum StockStatus {
 
 model Product {
   id          Int        @id @default(autoincrement())
-  name        String?
   sku         String?    
   category    String?
   price       Float      @default(0)
