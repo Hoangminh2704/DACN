@@ -39,12 +39,14 @@ interface ProductGridProps {
   currentFilter: FilterOptions;
   onTypeFilter: (type: string) => void;
   getCurrentFilter: () => FilterOptions;
+  searchKeyword?: string; // Thêm prop search
 }
 
 const ProductGrid: React.FC<ProductGridProps> = ({
   currentFilter,
   onTypeFilter,
   getCurrentFilter,
+  searchKeyword = "", // Default empty
 }) => {
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -77,13 +79,12 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       setError(null);
 
       try {
-        // Build query params
         const params = new URLSearchParams({
           page: currentPage.toString(),
           limit: productsPerPage.toString(),
         });
 
-        // Add filters if exist
+        // Add filters
         if (currentFilter.type) {
           params.append("type", currentFilter.type);
         }
@@ -91,12 +92,23 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           params.append("brand", currentFilter.brand);
         }
 
-        const res = await fetch(`/api/products?${params.toString()}`, {
+        // Add search keyword
+        if (searchKeyword) {
+          params.append("search", searchKeyword);
+        }
+
+        const apiUrl = `/api/products?${params.toString()}`;
+        console.log("Fetching products from:", apiUrl);
+        console.log("Search keyword:", searchKeyword);
+
+        const res = await fetch(apiUrl, {
           signal: controller.signal,
         });
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const body = await res.json();
+
+        console.log("API Response:", body);
 
         if (!mounted) return;
 
@@ -136,6 +148,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
         setTotalProducts(total);
       } catch (e: any) {
         if (e.name === "AbortError") return;
+        console.error("Fetch error:", e);
         setError(String(e?.message ?? e));
       } finally {
         if (mounted) setLoading(false);
@@ -148,12 +161,12 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       mounted = false;
       controller.abort();
     };
-  }, [currentPage, currentFilter, productsPerPage]);
+  }, [currentPage, currentFilter, productsPerPage, searchKeyword]); // Add searchKeyword to deps
 
-  // Reset to page 1 when filter changes
+  // Reset to page 1 when filter or search changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [currentFilter]);
+  }, [currentFilter, searchKeyword]);
 
   const toggleFilter = () => {
     setIsFilterOpen(!isFilterOpen);
