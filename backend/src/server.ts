@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs"; // Thay đổi từ "bcrypt" sang "bcryptjs"
 
 const app = express();
 const prisma = new PrismaClient();
@@ -14,260 +14,299 @@ app.use(express.json());
 
 // --- Auth endpoints (register / login / migrate local users) ---
 app.post("/api/auth/register", async (req, res) => {
-    try {
-        const { username, email, password, phoneNumber, address } = req.body;
-        if (!email || !password) return res.status(400).json({ error: "Missing email or password" });
+  try {
+    const { username, email, password, phoneNumber, address } = req.body;
+    if (!email || !password)
+      return res.status(400).json({ error: "Missing email or password" });
 
-        const existing = await prisma.user.findUnique({ where: { email } });
-        if (existing) return res.status(409).json({ error: "Email already registered" });
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing)
+      return res.status(409).json({ error: "Email already registered" });
 
-        const hash = await bcrypt.hash(password, 10);
-        const created = await prisma.user.create({ data: { username, email, passwordHash: hash, phoneNumber, address } });
+    const hash = await bcrypt.hash(password, 10);
+    const created = await prisma.user.create({
+      data: { username, email, passwordHash: hash, phoneNumber, address },
+    });
 
-        const out = { id: created.id, username: created.username, email: created.email, phoneNumber: created.phoneNumber, address: created.address, createdAt: created.createdAt };
-        return res.status(201).json({ user: out });
-    } catch (e) {
-        console.error("POST /api/auth/register error:", e);
-        return res.status(500).json({ error: "Registration failed" });
-    }
+    const out = {
+      id: created.id,
+      username: created.username,
+      email: created.email,
+      phoneNumber: created.phoneNumber,
+      address: created.address,
+      createdAt: created.createdAt,
+    };
+    return res.status(201).json({ user: out });
+  } catch (e) {
+    console.error("POST /api/auth/register error:", e);
+    return res.status(500).json({ error: "Registration failed" });
+  }
 });
 
 app.post("/api/auth/login", async (req, res) => {
-    try {
-        const { email, password } = req.body;
-        if (!email || !password) return res.status(400).json({ error: "Missing email or password" });
+  try {
+    const { email, password } = req.body;
+    if (!email || !password)
+      return res.status(400).json({ error: "Missing email or password" });
 
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) return res.status(401).json({ error: "Invalid credentials" });
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
-        const ok = await bcrypt.compare(password, user.passwordHash);
-        if (!ok) return res.status(401).json({ error: "Invalid credentials" });
+    const ok = await bcrypt.compare(password, user.passwordHash);
+    if (!ok) return res.status(401).json({ error: "Invalid credentials" });
 
-        const out = { id: user.id, username: user.username, email: user.email, phoneNumber: user.phoneNumber, address: user.address, createdAt: user.createdAt };
-        return res.json({ user: out });
-    } catch (e) {
-        console.error("POST /api/auth/login error:", e);
-        return res.status(500).json({ error: "Login failed" });
-    }
+    const out = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
+      address: user.address,
+      createdAt: user.createdAt,
+    };
+    return res.json({ user: out });
+  } catch (e) {
+    console.error("POST /api/auth/login error:", e);
+    return res.status(500).json({ error: "Login failed" });
+  }
 });
 
 // Migrate local users: accepts { users: [{ email, password, phoneNumber, address }] }
 app.post("/api/auth/migrate", async (req, res) => {
-    try {
-        const payload = req.body;
-        if (!payload || !Array.isArray(payload.users)) return res.status(400).json({ error: "Invalid payload" });
+  try {
+    const payload = req.body;
+    if (!payload || !Array.isArray(payload.users))
+      return res.status(400).json({ error: "Invalid payload" });
 
-        const results: any[] = [];
-        for (const u of payload.users) {
-            if (!u.email || !u.password) {
-                results.push({ email: u.email, ok: false, reason: "missing email or password" });
-                continue;
-            }
+    const results: any[] = [];
+    for (const u of payload.users) {
+      if (!u.email || !u.password) {
+        results.push({
+          email: u.email,
+          ok: false,
+          reason: "missing email or password",
+        });
+        continue;
+      }
 
-            const existing = await prisma.user.findUnique({ where: { email: u.email } });
-            if (existing) {
-                results.push({ email: u.email, ok: false, reason: "already exists" });
-                continue;
-            }
+      const existing = await prisma.user.findUnique({
+        where: { email: u.email },
+      });
+      if (existing) {
+        results.push({ email: u.email, ok: false, reason: "already exists" });
+        continue;
+      }
 
-            const hash = await bcrypt.hash(u.password, 10);
-            const created = await prisma.user.create({ data: { username: u.username, email: u.email, passwordHash: hash, phoneNumber: u.phoneNumber, address: u.address } });
-            results.push({ email: created.email, username: created.username, ok: true, id: created.id });
-        }
-
-        return res.json({ migrated: results.length, results });
-    } catch (e) {
-        console.error("POST /api/auth/migrate error:", e);
-        return res.status(500).json({ error: "Migration failed" });
+      const hash = await bcrypt.hash(u.password, 10);
+      const created = await prisma.user.create({
+        data: {
+          username: u.username,
+          email: u.email,
+          passwordHash: hash,
+          phoneNumber: u.phoneNumber,
+          address: u.address,
+        },
+      });
+      results.push({
+        email: created.email,
+        username: created.username,
+        ok: true,
+        id: created.id,
+      });
     }
+
+    return res.json({ migrated: results.length, results });
+  } catch (e) {
+    console.error("POST /api/auth/migrate error:", e);
+    return res.status(500).json({ error: "Migration failed" });
+  }
 });
 
 app.get("/health", (_req, res) => {
-    res.json({ status: "ok" });
+  res.json({ status: "ok" });
 });
 
 // API PRODUCTS WITH SEARCH
 app.get("/api/products", async (req, res) => {
-    try {
-        const page = Math.max(1, Number(req.query.page ?? 1));
-        const limit = Math.max(0, Number(req.query.limit ?? 0));
-        const search = req.query.search as string | undefined;
-        const type = req.query.type as string | undefined;
-        const brand = req.query.brand as string | undefined;
+  try {
+    const page = Math.max(1, Number(req.query.page ?? 1));
+    const limit = Math.max(0, Number(req.query.limit ?? 0));
+    const search = req.query.search as string | undefined;
+    const type = req.query.type as string | undefined;
+    const brand = req.query.brand as string | undefined;
 
-        console.log("=== API Request ===");
-        console.log("Search:", search);
-        console.log("Type:", type);
-        console.log("Brand:", brand);
-        console.log("Page:", page, "Limit:", limit);
+    console.log("=== API Request ===");
+    console.log("Search:", search);
+    console.log("Type:", type);
+    console.log("Brand:", brand);
+    console.log("Page:", page, "Limit:", limit);
 
-        const andConditions: any[] = [];
+    const andConditions: any[] = [];
 
-        // Search filter
-        if (search && search.trim()) {
-            const searchTerm = search.trim();
-            console.log("Processing search term:", searchTerm);
+    // Search filter
+    if (search && search.trim()) {
+      const searchTerm = search.trim();
+      console.log("Processing search term:", searchTerm);
 
-            andConditions.push({
-                OR: [
-                    { productName: { contains: searchTerm, mode: "insensitive" } },
-                    { description: { contains: searchTerm, mode: "insensitive" } },
-                    { brand: { contains: searchTerm, mode: "insensitive" } },
-                    { category: { contains: searchTerm, mode: "insensitive" } },
-                    { productType: { contains: searchTerm, mode: "insensitive" } },
-                ],
-            });
-        }
-
-        // Type filter
-        if (type && type.trim()) {
-            andConditions.push({
-                OR: [{ productType: type.trim() }, { category: type.trim() }],
-            });
-        }
-
-        // Brand filter
-        if (brand && brand.trim()) {
-            andConditions.push({ brand: brand.trim() });
-        }
-
-        // Apply conditions
-        const where = andConditions.length > 0 ? { AND: andConditions } : {};
-
-        console.log("WHERE clause:", JSON.stringify(where, null, 2));
-
-        // Get total count
-        const total = await prisma.product.count({ where });
-        console.log(`Found ${total} products matching criteria`);
-
-        if (limit > 0) {
-            const skip = (page - 1) * limit;
-            const products = await prisma.product.findMany({
-                where,
-                skip,
-                take: limit,
-                orderBy: { id: "asc" },
-            });
-
-            const mapped = products.map((p) => ({
-                id: p.id,
-                sku: p.sku ?? "",
-                category: p.category ?? "",
-                price: Number(p.price ?? 0),
-                stockStatus: p.stockStatus as unknown as string,
-                productName: p.productName ?? "",
-                productType: p.productType ?? "",
-                imageUrl: p.imageUrl ?? "",
-                imageUrls: p.imageUrls ?? null,
-                oldPrice: p.oldPrice ?? 0,
-                state: p.state ?? "",
-                discount: p.discount ?? null,
-                description: p.description ?? "",
-                brand: p.brand ?? "",
-                color: Array.isArray(p.color)
-                    ? p.color
-                    : p.color
-                        ? [String(p.color)]
-                        : [],
-                quantity: Number(p.quantity ?? 0),
-            }));
-
-            console.log(`Returning ${mapped.length} products`);
-
-            res.setHeader("x-total-count", String(total));
-            return res.json({ products: mapped, total });
-        }
-
-        // Fallback: return all matching products
-        const products = await prisma.product.findMany({
-            where,
-            orderBy: { id: "asc" },
-        });
-
-        const mapped = products.map((p) => ({
-            id: p.id,
-            sku: p.sku ?? "",
-            category: p.category ?? "",
-            price: Number(p.price ?? 0),
-            stockStatus: p.stockStatus as unknown as string,
-            productName: p.productName ?? "",
-            productType: p.productType ?? "",
-            imageUrl: p.imageUrl ?? "",
-            imageUrls: p.imageUrls ?? null,
-            oldPrice: p.oldPrice ?? 0,
-            state: p.state ?? "",
-            discount: p.discount ?? null,
-            description: p.description ?? "",
-            brand: p.brand ?? "",
-            color: Array.isArray(p.color)
-                ? p.color
-                : p.color
-                    ? [String(p.color)]
-                    : [],
-            quantity: Number(p.quantity ?? 0),
-        }));
-
-        console.log(`Returning ${mapped.length} products`);
-
-        return res.json(mapped);
-    } catch (e) {
-        console.error("GET /api/products error:", e);
-        res.status(500).json({ error: "Failed to fetch products" });
+      andConditions.push({
+        OR: [
+          { productName: { contains: searchTerm, mode: "insensitive" } },
+          { description: { contains: searchTerm, mode: "insensitive" } },
+          { brand: { contains: searchTerm, mode: "insensitive" } },
+          { category: { contains: searchTerm, mode: "insensitive" } },
+          { productType: { contains: searchTerm, mode: "insensitive" } },
+        ],
+      });
     }
+
+    // Type filter
+    if (type && type.trim()) {
+      andConditions.push({
+        OR: [{ productType: type.trim() }, { category: type.trim() }],
+      });
+    }
+
+    // Brand filter
+    if (brand && brand.trim()) {
+      andConditions.push({ brand: brand.trim() });
+    }
+
+    // Apply conditions
+    const where = andConditions.length > 0 ? { AND: andConditions } : {};
+
+    console.log("WHERE clause:", JSON.stringify(where, null, 2));
+
+    // Get total count
+    const total = await prisma.product.count({ where });
+    console.log(`Found ${total} products matching criteria`);
+
+    if (limit > 0) {
+      const skip = (page - 1) * limit;
+      const products = await prisma.product.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { id: "asc" },
+      });
+
+      const mapped = products.map((p) => ({
+        id: p.id,
+        sku: p.sku ?? "",
+        category: p.category ?? "",
+        price: Number(p.price ?? 0),
+        stockStatus: p.stockStatus as unknown as string,
+        productName: p.productName ?? "",
+        productType: p.productType ?? "",
+        imageUrl: p.imageUrl ?? "",
+        imageUrls: p.imageUrls ?? null,
+        oldPrice: p.oldPrice ?? 0,
+        state: p.state ?? "",
+        discount: p.discount ?? null,
+        description: p.description ?? "",
+        brand: p.brand ?? "",
+        color: Array.isArray(p.color)
+          ? p.color
+          : p.color
+            ? [String(p.color)]
+            : [],
+        quantity: Number(p.quantity ?? 0),
+      }));
+
+      console.log(`Returning ${mapped.length} products`);
+
+      res.setHeader("x-total-count", String(total));
+      return res.json({ products: mapped, total });
+    }
+
+    // Fallback: return all matching products
+    const products = await prisma.product.findMany({
+      where,
+      orderBy: { id: "asc" },
+    });
+
+    const mapped = products.map((p) => ({
+      id: p.id,
+      sku: p.sku ?? "",
+      category: p.category ?? "",
+      price: Number(p.price ?? 0),
+      stockStatus: p.stockStatus as unknown as string,
+      productName: p.productName ?? "",
+      productType: p.productType ?? "",
+      imageUrl: p.imageUrl ?? "",
+      imageUrls: p.imageUrls ?? null,
+      oldPrice: p.oldPrice ?? 0,
+      state: p.state ?? "",
+      discount: p.discount ?? null,
+      description: p.description ?? "",
+      brand: p.brand ?? "",
+      color: Array.isArray(p.color)
+        ? p.color
+        : p.color
+          ? [String(p.color)]
+          : [],
+      quantity: Number(p.quantity ?? 0),
+    }));
+
+    console.log(`Returning ${mapped.length} products`);
+
+    return res.json(mapped);
+  } catch (e) {
+    console.error("GET /api/products error:", e);
+    res.status(500).json({ error: "Failed to fetch products" });
+  }
 });
 
 // POST /api/products/sync - recompute stockStatus from quantity and persist changes
 app.post("/api/products/sync", async (_req, res) => {
-    try {
-        const products = await prisma.product.findMany();
-        const updates: Promise<any>[] = [];
+  try {
+    const products = await prisma.product.findMany();
+    const updates: Promise<any>[] = [];
 
-        for (const p of products) {
-            const required = (p.quantity ?? 0) <= 0 ? "OUT_OF_STOCK" : "IN_STOCK";
-            if (String(p.stockStatus) !== required) {
-                updates.push(
-                    prisma.product.update({
-                        where: { id: p.id },
-                        data: { stockStatus: required as any },
-                    })
-                );
-            }
-        }
-
-        if (updates.length > 0) {
-            await Promise.all(updates);
-        }
-
-        const refreshed = await prisma.product.findMany();
-        const mapped = refreshed.map((p) => ({
-            id: p.id,
-            sku: p.sku ?? "",
-            category: p.category ?? "",
-            price: Number(p.price ?? 0),
-            stockStatus: p.stockStatus as unknown as string,
-            productName: p.productName ?? "",
-            productType: p.productType ?? "",
-            imageUrl: p.imageUrl ?? "",
-            oldPrice: p.oldPrice ?? 0,
-            state: p.state ?? "",
-            discount: p.discount ?? null,
-            description: p.description ?? "",
-            brand: p.brand ?? "",
-            color: Array.isArray(p.color)
-                ? p.color
-                : p.color
-                    ? [String(p.color)]
-                    : [],
-            quantity: Number(p.quantity ?? 0),
-        }));
-
-        res.json({ updated: updates.length, products: mapped });
-    } catch (e) {
-        console.error("POST /api/products/sync error:", e);
-        res.status(500).json({ error: "Failed to sync product stockStatus" });
+    for (const p of products) {
+      const required = (p.quantity ?? 0) <= 0 ? "OUT_OF_STOCK" : "IN_STOCK";
+      if (String(p.stockStatus) !== required) {
+        updates.push(
+          prisma.product.update({
+            where: { id: p.id },
+            data: { stockStatus: required as any },
+          })
+        );
+      }
     }
+
+    if (updates.length > 0) {
+      await Promise.all(updates);
+    }
+
+    const refreshed = await prisma.product.findMany();
+    const mapped = refreshed.map((p) => ({
+      id: p.id,
+      sku: p.sku ?? "",
+      category: p.category ?? "",
+      price: Number(p.price ?? 0),
+      stockStatus: p.stockStatus as unknown as string,
+      productName: p.productName ?? "",
+      productType: p.productType ?? "",
+      imageUrl: p.imageUrl ?? "",
+      oldPrice: p.oldPrice ?? 0,
+      state: p.state ?? "",
+      discount: p.discount ?? null,
+      description: p.description ?? "",
+      brand: p.brand ?? "",
+      color: Array.isArray(p.color)
+        ? p.color
+        : p.color
+          ? [String(p.color)]
+          : [],
+      quantity: Number(p.quantity ?? 0),
+    }));
+
+    res.json({ updated: updates.length, products: mapped });
+  } catch (e) {
+    console.error("POST /api/products/sync error:", e);
+    res.status(500).json({ error: "Failed to sync product stockStatus" });
+  }
 });
 
 app.listen(PORT, () => {
-    console.log(`Backend server listening on http://localhost:${PORT}`);
+  console.log(`Backend server listening on http://localhost:${PORT}`);
 });
