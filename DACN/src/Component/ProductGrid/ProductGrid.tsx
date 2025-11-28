@@ -7,6 +7,7 @@ import {
   ArrowRightPagination,
   NoProductSelectIcon,
 } from "../../assets/svg/svg";
+import { smartSearch } from "../../Utils/semanticSearch";
 
 interface ProductData {
   id: number;
@@ -44,7 +45,7 @@ interface ProductGridProps {
 const ProductGrid: React.FC<ProductGridProps> = ({
   currentFilter,
   onTypeFilter,
-  searchKeyword = "", // Default empty
+  searchKeyword = "",
 }) => {
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -52,6 +53,9 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalProducts, setTotalProducts] = useState(0);
+  const [searchType, setSearchType] = useState<"keyword" | "semantic">(
+    "keyword"
+  );
   const productsPerPage = window.innerWidth >= 1280 ? 9 : 6;
 
   const productTypeFilters = [
@@ -77,73 +81,100 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       setError(null);
 
       try {
-        const params = new URLSearchParams({
-          page: currentPage.toString(),
-          limit: productsPerPage.toString(),
-        });
-
-        // Add filters
-        if (currentFilter.type) {
-          params.append("type", currentFilter.type);
-        }
-        if (currentFilter.brand) {
-          params.append("brand", currentFilter.brand);
-        }
-
-        // Add search keyword
-        if (searchKeyword) {
-          params.append("search", searchKeyword);
-        }
-
-        const apiUrl = `/api/products?${params.toString()}`;
-        console.log("Fetching products from:", apiUrl);
-        console.log("Search keyword:", searchKeyword);
-
-        const res = await fetch(apiUrl, {
-          signal: controller.signal,
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = await res.json();
-
-        console.log("API Response:", body);
-
-        if (!mounted) return;
-
-        // Handle response format
-        let data: any[] = [];
+        let mappedProducts: ProductData[] = [];
         let total = 0;
+        let usedSearchType: "keyword" | "semantic" = "keyword";
 
-        if (Array.isArray(body)) {
-          data = body;
-          total = body.length;
-        } else if (body && Array.isArray(body.products)) {
-          data = body.products;
-          total = body.total || data.length;
+        // Nếu có search keyword → dùng SMART SEARCH
+        if (searchKeyword && searchKeyword.trim()) {
+          console.log("🔍 Using SMART SEARCH (keyword → AI fallback)");
+
+          const smartResult = await smartSearch(searchKeyword, 50);
+
+          usedSearchType = smartResult.searchType;
+
+          if (smartResult.products.length > 0) {
+            mappedProducts = smartResult.products.map((p: any) => ({
+              id: p.id,
+              productType: p.productType || p.category || "",
+              productName: p.productName || "",
+              imageUrl: p.imageUrl || "",
+              price: Number(p.price || 0),
+              oldPrice: Number(p.oldPrice || 0),
+              discount: p.discount,
+              state: p.state || (p.quantity > 0 ? "available" : "sold"),
+              order: p.order || 0,
+              type: p.type || p.productType || "",
+              brand: p.brand || "",
+              size: Array.isArray(p.size) ? p.size : [],
+              color: Array.isArray(p.color)
+                ? p.color
+                : p.color
+                ? [p.color]
+                : [],
+              quantity: Number(p.quantity || 0),
+              description: p.description || "",
+              rating: p.rating || { rate: 0, count: 0 },
+            }));
+
+            total = smartResult.total;
+          }
+        } else {
+          // Không có search → fetch bình thường với filter
+          console.log("🔍 Normal fetch with filters");
+
+          const params = new URLSearchParams({
+            page: currentPage.toString(),
+            limit: productsPerPage.toString(),
+          });
+
+          if (currentFilter.type) {
+            params.append("type", currentFilter.type);
+          }
+          if (currentFilter.brand) {
+            params.append("brand", currentFilter.brand);
+          }
+
+          const apiUrl = `/api/products?${params.toString()}`;
+          const res = await fetch(apiUrl, { signal: controller.signal });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const body = await res.json();
+
+          if (!mounted) return;
+
+          let data: any[] = [];
+          if (Array.isArray(body)) {
+            data = body;
+            total = body.length;
+          } else if (body && Array.isArray(body.products)) {
+            data = body.products;
+            total = body.total || data.length;
+          }
+
+          mappedProducts = data.map((p: any) => ({
+            id: p.id,
+            productType: p.productType || p.category || "",
+            productName: p.productName || "",
+            imageUrl: p.imageUrl || "",
+            price: Number(p.price || 0),
+            oldPrice: Number(p.oldPrice || 0),
+            discount: p.discount,
+            state: p.state || (p.quantity > 0 ? "available" : "sold"),
+            order: p.order || 0,
+            type: p.type || p.productType || "",
+            brand: p.brand || "",
+            size: Array.isArray(p.size) ? p.size : [],
+            color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+            quantity: Number(p.quantity || 0),
+            description: p.description || "",
+            rating: p.rating || { rate: 0, count: 0 },
+          }));
         }
-
-        // Map API data to ProductData format
-        const mappedProducts = data.map((p: any) => ({
-          id: p.id,
-          productType: p.productType || p.category || "",
-          productName: p.productName || p.name || "",
-          imageUrl: p.imageUrl || p.image || "",
-          price: Number(p.price || 0),
-          oldPrice: Number(p.oldPrice || 0),
-          discount: p.discount,
-          state: p.state || (p.quantity > 0 ? "available" : "sold"),
-          order: p.order || 0,
-          type: p.type || p.productType || "",
-          brand: p.brand || "",
-          size: Array.isArray(p.size) ? p.size : [],
-          color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
-          quantity: Number(p.quantity || 0),
-          description: p.description || "",
-          rating: p.rating || { rate: 0, count: 0 },
-        }));
 
         setProducts(mappedProducts);
         setTotalProducts(total);
+        setSearchType(usedSearchType);
       } catch (e: any) {
         if (e.name === "AbortError") return;
         console.error("Fetch error:", e);
@@ -159,7 +190,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       mounted = false;
       controller.abort();
     };
-  }, [currentPage, currentFilter, productsPerPage, searchKeyword]); // Add searchKeyword to deps
+  }, [currentPage, currentFilter, productsPerPage, searchKeyword]);
 
   // Reset to page 1 when filter or search changes
   useEffect(() => {
@@ -233,8 +264,9 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           return (
             <button
               key={page}
-              className={`pagination__button ${currentPage === page ? "pagination__button--active" : ""
-                }`}
+              className={`pagination__button ${
+                currentPage === page ? "pagination__button--active" : ""
+              }`}
               onClick={() => handlePageChange(page as number)}
             >
               {page}
@@ -260,14 +292,21 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   return (
     <div className="productGrid">
       <div
-        className={`productGrid__overlay ${isFilterOpen ? "productGrid__overlay--open" : ""
-          }`}
+        className={`productGrid__overlay ${
+          isFilterOpen ? "productGrid__overlay--open" : ""
+        }`}
         onClick={toggleFilter}
       ></div>
 
       <div className="productGrid__list">
         <div className="productGrid__list-header">
-          <div className="productGrid__list-header-text">Tất cả sản phẩm</div>
+          <div className="productGrid__list-header-text">
+            {searchKeyword &&
+              searchType === "semantic" &&
+              "🤖 AI Search Results"}
+            {searchKeyword && searchType === "keyword" && "🔍 Search Results"}
+            {!searchKeyword && "Tất cả sản phẩm"}
+          </div>
           <div className="productGrid__list-header-actions">
             <div className="productGrid__list-header-count">
               Hiển thị {totalProducts > 0 ? startIndex + 1 : 0} - {endIndex}{" "}
@@ -312,8 +351,9 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       </div>
 
       <div
-        className={`productGrid__filter ${isFilterOpen ? "productGrid__filter--open" : ""
-          }`}
+        className={`productGrid__filter ${
+          isFilterOpen ? "productGrid__filter--open" : ""
+        }`}
       >
         <div className="productGrid__filter-close" onClick={toggleFilter}>
           ✕

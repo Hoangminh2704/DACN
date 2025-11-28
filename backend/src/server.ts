@@ -307,6 +307,76 @@ app.post("/api/products/sync", async (_req, res) => {
   }
 });
 
+// GET /api/products/by-ids - Lấy sản phẩm theo danh sách IDs
+app.get("/api/products/by-ids", async (req, res) => {
+  try {
+    const idsParam = req.query.ids as string;
+
+    console.log("=== GET /api/products/by-ids ===");
+    console.log("IDs param:", idsParam);
+
+    if (!idsParam) {
+      console.log("No IDs provided, returning empty array");
+      return res.json([]);
+    }
+
+    const ids = idsParam
+      .split(",")
+      .map((id) => parseInt(id.trim()))
+      .filter((id) => !isNaN(id));
+
+    console.log("Parsed IDs:", ids);
+
+    if (ids.length === 0) {
+      console.log("No valid IDs, returning empty array");
+      return res.json([]);
+    }
+
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+
+    console.log(`Found ${products.length} products`);
+
+    const mapped = products.map((p) => ({
+      id: p.id,
+      sku: p.sku ?? "",
+      category: p.category ?? "",
+      price: Number(p.price ?? 0),
+      stockStatus: p.stockStatus as unknown as string,
+      productName: p.productName ?? "",
+      productType: p.productType ?? "",
+      imageUrl: p.imageUrl ?? "",
+      imageUrls: p.imageUrls ?? null,
+      oldPrice: p.oldPrice ?? 0,
+      state: p.state ?? "",
+      discount: p.discount ?? null,
+      description: p.description ?? "",
+      brand: p.brand ?? "",
+      color: Array.isArray(p.color)
+        ? p.color
+        : p.color
+          ? [String(p.color)]
+          : [],
+      quantity: Number(p.quantity ?? 0),
+    }));
+
+    // Sắp xếp theo thứ tự của IDs (giữ thứ tự relevance từ semantic search)
+    const orderedProducts = ids
+      .map((id) => mapped.find((p) => p.id === id))
+      .filter(Boolean);
+
+    console.log(`Returning ${orderedProducts.length} ordered products`);
+
+    return res.json(orderedProducts);
+  } catch (e) {
+    console.error("GET /api/products/by-ids error:", e);
+    res.status(500).json({ error: "Failed to fetch products" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server listening on http://localhost:${PORT}`);
 });
