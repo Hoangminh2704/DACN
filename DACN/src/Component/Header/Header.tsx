@@ -150,54 +150,52 @@ const Header: React.FC = () => {
                   <SearchIcon className="header__search-icon" />
                 </button>
               </form>
-
-              <div className="header__right-login">
-                {!currentUser ? (
-                  <button className="header__right-login-button" onClick={handleLoginClick}>
-                    Đăng nhập
-                  </button>
-                ) : (
-                  <div className="header__right-user">
-                    <button
-                      className="header__right-user-btn"
-                      onClick={() => setShowUserMenu(!showUserMenu)}
-                      aria-label="User menu"
-                    >
-                      <div className="avatar">{((currentUser.username || currentUser.email) || "U").charAt(0).toUpperCase()}</div>
+              <div className="header__right-actions">
+                <div className="header__right-login">
+                  {!currentUser ? (
+                    <button className="header__right-login-button" onClick={handleLoginClick}>
+                      Đăng nhập
                     </button>
-                    {showUserMenu && (
-                      <div className="header__right-user-menu">
-                        <div className="user-name">{currentUser.username || currentUser.email}</div>
-                        <div className="user-email">{currentUser.email}</div>
-                        <button onClick={() => { navigate('/'); setShowUserMenu(false); }}>Hồ sơ</button>
-                        <button onClick={handleLogout}>Đăng xuất</button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+                  ) : (
+                    <div className="header__right-user">
+                      <button
+                        className="header__right-user-btn"
+                        onClick={() => setShowUserMenu(!showUserMenu)}
+                        aria-label="User menu"
+                      >
+                        <div className="avatar">{((currentUser.username || currentUser.email) || "U").charAt(0).toUpperCase()}</div>
+                      </button>
+                      {showUserMenu && (
+                        <div className="header__right-user-menu">
+                          <div className="user-name">{currentUser.username || currentUser.email}</div>
+                          <div className="user-email">{currentUser.email}</div>
+                          <button onClick={() => { navigate('/'); setShowUserMenu(false); }}>Hồ sơ</button>
+                          <button onClick={handleLogout}>Đăng xuất</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
 
-              <div
-                className="header__right-cart-container"
-                onMouseEnter={handleCartMouseEnter}
-                onMouseLeave={handleCartMouseLeave}
-              >
-                <Link
-                  to="/cart"
-                  className="header__right-cart"
-                  onClick={handlePageChange}
+                <div
+                  className="header__right-cart-container"
+                  onMouseEnter={handleCartMouseEnter}
+                  onMouseLeave={handleCartMouseLeave}
                 >
-                  <CartIcon className="header__right-cart-icon" />
-                  <div className="header__right-cart-count">{cartCount}</div>
-                </Link>
-                {showCartPopup && (
-                  <div
-                    className={`popup-hover-cart ${showCartPopup ? "popup-hover-cart--active" : ""
-                      }`}
+                  <Link
+                    to="/cart"
+                    className="header__right-cart"
+                    onClick={handlePageChange}
                   >
-                    <PopupHoverCart />
-                  </div>
-                )}
+                    <CartIcon className="header__right-cart-icon" />
+                    <div className="header__right-cart-count">{cartCount}</div>
+                  </Link>
+                  {showCartPopup && (
+                    <div className={`popup-hover-cart ${showCartPopup ? "popup-hover-cart--active" : ""}`}>
+                      <PopupHoverCart />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

@@ -46,8 +46,8 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* ChatbotWidget chỉ hiển thị cho user */}
-      {!window.location.pathname.startsWith("/admin") && <ChatbotWidget />}
+      {/* ChatbotWidget chỉ hiển thị cho user và không hiển thị trên trang /auth */}
+      {!window.location.pathname.startsWith("/admin") && !window.location.pathname.startsWith("/auth") && <ChatbotWidget />}
     </BrowserRouter>
   );
 }

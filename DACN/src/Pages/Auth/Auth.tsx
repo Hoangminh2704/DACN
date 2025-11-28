@@ -151,7 +151,10 @@ const Auth: React.FC = () => {
                         <label>Mật khẩu</label>
                         <input type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
                         {loginError && <div className="auth-error">{loginError}</div>}
-                        <button type="submit" className="auth-submit">Đăng nhập</button>
+                        <div className="auth-actions">
+                            <button type="button" className="back-home" onClick={() => navigate('/')}>Trở về trang chủ</button>
+                            <button type="submit" className="auth-submit">Đăng nhập</button>
+                        </div>
                     </form>
                 ) : (
                     <form className="auth-form" onSubmit={handleSignUp}>
@@ -166,7 +169,10 @@ const Auth: React.FC = () => {
                         <label>Địa chỉ</label>
                         <input value={address} onChange={(e) => setAddress(e.target.value)} />
                         {signUpError && <div className="auth-error">{signUpError}</div>}
-                        <button type="submit" className="auth-submit">Đăng ký</button>
+                        <div className="auth-actions">
+                            <button type="button" className="back-home" onClick={() => navigate('/')}>Trở về trang chủ</button>
+                            <button type="submit" className="auth-submit">Đăng ký</button>
+                        </div>
                     </form>
                 )}
             </div>

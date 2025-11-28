@@ -381,6 +381,16 @@ body:not(.admin-page) {
         }
       }
 
+      &-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        /* spacing between login/avatar and cart */
+        flex-shrink: 0;
+        white-space: nowrap;
+        /* prevent wrapping */
+      }
+
       &-login {
         display: flex;
         align-items: center;

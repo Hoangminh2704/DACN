@@ -70,6 +70,22 @@
                 color: white;
                 font-weight: 600;
             }
+
+            .auth-actions {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 8px;
+            }
+
+            .back-home {
+                background: transparent;
+                border: none;
+                color: #026987;
+                cursor: pointer;
+                padding: 8px 10px;
+                border-radius: 6px;
+            }
         }
     }
 

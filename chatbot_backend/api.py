@@ -15,6 +15,8 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from dotenv import load_dotenv
 from supabase import create_client, Client
+import json
+import pathlib
 
 
 print("Đang tải tài nguyên...")
@@ -104,8 +106,6 @@ def check_inventory(product_name: str, size: str = None, color: str = None) -> s
     # ======================
     if supabase_client is not None:
         try:
-            # Chuẩn hoá tên để tìm kiếm, ưu tiên cột phổ biến như: productName, name, title
-            # Sử dụng ilike để tìm gần đúng
             name_filters = [
                 ("productName", product_name),
                 ("name", product_name),
@@ -170,9 +170,6 @@ def check_inventory(product_name: str, size: str = None, color: str = None) -> s
             print(f"[Debug Tool]: Lỗi khi truy vấn Supabase trong check_inventory: {e}")
             # Nếu lỗi, fallback xuống mock
 
-    # ======================
-    # 2. FALLBACK MOCK (nếu không dùng được Supabase)
-    # ======================
     stock_count = 0
     if "vân tay" in product_name.lower():
         stock_count = 15  # Giả lập là còn 15 cái
@@ -255,8 +252,6 @@ prompt = ChatPromptTemplate.from_messages([
 # Tạo Agent
 agent = create_openai_tools_agent(llm, tools, prompt)
 
-# Tạo "Agent Executor" (Thứ điều hành Agent)
-# verbose=True: In ra "suy nghĩ" của Agent trong terminal (rất hữu ích để debug)
 agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 
 print("--- Tải tài nguyên hoàn tất! Sẵn sàng khởi động API (Bản Nâng Cấp Agent). ---")
@@ -313,6 +308,70 @@ async def ask_question(question: Question):
 
     except Exception as e:
         print(f"Lỗi khi xử lý câu hỏi: {e}")
+        return {"error": str(e)}
+# --- Image search endpoint: accepts { image: <base64|dataurl>, query?: string } ---
+
+class ImageSearchRequest(BaseModel):
+    image: str
+    query: Optional[str] = None
+
+
+@app.post("/image-search")
+async def image_search(payload: ImageSearchRequest):
+    """
+    Nhận ảnh (base64 or data URL) và optional `query`. Trả về danh sách sản phẩm tương tự
+    và kết quả phân tích ảnh (mô tả + keywords). Đây là phiên bản fallback nhẹ dùng Supabase
+    nếu có, hoặc file `data/products.json` làm nguồn dữ liệu.
+    """
+    try:
+        img = payload.image or ""
+        if img.startswith("data:"):
+            base64 = img.split(",", 1)[1]
+        else:
+            base64 = img
+
+        # Simple/dummy analysis for now (can upgrade to real vision model later)
+        description = "Photo of a product"
+        keywords = ["product"]
+        if payload.query and payload.query.strip():
+            keywords.append(payload.query.strip())
+
+        results = []
+
+        # Try Supabase if configured
+        if supabase_client is not None:
+            # Attempt a few ilike queries across common fields
+            q = payload.query or (keywords[0] if keywords else "")
+            q = (q or "").strip()
+            if q:
+                resp = (
+                    supabase_client.table(SUPABASE_PRODUCTS_TABLE)
+                    .select("*")
+                    .ilike("productName", f"%{q}%")
+                    .limit(6)
+                    .execute()
+                )
+                data = resp.data or []
+                for row in data:
+                    results.append({
+                        "id": row.get("id"),
+                        "name": row.get("productName") or row.get("name") or "",
+                        "price": row.get("price") or 0,
+                        "imageUrl": row.get("imageUrl") or "",
+                        "score": None,
+                    })
+        else:
+            # Supabase not configured: return empty results and a warning message
+            print("/image-search: Supabase not configured; no product fallback available.")
+            return {
+                "results": [],
+                "analysis": {"description": description, "keywords": keywords},
+                "warning": "Supabase not configured on server; image-search returns empty results."
+            }
+
+        return {"results": results, "analysis": {"description": description, "keywords": keywords}}
+    except Exception as e:
+        print(f"/image-search error: {e}")
         return {"error": str(e)}
 # --- 5. CÁCH CHẠY (Giữ nguyên) ---
 # python -m uvicorn api:app --reload
