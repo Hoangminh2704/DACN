@@ -8,7 +8,7 @@ from typing import List, Optional
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from langchain_community.vectorstores import Chroma
 from langchain.tools.retriever import create_retriever_tool  # Nâng cấp: Dùng Tool
-from langchain.tools import tool  # Nâng cấp: Tạo Tool mới
+from langchain.tools import tool  
 from langchain.agents import create_openai_tools_agent, AgentExecutor  # Nâng cấp: Tạo Agent
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import AIMessage, HumanMessage

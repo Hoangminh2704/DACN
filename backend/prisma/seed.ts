@@ -33,7 +33,7 @@ function toNumber(v: any, fallback = 0) {
 function buildTypedAndMeta(p: RawProduct) {
     const typed: any = {};
 
-    typed.sourceId = p.id != null ? String(p.id) : null;
+    // typed.sourceId = p.id != null ? String(p.id) : null;
     typed.sku = p.id != null ? String(p.id) : undefined;
     typed.productName = p.productName ?? p.name ?? "";
     typed.productType = p.productType ?? p.type ?? "";
@@ -42,11 +42,9 @@ function buildTypedAndMeta(p: RawProduct) {
     typed.price = toNumber(p.price, 0);
     typed.oldPrice = p.oldPrice != null ? toNumber(p.oldPrice, undefined) : null;
     typed.quantity = Math.max(0, Math.floor(toNumber(p.quantity, 0)));
-    typed.image = p.image ?? p.imageUrl ?? null;
     typed.imageUrl = p.imageUrl ?? p.image ?? null;
     typed.imageUrls = p.imageUrls ?? null;
     typed.versions = p.versions ?? null;
-    typed.sizes = p.size ?? p.sizes ?? null;
     typed.state = p.state ?? null;
     typed.order = p.order != null ? Math.floor(toNumber(p.order, 0)) : null;
     typed.link = p.link ?? null;
@@ -148,20 +146,25 @@ async function main() {
         }
 
         // non-destructive mode: try update by sku then create
-        const matchPredicate = dataForDb.sku ? { sku: dataForDb.sku } : dataForDb.name ? { name: dataForDb.name } : null;
+        // Match by sku when available, otherwise match by productName
+        const matchPredicate = dataForDb.sku
+            ? { sku: dataForDb.sku }
+            : dataForDb.productName
+                ? { productName: dataForDb.productName }
+                : null;
         if (matchPredicate) {
             const existing = await prisma.product.findFirst({ where: matchPredicate });
             if (existing) {
                 await prisma.product.update({ where: { id: existing.id }, data: dataForDb });
                 updated++;
-                console.log(`Updated ${i + 1}/${rawProducts.length} (${dataForDb.sku ?? dataForDb.name})`);
+                console.log(`Updated ${i + 1}/${rawProducts.length} (${dataForDb.sku ?? dataForDb.productName})`);
                 continue;
             }
         }
 
         await prisma.product.create({ data: dataForDb });
         created++;
-        console.log(`Created ${i + 1}/${rawProducts.length} (${dataForDb.sku ?? dataForDb.name})`);
+        console.log(`Created ${i + 1}/${rawProducts.length} (${dataForDb.sku ?? dataForDb.productName})`);
     }
 
     console.log(`Seeding finished. Created: ${created}, Updated: ${updated}`);
@@ -175,3 +178,6 @@ main()
     .finally(async () => {
         await prisma.$disconnect();
     });
+// chạy reset db
+// npx prisma db push --force-reset
+// seed data: npm run prisma:seed

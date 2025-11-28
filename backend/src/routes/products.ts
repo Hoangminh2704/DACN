@@ -24,7 +24,6 @@ router.get("/products", async (req, res) => {
 
         andConditions.push({
           OR: [
-            { name: { contains: searchTerm, mode: "insensitive" } },
             { productName: { contains: searchTerm, mode: "insensitive" } },
             { brand: { contains: searchTerm, mode: "insensitive" } },
             { description: { contains: searchTerm, mode: "insensitive" } },
@@ -68,9 +67,9 @@ router.get("/products", async (req, res) => {
     const mappedProducts = products.map((p) => ({
       ...p,
       id: p.id,
-      productName: p.productName || p.name || "No Name",
+      productName: p.productName || "No Name",
       productType: p.productType || p.category || "Uncategorized",
-      imageUrl: p.imageUrl || p.image || "https://placehold.co/400",
+      imageUrl: p.imageUrl || "https://placehold.co/400",
       price: Number(p.price || 0),
       oldPrice: Number(p.oldPrice || 0),
       color: Array.isArray(p.color) ? p.color : [],

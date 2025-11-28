@@ -44,10 +44,6 @@ function Production() {
     }));
   };
 
-  const getCurrentFilter = (): FilterOptions => {
-    return currentFilter;
-  };
-
   const clearSearch = () => {
     setSearchKeyword("");
     setSearchParams({}); // Remove search param from URL
@@ -77,7 +73,6 @@ function Production() {
       <ProductGrid
         currentFilter={currentFilter}
         onTypeFilter={handleTypeFilter}
-        getCurrentFilter={getCurrentFilter}
         searchKeyword={searchKeyword}
       />
       <Discount />

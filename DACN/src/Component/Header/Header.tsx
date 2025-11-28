@@ -85,6 +85,30 @@ const Header: React.FC = () => {
     setSearchKeyword(e.target.value);
   };
 
+  // Auth state
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("user");
+      if (raw) setCurrentUser(JSON.parse(raw));
+    } catch (err) {
+      setCurrentUser(null);
+    }
+  }, [location.pathname]);
+
+  const handleLoginClick = () => {
+    navigate("/auth");
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    setCurrentUser(null);
+    setShowUserMenu(false);
+    window.location.reload();
+  };
+
   return (
     <header>
       <div className="header__background">
@@ -94,9 +118,8 @@ const Header: React.FC = () => {
               <button
                 title="hamburger"
                 type="button"
-                className={`header-hamberger-mobile header-hamberger-mobile--htx ${
-                  isMenuOpen ? "is-active" : ""
-                }`}
+                className={`header-hamberger-mobile header-hamberger-mobile--htx ${isMenuOpen ? "is-active" : ""
+                  }`}
                 onClick={handleMenuToggle}
               >
                 <span className="header-hamberger-mobile-line"></span>
@@ -128,6 +151,32 @@ const Header: React.FC = () => {
                 </button>
               </form>
 
+              <div className="header__right-login">
+                {!currentUser ? (
+                  <button className="header__right-login-button" onClick={handleLoginClick}>
+                    Đăng nhập
+                  </button>
+                ) : (
+                  <div className="header__right-user">
+                    <button
+                      className="header__right-user-btn"
+                      onClick={() => setShowUserMenu(!showUserMenu)}
+                      aria-label="User menu"
+                    >
+                      <div className="avatar">{((currentUser.username || currentUser.email) || "U").charAt(0).toUpperCase()}</div>
+                    </button>
+                    {showUserMenu && (
+                      <div className="header__right-user-menu">
+                        <div className="user-name">{currentUser.username || currentUser.email}</div>
+                        <div className="user-email">{currentUser.email}</div>
+                        <button onClick={() => { navigate('/'); setShowUserMenu(false); }}>Hồ sơ</button>
+                        <button onClick={handleLogout}>Đăng xuất</button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div
                 className="header__right-cart-container"
                 onMouseEnter={handleCartMouseEnter}
@@ -143,9 +192,8 @@ const Header: React.FC = () => {
                 </Link>
                 {showCartPopup && (
                   <div
-                    className={`popup-hover-cart ${
-                      showCartPopup ? "popup-hover-cart--active" : ""
-                    }`}
+                    className={`popup-hover-cart ${showCartPopup ? "popup-hover-cart--active" : ""
+                      }`}
                   >
                     <PopupHoverCart />
                   </div>
@@ -165,9 +213,8 @@ const Header: React.FC = () => {
                 {menuItems.map((item) => (
                   <div
                     key={item.id}
-                    className={`header__element-left-bottom-item ${
-                      activeItem === item.id ? "active" : ""
-                    }`}
+                    className={`header__element-left-bottom-item ${activeItem === item.id ? "active" : ""
+                      }`}
                     onMouseEnter={() => handleItemHover(item.id)}
                   >
                     {activeItem === item.id && (
@@ -186,27 +233,24 @@ const Header: React.FC = () => {
               <Link
                 to="/"
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  isActiveRoute("/") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${isActiveRoute("/") ? "active" : ""
+                  }`}
               >
                 <span>Trang chủ</span>
               </Link>
               <Link
                 to="/about"
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  isActiveRoute("/about") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${isActiveRoute("/about") ? "active" : ""
+                  }`}
               >
                 <span>Giới thiệu</span>
               </Link>
               <Link
                 to="/production"
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  isActiveRoute("/production") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${isActiveRoute("/production") ? "active" : ""
+                  }`}
               >
                 <span>Sản phẩm</span>
                 <DownIcon className="header__element-right-option-icon" />
@@ -214,9 +258,8 @@ const Header: React.FC = () => {
               <Link
                 to="/about"
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  isActiveRoute("/about") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${isActiveRoute("/about") ? "active" : ""
+                  }`}
               >
                 <span>Tin tức</span>
                 <DownIcon className="header__element-right-option-icon" />
@@ -224,27 +267,24 @@ const Header: React.FC = () => {
               <Link
                 to="/promotion"
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  isActiveRoute("/promotion") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${isActiveRoute("/promotion") ? "active" : ""
+                  }`}
               >
                 <span>Khuyến mãi</span>
               </Link>
               <Link
                 to="/order"
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  isActiveRoute("/order") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${isActiveRoute("/order") ? "active" : ""
+                  }`}
               >
                 <span>Đơn hàng</span>
               </Link>
               <Link
                 to="/contact"
                 onClick={handlePageChange}
-                className={`header__element-right-option special ${
-                  isActiveRoute("/contact") ? "active" : ""
-                }`}
+                className={`header__element-right-option special ${isActiveRoute("/contact") ? "active" : ""
+                  }`}
               >
                 <span>Liên hệ</span>
               </Link>
@@ -254,9 +294,8 @@ const Header: React.FC = () => {
       </div>
 
       <div
-        className={`mobileMenu-overlay ${
-          isMenuOpen ? "mobileMenu-overlay--active" : ""
-        }`}
+        className={`mobileMenu-overlay ${isMenuOpen ? "mobileMenu-overlay--active" : ""
+          }`}
         onClick={() => setIsMenuOpen(false)}
       ></div>
 
@@ -289,27 +328,24 @@ const Header: React.FC = () => {
           <div className="mobileMenu-main">
             <Link
               to="/"
-              className={`mobileMenu-item ${
-                isActiveRoute("/") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${isActiveRoute("/") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Trang chủ
             </Link>
             <Link
               to="/about"
-              className={`mobileMenu-item ${
-                isActiveRoute("/about") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${isActiveRoute("/about") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Giới thiệu
             </Link>
             <Link
               to="/production"
-              className={`mobileMenu-item ${
-                isActiveRoute("/production") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${isActiveRoute("/production") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Sản phẩm</span>
@@ -317,9 +353,8 @@ const Header: React.FC = () => {
             </Link>
             <Link
               to="/about"
-              className={`mobileMenu-item ${
-                isActiveRoute("/about") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${isActiveRoute("/about") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Tin tức</span>
@@ -327,18 +362,16 @@ const Header: React.FC = () => {
             </Link>
             <Link
               to="/promotion"
-              className={`mobileMenu-item ${
-                isActiveRoute("/promotion") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${isActiveRoute("/promotion") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Khuyến mãi</span>
             </Link>
             <Link
               to="/order"
-              className={`mobileMenu-item ${
-                isActiveRoute("/order") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${isActiveRoute("/order") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Đơn hàng</span>

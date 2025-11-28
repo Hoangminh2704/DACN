@@ -8,63 +8,84 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum StockStatus {
-  IN_STOCK @map("In Stock")
-  OUT_OF_STOCK @map("Out of Stock")
-  PRE_ORDER @map("Pre-order")
-}
-
 model Product {
-  id          Int        @id @default(autoincrement())
-  sku         String?    
-  category    String?
-  price       Float      @default(0)
-  stockStatus StockStatus @default(IN_STOCK)
-  image       String?
+  id          Int         @id @default(autoincrement())
+
+  // từ seed.ts + chuẩn type
+  sku         String?
   productName String?
   productType String?
+  category    String?
+  brand       String?
+
+  price       Float       @default(0)
+  oldPrice    Float?
+  quantity    Int         @default(0)
+
+  //image       String?
   imageUrl    String?
   imageUrls   Json?
-  versions    Json?
-  sizes       Json?
-  sourceId    String?
-  link        String?
-  order       Int?
-  ratingRate  Float?
-  ratingCount Int?
-  meta        Json?
-  oldPrice    Float?
+
   state       String?
   discount    String?
   description String?
-  brand       String?
-  color       String[]   @default([])
-  quantity    Int        @default(0)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+
+  color       String[]    @default([])
+
+  // *** THÊM MỚI để khớp seed + JSON chuẩn ***
+  order       Int?        // "order" trong JSON
+  ratingRate  Float?      // rating.rate
+  ratingCount Int?        // rating.count
+  link        String?     // link sản phẩm
+  versions    Json?       // nếu sau này có versions
+  meta        Json?       // chỗ để nhét meta từ seed.ts
+
+  stockStatus StockStatus @default(IN_STOCK)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
   orderItems  OrderItem[]
 }
 
+
 model Order {
-  id          String     @id
-  customerName String
+  id            String      @id
+  customerName  String
   customerPhone String
   customerEmail String?
-  total       Float
-  status      String
-  createdAt   DateTime   @default(now())
-  items       OrderItem[]
+  total         Float
+  status        String
+  createdAt     DateTime    @default(now())
+  items         OrderItem[]
 }
 
 model OrderItem {
-  id           Int      @id @default(autoincrement())
-  order        Order    @relation(fields: [orderId], references: [id])
-  orderId      String
-  product      Product? @relation(fields: [productId], references: [id])
-  productId    Int?
-  productName  String
-  price        Float
-  quantity     Int
+  id            Int      @id @default(autoincrement())
+  orderId       String
+  productId     Int?
+  productName   String
+  price         Float
+  quantity      Int
   selectedColor String?
   selectedSize  String?
+  order         Order    @relation(fields: [orderId], references: [id])
+  product       Product? @relation(fields: [productId], references: [id])
+}
+
+enum StockStatus {
+  IN_STOCK     @map("In Stock")
+  OUT_OF_STOCK @map("Out of Stock")
+  PRE_ORDER    @map("Pre-order")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String?
+  email        String   @unique
+  passwordHash String
+  phoneNumber  String?
+  address      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }

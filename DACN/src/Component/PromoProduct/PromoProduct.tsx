@@ -32,12 +32,42 @@ const PromoProduct: React.FC = () => {
   };
 
   useEffect(() => {
-    fetch("/src/Data/products.json")
-      .then((response) => response.json())
-      .then((data: ProductData[]) => {
-        setProducts(data);
-      })
-      .catch((error) => console.error(error));
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch("/api/products?limit=10000");
+        const body = await res.json();
+
+        let data: any[] = [];
+        if (Array.isArray(body)) data = body;
+        else if (body && Array.isArray(body.products)) data = body.products;
+
+        const mapped: ProductData[] = data
+          .map((p: any) => ({
+            id: Number(p.id ?? p._id ?? 0),
+            productType: p.productType || p.category || "",
+            productName: p.productName || p.name || "",
+            imageUrl:
+              (p.imageUrls && Array.isArray(p.imageUrls) && p.imageUrls[0]) ||
+              p.imageUrl ||
+              p.image ||
+              "",
+            oldPrice: Number(p.oldPrice ?? 0) || 0,
+            price: Number(p.price ?? 0) || 0,
+            discount: p.discount,
+            state: p.state || (Number(p.quantity ?? 0) > 0 ? "available" : "sold"),
+            order: Number(p.order ?? 0) || 0,
+            type: p.type || p.productType || "",
+            brand: p.brand || "",
+          }))
+          .filter((x) => !!x.id);
+
+        setProducts(mapped);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchProducts();
   }, []);
   const filterPromoProducts = products.filter((product) => product.discount);
   const totalPages = Math.ceil(filterPromoProducts.length / productsPerPage());
@@ -60,9 +90,8 @@ const PromoProduct: React.FC = () => {
       pages.push(
         <button
           key={i}
-          className={`pagination__button ${
-            currentPage === i ? "pagination__button--active" : ""
-          }`}
+          className={`pagination__button ${currentPage === i ? "pagination__button--active" : ""
+            }`}
           onClick={() => handlePageChange(i)}
         >
           {i}
@@ -97,7 +126,7 @@ const PromoProduct: React.FC = () => {
         <div className="promoProduct__content-item">
           <div className="promoProduct__content-item-element">
             {promoProducts.map((product) => (
-              <Card key={product.id} id={product.id} />
+              <Card key={product.id} product={product as any} />
             ))}
           </div>
           {renderPagination()}

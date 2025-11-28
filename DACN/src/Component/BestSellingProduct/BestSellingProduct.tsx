@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./BestSellingProduct.scss";
 import Card from "../Card/Card";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 interface ProductData {
   id: number;
@@ -13,15 +13,22 @@ interface ProductData {
   state: string;
   discount?: string;
   order: number;
+  type: string;
+  brand: string;
+  size: string[];
+  color: string[];
+  quantity: number;
+  description?: string;
+  rating?: { rate: number; count: number };
 }
 
 const BestSellingProduct: React.FC = () => {
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-  const handleProductClick = (id: number) => {
-    navigate(`/product/${id}`);
-  };
+  // const navigate = useNavigate();
+  // const handleProductClick = (id: number) => {
+  //   navigate(`/product/${id}`);
+  // };
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
@@ -37,25 +44,34 @@ const BestSellingProduct: React.FC = () => {
           data = body.products;
         }
 
-        // Map data tương tự Product.tsx
-        const mappedProducts = data.slice(0, 6).map((p: any) => ({
-          id: p.id,
-          productType: p.productType || p.category || "",
-          productName: p.productName || p.name || "",
-          imageUrl: p.imageUrl || p.image || "",
-          price: Number(p.price || 0),
-          oldPrice: Number(p.oldPrice || 0),
-          discount: p.discount,
-          state: p.state || (p.quantity > 0 ? "available" : "sold"),
-          order: p.order || 0,
-          type: p.type || p.productType || "",
-          brand: p.brand || "",
-          size: Array.isArray(p.size) ? p.size : [],
-          color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
-          quantity: Number(p.quantity || 0),
-          description: p.description || "",
-          rating: p.rating || { rate: 0, count: 0 },
-        }));
+        // Map data tương tự Product.tsx, robust casting + fallbacks
+        const mappedProducts = data
+          .slice(0, 6)
+          .map((p: any) => {
+            const imageFromUrls =
+              (p.imageUrls && Array.isArray(p.imageUrls) && p.imageUrls[0]) || null;
+
+            return {
+              id: Number(p.id ?? p._id ?? 0),
+              productType: p.productType || p.category || "",
+              productName: p.productName || p.name || p.title || "",
+              imageUrl: imageFromUrls || p.imageUrl || p.image || "",
+              price: Number(p.price ?? p.priceV2 ?? 0) || 0,
+              oldPrice: Number(p.oldPrice ?? 0) || 0,
+              discount: p.discount,
+              state:
+                p.state || (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
+              order: Number(p.order ?? 0) || 0,
+              type: p.type || p.productType || "",
+              brand: p.brand || "",
+              size: Array.isArray(p.size) ? p.size : p.size ? [p.size] : [],
+              color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+              quantity: Number(p.quantity ?? p.qty ?? 0) || 0,
+              description: p.description || "",
+              rating: p.rating || { rate: 0, count: 0 },
+            };
+          })
+          .filter((x) => !!x.id); // remove items without id
 
         setProducts(mappedProducts);
       } catch (error) {

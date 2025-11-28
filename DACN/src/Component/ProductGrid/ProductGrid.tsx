@@ -38,14 +38,12 @@ interface FilterOptions {
 interface ProductGridProps {
   currentFilter: FilterOptions;
   onTypeFilter: (type: string) => void;
-  getCurrentFilter: () => FilterOptions;
   searchKeyword?: string; // Thêm prop search
 }
 
 const ProductGrid: React.FC<ProductGridProps> = ({
   currentFilter,
   onTypeFilter,
-  getCurrentFilter,
   searchKeyword = "", // Default empty
 }) => {
   const [products, setProducts] = useState<ProductData[]>([]);
@@ -235,9 +233,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           return (
             <button
               key={page}
-              className={`pagination__button ${
-                currentPage === page ? "pagination__button--active" : ""
-              }`}
+              className={`pagination__button ${currentPage === page ? "pagination__button--active" : ""
+                }`}
               onClick={() => handlePageChange(page as number)}
             >
               {page}
@@ -263,9 +260,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   return (
     <div className="productGrid">
       <div
-        className={`productGrid__overlay ${
-          isFilterOpen ? "productGrid__overlay--open" : ""
-        }`}
+        className={`productGrid__overlay ${isFilterOpen ? "productGrid__overlay--open" : ""
+          }`}
         onClick={toggleFilter}
       ></div>
 
@@ -316,9 +312,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       </div>
 
       <div
-        className={`productGrid__filter ${
-          isFilterOpen ? "productGrid__filter--open" : ""
-        }`}
+        className={`productGrid__filter ${isFilterOpen ? "productGrid__filter--open" : ""
+          }`}
       >
         <div className="productGrid__filter-close" onClick={toggleFilter}>
           ✕

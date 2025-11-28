@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./index.css";
 import Home from "./Pages/Home/Home";
+import Auth from "./Pages/Auth/Auth";
 import About from "./Pages/About/About";
 import Contact from "./Pages/Contact/Contact";
 import Production from "./Pages/Production/Production";
@@ -28,6 +29,7 @@ function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/order" element={<OrderPage />} />
         <Route path="/promotion" element={<Promotion />} />
+        <Route path="/auth" element={<Auth />} />
 
         {/* Admin Routes */}
         <Route path="/admin" element={<AdminLayout />}>

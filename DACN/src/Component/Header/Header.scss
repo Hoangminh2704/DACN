@@ -380,6 +380,87 @@ body:not(.admin-page) {
           height: 24px;
         }
       }
+
+      &-login {
+        display: flex;
+        align-items: center;
+        margin-right: 8px;
+
+        .header__right-login-button {
+          padding: 8px 14px;
+          border-radius: 999px;
+          border: none;
+          background: #026987;
+          color: white;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .header__right-user {
+          position: relative;
+
+          .header__right-user-btn {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+
+          .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e6f2f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #026987;
+            font-weight: 700;
+          }
+
+          .header__right-user-menu {
+            position: absolute;
+            right: 0;
+            top: 44px;
+            min-width: 160px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            .user-email {
+              font-size: 13px;
+              color: #556;
+              padding: 6px 8px;
+            }
+
+            .user-name {
+              font-size: 14px;
+              font-weight: 700;
+              color: #263342;
+              padding: 6px 8px 2px 8px;
+            }
+
+            button {
+              background: transparent;
+              border: none;
+              text-align: left;
+              padding: 8px;
+              cursor: pointer;
+              border-radius: 6px;
+
+              &:hover {
+                background: #f3f6f7;
+              }
+            }
+          }
+        }
+      }
     }
   }
 
