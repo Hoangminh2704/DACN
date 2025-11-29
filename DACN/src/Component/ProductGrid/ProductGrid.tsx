@@ -55,6 +55,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   const [searchType, setSearchType] = useState<"keyword" | "semantic">(
     "keyword"
   );
+  // Update state để lưu price filters
+  const [priceFilters, setPriceFilters] = useState<any>(null);
 
   const productsPerPage = window.innerWidth >= 1280 ? 9 : 6; // Số sản phẩm mỗi trang
 
@@ -139,6 +141,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
                 console.log("🤖 AI Semantic Search response:", semanticBody);
 
                 const semanticProducts = semanticBody.products || [];
+                setPriceFilters(semanticBody.price_filters || null); // Lưu price filters
 
                 if (semanticProducts.length > 0) {
                   // Lấy product IDs từ semantic search
@@ -425,6 +428,28 @@ const ProductGrid: React.FC<ProductGridProps> = ({
               "🤖 AI Search Results"}
             {searchKeyword && searchType === "keyword" && "🔍 Search Results"}
             {!searchKeyword && "Tất cả sản phẩm"}
+
+            {/* Hiển thị price filter info */}
+            {priceFilters && (
+              <div className="price-filter-info">
+                {priceFilters.min && priceFilters.max && (
+                  <span>
+                    Giá: {(priceFilters.min / 1_000_000).toFixed(1)} -{" "}
+                    {(priceFilters.max / 1_000_000).toFixed(1)} triệu
+                  </span>
+                )}
+                {priceFilters.max && !priceFilters.min && (
+                  <span>
+                    Giá dưới {(priceFilters.max / 1_000_000).toFixed(1)} triệu
+                  </span>
+                )}
+                {priceFilters.min && !priceFilters.max && (
+                  <span>
+                    Giá trên {(priceFilters.min / 1_000_000).toFixed(1)} triệu
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           <div className="productGrid__list-header-actions">
             <div className="productGrid__list-header-count">

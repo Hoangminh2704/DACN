@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
+import re
 
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from langchain_community.vectorstores import Chroma
@@ -386,7 +387,7 @@ class SemanticSearchRequest(BaseModel):
 async def semantic_search_products(request: SemanticSearchRequest):
     """
     Semantic search cho sản phẩm dựa trên natural language query.
-    CẢI TIẾN: Phân tích query để tìm đúng sản phẩm.
+    CẢI TIẾN: Hỗ trợ filter theo giá tiền.
     """
     try:
         query = request.query.strip()
@@ -397,11 +398,15 @@ async def semantic_search_products(request: SemanticSearchRequest):
         
         print(f"[Semantic Search] Query: '{query}', Limit: {limit}")
         
-        # ===== BƯỚC 1: MỞ RỘNG QUERY VỚI KEYWORDS =====
+        # ===== BƯỚC 1: PHÂN TÍCH GIÁ TIỀN TỪ QUERY =====
+        price_filters = extract_price_from_query(query)
+        print(f"[Semantic Search] Price filters: {price_filters}")
+        
+        # ===== BƯỚC 2: MỞ RỘNG QUERY VỚI KEYWORDS =====
         query_lower = query.lower()
         expanded_query = query
         
-        # Thêm keywords liên quan để semantic search chính xác hơn
+        # Thêm keywords liên quan
         if "chơi game" in query_lower or "gaming" in query_lower:
             expanded_query += " laptop gaming hiệu năng cao card đồ họa CPU RAM chơi LOL PUBG Valorant mượt"
         
@@ -419,20 +424,26 @@ async def semantic_search_products(request: SemanticSearchRequest):
         
         print(f"[Semantic Search] Expanded Query: '{expanded_query}'")
         
-        # ===== BƯỚC 2: TÌM KIẾM TRONG VECTOR STORE =====
-        # Tăng k lên để có nhiều kết quả hơn (sau đó filter)
+        # ===== BƯỚC 3: TÌM KIẾM TRONG VECTOR STORE =====
         results = vector_db.similarity_search(expanded_query, k=limit*2)
         
-        # ===== BƯỚC 3: FILTER & SCORE KẾT QUẢ =====
+        # ===== BƯỚC 4: FILTER & SCORE KẾT QUẢ =====
         products = []
         seen_ids = set()
         
         for doc in results:
             metadata = doc.metadata
             product_id = metadata.get("id")
+            product_price = metadata.get("price", 0)
             
             if not product_id or product_id in seen_ids:
                 continue
+            
+            # ===== FILTER THEO GIÁ TIỀN =====
+            if price_filters:
+                if not is_price_in_range(product_price, price_filters):
+                    print(f"[Filter] Skipped product {product_id}: price {product_price} not in range {price_filters}")
+                    continue
             
             # TÍNH RELEVANCE SCORE
             content = doc.page_content.lower()
@@ -456,6 +467,10 @@ async def semantic_search_products(request: SemanticSearchRequest):
             if "pin trâu" in query_lower and "pin" in content:
                 score += 30
             
+            # ===== BONUS NẾU GIÁ PHÙ HỢP =====
+            if price_filters:
+                score += 15  # Bonus cho sản phẩm đúng giá
+            
             # CHỈ LẤY SẢN PHẨM CÓ SCORE >= 20
             if score >= 20:
                 seen_ids.add(product_id)
@@ -464,6 +479,7 @@ async def semantic_search_products(request: SemanticSearchRequest):
                     "name": metadata.get("name", ""),
                     "brand": metadata.get("brand", ""),
                     "category": metadata.get("category", ""),
+                    "price": product_price,
                     "relevance_score": score,
                     "snippet": doc.page_content[:200]
                 })
@@ -476,15 +492,93 @@ async def semantic_search_products(request: SemanticSearchRequest):
         
         print(f"[Semantic Search] Found {len(products)} relevant products")
         if products:
-            print(f"[Semantic Search] Top result: {products[0]['name']} (score: {products[0]['relevance_score']})")
+            print(f"[Semantic Search] Top result: {products[0]['name']} (score: {products[0]['relevance_score']}, price: {products[0]['price']})")
         
         return {
             "products": products,
             "total": len(products),
             "query": query,
+            "price_filters": price_filters,
             "search_type": "semantic"
         }
         
     except Exception as e:
         print(f"[Semantic Search] Error: {e}")
         return {"error": str(e), "products": [], "total": 0}
+
+
+# ===== HÀM PHỤ TRỢ: PHÂN TÍCH GIÁ TIỀN TỪ QUERY =====
+def extract_price_from_query(query: str) -> dict:
+    """
+    Phân tích câu truy vấn để tìm điều kiện giá.
+    Ví dụ:
+    - "dưới 20 triệu" → {"max": 20000000}
+    - "từ 10 đến 15 triệu" → {"min": 10000000, "max": 15000000}
+    - "khoảng 20tr" → {"min": 18000000, "max": 22000000}
+    """
+    query = query.lower()
+    price_filter = {}
+    
+    # Pattern 1: "dưới X triệu" hoặc "dưới X tr"
+    match = re.search(r'dưới\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)', query)
+    if match:
+        amount = float(match.group(1))
+        price_filter["max"] = int(amount * 1_000_000)
+        return price_filter
+    
+    # Pattern 2: "trên X triệu" hoặc "trên X tr"
+    match = re.search(r'trên\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)', query)
+    if match:
+        amount = float(match.group(1))
+        price_filter["min"] = int(amount * 1_000_000)
+        return price_filter
+    
+    # Pattern 3: "từ X đến Y triệu" hoặc "X-Y triệu"
+    match = re.search(r'từ\s+(\d+(?:\.\d+)?)\s+đến\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)', query)
+    if match:
+        min_amount = float(match.group(1))
+        max_amount = float(match.group(2))
+        price_filter["min"] = int(min_amount * 1_000_000)
+        price_filter["max"] = int(max_amount * 1_000_000)
+        return price_filter
+    
+    match = re.search(r'(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)', query)
+    if match:
+        min_amount = float(match.group(1))
+        max_amount = float(match.group(2))
+        price_filter["min"] = int(min_amount * 1_000_000)
+        price_filter["max"] = int(max_amount * 1_000_000)
+        return price_filter
+    
+    # Pattern 4: "khoảng X triệu" (±10%)
+    match = re.search(r'khoảng\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)', query)
+    if match:
+        amount = float(match.group(1))
+        base_price = int(amount * 1_000_000)
+        price_filter["min"] = int(base_price * 0.9)
+        price_filter["max"] = int(base_price * 1.1)
+        return price_filter
+    
+    # Pattern 5: "X triệu" (exact, ±5%)
+    match = re.search(r'(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)', query)
+    if match:
+        amount = float(match.group(1))
+        base_price = int(amount * 1_000_000)
+        price_filter["min"] = int(base_price * 0.95)
+        price_filter["max"] = int(base_price * 1.05)
+        return price_filter
+    
+    return price_filter
+
+
+def is_price_in_range(price: float, price_filter: dict) -> bool:
+    """
+    Kiểm tra giá có nằm trong khoảng cho phép không.
+    """
+    if not price_filter:
+        return True  # Không có filter giá → chấp nhận tất cả
+    
+    min_price = price_filter.get("min", 0)
+    max_price = price_filter.get("max", float('inf'))
+    
+    return min_price <= price <= max_price
