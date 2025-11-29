@@ -7,20 +7,7 @@ from dotenv import load_dotenv
 from langchain_community.vectorstores import Chroma
 from langchain_openai import OpenAIEmbeddings
 from langchain.schema import Document
-print("--- ĐANG KIỂM TRA MÔI TRƯỜNG ---")
-load_status = load_dotenv() # Thử load file .env
-print(f"1. Trạng thái load .env: {load_status} (True = Tìm thấy file, False = Không thấy)")
 
-url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-
-print(f"2. SUPABASE_URL: {url}")
-if key:
-    print(f"3. SUPABASE_KEY: Đã tìm thấy (Độ dài: {len(key)} ký tự)")
-    print(f"   -> 5 ký tự đầu: {key[:5]}...") # In thử 5 ký tự đầu để check
-else:
-    print("3. SUPABASE_KEY: ❌ KHÔNG TÌM THẤY (None)")
-print("----------------------------------")
 # Xử lý import pypdf an toàn
 try:
     from pypdf import PdfReader
@@ -35,8 +22,11 @@ except ImportError:
 from supabase import create_client, Client
 
 # --- CÀI ĐẶT ---
-load_dotenv()
+print("--- ĐANG KIỂM TRA MÔI TRƯỜNG ---")
+load_status = load_dotenv()
+print(f"1. Trạng thái load .env: {load_status} (True = Tìm thấy file, False = Không thấy)")
 
+# Kiểm tra OpenAI API Key
 if os.getenv("OPENAI_API_KEY") is None:
     print("Lỗi: OPENAI_API_KEY không được tìm thấy.")
     exit()
@@ -44,7 +34,17 @@ if os.getenv("OPENAI_API_KEY") is None:
 # Cấu hình Supabase
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
-SUPABASE_PRODUCTS_TABLE = os.getenv("SUPABASE_PRODUCTS_TABLE", "Product") # Mặc định là Product nếu không set
+SUPABASE_PRODUCTS_TABLE = os.getenv("SUPABASE_PRODUCTS_TABLE", "Product")
+
+print(f"2. SUPABASE_URL: {SUPABASE_URL}")
+if SUPABASE_KEY:
+    print(f"3. SUPABASE_KEY: Đã tìm thấy (Độ dài: {len(SUPABASE_KEY)} ký tự)")
+    print(f"   -> 5 ký tự đầu: {SUPABASE_KEY[:5]}...")
+else:
+    print("3. SUPABASE_KEY: ❌ KHÔNG TÌM THẤY (None)")
+    
+print(f"4. SUPABASE_PRODUCTS_TABLE: {SUPABASE_PRODUCTS_TABLE}")
+print("----------------------------------")
 
 if not SUPABASE_URL or not SUPABASE_KEY:
     print("Lỗi: Thiếu biến môi trường SUPABASE_URL hoặc SUPABASE_KEY.")
@@ -61,6 +61,8 @@ policy_collection_name = "policy_returns"
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
 
+print("\n=== BẮT ĐẦU QUÁ TRÌNH NẠP DỮ LIỆU ===")
+
 # ========================================
 # 1. XỬ LÝ SẢN PHẨM TỪ SUPABASE
 # ========================================
@@ -68,7 +70,6 @@ CHUNK_OVERLAP = 200
 def fetch_products_from_supabase() -> list:
     print(f"\n1. Đang lấy dữ liệu từ Supabase (bảng: {SUPABASE_PRODUCTS_TABLE})...")
     try:
-        # Lấy hết dữ liệu (Supabase mặc định limit 1000, nếu nhiều hơn cần phân trang)
         response = supabase.table(SUPABASE_PRODUCTS_TABLE).select("*").execute()
         rows = response.data or []
         print(f"   → Lấy được {len(rows)} sản phẩm.")
@@ -90,9 +91,9 @@ def build_product_documents(rows: list) -> List[Document]:
     }
 
     for row in rows:
-        # Lấy dữ liệu an toàn (tránh lỗi None)
         name = (row.get("productName") or row.get("name") or "").strip()
-        if not name: continue
+        if not name:
+            continue
 
         desc = (row.get("description") or "").strip()
         brand = (row.get("brand") or "").strip()
@@ -108,24 +109,23 @@ def build_product_documents(rows: list) -> List[Document]:
             if key in category_norm:
                 synonyms_text += " " + val
 
-        # Tạo nội dung để Vector Search đọc (Content)
-        # Đưa các từ khóa quan trọng lên đầu
+        # Tạo content cho Vector Search
         content_parts = [
             f"Sản phẩm: {name}",
             f"Hãng: {brand}",
             f"Loại: {category} {synonyms_text}",
             f"Giá: {price}",
-            f"Mô tả: {desc[:500]}" # Cắt ngắn mô tả để đỡ tốn token
+            f"Mô tả: {desc[:500]}"
         ]
         page_content = "\n".join(content_parts)
 
-        # Xử lý giá tiền cho metadata (để lọc sau này)
+        # Xử lý giá
         try:
             price_int = int(price)
         except:
             price_int = 0
 
-        # Metadata (Dữ liệu đi kèm để lọc)
+        # Metadata
         metadata = {
             "id": row.get("id"),
             "name": name,
@@ -139,6 +139,7 @@ def build_product_documents(rows: list) -> List[Document]:
 
         documents.append(Document(page_content=page_content, metadata=metadata))
 
+    print(f"3. Đã tạo {len(documents)} documents từ sản phẩm.")
     return documents
 
 def rebuild_product_vector_store():
@@ -155,13 +156,15 @@ def rebuild_product_vector_store():
 
     # 3. Tạo docs
     docs = build_product_documents(rows)
-    print(f"3. Đã tạo {len(docs)} documents từ sản phẩm.")
+    if not docs:
+        print("⚠ Không tạo được documents.")
+        return
 
     # 4. Lưu vào Chroma
     print("4. Đang nạp vào Vector DB (OpenAI Embeddings)...")
     embeddings = OpenAIEmbeddings()
     
-    # Batch processing để tránh lỗi quá tải
+    # Batch processing
     batch_size = 50
     db = Chroma(embedding_function=embeddings, persist_directory=vector_store_dir)
     
@@ -191,7 +194,7 @@ def process_policy_pdf():
     for page in reader.pages:
         text += page.extract_text() + "\n"
     
-    # Cắt nhỏ thông minh
+    # Cắt nhỏ
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP,
@@ -218,9 +221,7 @@ def process_policy_pdf():
 # MAIN
 # ========================================
 if __name__ == "__main__":
-    print("=== BẮT ĐẦU QUÁ TRÌNH NẠP DỮ LIỆU ===")
-
-    # 1. BỎ COMMENT DÒNG NÀY ĐỂ CHẠY NẠP SẢN PHẨM
+    # 1. Xử lý sản phẩm
     rebuild_product_vector_store()
 
     # 2. Xử lý chính sách
