@@ -1,0 +1,51 @@
+import os
+from dotenv import load_dotenv
+from typing import Optional
+
+load_dotenv()
+
+class Settings:
+    """Cấu hình tập trung cho ứng dụng chatbot"""
+    
+    # OpenAI
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
+    OPENAI_MODEL: str = "gpt-3.5-turbo"
+    OPENAI_TEMPERATURE: float = 0.0
+    OPENAI_MAX_TOKENS: int = 512
+    
+    # Supabase
+    SUPABASE_URL: Optional[str] = os.getenv("SUPABASE_URL")
+    SUPABASE_KEY: Optional[str] = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+    SUPABASE_PRODUCTS_TABLE: str = os.getenv("SUPABASE_PRODUCTS_TABLE", "Product")
+    
+    # Vector Store
+    VECTOR_STORE_DIR: str = "vector_store"
+    RETRIEVER_K: int = 4
+    POLICY_COLLECTION_NAME: str = "policy_returns"
+    
+    # Semantic Search
+    SEMANTIC_SEARCH_LIMIT: int = 50
+    MIN_RELEVANCE_SCORE: int = 20
+    
+    # Price Parsing
+    PRICE_PATTERNS = {
+        "under": r'dưới\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)',
+        "over": r'trên\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)',
+        "range_words": r'từ\s+(\d+(?:\.\d+)?)\s+đến\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)',
+        "range_dash": r'(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)',
+        "approx": r'khoảng\s+(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)',
+        "exact": r'(\d+(?:\.\d+)?)\s*(triệu|tr|trieu)',
+    }
+    
+    @classmethod
+    def validate(cls):
+        """Kiểm tra các biến môi trường cần thiết"""
+        if not cls.OPENAI_API_KEY:
+            raise ValueError("OPENAI_API_KEY không được tìm thấy trong .env")
+        
+        if not cls.SUPABASE_URL or not cls.SUPABASE_KEY:
+            print("⚠ Warning: Supabase credentials không đầy đủ")
+        
+        return cls
+
+settings = Settings.validate()
