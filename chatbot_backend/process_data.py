@@ -347,4 +347,113 @@ if __name__ == "__main__":
     rebuild_product_vector_store()
 
     # Bước 2: Giữ nguyên luồng xử lý PDF chính sách và thêm vào cùng vector_store
+    for i, chunk_content in enumerate(chunks):
+        doc = Document(
+            page_content=chunk_content,
+            metadata={
+                "source": "chinh_sach_doi_tra_hang_hoa.pdf",
+                "chunk_index": i,
+                "type": "policy"
+            }
+        )
+        documents.append(doc)
+    
+    # Bước 5: Embedding và lưu vào Chroma
+    print("5. Đang embedding và lưu vào Chroma (collection: policy_returns)...")
+    print("   (Quá trình này gọi OpenAI API, có thể mất vài giây...)")
+    
+    embeddings = OpenAIEmbeddings()
+    
+    # Lưu vào collection riêng tên 'policy_returns'
+    db = Chroma.from_documents(
+        documents=documents,
+        embedding=embeddings,
+        persist_directory=vector_store_dir,
+        collection_name=policy_collection_name
+    )
+    
+    print("\n✓ HOÀN TẤT XỬ LÝ PDF POLICY!")
+    print(f"  → Đã lưu {len(documents)} chunks vào vector_store (collection: {policy_collection_name})")
+    print("="*60)
+
+
+# ========================================
+# CHÍNH SÁCH ĐỔI TRẢ HÀNG HÓA
+# ========================================
+
+# Chạy bước fetch dữ liệu từ API trước
+print("="*60)
+print("BƯỚC 1: FETCH DỮ LIỆU TỪ API BACKEND")
+print("="*60)
+
+try:
+    result = subprocess.run(
+        [sys.executable, "fetch_api_to_csv.py"],  # Dùng sys.executable thay vì 'python'
+        capture_output=True,
+        text=True,
+        check=True
+    )
+    print(result.stdout)
+except subprocess.CalledProcessError as e:
+    print(f"❌ Lỗi khi fetch API: {e}")
+    print(e.stderr)
+    exit()
+except FileNotFoundError:
+    print("❌ Không tìm thấy file fetch_api_to_csv.py")
+    exit()
+
+print("\n" + "="*60)
+print("BƯỚC 2: XỬ LÝ VÀ TẠO VECTOR STORE TỪ CSV")
+print("="*60)
+
+try:
+    print(f"Đang tải file: {csv_file_path}")
+    loader = CSVLoader(
+        file_path=csv_file_path,
+        encoding='utf-8-sig',
+        source_column='productName'
+    )
+    documents = loader.load()
+    
+    print(f"Đã tải thành công {len(documents)} sản phẩm (tài liệu).")
+    
+    embeddings = OpenAIEmbeddings()
+    
+    # Xử lý theo batch để tránh token limit
+    print(f"\n⚙️  Đang mã hóa {len(documents)} sản phẩm theo batch ({BATCH_SIZE} sản phẩm/lần)...")
+    print("(Quá trình này có thể mất vài phút, vui lòng chờ...)")
+    
+    # Xóa vector store cũ nếu tồn tại
+    if os.path.exists(vector_store_dir):
+        import shutil
+        shutil.rmtree(vector_store_dir)
+        print(f"✓ Đã xóa vector store cũ")
+    
+    # Xử lý batch đầu tiên (tạo vector store)
+    first_batch = documents[:BATCH_SIZE]
+    db = Chroma.from_documents(
+        documents=first_batch,
+        embedding=embeddings,
+        persist_directory=vector_store_dir
+    )
+    print(f"✓ Đã xử lý batch 1/{(len(documents)-1)//BATCH_SIZE + 1} ({len(first_batch)} sản phẩm)")
+    
+    # Xử lý các batch tiếp theo (thêm vào vector store)
+    for i in range(BATCH_SIZE, len(documents), BATCH_SIZE):
+        batch = documents[i:i+BATCH_SIZE]
+        db.add_documents(batch)
+        batch_num = (i // BATCH_SIZE) + 1
+        total_batches = (len(documents)-1)//BATCH_SIZE + 1
+        print(f"✓ Đã xử lý batch {batch_num}/{total_batches} ({len(batch)} sản phẩm)")
+    
+    print("\n✓ HOÀN TẤT XỬ LÝ PRODUCTS!")
+    print(f"  → Đã lưu {len(documents)} sản phẩm vào vector_store")
+
+except Exception as e:
+    print(f"\n❌ LỖI: {e}")
+    import traceback
+    traceback.print_exc()
+
+# Chạy xử lý PDF policy
+if __name__ == "__main__":
     process_policy_pdf()

@@ -24,7 +24,8 @@ model Product {
 
   //image       String?
   imageUrl    String?
-  imageUrls   Json?
+  // store multiple image URLs as a Postgres text array to match frontend `string[]`
+  imageUrls   String[]    @default([])
 
   state       String?
   discount    String?
@@ -32,13 +33,21 @@ model Product {
 
   color       String[]    @default([])
 
+  // Additional fields to match `ProductDataType.ts`
+  type        String?
+  size        String[]    @default([])
+
   // *** THÊM MỚI để khớp seed + JSON chuẩn ***
   order       Int?        // "order" trong JSON
   ratingRate  Float?      // rating.rate
   ratingCount Int?        // rating.count
   link        String?     // link sản phẩm
-  versions    Json?       // nếu sau này có versions
+  // store versions as string array to match frontend `string[]`
+  versions    String[]    @default([])
   meta        Json?       // chỗ để nhét meta từ seed.ts
+
+  // specs: detailed product specifications object coming from crawler/frontend
+  specs       Json?
 
   stockStatus StockStatus @default(IN_STOCK)
 

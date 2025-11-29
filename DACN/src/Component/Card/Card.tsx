@@ -174,6 +174,7 @@ const Card: React.FC<CardProps> = ({ product }) => {
         <span className="product-type">{product.productType}</span>
         <span
           className="product-name clickable"
+          data-full-name={product.productName} // Thêm attribute để hiển thị tooltip
           onClick={() => {
             handleProductClick();
             handlePageChange();

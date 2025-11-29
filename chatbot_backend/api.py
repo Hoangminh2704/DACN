@@ -309,6 +309,7 @@ async def ask_question(question: Question):
     except Exception as e:
         print(f"Lỗi khi xử lý câu hỏi: {e}")
         return {"error": str(e)}
+
 # --- Image search endpoint: accepts { image: <base64|dataurl>, query?: string } ---
 
 class ImageSearchRequest(BaseModel):
@@ -373,5 +374,66 @@ async def image_search(payload: ImageSearchRequest):
     except Exception as e:
         print(f"/image-search error: {e}")
         return {"error": str(e)}
+
 # --- 5. CÁCH CHẠY (Giữ nguyên) ---
 # python -m uvicorn api:app --reload
+
+class SemanticSearchRequest(BaseModel):
+    query: str
+    limit: int = 10
+
+@app.post("/semantic-search")
+async def semantic_search_products(request: SemanticSearchRequest):
+    """
+    Semantic search cho sản phẩm dựa trên natural language query.
+    Ví dụ: "máy chơi lol mượt" → tìm laptop gaming hiệu năng cao
+    """
+    try:
+        query = request.query.strip()
+        limit = min(request.limit, 50)  # Giới hạn tối đa 50 sản phẩm
+        
+        if not query:
+            return {"products": [], "total": 0, "query": query}
+        
+        print(f"[Semantic Search] Query: {query}, Limit: {limit}")
+        
+        # Tìm kiếm semantic trong vector store
+        results = retriever.get_relevant_documents(query)
+        
+        # Lấy top N results
+        results = results[:limit]
+        
+        # Extract product IDs và metadata
+        products = []
+        seen_ids = set()
+        
+        for doc in results:
+            metadata = doc.metadata
+            product_id = metadata.get("id")
+            
+            # Tránh duplicate
+            if product_id and product_id not in seen_ids:
+                seen_ids.add(product_id)
+                
+                # Trả về thông tin cơ bản để frontend fetch chi tiết
+                products.append({
+                    "id": product_id,
+                    "name": metadata.get("name", ""),
+                    "brand": metadata.get("brand", ""),
+                    "category": metadata.get("category", ""),
+                    "relevance_score": 0,  # Có thể tính score sau
+                    "snippet": doc.page_content[:200] if doc.page_content else ""
+                })
+        
+        print(f"[Semantic Search] Found {len(products)} products")
+        
+        return {
+            "products": products,
+            "total": len(products),
+            "query": query,
+            "search_type": "semantic"
+        }
+        
+    except Exception as e:
+        print(f"[Semantic Search] Error: {e}")
+        return {"error": str(e), "products": [], "total": 0}
