@@ -10,8 +10,6 @@ const PORT = Number(process.env.PORT || 4000);
 app.use(cors());
 app.use(express.json());
 
-// Note: image-search handled by chatbot backend (chatbot_backend). Removed local imageSearch router.
-
 // --- Auth endpoints (register / login / migrate local users) ---
 app.post("/api/auth/register", async (req, res) => {
   try {

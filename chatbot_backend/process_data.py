@@ -347,7 +347,11 @@ if __name__ == "__main__":
     rebuild_product_vector_store()
 
     # Bước 2: Giữ nguyên luồng xử lý PDF chính sách và thêm vào cùng vector_store
+<<<<<<< HEAD
     for i, chunk_content in enumerate(chunks):
+=======
+ for i, chunk_content in enumerate(chunks):
+>>>>>>> 30818ab965b3fc7202e8e6de87b29b946bbae530
         doc = Document(
             page_content=chunk_content,
             metadata={
