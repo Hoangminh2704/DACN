@@ -386,24 +386,44 @@ class SemanticSearchRequest(BaseModel):
 async def semantic_search_products(request: SemanticSearchRequest):
     """
     Semantic search cho sản phẩm dựa trên natural language query.
-    Ví dụ: "máy chơi lol mượt" → tìm laptop gaming hiệu năng cao
+    CẢI TIẾN: Phân tích query để tìm đúng sản phẩm.
     """
     try:
         query = request.query.strip()
-        limit = min(request.limit, 50)  # Giới hạn tối đa 50 sản phẩm
+        limit = min(request.limit, 50)
         
         if not query:
             return {"products": [], "total": 0, "query": query}
         
-        print(f"[Semantic Search] Query: {query}, Limit: {limit}")
+        print(f"[Semantic Search] Query: '{query}', Limit: {limit}")
         
-        # Tìm kiếm semantic trong vector store
-        results = retriever.get_relevant_documents(query)
+        # ===== BƯỚC 1: MỞ RỘNG QUERY VỚI KEYWORDS =====
+        query_lower = query.lower()
+        expanded_query = query
         
-        # Lấy top N results
-        results = results[:limit]
+        # Thêm keywords liên quan để semantic search chính xác hơn
+        if "chơi game" in query_lower or "gaming" in query_lower:
+            expanded_query += " laptop gaming hiệu năng cao card đồ họa CPU RAM chơi LOL PUBG Valorant mượt"
         
-        # Extract product IDs và metadata
+        if "pin trâu" in query_lower or "pin lâu" in query_lower:
+            expanded_query += " battery pin dung lượng cao mAh sạc nhanh"
+        
+        if "chụp hình" in query_lower or "camera" in query_lower:
+            expanded_query += " camera megapixel zoom chụp ảnh quay video"
+        
+        if "mỏng nhẹ" in query_lower:
+            expanded_query += " thin light portable nhẹ di động"
+        
+        if "văn phòng" in query_lower or "học tập" in query_lower:
+            expanded_query += " office productivity làm việc học tập"
+        
+        print(f"[Semantic Search] Expanded Query: '{expanded_query}'")
+        
+        # ===== BƯỚC 2: TÌM KIẾM TRONG VECTOR STORE =====
+        # Tăng k lên để có nhiều kết quả hơn (sau đó filter)
+        results = vector_db.similarity_search(expanded_query, k=limit*2)
+        
+        # ===== BƯỚC 3: FILTER & SCORE KẾT QUẢ =====
         products = []
         seen_ids = set()
         
@@ -411,21 +431,52 @@ async def semantic_search_products(request: SemanticSearchRequest):
             metadata = doc.metadata
             product_id = metadata.get("id")
             
-            # Tránh duplicate
-            if product_id and product_id not in seen_ids:
+            if not product_id or product_id in seen_ids:
+                continue
+            
+            # TÍNH RELEVANCE SCORE
+            content = doc.page_content.lower()
+            score = 0
+            
+            # Check từng từ khóa trong query
+            query_words = query_lower.split()
+            for word in query_words:
+                if word in content:
+                    score += 10
+            
+            # Bonus nếu match category
+            if "laptop" in query_lower and "laptop" in content:
+                score += 20
+            if "điện thoại" in query_lower and ("điện thoại" in content or "smartphone" in content):
+                score += 20
+            
+            # Bonus nếu match use case
+            if "chơi game" in query_lower and "gaming" in content:
+                score += 30
+            if "pin trâu" in query_lower and "pin" in content:
+                score += 30
+            
+            # CHỈ LẤY SẢN PHẨM CÓ SCORE >= 20
+            if score >= 20:
                 seen_ids.add(product_id)
-                
-                # Trả về thông tin cơ bản để frontend fetch chi tiết
                 products.append({
                     "id": product_id,
                     "name": metadata.get("name", ""),
                     "brand": metadata.get("brand", ""),
                     "category": metadata.get("category", ""),
-                    "relevance_score": 0,  # Có thể tính score sau
-                    "snippet": doc.page_content[:200] if doc.page_content else ""
+                    "relevance_score": score,
+                    "snippet": doc.page_content[:200]
                 })
         
-        print(f"[Semantic Search] Found {len(products)} products")
+        # Sort theo score
+        products = sorted(products, key=lambda x: x["relevance_score"], reverse=True)
+        
+        # Giới hạn số lượng
+        products = products[:limit]
+        
+        print(f"[Semantic Search] Found {len(products)} relevant products")
+        if products:
+            print(f"[Semantic Search] Top result: {products[0]['name']} (score: {products[0]['relevance_score']})")
         
         return {
             "products": products,

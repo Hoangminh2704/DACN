@@ -123,7 +123,7 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// API PRODUCTS WITH SEARCH
+// API PRODUCTS WITH SEARCH AND RELEVANCE SCORING
 app.get("/api/products", async (req, res) => {
   try {
     const page = Math.max(1, Number(req.query.page ?? 1));
@@ -142,16 +142,16 @@ app.get("/api/products", async (req, res) => {
 
     // Search filter
     if (search && search.trim()) {
-      const searchTerm = search.trim();
+      const searchTerm = search.trim().toLowerCase();
       console.log("Processing search term:", searchTerm);
 
       andConditions.push({
         OR: [
+          { productName: { equals: searchTerm, mode: "insensitive" } },
+          { productName: { startsWith: searchTerm, mode: "insensitive" } },
           { productName: { contains: searchTerm, mode: "insensitive" } },
-          { description: { contains: searchTerm, mode: "insensitive" } },
+          { brand: { equals: searchTerm, mode: "insensitive" } },
           { brand: { contains: searchTerm, mode: "insensitive" } },
-          { category: { contains: searchTerm, mode: "insensitive" } },
-          { productType: { contains: searchTerm, mode: "insensitive" } },
         ],
       });
     }
@@ -168,60 +168,128 @@ app.get("/api/products", async (req, res) => {
       andConditions.push({ brand: brand.trim() });
     }
 
-    // Apply conditions
     const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
     console.log("WHERE clause:", JSON.stringify(where, null, 2));
 
-    // Get total count
-    const total = await prisma.product.count({ where });
-    console.log(`Found ${total} products matching criteria`);
-
-    if (limit > 0) {
-      const skip = (page - 1) * limit;
-      const products = await prisma.product.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy: { id: "asc" },
-      });
-
-      const mapped = products.map((p) => ({
-        id: p.id,
-        sku: p.sku ?? "",
-        category: p.category ?? "",
-        price: Number(p.price ?? 0),
-        stockStatus: p.stockStatus as unknown as string,
-        productName: p.productName ?? "",
-        productType: p.productType ?? "",
-        imageUrl: p.imageUrl ?? "",
-        imageUrls: p.imageUrls ?? null,
-        oldPrice: p.oldPrice ?? 0,
-        state: p.state ?? "",
-        discount: p.discount ?? null,
-        description: p.description ?? "",
-        brand: p.brand ?? "",
-        color: Array.isArray(p.color)
-          ? p.color
-          : p.color
-            ? [String(p.color)]
-            : [],
-        quantity: Number(p.quantity ?? 0),
-      }));
-
-      console.log(`Returning ${mapped.length} products`);
-
-      res.setHeader("x-total-count", String(total));
-      return res.json({ products: mapped, total });
-    }
-
-    // Fallback: return all matching products
+    // ===== LUÔN LẤY TẤT CẢ (KHÔNG GIỚI HẠN) =====
     const products = await prisma.product.findMany({
       where,
       orderBy: { id: "asc" },
     });
 
-    const mapped = products.map((p) => ({
+    console.log(`Found ${products.length} products matching criteria`);
+
+    // ===== RELEVANCE SCORING CẢI TIẾN =====
+    const searchTerm = search?.trim().toLowerCase() || "";
+
+    // Danh sách từ khóa phụ kiện (accessories)
+    const accessoryKeywords = [
+      "sạc",
+      "charger",
+      "củ sạc",
+      "cáp",
+      "cable",
+      "ốp",
+      "case",
+      "bao da",
+      "tai nghe",
+      "earphone",
+      "headphone",
+      "chuột",
+      "mouse",
+      "bàn phím",
+      "keyboard",
+      "dán",
+      "kính cường lực",
+      "pin dự phòng",
+      "powerbank",
+      "adapter",
+      "đế sạc",
+      "giá đỡ",
+      "miếng dán",
+    ];
+
+    const mappedWithScore = products.map((p) => {
+      let score = 0;
+      const productName = (p.productName || "").toLowerCase();
+      const brand = (p.brand || "").toLowerCase();
+      const category = (p.category || "").toLowerCase();
+
+      if (searchTerm) {
+        // === BƯỚC 1: EXACT MATCH ===
+        if (productName === searchTerm) score += 1000;
+        else if (productName.startsWith(searchTerm)) score += 500;
+        else if (productName.includes(searchTerm)) score += 300;
+
+        if (brand === searchTerm) score += 400;
+        else if (brand.includes(searchTerm)) score += 200;
+
+        // === BƯỚC 2: MULTI-WORD BONUS ===
+        const searchWords = searchTerm.split(/\s+/);
+        if (searchWords.length > 1) {
+          const matchedWords = searchWords.filter(
+            (word) => productName.includes(word) || brand.includes(word)
+          );
+          score += matchedWords.length * 150;
+        }
+
+        // === BƯỚC 3: PENALTY CHO PHỤ KIỆN (accessories) ===
+        // Nếu productName hoặc category chứa từ khóa phụ kiện → trừ điểm
+        const isAccessory = accessoryKeywords.some(
+          (keyword) =>
+            productName.includes(keyword) || category.includes(keyword)
+        );
+
+        if (isAccessory) {
+          score = Math.floor(score * 0.5); // Giảm 50% điểm cho phụ kiện
+        }
+
+        // === BƯỚC 4: BONUS CHO SẢN PHẨM CHÍNH ===
+        // Nếu search "samsung" và productName chứa "Galaxy", "Note", "S2X", "A5X" → bonus
+        if (searchTerm === "samsung") {
+          const mainProductKeywords = [
+            "galaxy",
+            "note",
+            /s\d{2}/,
+            /a\d{2}/,
+            /z flip/,
+            /z fold/,
+          ];
+          const isMainProduct = mainProductKeywords.some((keyword) => {
+            if (typeof keyword === "string") {
+              return productName.includes(keyword);
+            } else {
+              return keyword.test(productName);
+            }
+          });
+
+          if (isMainProduct) {
+            score += 500; // Bonus lớn cho sản phẩm chính
+          }
+        }
+      } else {
+        score = 1000;
+      }
+
+      return { ...p, relevanceScore: score };
+    });
+
+    const filteredProducts = mappedWithScore.filter(
+      (p) => p.relevanceScore > 0
+    );
+    const sortedProducts = filteredProducts.sort(
+      (a, b) => b.relevanceScore - a.relevanceScore
+    );
+
+    // Apply pagination if limit is specified
+    let paginatedProducts = sortedProducts;
+    if (limit > 0) {
+      const skip = (page - 1) * limit;
+      paginatedProducts = sortedProducts.slice(skip, skip + limit);
+    }
+
+    const mapped = paginatedProducts.map((p) => ({
       id: p.id,
       sku: p.sku ?? "",
       category: p.category ?? "",
@@ -242,14 +310,14 @@ app.get("/api/products", async (req, res) => {
           ? [String(p.color)]
           : [],
       quantity: Number(p.quantity ?? 0),
+      relevanceScore: p.relevanceScore,
     }));
 
-    console.log(`Returning ${mapped.length} products`);
-
+    console.log(`Returning ${mapped.length} products (page ${page})`);
     return res.json(mapped);
   } catch (e) {
     console.error("GET /api/products error:", e);
-    res.status(500).json({ error: "Failed to fetch products" });
+    return res.status(500).json({ error: "Failed to fetch products" });
   }
 });
 
