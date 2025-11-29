@@ -60,17 +60,18 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 
   const productsPerPage = window.innerWidth >= 1280 ? 9 : 6; // Số sản phẩm mỗi trang
 
+  // ===== CẬP NHẬT: 2 DANH MỤC CHÍNH + 5 DANH MỤC TẠM THỜI (CHƯA ACTIVE) =====
   const productTypeFilters = [
-    "Cổng tự động",
-    "Khóa cửa thông minh",
-    "Công tắc thông minh",
-    "Đèn LED tự động",
-    "Bộ điều khiển trung tâm",
-    "Cảm biến",
-    "Sensor",
-    "Bộ điều khiển hồng ngoại",
-    "Rèm cửa thông minh",
-    "Ổ cắm thông minh",
+    // 🟢 ACTIVE - Có sản phẩm
+    { name: "Điện thoại", isActive: true },
+    { name: "Phụ kiện điện thoại", isActive: true },
+
+    // 🔵 COMING SOON - Chưa có sản phẩm
+    { name: "Laptop", isActive: true },
+    { name: "Tablet", isActive: true },
+    { name: "Tai nghe", isActive: true },
+    { name: "Sạc dự phòng", isActive: true },
+    { name: "Ốp lưng & Bao da", isActive: true },
   ];
 
   // ===== FETCH PRODUCTS (BẢN CẢI TIẾN VỚI SEMANTIC SEARCH) =====
@@ -327,7 +328,12 @@ const ProductGrid: React.FC<ProductGridProps> = ({
     setIsFilterOpen(!isFilterOpen);
   };
 
-  const handleTypeFilter = (selectedType: string) => {
+  const handleTypeFilter = (selectedType: string, isActive: boolean) => {
+    // Chỉ cho phép filter các danh mục active
+    if (!isActive) {
+      return; // Không làm gì nếu danh mục chưa active
+    }
+
     const newType = currentFilter.type === selectedType ? "" : selectedType;
     onTypeFilter(newType);
   };
@@ -423,9 +429,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       <div className="productGrid__list">
         <div className="productGrid__list-header">
           <div className="productGrid__list-header-text">
-            {searchKeyword &&
-              searchType === "semantic" &&
-              "🤖 AI Search Results"}
+            {searchKeyword && searchType === "semantic" && ""}
             {searchKeyword && searchType === "keyword" && "🔍 Search Results"}
             {!searchKeyword && "Tất cả sản phẩm"}
 
@@ -494,6 +498,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
         {renderPagination()}
       </div>
 
+      {/* ===== UPDATED FILTER SECTION ===== */}
       <div
         className={`productGrid__filter ${
           isFilterOpen ? "productGrid__filter--open" : ""
@@ -502,29 +507,37 @@ const ProductGrid: React.FC<ProductGridProps> = ({
         <div className="productGrid__filter-close" onClick={toggleFilter}>
           ✕
         </div>
-        <div className="productGrid__filter-header">Loại sản phẩm</div>
+        <div className="productGrid__filter-header">Danh mục sản phẩm</div>
         <div className="productGrid__filter-list">
           {productTypeFilters.map((filterType, index) => (
             <label
-              key={filterType}
-              className="productGrid__filter-list-item"
-              data-type={filterType}
+              key={filterType.name}
+              className={`productGrid__filter-list-item ${
+                !filterType.isActive ? "disabled" : ""
+              }`}
+              data-type={filterType.name}
             >
               <input
                 className="productGrid__filter-list-item-checkbox"
                 title={`Select${index + 1}`}
                 type="checkbox"
-                checked={currentFilter.type === filterType}
-                onChange={() => handleTypeFilter(filterType)}
+                checked={currentFilter.type === filterType.name}
+                onChange={() =>
+                  handleTypeFilter(filterType.name, filterType.isActive)
+                }
+                disabled={!filterType.isActive}
               />
               <span
                 className="productGrid__filter-list-item-text"
                 onClick={(e) => {
                   e.preventDefault();
-                  handleTypeFilter(filterType);
+                  handleTypeFilter(filterType.name, filterType.isActive);
                 }}
               >
-                {filterType}
+                {filterType.name}
+                {!filterType.isActive && (
+                  <span className="coming-soon-badge">Sắp ra mắt</span>
+                )}
               </span>
             </label>
           ))}

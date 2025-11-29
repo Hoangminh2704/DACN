@@ -9,7 +9,7 @@ class Settings:
     
     # OpenAI
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
-    OPENAI_MODEL: str = "gpt-3.5-turbo"
+    OPENAI_MODEL: str = "gpt-4o-mini"  # 🔥 Hoặc "gpt-4" nếu cần accuracy cao hơn
     OPENAI_TEMPERATURE: float = 0.0
     OPENAI_MAX_TOKENS: int = 512
     

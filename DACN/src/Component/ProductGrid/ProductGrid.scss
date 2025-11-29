@@ -367,6 +367,46 @@
             line-height: 22px;
           }
         }
+
+        // ===== STYLE CHO DISABLED FILTERS =====
+        &.disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+
+          .productGrid__filter-list-item-checkbox {
+            cursor: not-allowed;
+
+            &:hover {
+              border-color: #e2e8f0; // Giữ màu xám
+            }
+          }
+
+          .productGrid__filter-list-item-text {
+            cursor: not-allowed;
+            color: #94a3b8; // Màu xám nhạt hơn
+
+            &:hover {
+              color: #94a3b8; // Không đổi màu khi hover
+            }
+          }
+
+          // Không cho hover effect
+          &:hover {
+            background-color: transparent;
+          }
+        }
+
+        // Badge "Sắp ra mắt"
+        .coming-soon-badge {
+          font-size: 10px;
+          font-weight: 600;
+          padding: 2px 8px;
+          border-radius: 12px;
+          background-color: #fee2e2; // Màu đỏ nhạt
+          color: #dc2626; // Màu đỏ đậm
+          margin-left: 8px;
+          white-space: nowrap;
+        }
       }
     }
   }
