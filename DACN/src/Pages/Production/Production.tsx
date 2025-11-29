@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Header from "../../Component/Header/Header";
-// import Slides from "../../Component/Slides/Slides";
 import Footer from "../../Component/Footer/Footer";
 import Discount from "../../Component/Discount/Discount";
 import Role from "../../Component/Role/Role";
 import Direction from "../../Component/Direction/Direction";
 import BrandSort from "../../Component/BrandSort/BrandSort";
 import ProductGrid from "../../Component/ProductGrid/ProductGrid";
+import "./Production.scss";
 
 interface FilterOptions {
   type: string;
@@ -46,30 +46,33 @@ function Production() {
 
   const clearSearch = () => {
     setSearchKeyword("");
-    setSearchParams({}); // Remove search param from URL
+    setSearchParams({});
   };
 
   return (
     <>
       <Header />
-
       <Direction directions="Sản phẩm" />
-
-      {searchKeyword && (
-        <div className="search-results-banner">
-          <p>
-            Kết quả tìm kiếm cho: <strong>"{searchKeyword}"</strong>
-          </p>
-          <button onClick={clearSearch} className="clear-search-btn">
-            Xóa tìm kiếm
-          </button>
-        </div>
-      )}
 
       <BrandSort
         onBrandClick={handleBrandFilter}
         selectedBrand={currentFilter.brand}
       />
+
+      {searchKeyword && (
+        <div className="search-results-banner">
+          <div className="search-results-content">
+            <p className="search-text">
+              Kết quả tìm kiếm cho: <strong>"{searchKeyword}"</strong>
+            </p>
+            <button onClick={clearSearch} className="clear-search-btn">
+              <span className="material-icons-outlined">close</span>
+              Xóa tìm kiếm
+            </button>
+          </div>
+        </div>
+      )}
+
       <ProductGrid
         currentFilter={currentFilter}
         onTypeFilter={handleTypeFilter}
