@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs"; // Thay đổi từ "bcrypt" sang "bcryptjs"
+import bcrypt from "bcryptjs";
 
 const app = express();
 const prisma = new PrismaClient();
@@ -9,8 +9,6 @@ const PORT = Number(process.env.PORT || 4000);
 
 app.use(cors());
 app.use(express.json());
-
-// Note: image-search handled by chatbot backend (chatbot_backend). Removed local imageSearch router.
 
 // --- Auth endpoints (register / login / migrate local users) ---
 app.post("/api/auth/register", async (req, res) => {
@@ -142,18 +140,28 @@ app.get("/api/products", async (req, res) => {
 
     const andConditions: any[] = [];
 
-    // Search filter
+    // ===== SEARCH FILTER - CHỈ MATCH EXACT/STARTS WITH/CONTAINS =====
     if (search && search.trim()) {
-      const searchTerm = search.trim();
+      const searchTerm = search.trim().toLowerCase();
       console.log("Processing search term:", searchTerm);
 
+      // CHỈ tìm trong productName và brand - KHÔNG tìm trong description và category
       andConditions.push({
         OR: [
+          // 1. EXACT MATCH trong productName
+          { productName: { equals: searchTerm, mode: "insensitive" } },
+
+          // 2. STARTS WITH trong productName
+          { productName: { startsWith: searchTerm, mode: "insensitive" } },
+
+          // 3. CONTAINS trong productName
           { productName: { contains: searchTerm, mode: "insensitive" } },
-          { description: { contains: searchTerm, mode: "insensitive" } },
+
+          // 4. EXACT MATCH trong brand
+          { brand: { equals: searchTerm, mode: "insensitive" } },
+
+          // 5. CONTAINS trong brand
           { brand: { contains: searchTerm, mode: "insensitive" } },
-          { category: { contains: searchTerm, mode: "insensitive" } },
-          { productType: { contains: searchTerm, mode: "insensitive" } },
         ],
       });
     }
@@ -188,7 +196,56 @@ app.get("/api/products", async (req, res) => {
         orderBy: { id: "asc" },
       });
 
-      const mapped = products.map((p) => ({
+      // ===== RELEVANCE SCORING & FILTERING =====
+      const searchTerm = search?.trim().toLowerCase() || "";
+      const mappedWithScore = products.map((p) => {
+        let score = 0;
+        const productName = (p.productName || "").toLowerCase();
+        const brand = (p.brand || "").toLowerCase();
+
+        if (searchTerm) {
+          // Exact match trong productName = +100 điểm
+          if (productName === searchTerm) score += 100;
+          // Starts with trong productName = +50 điểm
+          else if (productName.startsWith(searchTerm)) score += 50;
+          // Contains trong productName = +30 điểm
+          else if (productName.includes(searchTerm)) score += 30;
+
+          // Exact match trong brand = +40 điểm
+          if (brand === searchTerm) score += 40;
+          // Contains trong brand = +20 điểm
+          else if (brand.includes(searchTerm)) score += 20;
+
+          // Bonus: Multi-word matching
+          const searchWords = searchTerm.split(/\s+/);
+          if (searchWords.length > 1) {
+            const matchedWords = searchWords.filter(
+              (word) => productName.includes(word) || brand.includes(word)
+            );
+            score += matchedWords.length * 15;
+          }
+        } else {
+          // Nếu không có search term, tất cả sản phẩm đều có score cao
+          score = 100;
+        }
+
+        return {
+          ...p,
+          relevanceScore: score,
+        };
+      });
+
+      // ===== CHỈ LẤY SẢN PHẨM CÓ SCORE > 0 =====
+      const filteredProducts = mappedWithScore.filter(
+        (p) => p.relevanceScore > 0
+      );
+
+      // Sort by relevance score (cao nhất trước)
+      const sortedProducts = filteredProducts.sort(
+        (a, b) => b.relevanceScore - a.relevanceScore
+      );
+
+      const mapped = sortedProducts.map((p) => ({
         id: p.id,
         sku: p.sku ?? "",
         category: p.category ?? "",
@@ -211,10 +268,12 @@ app.get("/api/products", async (req, res) => {
         quantity: Number(p.quantity ?? 0),
       }));
 
-      console.log(`Returning ${mapped.length} products`);
+      console.log(
+        `Returning ${mapped.length} products (filtered & sorted by relevance)`
+      );
 
-      res.setHeader("x-total-count", String(total));
-      return res.json({ products: mapped, total });
+      res.setHeader("x-total-count", String(mapped.length)); // Update total sau khi filter
+      return res.json({ products: mapped, total: mapped.length });
     }
 
     // Fallback: return all matching products
