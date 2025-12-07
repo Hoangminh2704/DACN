@@ -15,39 +15,69 @@ import Dashboard from "./Component/admin/content/dashBoard/dashBoard";
 import ProductManager from "./Component/admin/content/productManager/productManager";
 import Order from "./Component/admin/content/order/Order";
 import Customer from "./Component/admin/content/customer/Customer";
+import { StoreProvider } from "./context/StoreContext";
+
+// Tạm thời tạo Landing Page đơn giản (sau này bạn tạo component riêng)
+const LandingPagePlatform = () => (
+  <div style={{ padding: "50px", textAlign: "center" }}>
+    <h1>🚀 Tạo Website Bán Hàng Trong 30 Giây</h1>
+    <p>Nền tảng SaaS giúp bạn mở shop online chuyên nghiệp</p>
+    <a
+      href="/shop/bk-smart-home/home"
+      style={{ color: "blue", textDecoration: "underline" }}
+    >
+      👉 Xem Demo: BK Smart Home
+    </a>
+  </div>
+);
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* User Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/production" element={<Production />} />
-        <Route path="/product/:id" element={<ProductDetail />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/order" element={<OrderPage />} />
-        <Route path="/promotion" element={<Promotion />} />
-        <Route path="/auth" element={<Auth />} />
+      <StoreProvider>
+        <Routes>
+          {/* 1. TRANG LANDING PAGE (Trang chủ của Sàn - Nơi quảng cáo "Tạo web trong 30s") */}
+          <Route path="/" element={<LandingPagePlatform />} />
 
-        {/* Admin Routes */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="products" element={<ProductManager />} />
-          <Route path="categories" element={<div>Categories Page</div>} />
-          <Route path="orders" element={<Order />} />
-          <Route path="customers" element={<Customer />} />
-          <Route path="analytics" element={<div>Analytics Page</div>} />
-          <Route path="settings" element={<div>Settings Page</div>} />
-        </Route>
+          {/* 2. CÁC TRANG CỦA SHOP (Bắt đầu bằng /shop/:slug) */}
+          {/* Ví dụ: /shop/bk-smart-home/home */}
+          <Route path="/shop/:slug/home" element={<Home />} />
+          <Route path="/shop/:slug/products" element={<Production />} />
+          <Route path="/shop/:slug/product/:id" element={<ProductDetail />} />
+          <Route path="/shop/:slug/about" element={<About />} />
+          <Route path="/shop/:slug/contact" element={<Contact />} />
+          <Route path="/shop/:slug/cart" element={<Cart />} />
+          <Route path="/shop/:slug/orders" element={<OrderPage />} />
+          <Route path="/shop/:slug/promotion" element={<Promotion />} />
+          <Route path="/shop/:slug/auth" element={<Auth />} />
+          <Route path="/shop/:slug" element={<Navigate to="home" replace />} />
 
-        {/* Redirect unknown routes */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          {/* 3. Admin Routes - ĐÃ ĐƯỢC BỌC TRONG StoreProvider */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="products" element={<ProductManager />} />
+            <Route path="categories" element={<div>Categories Page</div>} />
+            <Route path="orders" element={<Order />} />
+            <Route path="customers" element={<Customer />} />
+            <Route path="analytics" element={<div>Analytics Page</div>} />
+            <Route path="settings" element={<div>Settings Page</div>} />
+          </Route>
 
-      {/* ChatbotWidget chỉ hiển thị cho user và không hiển thị trên trang /auth */}
-      {!window.location.pathname.startsWith("/admin") && !window.location.pathname.startsWith("/auth") && <ChatbotWidget />}
+          {/* 4. Redirect unknown routes */}
+          <Route
+            path="*"
+            element={
+              <div>
+                Page Not Found - <a href="/">Go to Home</a>
+              </div>
+            }
+          />
+        </Routes>
+
+        {/* Chatbot (ẩn với admin và auth) */}
+        {!window.location.pathname.startsWith("/admin") &&
+          !window.location.pathname.includes("/auth") && <ChatbotWidget />}
+      </StoreProvider>
     </BrowserRouter>
   );
 }

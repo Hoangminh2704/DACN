@@ -4,34 +4,47 @@ import { PrismaClient } from "@prisma/client";
 const router = Router();
 const prisma = new PrismaClient();
 
-router.get("/products", async (req, res) => {
+// GET / - Lấy sản phẩm với filters
+router.get("/", async (req, res) => {
   try {
-    const { page = "1", limit = "10", type, brand, search } = req.query;
+    let { storeId, search, type, brand, page, limit } = req.query;
 
-    console.log("👉 [DEBUG] Search Param Received:", search);
+    // --- FIX LỖI TRÙNG STOREID ---
+    // Nếu Frontend lỡ gửi lên 2 cái (dạng mảng), ta chỉ lấy cái đầu tiên
+    if (Array.isArray(storeId)) {
+      storeId = storeId[0] as string;
+    }
+    // -----------------------------
 
-    const pageNum = Math.max(1, parseInt(page as string));
-    const limitNum = Math.max(1, parseInt(limit as string));
-    const skip = (pageNum - 1) * limitNum;
+    console.log("🔍 API /products params:", { storeId, search, type, brand });
+    console.log("🔍 Debug - Final storeId used:", storeId);
 
-    let where: any = {};
-    const andConditions: any[] = [];
-
-    if (search) {
-      const searchTerm = String(search).trim();
-      if (searchTerm.length > 0) {
-        console.log("👉 [DEBUG] Processing Search Term:", searchTerm);
-
-        andConditions.push({
-          OR: [
-            { productName: { contains: searchTerm, mode: "insensitive" } },
-            { brand: { contains: searchTerm, mode: "insensitive" } },
-            { description: { contains: searchTerm, mode: "insensitive" } },
-          ],
-        });
-      }
+    // Validation: storeId bắt buộc
+    if (!storeId) {
+      return res.status(400).json({
+        error: "Missing storeId. Bạn phải gửi kèm ?storeId=... trên URL",
+      });
     }
 
+    // Build where clause
+    const andConditions: any[] = [
+      { storeId: String(storeId) }, // Lúc này nó chắc chắn là chuỗi đơn
+    ];
+
+    // Search filter
+    if (search && String(search).trim()) {
+      const searchTerm = String(search).trim();
+      andConditions.push({
+        OR: [
+          { productName: { contains: searchTerm, mode: "insensitive" } },
+          { brand: { contains: searchTerm, mode: "insensitive" } },
+          { description: { contains: searchTerm, mode: "insensitive" } },
+          { category: { contains: searchTerm, mode: "insensitive" } },
+        ],
+      });
+    }
+
+    // Type/Category filter
     if (type && String(type).trim()) {
       andConditions.push({
         OR: [
@@ -41,53 +54,95 @@ router.get("/products", async (req, res) => {
       });
     }
 
+    // Brand filter
     if (brand && String(brand).trim()) {
       andConditions.push({
         brand: { equals: String(brand), mode: "insensitive" },
       });
     }
 
-    if (andConditions.length > 0) {
-      where = { AND: andConditions };
-    }
+    const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
-    console.log(
-      "👉 [DEBUG] FINAL PRISMA WHERE:",
-      JSON.stringify(where, null, 2)
-    );
+    console.log("📋 Prisma WHERE:", JSON.stringify(where, null, 2));
 
-    const total = await prisma.product.count({ where });
+    // Fetch products
     const products = await prisma.product.findMany({
       where,
-      skip,
-      take: limitNum,
-      orderBy: { id: "asc" },
+      orderBy: { createdAt: "desc" },
     });
 
-    const mappedProducts = products.map((p) => ({
-      ...p,
-      id: p.id,
-      productName: p.productName || "No Name",
-      productType: p.productType || p.category || "Uncategorized",
-      imageUrl: p.imageUrl || "https://placehold.co/400",
-      price: Number(p.price || 0),
-      oldPrice: Number(p.oldPrice || 0),
-      color: Array.isArray(p.color) ? p.color : [],
-      state: (p.quantity ?? 0) > 0 ? "available" : "sold",
-    }));
-
-    res.json({
-      products: mappedProducts,
-      total,
-      page: pageNum,
-      limit: limitNum,
-      totalPages: Math.ceil(total / limitNum),
+    console.log(`✅ Found ${products.length} products for storeId: ${storeId}`);
+    res.json(products);
+  } catch (error) {
+    console.error("❌ Error fetching products:", error);
+    console.error("Error details:", {
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
     });
-  } catch (error: any) {
-    console.error("❌ API ERROR:", error);
-    res
-      .status(500)
-      .json({ error: "Internal Server Error", details: error.message });
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// POST /sync - Sync stockStatus
+router.post("/sync", async (_req, res) => {
+  try {
+    const products = await prisma.product.findMany();
+    const updates: Promise<any>[] = [];
+
+    for (const p of products) {
+      const required = (p.quantity ?? 0) <= 0 ? "OUT_OF_STOCK" : "IN_STOCK";
+      if (String(p.stockStatus) !== required) {
+        updates.push(
+          prisma.product.update({
+            where: { id: p.id },
+            data: { stockStatus: required as any },
+          })
+        );
+      }
+    }
+
+    if (updates.length > 0) {
+      await Promise.all(updates);
+    }
+
+    const refreshed = await prisma.product.findMany();
+    res.json({ updated: updates.length, total: refreshed.length });
+  } catch (e) {
+    console.error("POST /sync error:", e);
+    res.status(500).json({ error: "Failed to sync product stockStatus" });
+  }
+});
+
+// GET /by-ids - Lấy sản phẩm theo danh sách IDs
+router.get("/by-ids", async (req, res) => {
+  try {
+    const idsParam = req.query.ids as string;
+
+    if (!idsParam) {
+      return res.json([]);
+    }
+
+    const ids = idsParam
+      .split(",")
+      .map((id) => parseInt(id.trim()))
+      .filter((id) => !isNaN(id));
+
+    if (ids.length === 0) {
+      return res.json([]);
+    }
+
+    const products = await prisma.product.findMany({
+      where: { id: { in: ids } },
+    });
+
+    const orderedProducts = ids
+      .map((id) => products.find((p) => p.id === id))
+      .filter(Boolean);
+
+    return res.json(orderedProducts);
+  } catch (e) {
+    console.error("GET /by-ids error:", e);
+    res.status(500).json({ error: "Failed to fetch products" });
   }
 });
 

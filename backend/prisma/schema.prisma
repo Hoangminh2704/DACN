@@ -8,63 +8,97 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Product {
-  id          Int         @id @default(autoincrement())
+// ==========================================
+// 1. MODEL MỚI: STORE (Quản lý các Shop con)
+// ==========================================
+model Store {
+  id          String   @id @default(uuid())
+  name        String   // Tên shop (VD: Shop Quần Áo A)
+  slug        String   @unique // Đường dẫn định danh (VD: shop-quan-ao-a)
+  
+  // Các trường cấu hình giao diện
+  logoUrl     String?
+  bannerUrl   String?
+  description String?
+  themeConfig Json?    // Lưu cấu hình màu sắc, font chữ (nếu sau này phát triển thêm)
 
-  // từ seed.ts + chuẩn type
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Quan hệ: Một Shop có nhiều Sản phẩm, nhiều Đơn hàng
+  products    Product[]
+  orders      Order[]
+  
+  // Quan hệ: Một Shop thuộc về một Chủ Shop (User)
+  ownerId     String   @db.Uuid
+  owner       User     @relation("StoreOwner", fields: [ownerId], references: [id])
+}
+
+// ==========================================
+// 2. CẬP NHẬT: PRODUCT (Thêm storeId)
+// ==========================================
+model Product {
+  id          Int       @id @default(autoincrement())
+
+  // --- QUAN HỆ SAAS ---
+  storeId     String
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  // --------------------
+
   sku         String?
   productName String?
   productType String?
   category    String?
   brand       String?
 
-  price       Float       @default(0)
+  price       Float     @default(0)
   oldPrice    Float?
-  quantity    Int         @default(0)
+  quantity    Int       @default(0)
 
-  //image       String?
   imageUrl    String?
-  // store multiple image URLs as a Postgres text array to match frontend `string[]`
-  imageUrls   String[]    @default([])
+  imageUrls   String[]  @default([])
 
   state       String?
   discount    String?
   description String?
 
-  color       String[]    @default([])
-
-  // Additional fields to match `ProductDataType.ts`
+  color       String[]  @default([])
   type        String?
-  size        String[]    @default([])
+  size        String[]  @default([])
 
-  // *** THÊM MỚI để khớp seed + JSON chuẩn ***
-  order       Int?        // "order" trong JSON
-  ratingRate  Float?      // rating.rate
-  ratingCount Int?        // rating.count
-  link        String?     // link sản phẩm
-  // store versions as string array to match frontend `string[]`
-  versions    String[]    @default([])
-  meta        Json?       // chỗ để nhét meta từ seed.ts
-
-  // specs: detailed product specifications object coming from crawler/frontend
+  order       Int?
+  ratingRate  Float?
+  ratingCount Int?
+  link        String?
+  versions    String[]  @default([])
+  meta        Json?
   specs       Json?
 
   stockStatus StockStatus @default(IN_STOCK)
 
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   orderItems  OrderItem[]
 }
 
-
+// ==========================================
+// 3. CẬP NHẬT: ORDER (Thêm storeId)
+// ==========================================
 model Order {
   id            String      @id
+  
+  // --- QUAN HỆ SAAS ---
+  storeId       String
+  store         Store       @relation(fields: [storeId], references: [id])
+  // --------------------
+
   customerName  String
   customerPhone String
   customerEmail String?
   total         Float
   status        String
+  
   createdAt     DateTime    @default(now())
   items         OrderItem[]
 }
@@ -78,6 +112,7 @@ model OrderItem {
   quantity      Int
   selectedColor String?
   selectedSize  String?
+  
   order         Order    @relation(fields: [orderId], references: [id])
   product       Product? @relation(fields: [productId], references: [id])
 }
@@ -88,6 +123,9 @@ enum StockStatus {
   PRE_ORDER    @map("Pre-order")
 }
 
+// ==========================================
+// 4. CẬP NHẬT: USER (Thêm quan hệ Owner)
+// ==========================================
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   username     String?
@@ -95,6 +133,13 @@ model User {
   passwordHash String
   phoneNumber  String?
   address      String?
+  
+  // Phân quyền (Optional): "ADMIN" (bạn), "MERCHANT" (chủ shop)
+  role         String   @default("MERCHANT") 
+
+  // Quan hệ: User sở hữu các Shop
+  stores       Store[]  @relation("StoreOwner")
+
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }

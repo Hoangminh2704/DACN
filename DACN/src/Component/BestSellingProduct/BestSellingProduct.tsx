@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./BestSellingProduct.scss";
 import Card from "../Card/Card";
-// import { useNavigate } from "react-router-dom";
+import { useStore } from "../../context/StoreContext"; // Import hook
 
 interface ProductData {
   id: number;
@@ -23,18 +23,25 @@ interface ProductData {
 }
 
 const BestSellingProduct: React.FC = () => {
+  const { store } = useStore(); // Lấy store từ Context
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
-  // const navigate = useNavigate();
-  // const handleProductClick = (id: number) => {
-  //   navigate(`/product/${id}`);
-  // };
+
   useEffect(() => {
+    // Kiểm tra store đã load chưa
+    if (!store || !store.id) {
+      console.log("⏳ Waiting for store to load...");
+      return;
+    }
+
+    const storeId = store.id;
+
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        // Fetch best selling products (có thể thêm sort param)
-        const res = await fetch("/api/products?limit=6&sort=bestselling");
+        const res = await fetch(
+          `/api/products?storeId=${storeId}&limit=6&sort=bestselling`
+        );
         const body = await res.json();
 
         let data: any[] = [];
@@ -49,7 +56,8 @@ const BestSellingProduct: React.FC = () => {
           .slice(0, 6)
           .map((p: any) => {
             const imageFromUrls =
-              (p.imageUrls && Array.isArray(p.imageUrls) && p.imageUrls[0]) || null;
+              (p.imageUrls && Array.isArray(p.imageUrls) && p.imageUrls[0]) ||
+              null;
 
             return {
               id: Number(p.id ?? p._id ?? 0),
@@ -60,12 +68,17 @@ const BestSellingProduct: React.FC = () => {
               oldPrice: Number(p.oldPrice ?? 0) || 0,
               discount: p.discount,
               state:
-                p.state || (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
+                p.state ||
+                (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
               order: Number(p.order ?? 0) || 0,
               type: p.type || p.productType || "",
               brand: p.brand || "",
               size: Array.isArray(p.size) ? p.size : p.size ? [p.size] : [],
-              color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+              color: Array.isArray(p.color)
+                ? p.color
+                : p.color
+                ? [p.color]
+                : [],
               quantity: Number(p.quantity ?? p.qty ?? 0) || 0,
               description: p.description || "",
               rating: p.rating || { rate: 0, count: 0 },
@@ -82,7 +95,7 @@ const BestSellingProduct: React.FC = () => {
     };
 
     fetchProducts();
-  }, []);
+  }, [store]); // Thêm store vào dependency
 
   return (
     <div className="best-selling-product">

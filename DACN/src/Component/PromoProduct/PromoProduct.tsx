@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
 import "./PromoProduct.scss";
 import Card from "../Card/Card";
+import { useStore } from "../../context/StoreContext"; // Import hook
 import banner_product from "../../assets/image/banner_product.png";
 import { RightIcon } from "../../assets/svg/svg";
 import {
   ArrowLeftPagination,
   ArrowRightPagination,
 } from "../../assets/svg/svg";
+
 interface ProductData {
   id: number;
   productType: string;
@@ -21,6 +23,7 @@ interface ProductData {
   brand: string;
 }
 const PromoProduct: React.FC = () => {
+  const { store } = useStore(); // Lấy store từ Context
   const [products, setProducts] = useState<ProductData[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const productsPerPage = () => {
@@ -32,9 +35,17 @@ const PromoProduct: React.FC = () => {
   };
 
   useEffect(() => {
+    // Kiểm tra store đã load chưa
+    if (!store || !store.id) {
+      console.log("⏳ Waiting for store to load...");
+      return;
+    }
+
+    const storeId = store.id;
+
     const fetchProducts = async () => {
       try {
-        const res = await fetch("/api/products?limit=10000");
+        const res = await fetch(`/api/products?storeId=${storeId}&limit=10000`);
         const body = await res.json();
 
         let data: any[] = [];
@@ -54,7 +65,8 @@ const PromoProduct: React.FC = () => {
             oldPrice: Number(p.oldPrice ?? 0) || 0,
             price: Number(p.price ?? 0) || 0,
             discount: p.discount,
-            state: p.state || (Number(p.quantity ?? 0) > 0 ? "available" : "sold"),
+            state:
+              p.state || (Number(p.quantity ?? 0) > 0 ? "available" : "sold"),
             order: Number(p.order ?? 0) || 0,
             type: p.type || p.productType || "",
             brand: p.brand || "",
@@ -68,7 +80,7 @@ const PromoProduct: React.FC = () => {
     };
 
     fetchProducts();
-  }, []);
+  }, [store]); // Thêm store vào dependency
   const filterPromoProducts = products.filter((product) => product.discount);
   const totalPages = Math.ceil(filterPromoProducts.length / productsPerPage());
   const startIndex = (currentPage - 1) * productsPerPage();
@@ -90,8 +102,9 @@ const PromoProduct: React.FC = () => {
       pages.push(
         <button
           key={i}
-          className={`pagination__button ${currentPage === i ? "pagination__button--active" : ""
-            }`}
+          className={`pagination__button ${
+            currentPage === i ? "pagination__button--active" : ""
+          }`}
           onClick={() => handlePageChange(i)}
         >
           {i}

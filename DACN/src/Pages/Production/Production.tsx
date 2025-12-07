@@ -74,6 +74,7 @@ function Production() {
       )}
 
       <ProductGrid
+        key={`${currentFilter.type}-${currentFilter.brand}-${searchKeyword}`}
         currentFilter={currentFilter}
         onTypeFilter={handleTypeFilter}
         searchKeyword={searchKeyword}

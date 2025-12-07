@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./Product.scss";
 import Card from "../Card/Card";
+import { useStore } from "../../context/StoreContext"; // Import hook
 import banner_product from "../../assets/image/banner_product.png";
 import { RightIcon } from "../../assets/svg/svg";
 
@@ -27,14 +28,23 @@ interface ProductData {
 }
 
 const Product: React.FC = () => {
+  const { store } = useStore(); // Lấy store từ Context
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    // Kiểm tra store đã load chưa
+    if (!store || !store.id) {
+      console.log("⏳ Waiting for store to load...");
+      return;
+    }
+
+    const storeId = store.id;
+
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        const res = await fetch("/api/products?limit=6");
+        const res = await fetch(`/api/products?storeId=${storeId}&limit=6`);
         const body = await res.json();
 
         let data: any[] = [];
@@ -73,7 +83,7 @@ const Product: React.FC = () => {
     };
 
     fetchProducts();
-  }, []);
+  }, [store]); // Thêm store vào dependency
 
   return (
     <div className="product">

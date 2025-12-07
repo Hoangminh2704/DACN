@@ -1,20 +1,24 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import "./Cart.scss";
 import CartItem from "../CartItem/CartItem";
 import CheckCart from "../CheckCart/CheckCart";
 import { ArrowRightPagination } from "../../assets/svg/svg";
+import { useStore } from "../../context/StoreContext"; // Import useStore
 import {
   getCartFromStorage,
   getCartTotal,
   updateAllCartItemsChecked,
   isAllCartItemsChecked,
-  createOrder,
   getCartItemCount,
   type CartItem as CartItemType,
 } from "../../Utils/cartUtils";
 import cartEmpty from "../../assets/image/CartEmpty.png";
 
 const CartComponent: React.FC = () => {
+  const { store } = useStore(); // Lấy store từ Context
+  const navigate = useNavigate();
+  const { slug } = useParams();
   const [cartItems, setCartItems] = useState<CartItemType[]>([]);
   const [cartTotal, setCartTotal] = useState<number>(0);
   const [isAllSelected, setIsAllSelected] = useState<boolean>(false);
@@ -116,28 +120,115 @@ const CartComponent: React.FC = () => {
     window.dispatchEvent(new CustomEvent("cartUpdated"));
   };
 
-  const handlePlaceOrder = () => {
-    if (validateForm()) {
-      console.log("Order success");
-      const newOrder = createOrder(customerName, customerPhone, customerEmail);
-      console.log("Created order:", newOrder);
+  const handlePlaceOrder = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    // ===== KIỂM TRA STORE =====
+    if (!store || !store.id) {
+      alert("Lỗi: Không xác định được cửa hàng. Vui lòng thử lại!");
+      return;
+    }
+
+    try {
+      // Lấy các sản phẩm đã check
+      const checkedItems = cartItems.filter((item) => item.isChecked);
+
+      if (checkedItems.length === 0) {
+        alert("Vui lòng chọn ít nhất một sản phẩm để đặt hàng!");
+        return;
+      }
+
+      // Chuẩn bị dữ liệu gửi lên API
+      const orderData = {
+        storeId: store.id, // <--- Lấy từ Context
+        customerName,
+        customerPhone,
+        customerEmail,
+        total: cartTotal + 20000, // Tổng tiền + phí ship
+        items: checkedItems.map((item) => ({
+          id: item.id,
+          productName: item.productName,
+          price: item.price,
+          quantity: item.quantity,
+          color: item.selectedColor || "",
+          size: item.selectedSize || "",
+        })),
+      };
+
+      console.log("📦 Sending order to API:", orderData);
+
+      // Gọi API tạo đơn hàng
+      const response = await fetch("http://localhost:4000/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(orderData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Đặt hàng thất bại");
+      }
+
+      const createdOrder = await response.json();
+      console.log("✅ Order created:", createdOrder);
 
       // Set order code for popup
-      setCurrentOrderCode(newOrder.id);
+      setCurrentOrderCode(createdOrder.id);
 
-      // Cập nhật cart data và header count
-      updateCartData();
+      // ===== XÓA CÁC SẢN PHẨM ĐÃ ĐẶT HÀNG KHỎI GIỎ =====
+      // Lọc ra các sản phẩm chưa được check (giữ lại trong giỏ)
+      const remainingItems = cartItems.filter((item) => !item.isChecked);
+
+      // Cập nhật localStorage
+      localStorage.setItem("shopping_cart", JSON.stringify(remainingItems));
+
+      console.log(`🗑️ Removed ${checkedItems.length} items from cart`);
+      console.log(`📦 Remaining ${remainingItems.length} items in cart`);
+
+      // Cập nhật UI
+      setCartItems(remainingItems);
+      setCartTotal(
+        remainingItems.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        )
+      );
+      setIsAllSelected(false);
+
+      // Cập nhật cart count trong header
       updateCartDisplay();
 
+      // Hiện popup thành công
       setShowSuccessPopup(true);
+
+      // Reset form
       setCustomerName("");
       setCustomerPhone("");
       setCustomerEmail("");
+    } catch (error) {
+      console.error("❌ Error placing order:", error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại!"
+      );
     }
   };
+
   const handleCloseSuccessPopup = () => {
     setShowSuccessPopup(false);
     setCurrentOrderCode("");
+  };
+
+  const getShopLink = (path: string) => {
+    if (slug) {
+      return `/shop/${slug}${path}`;
+    }
+    return path;
   };
 
   return (
@@ -194,8 +285,9 @@ const CartComponent: React.FC = () => {
                         <input
                           title="Name"
                           type="text"
-                          className={`Customer__infomation-input-item ${nameError ? "error" : ""
-                            }`}
+                          className={`Customer__infomation-input-item ${
+                            nameError ? "error" : ""
+                          }`}
                           placeholder="Họ tên"
                           value={customerName}
                           onChange={(e) => {
@@ -215,8 +307,9 @@ const CartComponent: React.FC = () => {
                         <input
                           title="Phone"
                           type="text"
-                          className={`Customer__infomation-input-item ${phoneError ? "error" : ""
-                            }`}
+                          className={`Customer__infomation-input-item ${
+                            phoneError ? "error" : ""
+                          }`}
                           placeholder="Số điện thoại"
                           value={customerPhone}
                           onChange={(e) => {
@@ -339,7 +432,7 @@ const CartComponent: React.FC = () => {
 
               <button
                 className="cart__empty-button"
-                onClick={() => (window.location.href = "/")}
+                onClick={() => navigate(getShopLink("/home"))} // Thay đổi từ "/" thành getShopLink("/home")
               >
                 Quay lại trang chủ
               </button>

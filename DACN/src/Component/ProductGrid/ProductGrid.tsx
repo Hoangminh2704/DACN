@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
 import "./ProductGrid.scss";
 import Card from "../Card/Card";
+import { useStore } from "../../context/StoreContext"; // Import hook
 import {
   Sort,
   ArrowLeftPagination,
   ArrowRightPagination,
   NoProductSelectIcon,
 } from "../../assets/svg/svg";
-import { smartSearch } from "../../Utils/semanticSearch";
+// import { smartSearch } from "../../Utils/semanticSearch";
+import { STORE_ID } from "../Constants";
 
 interface ProductData {
   id: number;
@@ -47,6 +49,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   onTypeFilter,
   searchKeyword = "",
 }) => {
+  const { store } = useStore(); // Lấy store từ Context
   const [allProducts, setAllProducts] = useState<ProductData[]>([]); // Lưu TẤT CẢ sản phẩm
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +83,14 @@ const ProductGrid: React.FC<ProductGridProps> = ({
     const controller = new AbortController();
 
     const fetchProducts = async () => {
+      // ===== QUAN TRỌNG: Kiểm tra store đã load chưa =====
+      if (!store || !store.id) {
+        console.log("⏳ Waiting for store to load...");
+        return;
+      }
+
+      const storeId = store.id; // Lấy từ Context
+
       setLoading(true);
       setError(null);
 
@@ -103,7 +114,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           if (currentFilter.brand)
             keywordParams.append("brand", currentFilter.brand);
 
-          const keywordUrl = `/api/products?${keywordParams.toString()}`;
+          const keywordUrl = `/api/products?storeId=${storeId}&${keywordParams.toString()}`;
           const keywordRes = await fetch(keywordUrl, {
             signal: controller.signal,
           });
@@ -159,7 +170,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
                     // Fetch chi tiết sản phẩm từ backend
                     const detailsUrl = `/api/products/by-ids?ids=${productIds.join(
                       ","
-                    )}`;
+                    )}&storeId=${storeId}`;
                     console.log(
                       "📡 Fetching product details from:",
                       detailsUrl
@@ -254,11 +265,12 @@ const ProductGrid: React.FC<ProductGridProps> = ({
             page: "1",
             limit: "0",
           });
+          params.append("storeId", storeId);
 
           if (currentFilter.type) params.append("type", currentFilter.type);
           if (currentFilter.brand) params.append("brand", currentFilter.brand);
 
-          const apiUrl = `/api/products?${params.toString()}`;
+          const apiUrl = `/api/products?storeId=${storeId}&${params.toString()}`;
           const res = await fetch(apiUrl, { signal: controller.signal });
 
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -310,7 +322,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
       mounted = false;
       controller.abort();
     };
-  }, [currentFilter, searchKeyword]); // Không phụ thuộc currentPage
+  }, [currentFilter, searchKeyword, store]); // Thêm store vào dependency
 
   // Reset về trang 1 khi filter/search thay đổi
   useEffect(() => {

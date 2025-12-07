@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./PromoSpecial.scss";
 import Card from "../Card/Card";
+import { useStore } from "../../context/StoreContext"; // Import hook
 
 interface ProductData {
   id: number;
@@ -22,12 +23,21 @@ interface ProductData {
 }
 
 const PromoSpecial: React.FC = () => {
+  const { store } = useStore(); // Lấy store từ Context
   const [products, setProducts] = useState<ProductData[]>([]);
 
   useEffect(() => {
+    // Kiểm tra store đã load chưa
+    if (!store || !store.id) {
+      console.log("⏳ Waiting for store to load...");
+      return;
+    }
+
+    const storeId = store.id;
+
     const fetchProducts = async () => {
       try {
-        const res = await fetch("/api/products?limit=10000");
+        const res = await fetch(`/api/products?storeId=${storeId}&limit=10000`);
         const body = await res.json();
 
         let data: any[] = [];
@@ -50,12 +60,17 @@ const PromoSpecial: React.FC = () => {
               oldPrice: Number(p.oldPrice ?? 0) || 0,
               discount: p.discount,
               state:
-                p.state || (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
+                p.state ||
+                (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
               order: Number(p.order ?? 0) || 0,
               type: p.type || p.productType || "",
               brand: p.brand || "",
               size: Array.isArray(p.size) ? p.size : p.size ? [p.size] : [],
-              color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
+              color: Array.isArray(p.color)
+                ? p.color
+                : p.color
+                ? [p.color]
+                : [],
               quantity: Number(p.quantity ?? p.qty ?? 0) || 0,
               description: p.description || "",
             } as ProductData;
@@ -69,11 +84,11 @@ const PromoSpecial: React.FC = () => {
     };
 
     fetchProducts();
-  }, []);
+  }, [store]); // Thêm store vào dependency
 
   const promoProducts = products
     .filter((product) => product.discount)
-    .sort((a, b) => (Number(a.order ?? 0) - Number(b.order ?? 0)))
+    .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0))
     .slice(0, 4);
 
   return (

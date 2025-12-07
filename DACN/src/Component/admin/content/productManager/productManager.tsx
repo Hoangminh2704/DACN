@@ -3,6 +3,7 @@ import "./ProductManager.scss";
 import AddProductPopup from "../addProductPopup/addProductPopup";
 import ProductDetailModal from "../productDetailPopup/productDetailPopup";
 import type { ProductType } from "../../../../types/product";
+import { useStore } from "../../../../context/StoreContext"; // Import hook
 
 // Format number as Vietnamese đồng (no fractional digits)
 const formatVND = (value: number) => {
@@ -19,6 +20,7 @@ const formatVND = (value: number) => {
 };
 
 const ProductManager: React.FC = () => {
+  const { store } = useStore(); // Lấy store từ Context
   const [products, setProducts] = useState<ProductType[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,13 +36,26 @@ const ProductManager: React.FC = () => {
 
   // Fetch paginated products whenever currentPage changes
   useEffect(() => {
+    // ===== QUAN TRỌNG: Kiểm tra store đã load chưa =====
+    if (!store || !store.id) {
+      console.log("⏳ Waiting for store to load...");
+      return;
+    }
+
+    const storeId = store.id; // Lấy từ Context
+
     let mounted = true;
     const controller = new AbortController();
+
     const fetchPage = async (page: number) => {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/products?page=${page}&limit=${PAGE_SIZE}`, { signal: controller.signal });
+        // Thay STORE_ID bằng storeId từ context
+        const res = await fetch(
+          `/api/products?storeId=${storeId}&page=${page}&limit=${PAGE_SIZE}`,
+          { signal: controller.signal }
+        );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const body = await res.json();
 
@@ -51,7 +66,10 @@ const ProductManager: React.FC = () => {
           total = body.length;
         } else if (body && Array.isArray(body.products)) {
           data = body.products;
-          total = typeof body.total === "number" ? body.total : Number(res.headers.get("x-total-count")) || data.length;
+          total =
+            typeof body.total === "number"
+              ? body.total
+              : Number(res.headers.get("x-total-count")) || data.length;
         } else {
           data = [];
           total = 0;
@@ -84,10 +102,13 @@ const ProductManager: React.FC = () => {
         });
 
         setProducts(mapped);
-        const pages = Math.max(1, Math.ceil((total || mapped.length) / PAGE_SIZE));
+        const pages = Math.max(
+          1,
+          Math.ceil((total || mapped.length) / PAGE_SIZE)
+        );
         setTotalPages(pages);
       } catch (e: any) {
-        if (e.name === 'AbortError') return;
+        if (e.name === "AbortError") return;
         setError(String(e?.message ?? e));
       } finally {
         if (mounted) setLoading(false);
@@ -100,7 +121,7 @@ const ProductManager: React.FC = () => {
       mounted = false;
       controller.abort();
     };
-  }, [currentPage]);
+  }, [currentPage, store]); // Thêm store vào dependency
 
   // clamp current page when totalPages changes
   useEffect(() => {
@@ -210,7 +231,9 @@ const ProductManager: React.FC = () => {
                     <div className="product-sku">SKU: {product.sku}</div>
                   </td>
                   <td className="text-category">{product.category}</td>
-                  <td className="text-price">{formatVND(Number(product.price ?? 0))}</td>
+                  <td className="text-price">
+                    {formatVND(Number(product.price ?? 0))}
+                  </td>
                   <td>
                     {(() => {
                       const raw = String(product.stockStatus ?? "");
@@ -246,7 +269,8 @@ const ProductManager: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              )))}
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -277,16 +301,34 @@ const ProductManager: React.FC = () => {
                 items.push(1, 2, 3, "ellipsis", totalPages - 1, totalPages);
               } else if (currentPage >= totalPages - 2) {
                 // end range (last 3 pages)
-                items.push(1, 2, "ellipsis", totalPages - 2, totalPages - 1, totalPages);
+                items.push(
+                  1,
+                  2,
+                  "ellipsis",
+                  totalPages - 2,
+                  totalPages - 1,
+                  totalPages
+                );
               } else {
                 // middle
-                items.push(1, 2, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", totalPages);
+                items.push(
+                  1,
+                  2,
+                  "ellipsis",
+                  currentPage - 1,
+                  currentPage,
+                  currentPage + 1,
+                  "ellipsis",
+                  totalPages
+                );
               }
             }
 
             return items.map((it, idx) =>
               it === "ellipsis" ? (
-                <span key={`e-${idx}`} className="page-ellipsis">…</span>
+                <span key={`e-${idx}`} className="page-ellipsis">
+                  …
+                </span>
               ) : (
                 <button
                   key={it}
