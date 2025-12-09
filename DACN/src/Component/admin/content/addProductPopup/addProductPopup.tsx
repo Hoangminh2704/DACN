@@ -129,6 +129,20 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
     setImagePreview("");
   };
 
+  // const handleSubmit = (e: React.FormEvent) => {
+  //   e.preventDefault();
+
+  //   // Validation cơ bản
+  //   if (!formData.name || !formData.price) {
+  //     alert("Vui lòng điền đầy đủ thông tin!");
+  //     return;
+  //   }
+
+  //   console.log("📤 Submitting product data:", formData);
+
+  //   onSave(formData); // Gửi data lên ProductManager
+  // };
+
   if (!isOpen) return null;
 
   return (

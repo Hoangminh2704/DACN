@@ -16,7 +16,7 @@
   }
 }
 
-body:not(.admin-page) {
+body:not(.admin-page):not(.no-header-padding) {
   overflow-x: hidden;
   margin: 0;
   font-family: "Open Sans", sans-serif;

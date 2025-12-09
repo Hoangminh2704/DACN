@@ -67,9 +67,9 @@ const Header: React.FC = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  const isActiveRoute = (path: string) => {
-    return location.pathname === path;
-  };
+  // const isActiveRoute = (path: string) => {
+  //   return location.pathname === path;
+  // };
   const handlePageChange = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

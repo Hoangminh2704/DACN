@@ -9,7 +9,7 @@ import {
   NoProductSelectIcon,
 } from "../../assets/svg/svg";
 // import { smartSearch } from "../../Utils/semanticSearch";
-import { STORE_ID } from "../Constants";
+// import { STORE_ID } from "../Constants";
 
 interface ProductData {
   id: number;

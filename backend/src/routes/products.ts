@@ -83,6 +83,146 @@ router.get("/", async (req, res) => {
   }
 });
 
+// POST / - Tạo sản phẩm mới
+router.post("/", async (req, res) => {
+  try {
+    const {
+      storeId,
+      name,
+      price,
+      quantity,
+      category,
+      description,
+      imageUrl,
+      brand,
+      sku,
+      oldPrice,
+      discount,
+      productType,
+    } = req.body;
+
+    console.log("📝 Creating new product:", { storeId, name, price });
+
+    // Validation
+    if (!storeId) {
+      return res.status(400).json({ error: "Missing storeId" });
+    }
+
+    if (!name || name.trim() === "") {
+      return res.status(400).json({ error: "Product name is required" });
+    }
+
+    if (!price || Number(price) <= 0) {
+      return res.status(400).json({ error: "Valid price is required" });
+    }
+
+    // Kiểm tra store có tồn tại không
+    const storeExists = await prisma.store.findUnique({
+      where: { id: String(storeId) },
+    });
+
+    if (!storeExists) {
+      return res.status(404).json({ error: "Store not found" });
+    }
+
+    // Tạo sản phẩm mới
+    const newProduct = await prisma.product.create({
+      data: {
+        storeId: String(storeId),
+        productName: name,
+        sku: sku || `SKU-${Date.now()}`,
+        category: category || "Uncategorized",
+        productType: productType || category || "",
+        brand: brand || "",
+        price: Number(price),
+        oldPrice: oldPrice ? Number(oldPrice) : null,
+        quantity: Number(quantity) || 0,
+        description: description || "",
+        discount: discount || null,
+        imageUrl: imageUrl || "https://via.placeholder.com/300",
+        stockStatus: Number(quantity) > 0 ? "IN_STOCK" : "OUT_OF_STOCK",
+        state: Number(quantity) > 0 ? "available" : "sold",
+      },
+    });
+
+    console.log("✅ Product created:", newProduct.id);
+    res.status(201).json(newProduct);
+  } catch (e) {
+    console.error("❌ POST /products error:", e);
+    res.status(500).json({ error: "Failed to create product" });
+  }
+});
+
+// PUT /:id - Cập nhật sản phẩm
+router.put("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      name,
+      price,
+      quantity,
+      category,
+      description,
+      imageUrl,
+      brand,
+      sku,
+      oldPrice,
+      discount,
+      productType,
+    } = req.body;
+
+    console.log("📝 Updating product:", id);
+
+    const updatedProduct = await prisma.product.update({
+      where: { id: Number(id) },
+      data: {
+        ...(name && { productName: name }),
+        ...(sku && { sku }),
+        ...(category && { category }),
+        ...(productType && { productType }),
+        ...(brand && { brand }),
+        ...(price && { price: Number(price) }),
+        ...(oldPrice !== undefined && {
+          oldPrice: oldPrice ? Number(oldPrice) : null,
+        }),
+        ...(quantity !== undefined && {
+          quantity: Number(quantity),
+          stockStatus: Number(quantity) > 0 ? "IN_STOCK" : "OUT_OF_STOCK",
+          state: Number(quantity) > 0 ? "available" : "sold",
+        }),
+        ...(description !== undefined && { description }),
+        ...(discount !== undefined && { discount }),
+        ...(imageUrl && { imageUrl }),
+      },
+    });
+
+    console.log("✅ Product updated:", updatedProduct.id);
+    res.json(updatedProduct);
+  } catch (e) {
+    console.error("❌ PUT /products/:id error:", e);
+    res.status(500).json({ error: "Failed to update product" });
+  }
+});
+
+// DELETE /:id - Xóa sản phẩm
+router.delete("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    console.log("🗑️ Deleting product:", id);
+
+    await prisma.product.delete({
+      where: { id: Number(id) },
+    });
+
+    console.log("✅ Product deleted:", id);
+    res.json({ message: "Product deleted successfully" });
+  } catch (e) {
+    console.error("❌ DELETE /products/:id error:", e);
+    res.status(500).json({ error: "Failed to delete product" });
+  }
+});
+
 // POST /sync - Sync stockStatus
 router.post("/sync", async (_req, res) => {
   try {

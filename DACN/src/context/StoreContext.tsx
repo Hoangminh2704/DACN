@@ -33,6 +33,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     const fetchStoreInfo = async () => {
+      if (
+        location.pathname.startsWith("/admin") ||
+        location.pathname.startsWith("/auth")
+      ) {
+        setLoading(false);
+        return;
+      }
       // 1. Phân tích URL
       const parts = location.pathname.split("/");
       const currentSlugInUrl = parts[1] === "shop" ? parts[2] : null;
