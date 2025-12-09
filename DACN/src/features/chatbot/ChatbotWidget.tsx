@@ -1,0 +1,309 @@
+import React, { useState, type FormEvent, useRef, useEffect } from "react";
+import "./ChatbotWidget.css";
+import ChatMessageBubble from "./components/ChatMessageBubble";
+import ImagePreviewBubble from "./components/ImagePreviewBubble";
+import ProductResultBubble from "./components/ProductResultBubble";
+import type { Product } from "./components/ProductResultBubble";
+
+type ChatItem =
+  | { id: number; sender: "user" | "bot"; type: "text"; text: string }
+  | {
+      id: number;
+      sender: "user" | "bot";
+      type: "image";
+      src: string;
+      pending?: boolean;
+    }
+  | { id: number; sender: "bot"; type: "products"; products: Product[] };
+
+const API_BASE = "";
+
+export const ChatbotWidget: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [items, setItems] = useState<ChatItem[]>([]);
+  const [inputValue, setInputValue] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [, setPendingImageId] = useState<number | null>(null);
+  const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [items]);
+
+  const handleSendText = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim() && !pendingImageSrc) return;
+    if (isLoading) return;
+
+    const id = Date.now();
+    const text = inputValue.trim();
+    if (text)
+      setItems((prev) => [...prev, { id, sender: "user", type: "text", text }]);
+    setInputValue("");
+
+    setIsLoading(true);
+    try {
+      if (pendingImageSrc) {
+        setItems((prev) =>
+          prev.map((it) =>
+            it.type === "image" && it.pending ? { ...it, pending: false } : it
+          )
+        );
+
+        const imgUrl = API_BASE
+          ? `${API_BASE}/image-search`
+          : "http://127.0.0.1:8000/image-search";
+        const resp = await fetch(imgUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: pendingImageSrc, query: text }),
+        });
+
+        if (!resp.ok) {
+          const body = await resp.json().catch(() => null);
+          setItems((prev) => [
+            ...prev,
+            {
+              id: Date.now() + 1,
+              sender: "bot",
+              type: "text",
+              text:
+                body?.error ||
+                "Sorry, I couldn't understand the image. Try another one!",
+            },
+          ]);
+        } else {
+          const j = await resp.json();
+          const results = (j.results || []).map((p: any) => ({
+            id: p.id,
+            name: p.name,
+            price: p.price,
+            imageUrl: p.imageUrl,
+            score: p.score,
+          }));
+          if (!results || results.length === 0) {
+            const message =
+              j?.warning ||
+              "Không tìm thấy sản phẩm phù hợp từ ảnh. Hãy thử ảnh khác hoặc nhập mô tả rõ hơn.";
+            setItems((prev) => [
+              ...prev,
+              {
+                id: Date.now() + 2,
+                sender: "bot",
+                type: "text",
+                text: message,
+              },
+            ]);
+          } else {
+            setItems((prev) => [
+              ...prev,
+              {
+                id: Date.now() + 2,
+                sender: "bot",
+                type: "products",
+                products: results,
+              },
+            ]);
+          }
+        }
+
+        setPendingImageId(null);
+        setPendingImageSrc(null);
+      } else {
+        const askUrl = API_BASE
+          ? `${API_BASE}/ask`
+          : "http://127.0.0.1:8000/ask";
+        const resp = await fetch(askUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: text }),
+        });
+        if (!resp.ok) throw new Error("Chat backend error");
+        const data = await resp.json();
+        const answer =
+          data.answer ||
+          data?.message ||
+          "Xin lỗi, tôi không thể trả lời câu hỏi này.";
+        setItems((prev) => [
+          ...prev,
+          { id: Date.now() + 1, sender: "bot", type: "text", text: answer },
+        ]);
+      }
+    } catch (err) {
+      console.error("send error", err);
+      setItems((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 10,
+          sender: "bot",
+          type: "text",
+          text: "Oops! Có lỗi xảy ra, vui lòng thử lại.",
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const toggleChat = () => {
+    setIsOpen((v) => !v);
+    if (!isOpen)
+      setItems([
+        {
+          id: 1,
+          sender: "bot",
+          type: "text",
+          text: "Chào bạn! Tôi có thể giúp gì cho bạn?",
+        },
+      ]);
+  };
+
+  const handleFileChange = async (file?: File | null) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const id = Date.now();
+      setPendingImageId(id);
+      setPendingImageSrc(dataUrl);
+      setItems((prev) => [
+        ...prev,
+        { id, sender: "user", type: "image", src: dataUrl, pending: true },
+      ]);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0] ?? null;
+    handleFileChange(f);
+    if (e.target) (e.target as HTMLInputElement).value = "";
+  };
+
+  return (
+    <div className="chatbot-widget">
+      {!isOpen && (
+        <button className="chat-bubble" onClick={toggleChat}>
+          💬
+        </button>
+      )}
+
+      {isOpen && (
+        <div className="chat-window">
+          <div className="chat-header">
+            <span>CSKH AI</span>
+            <button className="close-btn" onClick={toggleChat}>
+              ×
+            </button>
+          </div>
+
+          <div className="chat-messages">
+            {items.map((it) => {
+              if (it.type === "text")
+                return (
+                  <ChatMessageBubble key={it.id} sender={it.sender}>
+                    {it.text}
+                  </ChatMessageBubble>
+                );
+              if (it.type === "image")
+                return (
+                  <ImagePreviewBubble
+                    key={it.id}
+                    sender={it.sender}
+                    src={it.src}
+                    pending={!!it.pending}
+                    onRemove={() => {
+                      if (it.pending) {
+                        setItems((prev) => prev.filter((x) => x.id !== it.id));
+                        setPendingImageId(null);
+                        setPendingImageSrc(null);
+                      }
+                    }}
+                  />
+                );
+              if (it.type === "products")
+                return (
+                  <ProductResultBubble key={it.id} products={it.products} />
+                );
+              return null;
+            })}
+
+            {isLoading && (
+              <div className="message bot">
+                <div className="typing-indicator">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          <form className="chat-input-form" onSubmit={handleSendText}>
+            <input
+              className="chat-input-text"
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder="Nhập câu hỏi của bạn..."
+              disabled={isLoading}
+            />
+            <div className="chat-input-controls">
+              <input
+                id="chat-image-input"
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={handleFileInput}
+              />
+              <label
+                htmlFor="chat-image-input"
+                className="image-upload-btn"
+                title="Upload image"
+                aria-hidden
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden
+                >
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M7 10l5-5 5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M12 5v10"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </label>
+              <button type="submit" className="send-btn" disabled={isLoading}>
+                Gửi
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};

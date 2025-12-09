@@ -1,25 +1,25 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./index.css";
-import Home from "./Pages/Home/Home";
-import Auth from "./Pages/Auth/Auth";
-import Login from "./Component/Login/Login"; // Đổi từ Pages sang Component
-import RegisterMerchant from "./Component/Register/RegisterMerchant"; // Đổi từ Pages sang Component
-import About from "./Pages/About/About";
-import Contact from "./Pages/Contact/Contact";
-import Production from "./Pages/Production/Production";
-import ProductDetail from "./Pages/ProductDetail/ProductDetail";
-import Cart from "./Pages/Cart/Cart";
-import OrderPage from "./Pages/Order/Order";
-import Promotion from "./Pages/Promotion/Promotion";
-import { ChatbotWidget } from "./Component/ChatbotWidget";
-import AdminLayout from "./Pages/admin/AdminLayout";
-import Dashboard from "./Component/admin/content/dashBoard/dashBoard";
-import ProductManager from "./Component/admin/content/productManager/productManager";
-import Order from "./Component/admin/content/order/Order";
-import Customer from "./Component/admin/content/customer/Customer";
+import Home from "@features/storefront/home/Home/Home";
+import Auth from "@features/auth/pages/Auth/Auth";
+import Login from "@features/auth/components/LoginForm/Login";
+import RegisterMerchant from "@features/auth/components/RegisterMerchantForm/RegisterMerchant";
+import About from "@features/storefront/about/About/About";
+import Contact from "@features/storefront/contact/Contact/Contact";
+import Production from "@features/storefront/products/Production/Production";
+import ProductDetail from "@features/storefront/products/detail/ProductDetail";
+import Cart from "@features/storefront/cart/Cart/Cart";
+import OrderPage from "@features/storefront/orders/Order/Order";
+import Promotion from "@features/storefront/promotion/Promotion/Promotion";
+import { ChatbotWidget } from "@features/chatbot/ChatbotWidget";
+import AdminLayout from "@features/admin/layout/admin/AdminLayout";
+import Dashboard from "@features/admin/dashboard/dashBoard/dashBoard";
+import ProductManager from "@features/admin/products/productManager/productManager";
+import Order from "@features/admin/orders/order/Order";
+import Customer from "@features/admin/customers/customer/Customer";
 import { StoreProvider } from "./context/StoreContext";
-import { AdminProvider } from "./context/AdminContext"; // Import AdminProvider
-import LandingPage from "./Pages/LandingPage/LandingPage"; // Import LandingPage mới
+import { AdminProvider } from "./context/AdminContext";
+import LandingPage from "@features/landing/LandingPage/LandingPage";
 
 function App() {
   return (
