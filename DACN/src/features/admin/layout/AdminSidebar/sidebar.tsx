@@ -1,15 +1,22 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AuthService } from "@shared/services/authService";
 import "./Sidebar.scss";
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isActive = (path: string) => {
     if (path === "/admin") {
       return location.pathname === "/admin";
     }
     return location.pathname.startsWith(path);
+  };
+
+  const handleLogout = () => {
+    AuthService.logout();
+    navigate("/login");
   };
 
   return (
@@ -81,6 +88,10 @@ const Sidebar: React.FC = () => {
           <span className="material-icons-outlined">settings</span>
           Settings
         </Link>
+        <button onClick={handleLogout} className="nav-item logout-btn">
+          <span className="material-icons-outlined">logout</span>
+          Logout
+        </button>
       </div>
     </aside>
   );

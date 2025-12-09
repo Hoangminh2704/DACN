@@ -17,9 +17,11 @@ import Dashboard from "@features/admin/dashboard/dashBoard/dashBoard";
 import ProductManager from "@features/admin/products/productManager/productManager";
 import Order from "@features/admin/orders/order/Order";
 import Customer from "@features/admin/customers/customer/Customer";
+import SelectShop from "@features/admin/pages/SelectShop/SelectShop";
 import { StoreProvider } from "./context/StoreContext";
 import { AdminProvider } from "./context/AdminContext";
 import LandingPage from "@features/landing/LandingPage/LandingPage";
+import ProtectedRoute from "@shared/components/auth/ProtectedRoute";
 
 function App() {
   return (
@@ -49,13 +51,24 @@ function App() {
           <Route path="/shop/:slug/promotion" element={<Promotion />} />
           <Route path="/shop/:slug/auth" element={<Auth />} />
           <Route path="/shop/:slug" element={<Navigate to="home" replace />} />
-          {/* 3. Admin Routes - BỌC TRONG AdminProvider */}
+          {/* 3. Admin Shop Selection (Protected - requires auth) */}
+          <Route
+            path="/admin/select-shop"
+            element={
+              <ProtectedRoute requireAuth={true} requireAdmin={true}>
+                <SelectShop />
+              </ProtectedRoute>
+            }
+          />
+          {/* 4. Admin Routes - Protected & wrapped in AdminProvider */}
           <Route
             path="/admin"
             element={
-              <AdminProvider>
-                <AdminLayout />
-              </AdminProvider>
+              <ProtectedRoute requireAuth={true} requireAdmin={true}>
+                <AdminProvider>
+                  <AdminLayout />
+                </AdminProvider>
+              </ProtectedRoute>
             }
           >
             <Route index element={<Dashboard />} />
@@ -66,7 +79,7 @@ function App() {
             <Route path="analytics" element={<div>Analytics Page</div>} />
             <Route path="settings" element={<div>Settings Page</div>} />
           </Route>
-          {/* 4. Redirect unknown routes */}
+          {/* 5. Redirect unknown routes */}
           <Route
             path="*"
             element={

@@ -34,16 +34,20 @@ const Login: React.FC = () => {
         password,
       });
 
-      const { user, shop } = res.data;
+      const { user, shop, token } = res.data;
 
-      // ===== XÓA CACHE CŨ TRƯỚC KHI LƯU MỚI =====
+      // ===== XÓA TẤT CẢ CACHE CŨ TRƯỚC KHI LƯU MỚI =====
       localStorage.removeItem("admin_shop_slug");
       localStorage.removeItem("current_store_id");
+      localStorage.removeItem("user_info"); // Old key
+      localStorage.removeItem("user_role"); // Old key
       // ==========================================
 
-      // A. Lưu thông tin user
-      localStorage.setItem("user_info", JSON.stringify(user));
-      localStorage.setItem("user_role", user.role);
+      // A. Lưu thông tin user với KEYS MỚI (auth_token, user)
+      if (token) {
+        localStorage.setItem("auth_token", token);
+      }
+      localStorage.setItem("user", JSON.stringify(user));
 
       // B. Logic chuyển hướng
       if (user.role === "MERCHANT") {

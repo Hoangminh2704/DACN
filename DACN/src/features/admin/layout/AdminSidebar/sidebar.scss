@@ -57,6 +57,9 @@ $primary-color: #0d9488;
 
   .sidebar-footer {
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .nav-item {
@@ -69,6 +72,12 @@ $primary-color: #0d9488;
     transition: all 0.2s;
     border-radius: 8px;
     margin: 4px 12px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    width: calc(100% - 24px);
+    text-align: left;
 
     span {
       font-size: 20px;
@@ -86,6 +95,23 @@ $primary-color: #0d9488;
 
       span {
         color: white;
+      }
+    }
+
+    &.logout-btn {
+      color: #f87171; // red-400
+
+      &:hover {
+        background-color: #7f1d1d; // red-900
+        color: #fca5a5; // red-300
+      }
+
+      span {
+        color: #f87171; // red-400
+      }
+
+      &:hover span {
+        color: #fca5a5; // red-300
       }
     }
 

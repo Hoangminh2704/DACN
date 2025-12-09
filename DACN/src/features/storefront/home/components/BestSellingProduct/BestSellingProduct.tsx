@@ -98,13 +98,17 @@ const BestSellingProduct: React.FC = () => {
   }, [store]); // Thêm store vào dependency
 
   return (
-    <div className="best-selling-product">
+    <div className="bestSelling">
       <div className="bestSelling__header">Sản phẩm bán chạy</div>
-      <div className="product-list">
+      <div className="bestSelling__content">
         {loading ? (
           <div>Đang tải sản phẩm...</div>
         ) : (
-          products.map((product) => <Card key={product.id} product={product} />)
+          products.map((product) => (
+            <div key={product.id} className="bestSelling__small-card">
+              <Card product={product} />
+            </div>
+          ))
         )}
       </div>
     </div>
