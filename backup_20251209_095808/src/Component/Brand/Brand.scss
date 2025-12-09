@@ -1,0 +1,52 @@
+@mixin xs {
+  @media (max-width: 767px) {
+    @content;
+  }
+}
+@mixin m {
+  @media (min-width: 768px) and (max-width: 1279px) {
+    @content;
+  }
+}
+@mixin xl {
+  @media (min-width: 1280px) {
+    @content;
+  }
+}
+body {
+  overflow-x: hidden;
+  margin: 0;
+  font-family: "Open Sans", sans-serif;
+  touch-action: manipulation;
+}
+.brand {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 32px 0;
+
+  @include xs {
+    width: 92.27%;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px 0;
+  }
+
+  img {
+    object-fit: contain;
+
+    @include m {
+      aspect-ratio: 179/91;
+      max-width: 179px;
+    }
+
+    @include xs {
+      aspect-ratio: 179/91;
+      max-width: 179px;
+    }
+  }
+}

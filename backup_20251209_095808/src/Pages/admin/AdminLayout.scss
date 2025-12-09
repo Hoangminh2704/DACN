@@ -1,0 +1,26 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f1f5f9;
+
+  // Reset các CSS global của user
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+
+  .admin-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-left: 240px;
+    overflow-x: hidden;
+
+    // Reset padding cho main
+    padding-top: 0 !important;
+  }
+
+  .admin-content {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+  }
+}

@@ -21,6 +21,7 @@ src/
 ## 🎯 Quick Commands
 
 ### Development
+
 ```bash
 # Start dev server
 cd /Users/admin/Documents/Intern/DACN/DACN
@@ -34,6 +35,7 @@ npm run serve
 ```
 
 ### Build & Test
+
 ```bash
 # Build for production
 npm run build
@@ -46,6 +48,7 @@ npm run preview
 ```
 
 ### Database
+
 ```bash
 # Prisma Studio (DB GUI)
 npm run prisma:studio
@@ -63,17 +66,18 @@ Use these instead of relative paths (`../../../`):
 
 ```typescript
 // ❌ DON'T USE:
-import Product from '../../../Component/Product/Product'
+import Product from "../../../Component/Product/Product";
 
 // ✅ USE INSTEAD:
-import Product from '@features/storefront/products/components/Product'
-import Button from '@shared/components/ui/Button'
-import logo from '@assets/image/logo.png'
-import mockData from '@mocks/Data/products.json'
-import { API_URL } from '@config/api'
+import Product from "@features/storefront/products/components/Product";
+import Button from "@shared/components/ui/Button";
+import logo from "@assets/image/logo.png";
+import mockData from "@mocks/Data/products.json";
+import { API_URL } from "@config/api";
 ```
 
 ### Available Aliases
+
 - `@app` → `src/app/`
 - `@features` → `src/features/`
 - `@shared` → `src/shared/`
@@ -103,10 +107,11 @@ touch src/features/my-feature/MyFeaturePage.tsx
 ```
 
 **Example** (`MyFeaturePage.tsx`):
+
 ```typescript
-import React from 'react';
-import Header from '@shared/components/layout/Header';
-import Footer from '@shared/components/layout/Footer';
+import React from "react";
+import Header from "@shared/components/layout/Header";
+import Footer from "@shared/components/layout/Footer";
 
 const MyFeaturePage: React.FC = () => {
   return (
@@ -125,11 +130,12 @@ export default MyFeaturePage;
 ```
 
 **Add to Router** (`App.tsx`):
+
 ```typescript
-import MyFeaturePage from '@features/my-feature/MyFeaturePage';
+import MyFeaturePage from "@features/my-feature/MyFeaturePage";
 
 // In routes:
-<Route path="/my-feature" element={<MyFeaturePage />} />
+<Route path="/my-feature" element={<MyFeaturePage />} />;
 ```
 
 ---
@@ -143,26 +149,24 @@ touch src/shared/components/ui/Button/{Button.tsx,Button.scss}
 ```
 
 **Example** (`Button.tsx`):
+
 ```typescript
-import React from 'react';
-import './Button.scss';
+import React from "react";
+import "./Button.scss";
 
 interface ButtonProps {
   children: React.ReactNode;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: "primary" | "secondary";
 }
 
-const Button: React.FC<ButtonProps> = ({ 
-  children, 
-  onClick, 
-  variant = 'primary' 
+const Button: React.FC<ButtonProps> = ({
+  children,
+  onClick,
+  variant = "primary",
 }) => {
   return (
-    <button 
-      className={`btn btn--${variant}`} 
-      onClick={onClick}
-    >
+    <button className={`btn btn--${variant}`} onClick={onClick}>
       {children}
     </button>
   );
@@ -172,12 +176,13 @@ export default Button;
 ```
 
 **Use anywhere**:
-```typescript
-import Button from '@shared/components/ui/Button';
 
-<Button variant="primary" onClick={() => alert('Clicked!')}>
+```typescript
+import Button from "@shared/components/ui/Button";
+
+<Button variant="primary" onClick={() => alert("Clicked!")}>
   Click Me
-</Button>
+</Button>;
 ```
 
 ---
@@ -190,6 +195,7 @@ touch src/mocks/Data/my-data.json
 ```
 
 **Example** (`my-data.json`):
+
 ```json
 [
   {
@@ -206,8 +212,9 @@ touch src/mocks/Data/my-data.json
 ```
 
 **Use in component**:
+
 ```typescript
-import mockData from '@mocks/Data/my-data.json';
+import mockData from "@mocks/Data/my-data.json";
 
 const MyComponent = () => {
   const [data, setData] = useState(mockData);
@@ -225,25 +232,27 @@ touch src/shared/utils/myUtil.ts
 ```
 
 **Example** (`myUtil.ts`):
+
 ```typescript
 export const formatPrice = (price: number): string => {
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
   }).format(price);
 };
 
 export const slugify = (text: string): string => {
   return text
     .toLowerCase()
-    .replace(/[^\w ]+/g, '')
-    .replace(/ +/g, '-');
+    .replace(/[^\w ]+/g, "")
+    .replace(/ +/g, "-");
 };
 ```
 
 **Use in component**:
+
 ```typescript
-import { formatPrice, slugify } from '@shared/utils/myUtil';
+import { formatPrice, slugify } from "@shared/utils/myUtil";
 
 const price = formatPrice(100000); // "100.000 ₫"
 const slug = slugify("Hello World!"); // "hello-world"
@@ -254,17 +263,18 @@ const slug = slugify("Hello World!"); // "hello-world"
 ## 🎨 Styling Guide
 
 ### Option 1: Component-Scoped SCSS
+
 ```scss
 // Button.scss
 .btn {
   padding: 10px 20px;
   border-radius: 4px;
-  
+
   &--primary {
     background: #007bff;
     color: white;
   }
-  
+
   &--secondary {
     background: #6c757d;
     color: white;
@@ -273,6 +283,7 @@ const slug = slugify("Hello World!"); // "hello-world"
 ```
 
 ### Option 2: Global Styles
+
 ```scss
 // src/styles/variables.scss
 $primary-color: #007bff;
@@ -282,7 +293,7 @@ $text-color: #333;
 
 ```typescript
 // Import in component
-import '@styles/variables.scss';
+import "@styles/variables.scss";
 ```
 
 ---
@@ -292,8 +303,8 @@ import '@styles/variables.scss';
 ### Fetching Data from API
 
 ```typescript
-import { useEffect, useState } from 'react';
-import { useStore } from '@shared/contexts/StoreContext';
+import { useEffect, useState } from "react";
+import { useStore } from "@shared/contexts/StoreContext";
 
 const MyComponent = () => {
   const { storeId } = useStore();
@@ -309,7 +320,7 @@ const MyComponent = () => {
         const result = await response.json();
         setData(result.data);
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
       } finally {
         setLoading(false);
       }
@@ -324,7 +335,7 @@ const MyComponent = () => {
 
   return (
     <div>
-      {data.map(item => (
+      {data.map((item) => (
         <div key={item.id}>{item.name}</div>
       ))}
     </div>
@@ -338,8 +349,8 @@ const MyComponent = () => {
 
 ```typescript
 // 1. Import context
-import { useStore } from '@shared/contexts/StoreContext';
-import { useCart } from '@shared/contexts/CartContext';
+import { useStore } from "@shared/contexts/StoreContext";
+import { useCart } from "@shared/contexts/CartContext";
 
 // 2. Use in component
 const MyComponent = () => {
@@ -355,13 +366,13 @@ const MyComponent = () => {
 ### Navigation
 
 ```typescript
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from "react-router-dom";
 
 const MyComponent = () => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate('/products');
+    navigate("/products");
   };
 
   return (
@@ -381,6 +392,7 @@ const MyComponent = () => {
 ## 🐛 Debugging Tips
 
 ### Check Backend Connection
+
 ```bash
 # Terminal 1: Start backend
 cd backend && npm run serve
@@ -390,6 +402,7 @@ curl http://localhost:4000/api/products?storeId=YOUR_STORE_ID
 ```
 
 ### Check Dev Server
+
 ```bash
 # Browser console (DevTools)
 fetch('/api/products?storeId=YOUR_STORE_ID')
@@ -398,6 +411,7 @@ fetch('/api/products?storeId=YOUR_STORE_ID')
 ```
 
 ### Check Database
+
 ```bash
 # Open Prisma Studio
 npm run prisma:studio
@@ -407,20 +421,23 @@ npm run prisma:studio
 ### Common Issues
 
 **1. Import not found**
+
 ```typescript
 // ❌ Wrong
-import Product from 'features/Product'
+import Product from "features/Product";
 
 // ✅ Correct
-import Product from '@features/storefront/products/components/Product'
+import Product from "@features/storefront/products/components/Product";
 ```
 
 **2. API 404 Error**
+
 - Check backend is running on port 4000
 - Check vite.config.ts proxy settings
 - Check storeId is valid UUID
 
 **3. Build Errors**
+
 ```bash
 # Clear cache and rebuild
 rm -rf dist node_modules/.vite
@@ -432,21 +449,26 @@ npm run build
 ## 📝 File Naming Conventions
 
 ### Components
+
 - **PascalCase**: `ProductCard.tsx`, `Header.tsx`
 - **Folder name = Component name**: `ProductCard/ProductCard.tsx`
 
 ### Styles
+
 - **Same as component**: `ProductCard.scss`
 - **Global styles**: `variables.scss`, `index.css`
 
 ### Utils
+
 - **camelCase**: `cartUtils.ts`, `formatPrice.ts`
 
 ### Types
+
 - **PascalCase for interfaces**: `ProductType.ts`
 - **Export with type keyword**: `export type Product = { ... }`
 
 ### Constants
+
 - **UPPER_SNAKE_CASE**: `const API_URL = '...'`
 
 ---
@@ -454,6 +476,7 @@ npm run build
 ## 🎓 Best Practices
 
 ### 1. Keep Features Independent
+
 ```
 ✅ Good:
 features/products/
@@ -466,6 +489,7 @@ features/products/
 ```
 
 ### 2. Use Path Aliases
+
 ```typescript
 ✅ Good:
 import Header from '@shared/components/layout/Header';
@@ -475,6 +499,7 @@ import Header from '../../../shared/components/layout/Header';
 ```
 
 ### 3. Co-locate Related Files
+
 ```
 ✅ Good:
 ProductCard/
@@ -489,6 +514,7 @@ tests/ProductCard.test.tsx
 ```
 
 ### 4. Type Everything (TypeScript)
+
 ```typescript
 ✅ Good:
 interface Product {
@@ -512,6 +538,7 @@ const ProductCard = ({ product }: any) => {
 ## 🔗 Helpful Resources
 
 ### Documentation
+
 - **React**: https://react.dev/
 - **TypeScript**: https://www.typescriptlang.org/
 - **Vite**: https://vite.dev/
@@ -519,6 +546,7 @@ const ProductCard = ({ product }: any) => {
 - **Prisma**: https://www.prisma.io/docs
 
 ### Project Files
+
 - **Main README**: `/README.md`
 - **Architecture**: `/FINAL_SUMMARY.md`
 - **Cleanup Guide**: `/CLEANUP_COMPLETE.md`
@@ -528,6 +556,7 @@ const ProductCard = ({ product }: any) => {
 ## 🚨 Emergency Commands
 
 ### Server won't start?
+
 ```bash
 # Kill all node processes
 pkill -f node
@@ -538,6 +567,7 @@ npm run dev
 ```
 
 ### Build failing?
+
 ```bash
 # Clear everything
 rm -rf dist node_modules/.vite
@@ -550,6 +580,7 @@ npm run build
 ```
 
 ### Database issues?
+
 ```bash
 # Reset database
 npm run prisma:migrate:reset

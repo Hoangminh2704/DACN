@@ -1,0 +1,98 @@
+.auth-page {
+    /* Fill the viewport minus the fixed header height (202px) and center the card */
+    min-height: calc(100vh - 202px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    /* small horizontal padding for mobile */
+    background: #f6f6f6;
+
+    .auth-card {
+        width: 420px;
+        max-width: 100%;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        padding: 24px;
+        transform: translateY(-250px);
+
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+
+            button {
+                flex: 1;
+                padding: 10px 12px;
+                border-radius: 8px;
+                border: 1px solid transparent;
+                background: #f2f4f6;
+                cursor: pointer;
+            }
+
+            .active {
+                background: #026987;
+                color: white;
+            }
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            label {
+                font-size: 13px;
+                color: #56667a;
+            }
+
+            input {
+                padding: 10px 12px;
+                border: 1px solid #d0d7dd;
+                border-radius: 8px;
+                outline: none;
+            }
+
+            .auth-error {
+                color: #b00020;
+                font-size: 13px;
+                margin-top: 4px;
+            }
+
+            .auth-submit {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 999px;
+                border: none;
+                cursor: pointer;
+                background: #026987;
+                color: white;
+                font-weight: 600;
+            }
+
+            .auth-actions {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 8px;
+            }
+
+            .back-home {
+                background: transparent;
+                border: none;
+                color: #026987;
+                cursor: pointer;
+                padding: 8px 10px;
+                border-radius: 6px;
+            }
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-card {
+            padding: 18px;
+            transform: translateY(-20px);
+        }
+    }
+}

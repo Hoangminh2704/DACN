@@ -1,0 +1,185 @@
+// src/Pages/Auth/Login.tsx
+import React, { useEffect, useState } from "react";
+import { useNavigate, Link } from "react-router-dom"; // Dùng Link thay cho thẻ a để không load lại trang
+import axios from "axios";
+import "./Login.scss";
+
+const Login: React.FC = () => {
+  const navigate = useNavigate();
+
+  // --- 1. KHAI BÁO STATE ---
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  // Set class cho body khi component mount (Giữ nguyên logic của bạn)
+  useEffect(() => {
+    document.body.classList.add("no-header-padding");
+    return () => {
+      document.body.classList.remove("no-header-padding");
+    };
+  }, []);
+
+  // --- 2. XỬ LÝ ĐĂNG NHẬP ---
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault(); // Chặn reload trang
+    setError(""); // Reset lỗi cũ
+    setLoading(true); // Bật trạng thái loading
+
+    try {
+      // Gọi API Backend
+      const res = await axios.post("http://localhost:4000/api/auth/login", {
+        email,
+        password,
+      });
+
+      const { user, shop } = res.data;
+
+      // ===== XÓA CACHE CŨ TRƯỚC KHI LƯU MỚI =====
+      localStorage.removeItem("admin_shop_slug");
+      localStorage.removeItem("current_store_id");
+      // ==========================================
+
+      // A. Lưu thông tin user
+      localStorage.setItem("user_info", JSON.stringify(user));
+      localStorage.setItem("user_role", user.role);
+
+      // B. Logic chuyển hướng
+      if (user.role === "MERCHANT") {
+        if (shop) {
+          // Trường hợp 1: Là chủ shop và ĐÃ CÓ shop
+          console.log("👑 Merchant Login -> Dashboard");
+          console.log("🏪 Shop Info:", shop); // Debug shop info
+
+          // Lưu slug của shop vào localStorage
+          localStorage.setItem("admin_shop_slug", shop.slug);
+
+          navigate("/admin"); // Chuyển vào trang quản trị
+        } else {
+          // Trường hợp 2: Là chủ shop nhưng CHƯA tạo shop (Mới đăng ký xong)
+          console.log("⚠️ Merchant Login -> Onboarding");
+          navigate("/auth/register-merchant"); // Chuyển sang trang tạo shop
+        }
+      } else {
+        // Trường hợp 3: Là khách hàng mua sắm
+        console.log("🛒 Customer Login -> Home");
+        navigate("/");
+      }
+    } catch (err: any) {
+      console.error("Login Failed:", err);
+      // Hiển thị lỗi từ Backend hoặc lỗi mặc định
+      setError(
+        err.response?.data?.error || "Email hoặc mật khẩu không chính xác."
+      );
+    } finally {
+      setLoading(false); // Tắt loading dù thành công hay thất bại
+    }
+  };
+
+  return (
+    <div className="login-page">
+      <div className="login-layout">
+        {/* Left Side: Hero Image Section */}
+        <div className="hero-panel">
+          <div className="hero-background" />
+          <div className="hero-content">
+            <h1 className="hero-title">
+              Khởi đầu hành trình kinh doanh của bạn
+            </h1>
+          </div>
+        </div>
+
+        {/* Right Side: Form Section */}
+        <div className="form-panel">
+          <div className="form-container">
+            {/* Header */}
+            <div className="form-header">
+              <div className="brand">
+                <span className="material-symbols-outlined brand-icon">
+                  shopping_bag
+                </span>
+                <span className="brand-name">ShopSphere</span>
+              </div>
+              <h2 className="title">Đăng nhập</h2>
+              <p className="subtitle">
+                Chào mừng trở lại! Vui lòng nhập thông tin của bạn.
+              </p>
+            </div>
+
+            {/* Error Alert (Chỉ hiện khi có lỗi) */}
+            {error && (
+              <div className="alert-error">
+                <span className="material-symbols-outlined icon">error</span>
+                <span className="text">{error}</span>
+              </div>
+            )}
+
+            {/* Form */}
+            <form className="login-form" onSubmit={handleLogin}>
+              {/* Email Input */}
+              <div className="form-group">
+                <label>Email</label>
+                <div className="input-wrapper">
+                  <div className="input-icon">
+                    <span className="material-symbols-outlined">mail</span>
+                  </div>
+                  <input
+                    type="email"
+                    placeholder="Nhập email của bạn"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Password Input */}
+              <div className="form-group">
+                <label>Mật khẩu</label>
+                <div className="input-wrapper">
+                  <div className="input-icon">
+                    <span className="material-symbols-outlined">lock</span>
+                  </div>
+                  <input
+                    type="password"
+                    placeholder="Nhập mật khẩu"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Remember Me & Forgot Password */}
+              <div className="form-actions">
+                <label className="remember-me">
+                  <input type="checkbox" />
+                  <span>Ghi nhớ đăng nhập</span>
+                </label>
+                <Link to="/auth/forgot-password" className="forgot-password">
+                  Quên mật khẩu?
+                </Link>
+              </div>
+
+              {/* Submit Button */}
+              <button type="submit" className="btn-submit" disabled={loading}>
+                {loading ? "Đang xử lý..." : "Đăng Nhập"}
+              </button>
+            </form>
+
+            {/* Footer */}
+            <div className="form-footer">
+              <p>
+                Chưa có tài khoản?{" "}
+                <Link to="/auth/register-merchant">Tạo cửa hàng ngay</Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Login;

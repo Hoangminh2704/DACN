@@ -7,13 +7,13 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': {
-        target: 'http://localhost:4000',
+      "/api": {
+        target: "http://localhost:4000",
         changeOrigin: true,
         secure: false,
         // ✅ KHÔNG rewrite - giữ nguyên /api path
-      }
-    }
+      },
+    },
   },
   resolve: {
     alias: {

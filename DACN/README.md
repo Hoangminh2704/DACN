@@ -24,28 +24,33 @@
 ## ✨ Features
 
 ### 🏪 Multi-Tenant Architecture
+
 - **Store Isolation**: Each merchant gets their own isolated store
 - **Custom Domains**: Support for custom domain per store
 - **Independent Inventory**: Product and order management per store
 
 ### 🛒 E-Commerce Functionality
+
 - **Product Catalog**: Browse products with filters and search
 - **Shopping Cart**: Add to cart, update quantities, checkout
 - **Order Management**: Track orders, view order history
 - **Payment Integration**: Support for multiple payment methods
 
 ### 👨‍💼 Admin Dashboard
+
 - **Store Analytics**: Sales reports, product performance
 - **Product Management**: Add, edit, delete products
 - **Order Processing**: View and manage customer orders
 - **Customer Management**: View customer profiles and purchase history
 
 ### 🤖 AI Chatbot
+
 - **Product Recommendations**: AI-powered product search
 - **Policy Information**: Return policy and store policies
 - **Customer Support**: 24/7 automated customer service
 
 ### 🎨 Modern UI/UX
+
 - **Responsive Design**: Mobile-first approach
 - **Fast Performance**: Optimized with Vite
 - **Smooth Animations**: Polished user experience
@@ -56,6 +61,7 @@
 ## 🛠️ Tech Stack
 
 ### Frontend
+
 - **React 19** - UI library with latest features
 - **TypeScript 5** - Type-safe JavaScript
 - **Vite 6** - Lightning-fast build tool
@@ -63,12 +69,14 @@
 - **SCSS** - Enhanced CSS with BEM methodology
 
 ### Backend
+
 - **Node.js** - JavaScript runtime
 - **Express** - Web framework
 - **Prisma** - Type-safe ORM
 - **PostgreSQL** - Relational database
 
 ### Tools & Libraries
+
 - **ESLint** - Code linting
 - **Prettier** - Code formatting
 - **Git** - Version control
@@ -150,6 +158,7 @@ DACN/
 ### 🎯 Architecture Highlights
 
 **Feature-Based Architecture**: Code is organized by features (admin, auth, storefront), not by type (components, pages). This improves:
+
 - **Scalability**: Easy to add new features
 - **Maintainability**: Related code lives together
 - **Team Collaboration**: Features can be developed independently
@@ -169,28 +178,33 @@ DACN/
 ### Installation
 
 1. **Clone the repository**
+
 ```bash
 git clone https://github.com/Hoangminh2704/DACN.git
 cd DACN/DACN
 ```
 
 2. **Install dependencies**
+
 ```bash
 npm install
 ```
 
 3. **Set up environment variables**
+
 ```bash
 cp .env.example .env
 ```
 
 Edit `.env` and configure:
+
 ```env
 VITE_API_URL=http://localhost:4000
 DATABASE_URL="postgresql://user:password@localhost:5432/shopsphere"
 ```
 
 4. **Set up database**
+
 ```bash
 # Navigate to backend
 cd ../backend
@@ -208,6 +222,7 @@ npm run prisma:seed
 5. **Start development servers**
 
 **Terminal 1 - Frontend:**
+
 ```bash
 cd DACN
 npm run dev
@@ -215,6 +230,7 @@ npm run dev
 ```
 
 **Terminal 2 - Backend:**
+
 ```bash
 cd backend
 npm run serve
@@ -222,6 +238,7 @@ npm run serve
 ```
 
 6. **Open your browser**
+
 ```
 http://localhost:5173/
 ```
@@ -233,6 +250,7 @@ http://localhost:5173/
 ### Available Scripts
 
 #### Frontend
+
 ```bash
 # Start dev server
 npm run dev
@@ -251,6 +269,7 @@ npm run lint
 ```
 
 #### Backend
+
 ```bash
 # Start backend server
 npm run serve
@@ -271,16 +290,17 @@ Use these shortcuts instead of relative paths:
 
 ```typescript
 // ❌ Don't use:
-import Product from '../../../Component/Product/Product'
+import Product from "../../../Component/Product/Product";
 
 // ✅ Use instead:
-import Product from '@features/storefront/products/components/Product'
-import Header from '@shared/components/layout/Header'
-import logo from '@assets/image/logo.png'
-import mockData from '@mocks/Data/products.json'
+import Product from "@features/storefront/products/components/Product";
+import Header from "@shared/components/layout/Header";
+import logo from "@assets/image/logo.png";
+import mockData from "@mocks/Data/products.json";
 ```
 
 **Available aliases:**
+
 - `@app` → `src/app/`
 - `@features` → `src/features/`
 - `@shared` → `src/shared/`
@@ -316,6 +336,7 @@ Detailed documentation is available in these files:
 ### API Documentation
 
 #### Products API
+
 ```bash
 # Get products by store
 GET /api/products?storeId={UUID}&limit=10&page=1
@@ -328,6 +349,7 @@ POST /api/products
 ```
 
 #### Store API
+
 ```bash
 # Get store by slug
 GET /api/store/{slug}
@@ -337,6 +359,7 @@ GET /api/store/id/{storeId}
 ```
 
 #### Orders API
+
 ```bash
 # Get orders by store
 GET /api/orders?storeId={UUID}
@@ -352,6 +375,7 @@ POST /api/orders
 ### Why Feature-Based Architecture?
 
 Traditional type-based structure:
+
 ```
 src/
 ├── components/  (100+ mixed files)
@@ -360,11 +384,13 @@ src/
 ```
 
 **Problems:**
+
 - Hard to find related code
 - Unclear ownership
 - Difficult to scale
 
 Our feature-based structure:
+
 ```
 src/
 ├── features/
@@ -380,6 +406,7 @@ src/
 ```
 
 **Benefits:**
+
 - ✅ Related code grouped together
 - ✅ Clear feature boundaries
 - ✅ Easy to add new features
@@ -399,6 +426,7 @@ src/
 ## 🧪 Testing
 
 ### Run Tests
+
 ```bash
 # Unit tests (coming soon)
 npm test
@@ -408,6 +436,7 @@ npm run test:e2e
 ```
 
 ### Manual Testing Checklist
+
 - [ ] Products load on home page
 - [ ] Search functionality works
 - [ ] Add to cart works
@@ -423,6 +452,7 @@ npm run test:e2e
 ### Common Issues
 
 **1. Build fails with import errors**
+
 ```bash
 # Clear cache and rebuild
 rm -rf dist node_modules/.vite
@@ -431,16 +461,19 @@ npm run build
 ```
 
 **2. API returns 404**
+
 - Check backend is running on port 4000
 - Verify `vite.config.ts` proxy settings
 - Ensure storeId is a valid UUID
 
 **3. Database connection error**
+
 - Check PostgreSQL is running
 - Verify DATABASE_URL in `.env`
 - Run `npx prisma migrate dev`
 
 **4. Images not loading**
+
 - Ensure images are in `src/assets/image/`
 - Use `@assets` path alias
 - Check file extensions match imports
@@ -492,6 +525,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 For questions and support:
+
 - **Email**: your.email@example.com
 - **Issues**: [GitHub Issues](https://github.com/Hoangminh2704/DACN/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/Hoangminh2704/DACN/discussions)
@@ -501,6 +535,7 @@ For questions and support:
 ## 🗺️ Roadmap
 
 ### ✅ Completed (v1.0)
+
 - [x] Multi-tenant architecture
 - [x] Product catalog
 - [x] Shopping cart
@@ -509,11 +544,13 @@ For questions and support:
 - [x] Feature-based architecture migration
 
 ### 🚧 In Progress (v1.1)
+
 - [ ] Unit tests
 - [ ] E2E tests
 - [ ] Performance optimization
 
 ### 📋 Planned (v2.0)
+
 - [ ] Dark mode
 - [ ] Mobile app (React Native)
 - [ ] Advanced analytics
@@ -544,8 +581,8 @@ For questions and support:
 
 **Built with ❤️ using React, TypeScript, and modern web technologies**
 
-[Report Bug](https://github.com/Hoangminh2704/DACN/issues) · 
-[Request Feature](https://github.com/Hoangminh2704/DACN/issues) · 
+[Report Bug](https://github.com/Hoangminh2704/DACN/issues) ·
+[Request Feature](https://github.com/Hoangminh2704/DACN/issues) ·
 [View Demo](http://localhost:5173/)
 
 </div>

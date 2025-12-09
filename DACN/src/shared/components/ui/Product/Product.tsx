@@ -40,11 +40,11 @@ const Product: React.FC = () => {
         if (store && store.id) {
           const storeId = store.id;
           const res = await fetch(`/api/products?storeId=${storeId}&limit=6`);
-          
+
           if (res.ok) {
             const body = await res.json();
             let data: ProductData[] = [];
-            
+
             if (Array.isArray(body)) {
               data = body;
             } else if (body && Array.isArray(body.products)) {
@@ -77,22 +77,21 @@ const Product: React.FC = () => {
             }
           }
         }
-        
+
         // Fallback to mock data
         console.log("📦 Loading mock data...");
         const mockData = await import("@mocks/Data/products.json");
-        const products = Array.isArray(mockData.default) 
+        const products = Array.isArray(mockData.default)
           ? mockData.default.slice(0, 6)
           : [];
         setProducts(products);
-        
       } catch (error) {
         console.error("❌ Error fetching products:", error);
-        
+
         // Fallback to mock data on error
         try {
           const mockData = await import("@mocks/Data/products.json");
-          const products = Array.isArray(mockData.default) 
+          const products = Array.isArray(mockData.default)
             ? mockData.default.slice(0, 6)
             : [];
           setProducts(products);

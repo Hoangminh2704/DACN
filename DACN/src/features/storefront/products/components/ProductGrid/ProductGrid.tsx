@@ -104,7 +104,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 
           // Thử keyword search trước
           const keywordParams = new URLSearchParams({
-            storeId: storeId,  // ✅ Add storeId here
+            storeId: storeId, // ✅ Add storeId here
             search: searchKeyword,
           });
 
@@ -113,7 +113,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           if (currentFilter.brand)
             keywordParams.append("brand", currentFilter.brand);
 
-          const keywordUrl = `/api/products?${keywordParams.toString()}`;  // ✅ No duplicate storeId
+          const keywordUrl = `/api/products?${keywordParams.toString()}`; // ✅ No duplicate storeId
           const keywordRes = await fetch(keywordUrl, {
             signal: controller.signal,
           });
@@ -261,13 +261,13 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           usedSearchType = "keyword";
 
           const params = new URLSearchParams({
-            storeId: storeId,  // ✅ Add storeId in params
+            storeId: storeId, // ✅ Add storeId in params
           });
 
           if (currentFilter.type) params.append("type", currentFilter.type);
           if (currentFilter.brand) params.append("brand", currentFilter.brand);
 
-          const apiUrl = `/api/products?${params.toString()}`;  // ✅ No duplicate
+          const apiUrl = `/api/products?${params.toString()}`; // ✅ No duplicate
           const res = await fetch(apiUrl, { signal: controller.signal });
 
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
