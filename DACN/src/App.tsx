@@ -77,7 +77,7 @@ function App() {
             <Route path="categories" element={<div>Categories Page</div>} />
             <Route path="orders" element={<Order />} />
             <Route path="customers" element={<Customer />} />
-            <Route path="appearance" element={<Appearance />} />
+            <Route path="appearance" element={<div style={{ padding: '20px' }}><h1>🎨 TEST: Appearance Page Working!</h1><p>Route hoạt động rồi! Component Appearance sẽ được load ở đây.</p></div>} />
             <Route path="analytics" element={<div>Analytics Page</div>} />
             <Route path="settings" element={<div>Settings Page</div>} />
           </Route>
