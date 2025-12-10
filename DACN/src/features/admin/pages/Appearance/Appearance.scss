@@ -1,0 +1,510 @@
+// ====================================
+// Variables
+// ====================================
+$primary-color: #4a90e2;
+$primary-hover: #357abd;
+$success-color: #10b981;
+$error-color: #ef4444;
+$text-primary: #1f2937;
+$text-secondary: #6b7280;
+$text-muted: #9ca3af;
+$border-color: #e5e7eb;
+$bg-white: #ffffff;
+$bg-gray: #f9fafb;
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+$radius-sm: 6px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-full: 9999px;
+$transition: all 0.3s ease;
+
+// ====================================
+// Base Component
+// ====================================
+.store-appearance {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+
+  // ====================================
+  // Header
+  // ====================================
+  &__header {
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid $border-color;
+  }
+
+  &__header-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__title {
+    font-size: 28px;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    font-size: 15px;
+    color: $text-secondary;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  // ====================================
+  // Alert Messages
+  // ====================================
+  &__alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: $radius-md;
+    margin-bottom: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    animation: slideDown 0.3s ease;
+
+    .material-symbols-outlined {
+      font-size: 22px;
+    }
+
+    &--success {
+      background-color: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+
+      .material-symbols-outlined {
+        color: $success-color;
+      }
+    }
+
+    &--error {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+
+      .material-symbols-outlined {
+        color: $error-color;
+      }
+    }
+  }
+
+  // ====================================
+  // Main Content
+  // ====================================
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  // ====================================
+  // Section
+  // ====================================
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+
+    .material-symbols-outlined {
+      font-size: 24px;
+      color: $primary-color;
+    }
+  }
+
+  &__section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  // ====================================
+  // Card
+  // ====================================
+  &__card {
+    background: $bg-white;
+    border-radius: $radius-lg;
+    padding: 28px;
+    box-shadow: $shadow-md;
+    border: 1px solid $border-color;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  // ====================================
+  // Form Group
+  // ====================================
+  &__form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+    margin-bottom: 4px;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+      color: $primary-color;
+    }
+  }
+
+  &__required {
+    color: $error-color;
+    font-weight: 600;
+  }
+
+  &__help-text {
+    font-size: 13px;
+    color: $text-muted;
+    line-height: 1.5;
+
+    &--top {
+      margin-bottom: 4px;
+    }
+  }
+
+  // ====================================
+  // Form Inputs
+  // ====================================
+  &__input,
+  &__textarea {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    color: $text-primary;
+    background: $bg-white;
+    border: 1px solid $border-color;
+    border-radius: $radius-md;
+    transition: $transition;
+    outline: none;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:hover {
+      border-color: darken($border-color, 10%);
+    }
+
+    &:focus {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+    }
+  }
+
+  &__textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+  }
+
+  // ====================================
+  // Upload Area
+  // ====================================
+  &__upload-area {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+    }
+  }
+
+  // ====================================
+  // Preview
+  // ====================================
+  &__preview {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $bg-gray;
+    border: 2px dashed $border-color;
+    border-radius: $radius-md;
+    overflow: hidden;
+    position: relative;
+
+    &--logo {
+      width: 150px;
+      height: 150px;
+      border-radius: $radius-full;
+    }
+
+    &--banner {
+      width: 100%;
+      max-width: 500px;
+      height: 160px;
+      border-radius: $radius-md;
+
+      @media (max-width: 768px) {
+        max-width: 100%;
+      }
+    }
+  }
+
+  &__preview-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__preview-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: $text-muted;
+    padding: 20px;
+
+    .material-symbols-outlined {
+      font-size: 48px;
+      color: $text-muted;
+    }
+
+    p {
+      font-size: 13px;
+      margin: 0;
+      text-align: center;
+    }
+  }
+
+  // ====================================
+  // Upload Controls
+  // ====================================
+  &__upload-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  &__file-input {
+    display: none;
+  }
+
+  // ====================================
+  // Buttons
+  // ====================================
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    border: none;
+    border-radius: $radius-md;
+    cursor: pointer;
+    transition: $transition;
+    outline: none;
+    white-space: nowrap;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    // Primary Button (Save)
+    &--primary {
+      background: $primary-color;
+      color: white;
+      box-shadow: $shadow-sm;
+
+      &:hover:not(:disabled) {
+        background: $primary-hover;
+        box-shadow: $shadow-md;
+        transform: translateY(-1px);
+      }
+
+      &:active:not(:disabled) {
+        transform: translateY(0);
+      }
+    }
+
+    // Upload Button
+    &--upload {
+      background: $bg-white;
+      color: $primary-color;
+      border: 1.5px solid $primary-color;
+
+      &:hover {
+        background: rgba($primary-color, 0.05);
+        border-color: $primary-hover;
+        color: $primary-hover;
+      }
+    }
+
+    // Remove Button
+    &--remove {
+      background: $bg-white;
+      color: $error-color;
+      border: 1.5px solid $error-color;
+
+      &:hover {
+        background: rgba($error-color, 0.05);
+        border-color: darken($error-color, 10%);
+        color: darken($error-color, 10%);
+      }
+    }
+
+    // Button Spinner
+    &-spinner {
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  // ====================================
+  // Footer (Action Bar)
+  // ====================================
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 24px;
+    border-top: 1px solid $border-color;
+    margin-top: 32px;
+    position: sticky;
+    bottom: 0;
+    background: $bg-white;
+    padding: 20px 0;
+    z-index: 10;
+  }
+
+  // ====================================
+  // Loading State
+  // ====================================
+  &--loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+  }
+
+  &__loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    color: $text-secondary;
+
+    .material-symbols-outlined {
+      font-size: 48px;
+      color: $primary-color;
+      animation: spin 1s linear infinite;
+    }
+
+    p {
+      font-size: 15px;
+      margin: 0;
+    }
+  }
+
+  // ====================================
+  // Error State
+  // ====================================
+  &--error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+  }
+
+  &__error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    color: $error-color;
+
+    .material-symbols-outlined {
+      font-size: 64px;
+    }
+
+    p {
+      font-size: 16px;
+      font-weight: 500;
+      margin: 0;
+    }
+  }
+}
+
+// ====================================
+// Animations
+// ====================================
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ====================================
+// Responsive Design
+// ====================================
+@media (max-width: 768px) {
+  .store-appearance {
+    padding: 16px;
+
+    &__title {
+      font-size: 24px;
+    }
+
+    &__card {
+      padding: 20px;
+    }
+
+    &__footer {
+      padding: 16px 0;
+    }
+
+    &__btn {
+      width: 100%;
+    }
+  }
+}

@@ -1,84 +1,85 @@
 import React from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
+import { useAdmin } from "../../../../context/AdminContext";
+import { AuthService } from "@shared/services/authService";
 import "./Header.scss";
 
 const Header: React.FC = () => {
   const location = useLocation();
+  const { shop } = useAdmin();
 
-  const getPageInfo = () => {
+  // Get breadcrumbs based on current path
+  const getBreadcrumbs = () => {
     const path = location.pathname;
+    const segments = path.split("/").filter(Boolean);
 
-    if (path === "/admin") {
-      return {
-        title: "Dashboard Overview",
-        subtitle:
-          "Welcome back! Here's what's happening with your store today.",
-      };
-    } else if (path.startsWith("/admin/products")) {
-      return {
-        title: "Products Management",
-        subtitle: "Manage your product catalog and inventory",
-      };
-    } else if (path.startsWith("/admin/categories")) {
-      return {
-        title: "Categories Management",
-        subtitle: "Organize your products into categories",
-      };
-    } else if (path.startsWith("/admin/orders")) {
-      return {
-        title: "Orders Management",
-        subtitle: "Track and manage customer orders",
-      };
-    } else if (path.startsWith("/admin/customers")) {
-      return {
-        title: "Customers Management",
-        subtitle: "View and manage your customer base",
-      };
-    } else if (path.startsWith("/admin/analytics")) {
-      return {
-        title: "Analytics & Reports",
-        subtitle: "Insights and performance metrics",
-      };
-    } else if (path.startsWith("/admin/settings")) {
-      return {
-        title: "Settings",
-        subtitle: "Configure your store settings",
-      };
+    const breadcrumbs = [{ label: "Home", path: "/admin" }];
+
+    if (segments.length > 1) {
+      const page = segments[1];
+      const pageName = page.charAt(0).toUpperCase() + page.slice(1);
+      breadcrumbs.push({ label: pageName, path: `${path}` });
     }
 
-    return {
-      title: "Admin Panel",
-      subtitle: "Manage your store",
-    };
+    return breadcrumbs;
   };
 
-  const pageInfo = getPageInfo();
+  const breadcrumbs = getBreadcrumbs();
+  const user = AuthService.getCurrentUser();
 
   return (
     <header className="admin-header">
       <div className="header-left">
-        <h1 className="page-title">{pageInfo.title}</h1>
-        <p className="page-subtitle">{pageInfo.subtitle}</p>
+        {/* Breadcrumbs */}
+        <nav className="breadcrumbs">
+          {breadcrumbs.map((crumb, index) => (
+            <React.Fragment key={index}>
+              {index > 0 && <span className="separator">›</span>}
+              <Link
+                to={crumb.path}
+                className={`crumb ${
+                  index === breadcrumbs.length - 1 ? "active" : ""
+                }`}
+              >
+                {crumb.label}
+              </Link>
+            </React.Fragment>
+          ))}
+        </nav>
       </div>
 
       <div className="header-right">
-        <div className="notification-wrapper">
-          <span className="material-icons-outlined icon">notifications</span>
-          <span className="badge">3</span>
-        </div>
+        {/* View Your Shop Button */}
+        {shop && (
+          <Link to={`/shop/${shop.slug}`} className="view-shop-btn">
+            <span className="material-symbols-outlined">open_in_new</span>
+            <span>View Your Shop</span>
+          </Link>
+        )}
 
+        {/* Notifications */}
+        <button className="icon-btn notification-btn">
+          <span className="material-symbols-outlined">notifications</span>
+          <span className="badge">3</span>
+        </button>
+
+        {/* User Profile */}
         <div className="user-profile">
           <img
-            src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff"
-            alt="Admin Avatar"
+            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+              user?.name || "Admin"
+            )}&background=5b3cc4&color=fff`}
+            alt="User Avatar"
             className="avatar"
           />
           <div className="user-info">
-            <p className="name">Admin User</p>
-            <p className="role">Administrator</p>
+            <p className="name">{user?.name || "Admin User"}</p>
+            <p className="role">
+              {user?.role === "merchant" ? "Merchant" : "Administrator"}
+            </p>
           </div>
           <button className="dropdown-btn">
-            <span className="material-icons-outlined">expand_more</span>
+            <span className="material-symbols-outlined">expand_more</span>
           </button>
         </div>
       </div>

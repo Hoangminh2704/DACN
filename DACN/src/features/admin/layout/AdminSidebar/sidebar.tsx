@@ -1,98 +1,131 @@
-import React from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import { AuthService } from "@shared/services/authService";
+import { useAdmin } from "../../../../context/AdminContext";
 import "./Sidebar.scss";
 
 const Sidebar: React.FC = () => {
-  const location = useLocation();
   const navigate = useNavigate();
-
-  const isActive = (path: string) => {
-    if (path === "/admin") {
-      return location.pathname === "/admin";
-    }
-    return location.pathname.startsWith(path);
-  };
+  const { shop } = useAdmin();
+  const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = () => {
     AuthService.logout();
     navigate("/login");
   };
 
+  // Pending orders count (mock data - replace with real data)
+  const pendingOrdersCount = 5;
+
   return (
-    <aside className="admin-sidebar">
-      <div className="sidebar-brand">
-        <div className="brand-wrapper">
-          <span className="material-icons-outlined brand-icon">
-            wifi_tethering
+    <aside className={`admin-sidebar ${collapsed ? "collapsed" : ""}`}>
+      {/* Sidebar Header - Brand */}
+      <div className="sidebar-header">
+        <div className="brand">
+          <span className="material-symbols-outlined brand-icon">
+            storefront
           </span>
-          <div className="brand-text">
-            <h1>V SMART IDEAS</h1>
-            <p>Admin Dashboard</p>
-          </div>
+          {!collapsed && (
+            <div className="brand-text">
+              <h1 className="brand-name">ShopSphere</h1>
+              <p className="brand-subtitle">Admin Panel</p>
+            </div>
+          )}
         </div>
-      </div>
-
-      <nav className="sidebar-nav">
-        <Link
-          to="/admin"
-          className={`nav-item ${isActive("/admin") ? "active" : ""}`}
+        <button
+          className="toggle-btn"
+          onClick={() => setCollapsed(!collapsed)}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          <span className="material-icons-outlined">dashboard</span>
-          Dashboard
-        </Link>
-        <Link
-          to="/admin/products"
-          className={`nav-item ${isActive("/admin/products") ? "active" : ""}`}
-        >
-          <span className="material-icons-outlined">inventory_2</span>
-          Products
-        </Link>
-        <Link
-          to="/admin/categories"
-          className={`nav-item ${
-            isActive("/admin/categories") ? "active" : ""
-          }`}
-        >
-          <span className="material-icons-outlined">category</span>
-          Categories
-        </Link>
-        <Link
-          to="/admin/orders"
-          className={`nav-item ${isActive("/admin/orders") ? "active" : ""}`}
-        >
-          <span className="material-icons-outlined">shopping_cart</span>
-          Orders
-        </Link>
-        <Link
-          to="/admin/customers"
-          className={`nav-item ${isActive("/admin/customers") ? "active" : ""}`}
-        >
-          <span className="material-icons-outlined">people</span>
-          Customers
-        </Link>
-        <Link
-          to="/admin/analytics"
-          className={`nav-item ${isActive("/admin/analytics") ? "active" : ""}`}
-        >
-          <span className="material-icons-outlined">analytics</span>
-          Analytics
-        </Link>
-      </nav>
-
-      <div className="sidebar-footer">
-        <Link
-          to="/admin/settings"
-          className={`nav-item ${isActive("/admin/settings") ? "active" : ""}`}
-        >
-          <span className="material-icons-outlined">settings</span>
-          Settings
-        </Link>
-        <button onClick={handleLogout} className="nav-item logout-btn">
-          <span className="material-icons-outlined">logout</span>
-          Logout
+          <span className="material-symbols-outlined">
+            {collapsed ? "chevron_right" : "chevron_left"}
+          </span>
         </button>
       </div>
+
+      {/* Navigation Menu */}
+      <nav className="sidebar-nav">
+        <div className="nav-section">
+          <NavLink
+            to="/admin"
+            end
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">home</span>
+            {!collapsed && <span className="nav-label">Dashboard</span>}
+          </NavLink>
+
+          <NavLink
+            to="/admin/orders"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">receipt</span>
+            {!collapsed && <span className="nav-label">Orders</span>}
+            {!collapsed && pendingOrdersCount > 0 && (
+              <span className="nav-badge">{pendingOrdersCount}</span>
+            )}
+          </NavLink>
+
+          <NavLink
+            to="/admin/products"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">
+              inventory_2
+            </span>
+            {!collapsed && <span className="nav-label">Products</span>}
+          </NavLink>
+
+          <NavLink
+            to="/admin/customers"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">group</span>
+            {!collapsed && <span className="nav-label">Customers</span>}
+          </NavLink>
+
+          <NavLink
+            to="/admin/appearance"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">palette</span>
+            {!collapsed && <span className="nav-label">Appearance</span>}
+          </NavLink>
+        </div>
+
+        {/* Footer Navigation */}
+        <div className="nav-section nav-footer">
+          <NavLink
+            to="/admin/settings"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">settings</span>
+            {!collapsed && <span className="nav-label">Settings</span>}
+          </NavLink>
+
+          <button onClick={handleLogout} className="nav-item logout-btn">
+            <span className="material-symbols-outlined nav-icon">logout</span>
+            {!collapsed && <span className="nav-label">Logout</span>}
+          </button>
+        </div>
+      </nav>
+
+      {/* Shop Info Footer */}
+      {!collapsed && shop && (
+        <div className="sidebar-shop-info">
+          <div className="shop-avatar">
+            {shop.logoUrl ? (
+              <img src={shop.logoUrl} alt={shop.name} />
+            ) : (
+              <span className="material-symbols-outlined">store</span>
+            )}
+          </div>
+          <div className="shop-details">
+            <p className="shop-name">{shop.name}</p>
+            <p className="shop-slug">/{shop.slug}</p>
+          </div>
+        </div>
+      )}
     </aside>
   );
 };

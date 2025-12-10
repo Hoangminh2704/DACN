@@ -1,122 +1,206 @@
-$sidebar-bg: #1e293b;
-$text-color: #cbd5e1;
-$text-hover: #ffffff;
-$primary-color: #0d9488;
+$sidebar-width: 260px;
+$sidebar-collapsed-width: 70px;
+$primary-color: #5b3cc4;
+$primary-hover: #4a2fa3;
+$text-dark: #1a1a1a;
+$text-light: #6b7280;
+$text-white: #ffffff;
+$bg-white: #ffffff;
+$bg-light: #f9fafb;
+$bg-hover: #f3f4f6;
+$border-color: #e5e7eb;
+$danger-color: #ef4444;
+$badge-bg: #dc2626;
 
 .admin-sidebar {
   position: fixed;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 240px;
-  background: #1e293b;
-  color: white;
+  width: $sidebar-width;
+  background: $bg-white;
+  border-right: 1px solid $border-color;
   display: flex;
   flex-direction: column;
+  transition: width 0.3s ease;
   z-index: 1000;
 
-  .sidebar-brand {
-    height: 80px; // h-20
+  &.collapsed {
+    width: $sidebar-collapsed-width;
+
+    .brand-text,
+    .nav-label,
+    .nav-badge,
+    .sidebar-shop-info {
+      display: none !important;
+    }
+  }
+
+  .sidebar-header {
+    height: 70px;
     display: flex;
     align-items: center;
-    padding: 0 24px;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid $border-color;
 
-    .brand-wrapper {
+    .brand {
       display: flex;
       align-items: center;
       gap: 12px;
 
       .brand-icon {
-        font-size: 30px;
-        color: #fff;
+        font-size: 32px;
+        color: $primary-color;
       }
 
       .brand-text {
-        h1 {
-          color: #fff;
-          font-weight: bold;
-          font-size: 18px;
+        .brand-name {
+          font-size: 20px;
+          font-weight: 700;
+          color: $text-dark;
           margin: 0;
         }
-        p {
+
+        .brand-subtitle {
           font-size: 12px;
-          color: #94a3b8; // slate-400
+          color: $text-light;
           margin: 0;
         }
+      }
+    }
+
+    .toggle-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      color: $text-light;
+
+      &:hover {
+        background: $bg-hover;
       }
     }
   }
 
   .sidebar-nav {
     flex: 1;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    padding: 16px 12px;
+    overflow-y: auto;
+
+    .nav-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      &.nav-footer {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid $border-color;
+      }
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: $text-light;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+
+      .nav-icon {
+        font-size: 22px;
+      }
+
+      .nav-label {
+        flex: 1;
+      }
+
+      .nav-badge {
+        background: $badge-bg;
+        color: $text-white;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 12px;
+      }
+
+      &:hover {
+        background: $bg-hover;
+        color: $text-dark;
+      }
+
+      &.active {
+        background: linear-gradient(135deg, $primary-color, $primary-hover);
+        color: $text-white;
+        box-shadow: 0 4px 12px rgba($primary-color, 0.25);
+      }
+
+      &.logout-btn {
+        color: $danger-color;
+
+        &:hover {
+          background: rgba($danger-color, 0.1);
+        }
+      }
+    }
   }
 
-  .sidebar-footer {
+  .sidebar-shop-info {
     padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .nav-item {
+    border-top: 1px solid $border-color;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 20px;
-    color: #94a3b8;
-    text-decoration: none;
-    transition: all 0.2s;
-    border-radius: 8px;
-    margin: 4px 12px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 14px;
-    width: calc(100% - 24px);
-    text-align: left;
+    background: $bg-light;
 
-    span {
-      font-size: 20px;
-    }
+    .shop-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: $primary-color;
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
-    &:hover {
-      background-color: #334155;
-      color: white;
-    }
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
 
-    &.active {
-      background-color: #0ea5e9;
-      color: white;
-      font-weight: 500;
-
-      span {
-        color: white;
+      .material-symbols-outlined {
+        font-size: 24px;
+        color: $text-white;
       }
     }
 
-    &.logout-btn {
-      color: #f87171; // red-400
+    .shop-details {
+      flex: 1;
 
-      &:hover {
-        background-color: #7f1d1d; // red-900
-        color: #fca5a5; // red-300
+      .shop-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: $text-dark;
+        margin: 0;
       }
 
-      span {
-        color: #f87171; // red-400
+      .shop-slug {
+        font-size: 12px;
+        color: $text-light;
+        margin: 0;
       }
-
-      &:hover span {
-        color: #fca5a5; // red-300
-      }
-    }
-
-    .material-icons-outlined {
-      font-size: 20px;
     }
   }
 }

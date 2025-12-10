@@ -17,6 +17,7 @@ import Dashboard from "@features/admin/dashboard/dashBoard/dashBoard";
 import ProductManager from "@features/admin/products/productManager/productManager";
 import Order from "@features/admin/orders/order/Order";
 import Customer from "@features/admin/customers/customer/Customer";
+import Appearance from "@features/admin/pages/Appearance/Appearance";
 import SelectShop from "@features/admin/pages/SelectShop/SelectShop";
 import { StoreProvider } from "./context/StoreContext";
 import { AdminProvider } from "./context/AdminContext";
@@ -76,6 +77,7 @@ function App() {
             <Route path="categories" element={<div>Categories Page</div>} />
             <Route path="orders" element={<Order />} />
             <Route path="customers" element={<Customer />} />
+            <Route path="appearance" element={<Appearance />} />
             <Route path="analytics" element={<div>Analytics Page</div>} />
             <Route path="settings" element={<div>Settings Page</div>} />
           </Route>
