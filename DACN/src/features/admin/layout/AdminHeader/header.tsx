@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
-import { useAdmin } from "../../../../context/AdminContext";
+import { useAdmin } from "@shared/contexts/AdminContext";
 import { AuthService } from "@shared/services/authService";
 import "./Header.scss";
 

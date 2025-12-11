@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useAdmin } from "../../../../context/AdminContext";
+import { useAdmin } from "@shared/contexts/AdminContext";
 import "./Appearance.scss";
 
 interface FormData {
@@ -123,7 +123,7 @@ const Appearance: React.FC = () => {
 
   // Handle save
   const handleSave = async () => {
-    if (!shop?.id) {
+    if (!shop?.slug) {
       alert("Shop information not found");
       return;
     }
@@ -134,28 +134,34 @@ const Appearance: React.FC = () => {
     setSaveSuccess(false);
 
     try {
-      // Create FormData for multipart/form-data
-      const submitData = new FormData();
-      submitData.append("name", formData.name);
-      submitData.append("description", formData.description);
+      // Tạo FormData để gửi file
+      const submitFormData = new FormData();
+      
+      // Thêm text fields
+      submitFormData.append("name", formData.name);
+      submitFormData.append("description", formData.description);
 
-      // Append logo if new file selected
+      // Thêm logo file nếu có
       if (logoFile) {
-        submitData.append("logo", logoFile);
+        submitFormData.append("logo", logoFile);
+        console.log("📷 Uploading logo file:", logoFile.name);
       }
 
-      // Append banner if new file selected
+      // Thêm banner file nếu có
       if (bannerFile) {
-        submitData.append("banner", bannerFile);
+        submitFormData.append("banner", bannerFile);
+        console.log("🖼️ Uploading banner file:", bannerFile.name);
       }
+
+      console.log("💾 Saving appearance data with files...");
 
       // Send to backend
       const response = await axios.put(
-        `http://localhost:4000/api/store/${shop.id}`,
-        submitData,
+        `http://localhost:4000/api/store/${shop.slug}`,
+        submitFormData,
         {
           headers: {
-            "Content-Type": "multipart/form-data",
+            "Content-Type": "multipart/form-data", // ← Quan trọng!
           },
         }
       );

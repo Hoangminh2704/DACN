@@ -23,6 +23,8 @@ import Dashboard from "@features/admin/dashboard/dashBoard/dashBoard";
 import ProductManager from "@features/admin/products/productManager/productManager";
 import Order from "@features/admin/orders/order/Order";
 import Customer from "@features/admin/customers/customer/Customer";
+import Appearance from "@features/admin/pages/Appearance/Appearance";
+import SelectShop from "@features/admin/pages/SelectShop/SelectShop";
 
 // Chatbot
 import { ChatbotWidget } from "@features/chatbot/ChatbotWidget";
@@ -59,7 +61,9 @@ function App() {
           <Route path="/shop/:slug/promotion" element={<Promotion />} />
           <Route path="/shop/:slug/auth" element={<Auth />} />
           <Route path="/shop/:slug" element={<Navigate to="home" replace />} />
-          {/* 3. Admin Routes - BỌC TRONG AdminProvider */}
+          {/* 3. Admin Shop Selection */}
+          <Route path="/admin/select-shop" element={<SelectShop />} />
+          {/* 4. Admin Routes - BỌC TRONG AdminProvider */}
           <Route
             path="/admin"
             element={
@@ -73,10 +77,11 @@ function App() {
             <Route path="categories" element={<div>Categories Page</div>} />
             <Route path="orders" element={<Order />} />
             <Route path="customers" element={<Customer />} />
+            <Route path="appearance" element={<Appearance />} />
             <Route path="analytics" element={<div>Analytics Page</div>} />
             <Route path="settings" element={<div>Settings Page</div>} />
           </Route>
-          {/* 4. Redirect unknown routes */}
+          {/* 5. Redirect unknown routes */}
           <Route
             path="*"
             element={

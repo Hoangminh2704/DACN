@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthService } from "@shared/services/authService";
-import { useAdmin } from "../../../../context/AdminContext";
+import { useAdmin } from "@shared/contexts/AdminContext";
 import "./Sidebar.scss";
 
 const Sidebar: React.FC = () => {

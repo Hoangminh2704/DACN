@@ -1,0 +1,11 @@
+# Documentation files (exclude all .md except README.md)
+*.md
+!README.md
+
+# Backup files
+*.backup
+*.bak
+*.old
+*.tmp
+
+
