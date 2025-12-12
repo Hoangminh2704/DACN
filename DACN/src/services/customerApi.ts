@@ -75,9 +75,20 @@ const MOCK_ADDRESSES: Address[] = [
  * Get customer profile
  */
 export const getProfile = async (): Promise<ProfileResponse> => {
-  const token = getAuthToken();
+  let token = getAuthToken();
+  const user = localStorage.getItem("user");
 
-  if (!token) {
+  // Development Fix: If user exists but no token, create a mock token
+  // This handles cases where user logged in before token was implemented
+  if (!token && user) {
+    console.warn("⚠️ User exists but no token found. Creating mock token for development.");
+    const mockToken = `mock_token_${Date.now()}`;
+    localStorage.setItem("auth_token", mockToken);
+    token = mockToken;
+  }
+
+  // If still no token and no user, user is not logged in
+  if (!token && !user) {
     return {
       success: false,
       error: "No authentication token found. Please login first.",

@@ -65,6 +65,18 @@ const CustomerLayout: React.FC = () => {
     ).toUpperCase();
   };
 
+  const handleLogout = () => {
+    // Clear all auth data
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("user");
+
+    // Navigate to login page
+    navigate("/login");
+
+    // Reload to clear all state
+    window.location.reload();
+  };
+
   if (loading) {
     return (
       <div className="customer-layout">
@@ -185,6 +197,18 @@ const CustomerLayout: React.FC = () => {
               <span className="material-symbols-outlined">lock</span>
               <span>Đổi mật khẩu</span>
             </NavLink>
+
+            {/* Logout Button */}
+            <button
+              className="customer-layout__nav-item customer-layout__nav-item--logout"
+              onClick={() => {
+                setShowMobileMenu(false);
+                handleLogout();
+              }}
+            >
+              <span className="material-symbols-outlined">logout</span>
+              <span>Đăng xuất</span>
+            </button>
           </nav>
         </aside>
 
