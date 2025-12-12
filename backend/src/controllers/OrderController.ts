@@ -7,6 +7,7 @@ export class OrderController {
   /**
    * POST /api/orders
    * Create new order
+   * Can be called with or without authentication
    */
   createOrder = catchAsync(async (req: Request, res: Response) => {
     const {
@@ -19,7 +20,15 @@ export class OrderController {
       storeId,
     } = req.body;
 
+    // Try to get userId from token (if authenticated)
+    const userId = (req as any).userId || null;
+
     console.log(`📦 Controller: Creating order for storeId: ${storeId}`);
+    if (userId) {
+      console.log(`👤 Authenticated user: ${userId}`);
+    } else {
+      console.log(`👤 Guest checkout`);
+    }
 
     // Validation
     if (!storeId) {
@@ -44,6 +53,7 @@ export class OrderController {
       items,
       total,
       storeId,
+      customerId: userId, // ✅ Pass customerId if authenticated
     });
 
     res.status(201).json(newOrder);
@@ -107,6 +117,70 @@ export class OrderController {
     const updatedOrder = await OrderService.updateOrderStatus(id, status);
 
     res.json(updatedOrder);
+  });
+
+  // ==========================================
+  // CUSTOMER ORDER MANAGEMENT (NEW)
+  // ==========================================
+
+  /**
+   * GET /api/orders/my-orders
+   * Get all orders for logged-in customer
+   */
+  getMyOrders = catchAsync(async (req: Request, res: Response) => {
+    // userId is attached by authenticate middleware
+    const userId = (req as any).userId;
+
+    console.log(`📥 Controller: Fetching orders for customerId: ${userId}`);
+
+    const orders = await OrderService.getMyOrders(userId);
+
+    res.json({
+      success: true,
+      count: orders.length,
+      orders: orders,
+    });
+  });
+
+  /**
+   * GET /api/orders/my-orders/:id
+   * Get order detail for logged-in customer
+   */
+  getMyOrderDetail = catchAsync(async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    const { id } = req.params;
+
+    console.log(
+      `📥 Controller: Fetching order ${id} for customerId: ${userId}`
+    );
+
+    const order = await OrderService.getMyOrderDetail(userId, id);
+
+    res.json({
+      success: true,
+      order: order,
+    });
+  });
+
+  /**
+   * PUT /api/orders/my-orders/:id/cancel
+   * Cancel order (only if PENDING)
+   */
+  cancelMyOrder = catchAsync(async (req: Request, res: Response) => {
+    const userId = (req as any).userId;
+    const { id } = req.params;
+
+    console.log(
+      `🚫 Controller: Cancelling order ${id} for customerId: ${userId}`
+    );
+
+    const cancelledOrder = await OrderService.cancelMyOrder(userId, id);
+
+    res.json({
+      success: true,
+      message: "Order cancelled successfully",
+      order: cancelledOrder,
+    });
   });
 }
 

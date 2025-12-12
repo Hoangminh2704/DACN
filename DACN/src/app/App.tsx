@@ -17,6 +17,17 @@ import Cart from "@features/storefront/cart/Cart/Cart";
 import OrderPage from "@features/storefront/orders/Order/Order";
 import Promotion from "@features/storefront/promotion/Promotion/Promotion";
 
+// Customer Orders
+import MyOrders from "@features/orders/MyOrders/MyOrders";
+import OrderDetail from "@features/orders/OrderDetail/OrderDetail";
+
+// Customer Account
+import CustomerLayout from "@features/customer/layout/CustomerLayout";
+import Profile from "@features/customer/profile/Profile";
+import AddressList from "@features/customer/addresses/AddressList";
+import OrderHistory from "@features/customer/orders/OrderHistory";
+import ChangePassword from "@features/customer/password/ChangePassword";
+
 // Admin
 import AdminLayout from "@features/admin/layout/admin/AdminLayout";
 import Dashboard from "@features/admin/dashboard/dashBoard/dashBoard";
@@ -49,6 +60,20 @@ function App() {
             element={<RegisterMerchant />}
           />{" "}
           {/* Alias */}
+          {/* 1.6. CUSTOMER ORDER HISTORY (Global routes - NOT shop-specific) */}
+          <Route path="/my-orders" element={<MyOrders />} />
+          <Route path="/my-orders/:id" element={<OrderDetail />} />
+          {/* 1.7. CUSTOMER ACCOUNT (My Account Section) */}
+          <Route path="/customer" element={<CustomerLayout />}>
+            <Route
+              index
+              element={<Navigate to="/customer/profile" replace />}
+            />
+            <Route path="profile" element={<Profile />} />
+            <Route path="addresses" element={<AddressList />} />
+            <Route path="orders" element={<OrderHistory />} />
+            <Route path="password" element={<ChangePassword />} />
+          </Route>
           {/* 2. CÁC TRANG CỦA SHOP (Bắt đầu bằng /shop/:slug) */}
           {/* Ví dụ: /shop/bk-smart-home/home */}
           <Route path="/shop/:slug/home" element={<Home />} />

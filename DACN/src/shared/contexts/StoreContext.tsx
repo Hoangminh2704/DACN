@@ -33,20 +33,46 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     const fetchStoreInfo = async () => {
+      console.log("🔍 [StoreContext] Current pathname:", location.pathname);
+
+      // --- 🔥 FIX: Chặn StoreContext chạy ở Landing Page & Admin ---
+      // Nếu đang ở Landing Page (/) HOẶC trang Admin HOẶC trang Auth
+      // Thì KHÔNG fetch shop mặc định nữa.
       if (
+        location.pathname === "/" ||
         location.pathname.startsWith("/admin") ||
         location.pathname.startsWith("/auth")
       ) {
+        console.log(
+          "🚫 [StoreContext] Skipping store fetch for:",
+          location.pathname
+        );
+        console.log("📌 [StoreContext] Clearing store state");
+        setStore(null); // Xóa thông tin shop cũ để tránh nhầm
         setLoading(false);
         return;
       }
+      // ------------------------------------------------------------
+
       // 1. Phân tích URL
       const parts = location.pathname.split("/");
       const currentSlugInUrl = parts[1] === "shop" ? parts[2] : null;
 
+      console.log(
+        "🏪 [StoreContext] Current shop in URL:",
+        currentSlugInUrl || "none"
+      );
+      console.log(
+        "📦 [StoreContext] Current loaded store:",
+        store?.slug || "none"
+      );
+
       // Skip fetch nếu đang ở cùng shop
       if (store && store.slug === currentSlugInUrl) {
-        console.log("✅ Store đã load, skip fetch:", store.slug);
+        console.log(
+          "✅ [StoreContext] Store already loaded, skip fetch:",
+          store.slug
+        );
         return;
       }
 
@@ -54,7 +80,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         setLoading(true);
         const targetSlug = currentSlugInUrl || "bk-smart-home"; // Fallback
 
-        console.log("🔄 Fetching store info for:", targetSlug);
+        console.log("🔄 [StoreContext] Fetching store info for:", targetSlug);
 
         // 1. Gọi API lấy thông tin Shop
         const response = await axios.get(
@@ -63,7 +89,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         const newStoreData = response.data;
 
         setStore(newStoreData);
-        console.log("✅ Đã tải shop:", newStoreData.name);
+        console.log(
+          "✅ [StoreContext] Successfully loaded shop:",
+          newStoreData.name,
+          `(ID: ${newStoreData.id})`
+        );
+        console.log("🏪 [StoreContext] Shop details:", {
+          name: newStoreData.name,
+          slug: newStoreData.slug,
+          id: newStoreData.id,
+        });
 
         // ========================================================
         // 🔥 LOGIC FIX GIỎ HÀNG - XÓA KHI CHUYỂN SHOP
@@ -72,7 +107,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
         // Nếu đã từng vào shop khác, và shop đó KHÁC shop hiện tại
         if (previousStoreId && previousStoreId !== newStoreData.id) {
-          console.log("🔄 Phát hiện đổi Shop -> Xóa giỏ hàng cũ!");
+          console.log(
+            "🔄 [StoreContext] Detected shop change -> Clearing old cart!"
+          );
+          console.log("   Previous shop ID:", previousStoreId);
+          console.log("   New shop ID:", newStoreData.id);
 
           // A. Xóa giỏ hàng
           localStorage.removeItem("shopping_cart");

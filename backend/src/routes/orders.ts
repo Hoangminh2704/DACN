@@ -1,13 +1,34 @@
 // src/routes/orders.ts - Refactored to use OrderController
 import express from "express";
 import OrderController from "../controllers/OrderController";
+import { authenticate } from "../middlewares/authMiddleware";
+import { optionalAuthenticate } from "../middlewares/optionalAuth";
 
 const router = express.Router();
 
-// ===== ORDER ROUTES =====
+// ==========================================
+// CUSTOMER ORDER ROUTES (Protected)
+// ==========================================
 
-// POST /api/orders - Create new order
-router.post("/", OrderController.createOrder);
+// GET /api/orders/my-orders - Get my orders (requires authentication)
+router.get("/my-orders", authenticate, OrderController.getMyOrders);
+
+// GET /api/orders/my-orders/:id - Get my order detail (requires authentication)
+router.get("/my-orders/:id", authenticate, OrderController.getMyOrderDetail);
+
+// PUT /api/orders/my-orders/:id/cancel - Cancel my order (requires authentication)
+router.put(
+  "/my-orders/:id/cancel",
+  authenticate,
+  OrderController.cancelMyOrder
+);
+
+// ==========================================
+// GENERAL ORDER ROUTES
+// ==========================================
+
+// POST /api/orders - Create new order (optional auth - supports both logged-in and guest)
+router.post("/", optionalAuthenticate, OrderController.createOrder);
 
 // GET /api/orders - Get orders by storeId
 router.get("/", OrderController.getOrders);

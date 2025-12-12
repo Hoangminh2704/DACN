@@ -146,6 +146,7 @@ const CartComponent: React.FC = () => {
         customerName,
         customerPhone,
         customerEmail,
+        address: "Địa chỉ giao hàng", // TODO: Cần thêm input field để nhập địa chỉ
         total: cartTotal + 20000, // Tổng tiền + phí ship
         items: checkedItems.map((item) => ({
           id: item.id,
@@ -159,12 +160,37 @@ const CartComponent: React.FC = () => {
 
       console.log("📦 Sending order to API:", orderData);
 
+      // Lấy token từ localStorage (nếu user đã đăng nhập)
+      const authToken = localStorage.getItem("auth_token");
+
+      // DEBUG: Decode token để xem userId
+      if (authToken) {
+        try {
+          const decoded = JSON.parse(atob(authToken));
+          console.log("🔍 Decoded token:", decoded);
+          console.log("👤 userId from token:", decoded.userId);
+        } catch (e) {
+          console.error("❌ Failed to decode token:", e);
+        }
+      }
+
+      // Tạo headers
+      const headers: HeadersInit = {
+        "Content-Type": "application/json",
+      };
+
+      // Thêm Authorization header nếu có token
+      if (authToken) {
+        headers["Authorization"] = `Bearer ${authToken}`;
+        console.log("🔐 Sending with auth token");
+      } else {
+        console.log("👤 Guest checkout (no token)");
+      }
+
       // Gọi API tạo đơn hàng
       const response = await fetch("http://localhost:4000/api/orders", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers,
         body: JSON.stringify(orderData),
       });
 

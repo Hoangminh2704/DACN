@@ -1,13 +1,59 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./LandingPage.scss";
 
 const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userName, setUserName] = useState("");
 
   const handleStartTrial = () => {
     navigate("/auth/register-merchant");
   };
+
+  const handleGoDashboard = () => {
+    navigate("/admin");
+  };
+
+  // Check login status when entering the page
+  useEffect(() => {
+    const token = localStorage.getItem("auth_token");
+    const userString = localStorage.getItem("user");
+    const adminShopSlug = localStorage.getItem("admin_shop_slug");
+
+    console.log("🔍 [Landing Page] Auth Check:", {
+      hasToken: !!token,
+      userString: userString,
+      adminShopSlug: adminShopSlug,
+    });
+
+    // Parse user data if exists
+    if (token && userString) {
+      try {
+        const user = JSON.parse(userString);
+        console.log("👤 [Landing Page] User data:", user);
+
+        // If there's a token and the user is a Merchant
+        if (user.role === "MERCHANT") {
+          setIsLoggedIn(true);
+          setUserName(user.email || user.username || "User");
+          console.log(
+            "✅ [Landing Page] User is logged in as MERCHANT:",
+            user.email
+          );
+          console.log("🏪 [Landing Page] Admin shop slug:", adminShopSlug);
+        } else {
+          console.log("ℹ️ [Landing Page] User is logged in as CUSTOMER");
+        }
+      } catch (error) {
+        console.error("❌ [Landing Page] Failed to parse user data:", error);
+      }
+    } else {
+      console.log(
+        "❌ [Landing Page] User is NOT logged in (no token or user data)"
+      );
+    }
+  }, []);
 
   // Remove header padding when on landing page
   useEffect(() => {
@@ -46,18 +92,37 @@ const LandingPage: React.FC = () => {
 
             {/* Auth Actions */}
             <div className="landing-page__auth">
-              <Link
-                to="/auth/login"
-                className="landing-page__btn landing-page__btn--secondary"
-              >
-                Log In
-              </Link>
-              <Link
-                to="/auth/register-merchant"
-                className="landing-page__btn landing-page__btn--primary"
-              >
-                Start Free Trial
-              </Link>
+              {isLoggedIn ? (
+                // CASE 1: ĐÃ ĐĂNG NHẬP -> Hiện nút vào Dashboard
+                <>
+                  <span className="landing-page__welcome-text">
+                    👋 Chào {userName.split("@")[0]}!
+                  </span>
+                  <button
+                    onClick={handleGoDashboard}
+                    className="landing-page__btn landing-page__btn--primary"
+                  >
+                    <span className="material-symbols-outlined">dashboard</span>
+                    Truy cập Dashboard
+                  </button>
+                </>
+              ) : (
+                // CASE 2: CHƯA ĐĂNG NHẬP -> Hiện nút Login/Register
+                <>
+                  <Link
+                    to="/auth/login"
+                    className="landing-page__btn landing-page__btn--secondary"
+                  >
+                    Log In
+                  </Link>
+                  <Link
+                    to="/auth/register-merchant"
+                    className="landing-page__btn landing-page__btn--primary"
+                  >
+                    Start Free Trial
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Toggle */}
@@ -67,6 +132,19 @@ const LandingPage: React.FC = () => {
           </div>
         </div>
       </header>
+
+      {/* Welcome Back Banner (Only show if logged in) */}
+      {isLoggedIn && (
+        <div className="landing-page__welcome-banner">
+          <div className="landing-page__container">
+            <p>
+              <span className="material-symbols-outlined">verified</span>
+              🎉 Chào mừng trở lại! Cửa hàng của bạn đang hoạt động tốt.
+              <span onClick={handleGoDashboard}>Quản lý ngay →</span>
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Hero Section */}
       <section className="landing-page__hero">

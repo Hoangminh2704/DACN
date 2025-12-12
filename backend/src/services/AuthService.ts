@@ -159,6 +159,11 @@ export class AuthService {
       `(${user.stores.length} shops)`
     );
 
+    // Generate JWT token (simple mock - you should use a proper JWT library in production)
+    const token = Buffer.from(
+      JSON.stringify({ userId: user.id, email: user.email, role: user.role })
+    ).toString("base64");
+
     return {
       user: {
         id: user.id,
@@ -170,6 +175,7 @@ export class AuthService {
         createdAt: user.createdAt,
       },
       shop: user.stores.length > 0 ? user.stores[0] : null,
+      token: token, // ✅ Add token to response
     };
   }
 

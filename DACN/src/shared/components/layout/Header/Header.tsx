@@ -2,12 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom"; // Thêm useParams
 import "./Header.scss";
 import logo from "@assets/image/logo.png";
-import {
-  SearchIcon,
-  CartIcon,
-  DownIcon,
-  RightIcon,
-} from "@assets/svg/svg";
+import { SearchIcon, CartIcon, DownIcon, RightIcon } from "@assets/svg/svg";
 import { getCartItemCount } from "@shared/utils/cartUtils";
 import PopupHoverCart from "@shared/components/feedback/PopupHoverCart/PopupHoverCart";
 import { useStore } from "@shared/contexts/StoreContext"; // 1. Import hook
@@ -207,6 +202,14 @@ const Header: React.FC = () => {
                             }}
                           >
                             Hồ sơ
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigate("/my-orders");
+                              setShowUserMenu(false);
+                            }}
+                          >
+                            Đơn hàng của tôi
                           </button>
                           <button onClick={handleLogout}>Đăng xuất</button>
                         </div>
