@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { changePassword } from "../../../services/customerApi";
 import type { PasswordChangeData } from "../../../types/customer";
 import "./ChangePassword.scss";
@@ -17,6 +17,11 @@ const ChangePassword: React.FC = () => {
     new: false,
     confirm: false,
   });
+
+  // Re-ensure no-header-padding class (in case MyOrders removed it)
+  useEffect(() => {
+    document.body.classList.add("no-header-padding");
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

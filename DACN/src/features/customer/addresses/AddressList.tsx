@@ -16,6 +16,11 @@ const AddressList: React.FC = () => {
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
+  // Re-ensure no-header-padding class (in case MyOrders removed it)
+  useEffect(() => {
+    document.body.classList.add("no-header-padding");
+  }, []);
+
   useEffect(() => {
     fetchAddresses();
   }, []);
