@@ -123,6 +123,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
         // C. Lưu lại ID shop hiện tại để lần sau so sánh
         localStorage.setItem("current_store_id", newStoreData.id);
+
+        // D. Lưu slug và tên shop để có thể quay lại sau
+        localStorage.setItem("last_visited_shop_slug", newStoreData.slug);
+        localStorage.setItem("last_visited_shop_name", newStoreData.name);
         // ========================================================
       } catch (error) {
         console.error("❌ Lỗi tải shop:", error);

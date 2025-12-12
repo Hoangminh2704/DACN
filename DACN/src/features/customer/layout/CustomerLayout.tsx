@@ -9,6 +9,10 @@ const CustomerLayout: React.FC = () => {
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [showMobileMenu, setShowMobileMenu] = useState<boolean>(false);
+  const [lastShop, setLastShop] = useState<{
+    slug: string;
+    name: string;
+  } | null>(null);
 
   // Remove header padding for this page
   useEffect(() => {
@@ -16,6 +20,15 @@ const CustomerLayout: React.FC = () => {
     return () => {
       document.body.classList.remove("no-header-padding");
     };
+  }, []);
+
+  // Get last visited shop from localStorage
+  useEffect(() => {
+    const slug = localStorage.getItem("last_visited_shop_slug");
+    const name = localStorage.getItem("last_visited_shop_name");
+    if (slug && name) {
+      setLastShop({ slug, name });
+    }
   }, []);
 
   useEffect(() => {
@@ -100,6 +113,32 @@ const CustomerLayout: React.FC = () => {
               <div className="customer-layout__user-email">{profile.email}</div>
             </div>
           </div>
+
+          {/* Back to Shop Button */}
+          {lastShop && (
+            <div className="customer-layout__back-shop">
+              <button
+                className="customer-layout__back-shop-btn"
+                onClick={() => {
+                  navigate(`/shop/${lastShop.slug}/home`);
+                  setShowMobileMenu(false);
+                }}
+              >
+                <span className="material-symbols-outlined">storefront</span>
+                <div className="customer-layout__back-shop-text">
+                  <span className="customer-layout__back-shop-label">
+                    Quay lại cửa hàng
+                  </span>
+                  <span className="customer-layout__back-shop-name">
+                    {lastShop.name}
+                  </span>
+                </div>
+                <span className="material-symbols-outlined customer-layout__back-shop-arrow">
+                  arrow_forward
+                </span>
+              </button>
+            </div>
+          )}
 
           {/* Navigation Menu */}
           <nav className="customer-layout__nav">

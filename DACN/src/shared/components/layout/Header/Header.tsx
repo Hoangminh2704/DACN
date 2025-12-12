@@ -197,7 +197,7 @@ const Header: React.FC = () => {
                           <div className="user-email">{currentUser.email}</div>
                           <button
                             onClick={() => {
-                              navigate("/");
+                              navigate("/customer/profile");
                               setShowUserMenu(false);
                             }}
                           >

@@ -28,6 +28,7 @@ useEffect(() => {
 ```
 
 When MyOrders is used inside CustomerLayout:
+
 - MyOrders mount → add class ✅
 - Navigate away → MyOrders unmount → **remove class** ❌
 - Other customer pages don't have the class anymore!
@@ -58,6 +59,7 @@ useEffect(() => {
 ### Why This Works
 
 **Flow after fix:**
+
 ```
 1. User → /customer/profile
    - CustomerLayout mounts → add class ✅
@@ -79,6 +81,7 @@ useEffect(() => {
 ## 🎯 Key Principles
 
 ### 1. No Cleanup in Child Components
+
 Child components inside CustomerLayout should NOT remove the class in cleanup:
 
 ```tsx
@@ -97,6 +100,7 @@ useEffect(() => {
 ```
 
 ### 2. Only Parent Layout Cleans Up
+
 Only CustomerLayout (the parent) should remove the class when user leaves the entire section:
 
 ```tsx
@@ -110,7 +114,9 @@ useEffect(() => {
 ```
 
 ### 3. Exception: Standalone Components
+
 MyOrders and OrderDetail are used both:
+
 - Standalone: `/my-orders`, `/my-orders/:id`
 - Inside layout: `/customer/orders`
 
