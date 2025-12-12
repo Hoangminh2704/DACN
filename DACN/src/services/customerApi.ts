@@ -98,14 +98,51 @@ export const getProfile = async (): Promise<ProfileResponse> => {
   }
 
   try {
-    // TODO: Replace with real API call
+    // TODO: When backend has /api/customer/profile endpoint, use this:
     // const response = await axios.get<ProfileResponse>(`${API_BASE_URL}/customer/profile`, {
     //   headers: { Authorization: `Bearer ${token}` }
     // });
     // return response.data;
 
-    // Mock response
-    await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate network delay
+    // For now: Use real user data from localStorage (from login response)
+    if (user) {
+      try {
+        const userData = JSON.parse(user);
+
+        // Map backend user data to CustomerProfile format
+        const profile: CustomerProfile = {
+          id: userData.id || userData.userId || "unknown",
+          email: userData.email || "",
+          username: userData.username || userData.email?.split("@")[0] || "",
+          fullName:
+            userData.fullName || userData.name || userData.username || "",
+          phone: userData.phone || "",
+          gender: userData.gender || null,
+          dateOfBirth: userData.dateOfBirth || userData.birthday || null,
+          avatar: userData.avatar || userData.profilePicture || null,
+          role: userData.role || "CUSTOMER",
+          createdAt: userData.createdAt || new Date().toISOString(),
+        };
+
+        await new Promise((resolve) => setTimeout(resolve, 300)); // Small delay for UX
+
+        console.log("✅ Profile loaded from localStorage:", profile);
+
+        return {
+          success: true,
+          data: profile,
+        };
+      } catch (parseError) {
+        console.error("Error parsing user data:", parseError);
+        // Fallback to mock if parse fails
+        return {
+          success: true,
+          data: MOCK_PROFILE,
+        };
+      }
+    }
+
+    // Fallback to mock if no user data
     return {
       success: true,
       data: MOCK_PROFILE,

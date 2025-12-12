@@ -14,6 +14,8 @@ import {
   type CartItem as CartItemType,
 } from "@shared/utils/cartUtils";
 import cartEmpty from "@assets/image/CartEmpty.png";
+import { getAddresses } from "../../../../../services/customerApi";
+import type { Address } from "../../../../../types/customer";
 
 const CartComponent: React.FC = () => {
   const { store } = useStore(); // Lấy store từ Context
@@ -25,10 +27,14 @@ const CartComponent: React.FC = () => {
   const [customerName, setCustomerName] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [customerEmail, setCustomerEmail] = useState<string>("");
-  const [nameError, setNameError] = useState<string>("");
-  const [phoneError, setPhoneError] = useState<string>("");
+  // const [nameError, setNameError] = useState<string>("");
+  // const [phoneError, setPhoneError] = useState<string>("");
   const [showSuccessPopup, setShowSuccessPopup] = useState<boolean>(false);
   const [currentOrderCode, setCurrentOrderCode] = useState<string>("");
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>("");
+  const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
 
   useEffect(() => {
     const loadCartData = () => {
@@ -38,9 +44,53 @@ const CartComponent: React.FC = () => {
       setIsAllSelected(isAllCartItemsChecked());
     };
     loadCartData();
+
+    // Load thông tin user nếu đã đăng nhập
+    const loadUserInfo = async () => {
+      const token = localStorage.getItem("auth_token");
+      const userStr = localStorage.getItem("user");
+
+      if (token && userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          setIsLoggedIn(true);
+          setCustomerName(user.fullName || user.name || user.username || "");
+          setCustomerPhone(user.phone || "");
+          setCustomerEmail(user.email || "");
+
+          // Load danh sách địa chỉ
+          const addressResponse = await getAddresses();
+          if (addressResponse.success && addressResponse.data) {
+            setAddresses(addressResponse.data);
+
+            // Tự động chọn địa chỉ mặc định
+            const defaultAddr = addressResponse.data.find(
+              (addr) => addr.isDefault
+            );
+            if (defaultAddr) {
+              setSelectedAddressId(defaultAddr.id);
+              setSelectedAddress(defaultAddr);
+            } else if (addressResponse.data.length > 0) {
+              // Nếu không có địa chỉ mặc định, chọn địa chỉ đầu tiên
+              setSelectedAddressId(addressResponse.data[0].id);
+              setSelectedAddress(addressResponse.data[0]);
+            }
+          }
+        } catch (error) {
+          console.error("Error parsing user data:", error);
+          setIsLoggedIn(false);
+        }
+      } else {
+        setIsLoggedIn(false);
+      }
+    };
+    loadUserInfo();
+
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "shopping_cart") {
         loadCartData();
+      } else if (e.key === "user" || e.key === "auth_token") {
+        loadUserInfo();
       }
     };
     const handleCartUpdate = () => {
@@ -77,32 +127,39 @@ const CartComponent: React.FC = () => {
     return price.toLocaleString("vi-VN") + "đ";
   };
 
+  // Tạm thời comment validateForm vì đã ẩn phần thông tin khách hàng
   const validateForm = (): boolean => {
-    let isValid = true;
+    // let isValid = true;
 
-    setNameError("");
-    setPhoneError("");
-    if (!customerName.trim()) {
-      setNameError("Vui lòng nhập họ tên của bạn");
-      isValid = false;
-    }
+    // setNameError("");
+    // setPhoneError("");
+    // if (!customerName.trim()) {
+    //   setNameError("Vui lòng nhập họ tên của bạn");
+    //   isValid = false;
+    // }
 
-    if (!customerPhone.trim()) {
-      setPhoneError(
-        "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
-      );
-      isValid = false;
-    } else {
-      const phoneRegex = /^[0-9]{10,11}$/;
-      if (!phoneRegex.test(customerPhone.replace(/\s/g, ""))) {
-        setPhoneError(
-          "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
-        );
-        isValid = false;
-      }
-    }
+    // if (!customerPhone.trim()) {
+    //   setPhoneError(
+    //     "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
+    //   );
+    //   isValid = false;
+    // } else {
+    //   const phoneRegex = /^[0-9]{10,11}$/;
+    //   if (!phoneRegex.test(customerPhone.replace(/\s/g, ""))) {
+    //     setPhoneError(
+    //       "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
+    //     );
+    //     isValid = false;
+    //   }
+    // }
 
-    return isValid;
+    return true; // Tạm thời return true
+  };
+
+  const handleAddressChange = (addressId: string) => {
+    setSelectedAddressId(addressId);
+    const addr = addresses.find((a) => a.id === addressId);
+    setSelectedAddress(addr || null);
   };
 
   const updateCartDisplay = (): void => {
@@ -140,13 +197,21 @@ const CartComponent: React.FC = () => {
         return;
       }
 
+      // Kiểm tra địa chỉ giao hàng (nếu đã đăng nhập)
+      if (isLoggedIn && !selectedAddress) {
+        alert("Vui lòng chọn địa chỉ giao hàng!");
+        return;
+      }
+
       // Chuẩn bị dữ liệu gửi lên API
       const orderData = {
         storeId: store.id, // <--- Lấy từ Context
         customerName,
         customerPhone,
         customerEmail,
-        address: "Địa chỉ giao hàng", // TODO: Cần thêm input field để nhập địa chỉ
+        address: selectedAddress
+          ? selectedAddress.fullAddress
+          : "Địa chỉ giao hàng", // Sử dụng địa chỉ đã chọn
         total: cartTotal + 20000, // Tổng tiền + phí ship
         items: checkedItems.map((item) => ({
           id: item.id,
@@ -302,108 +367,112 @@ const CartComponent: React.FC = () => {
               </div>
               <div className="cart__content-info">
                 <div className="Customer">
-                  <div className="Customer__infomation">
-                    <div className="Customer__infomation-header">
-                      Thông tin khách hàng
-                    </div>
-                    <div className="Customer__infomation-input">
-                      <div className="input-field">
-                        <input
-                          title="Name"
-                          type="text"
-                          className={`Customer__infomation-input-item ${
-                            nameError ? "error" : ""
-                          }`}
-                          placeholder="Họ tên"
-                          value={customerName}
-                          onChange={(e) => {
-                            setCustomerName(e.target.value);
-                            if (nameError) setNameError("");
-                          }}
-                        />
-                        {nameError && (
-                          <div className="error-message">
-                            <span className="error-icon">!</span>
-                            {nameError}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="input-field">
-                        <input
-                          title="Phone"
-                          type="text"
-                          className={`Customer__infomation-input-item ${
-                            phoneError ? "error" : ""
-                          }`}
-                          placeholder="Số điện thoại"
-                          value={customerPhone}
-                          onChange={(e) => {
-                            setCustomerPhone(e.target.value);
-                            if (phoneError) setPhoneError("");
-                          }}
-                        />
-                        {phoneError && (
-                          <div className="error-message">
-                            <span className="error-icon">!</span>
-                            {phoneError}
-                          </div>
-                        )}
-                      </div>
-
-                      <input
-                        title="Email"
-                        type="text"
-                        className="Customer__infomation-input-item"
-                        placeholder="Email ( Vui lòng điền email để nhận hóa đơn VAT)"
-                        value={customerEmail}
-                        onChange={(e) => setCustomerEmail(e.target.value)}
-                      />
-                    </div>
-                  </div>
+                  {/* Tạm thời ẩn phần thông tin khách hàng */}
 
                   <div className="Customer__address">
                     <div className="Customer__address-header">
                       Thông tin giao hàng
                     </div>
-                    <div className="Customer__address-input">
-                      <div className="Customer__address-input-city">
+                    {isLoggedIn && addresses.length > 0 ? (
+                      // Đã đăng nhập - Chọn địa chỉ từ danh sách
+                      <div className="Customer__address-content">
+                        <div className="Customer__address-selector">
+                          <div className="Customer__address-selector-label">
+                            <span className="material-symbols-outlined">
+                              location_on
+                            </span>
+                            <span className="label-text">
+                              Chọn địa chỉ giao hàng:
+                            </span>
+                          </div>
+                          <select
+                            title="Chọn địa chỉ giao hàng"
+                            className="Customer__address-selector-dropdown"
+                            value={selectedAddressId}
+                            onChange={(e) =>
+                              handleAddressChange(e.target.value)
+                            }
+                          >
+                            {addresses.map((addr) => (
+                              <option key={addr.id} value={addr.id}>
+                                {addr.fullAddress}
+                                {addr.isDefault ? " (Mặc định)" : ""}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {selectedAddress && (
+                          <div className="Customer__address-info">
+                            <div className="Customer__address-info-row">
+                              <span className="label">Người nhận:</span>
+                              <span className="value">
+                                {selectedAddress.name}
+                              </span>
+                            </div>
+                            <div className="Customer__address-info-row">
+                              <span className="label">Số điện thoại:</span>
+                              <span className="value">
+                                {selectedAddress.phone}
+                              </span>
+                            </div>
+                            <div className="Customer__address-info-row address-full">
+                              <span className="label">Địa chỉ:</span>
+                              <span className="value">
+                                {selectedAddress.fullAddress}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="Customer__address-note">
+                          <textarea
+                            placeholder="Ghi chú giao hàng"
+                            className="Customer__address-note-input"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      // Chưa đăng nhập - Form nhập địa chỉ thủ công
+                      <div className="Customer__address-input">
+                        <div className="Customer__address-input-city">
+                          <input
+                            type="text"
+                            placeholder="Tỉnh/Thành phố"
+                            className="Customer__address-input-city-input"
+                          />
+                          <ArrowRightPagination className="Customer__address-input-city-icon"></ArrowRightPagination>
+                        </div>
+                        <div className="Customer__address-input-other">
+                          <div className="Customer__address-input-other-district">
+                            <input
+                              type="text"
+                              placeholder="Quận/Huyện"
+                              className="Customer__address-input-other-district-input"
+                            />
+                            <ArrowRightPagination className="Customer__address-input-other-district-icon"></ArrowRightPagination>
+                          </div>
+                          <div className="Customer__address-input-other-district">
+                            <input
+                              type="text"
+                              placeholder="Phường"
+                              className="Customer__address-input-other-district-input"
+                            />
+                            <ArrowRightPagination className="Customer__address-input-other-district-icon"></ArrowRightPagination>
+                          </div>
+                        </div>
+
                         <input
                           type="text"
-                          placeholder="Tỉnh/Thành phố"
-                          className="Customer__address-input-city-input"
+                          placeholder="Địa chỉ"
+                          className="Customer__address-input-address"
                         />
-                        <ArrowRightPagination className="Customer__address-input-city-icon"></ArrowRightPagination>
+                        <textarea
+                          placeholder="Ghi chú giao hàng"
+                          className="Customer__address-input-note"
+                        />
                       </div>
-                      <div className="Customer__address-input-other">
-                        <div className="Customer__address-input-other-district">
-                          <input
-                            type="text"
-                            placeholder="Quận/Huyện"
-                            className="Customer__address-input-other-district-input"
-                          />
-                          <ArrowRightPagination className="Customer__address-input-other-district-icon"></ArrowRightPagination>
-                        </div>
-                        <div className="Customer__address-input-other-district">
-                          <input
-                            type="text"
-                            placeholder="Phường"
-                            className="Customer__address-input-other-district-input"
-                          />
-                          <ArrowRightPagination className="Customer__address-input-other-district-icon"></ArrowRightPagination>
-                        </div>
-                      </div>
-
-                      <input
-                        type="text"
-                        placeholder="Địa chỉ"
-                        className="Customer__address-input-address"
-                      />
-                      <textarea
-                        placeholder="Ghi chú giao hàng"
-                        className="Customer__address-input-note"
-                      />
-                    </div>
+                    )}
                   </div>
                 </div>
                 <div className="Payment">
