@@ -1,0 +1,159 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ProductController = void 0;
+const catchAsync_1 = require("../utils/catchAsync");
+const ProductService_1 = __importDefault(require("../services/ProductService"));
+class ProductController {
+    constructor() {
+        /**
+         * GET /api/products
+         * Get products with filters (storeId, search, type, brand)
+         */
+        this.getProducts = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            let { storeId, search, type, brand, page, limit } = req.query;
+            // Fix duplicate storeId issue (if Frontend sends array)
+            if (Array.isArray(storeId)) {
+                console.warn("⚠️ Duplicate storeId detected, using first value");
+                storeId = storeId[0];
+            }
+            console.log("🔍 Controller: Fetching products", {
+                storeId,
+                search,
+                type,
+                brand,
+            });
+            // Validation: storeId is required
+            if (!storeId) {
+                return res.status(400).json({
+                    error: "Missing required parameter: storeId",
+                });
+            }
+            const products = await ProductService_1.default.getProducts({
+                storeId: String(storeId),
+                search: search ? String(search) : undefined,
+                type: type ? String(type) : undefined,
+                brand: brand ? String(brand) : undefined,
+                page: page ? Number(page) : undefined,
+                limit: limit ? Number(limit) : undefined,
+            });
+            res.json(products);
+        });
+        /**
+         * GET /api/products/:id
+         * Get product by ID
+         */
+        this.getProductById = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { id } = req.params;
+            const product = await ProductService_1.default.getProductById(Number(id));
+            res.json(product);
+        });
+        /**
+         * POST /api/products
+         * Create new product
+         */
+        this.createProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { storeId, name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discount, } = req.body;
+            console.log("📝 Controller: Creating product", { storeId, name, price });
+            // Validation
+            if (!storeId) {
+                return res.status(400).json({ error: "Missing required field: storeId" });
+            }
+            if (!name || name.trim() === "") {
+                return res.status(400).json({ error: "Product name is required" });
+            }
+            if (!price || Number(price) <= 0) {
+                return res.status(400).json({ error: "Valid price is required" });
+            }
+            const newProduct = await ProductService_1.default.createProduct({
+                storeId: String(storeId),
+                name,
+                price: Number(price),
+                quantity: Number(quantity) || 0,
+                category,
+                description,
+                imageUrl,
+                brand,
+                sku,
+                oldPrice: oldPrice ? Number(oldPrice) : undefined,
+                discount,
+            });
+            res.status(201).json(newProduct);
+        });
+        /**
+         * PUT /api/products/:id
+         * Update product
+         */
+        this.updateProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { id } = req.params;
+            const { name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discount, } = req.body;
+            console.log("📝 Controller: Updating product", id);
+            const updatedProduct = await ProductService_1.default.updateProduct(Number(id), {
+                name,
+                price: price ? Number(price) : undefined,
+                quantity: quantity !== undefined ? Number(quantity) : undefined,
+                category,
+                description,
+                imageUrl,
+                brand,
+                sku,
+                oldPrice: oldPrice !== undefined ? Number(oldPrice) : undefined,
+                discount,
+            });
+            res.json(updatedProduct);
+        });
+        /**
+         * DELETE /api/products/:id
+         * Delete product
+         */
+        this.deleteProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { id } = req.params;
+            console.log("🗑️ Controller: Deleting product", id);
+            const result = await ProductService_1.default.deleteProduct(Number(id));
+            res.json(result);
+        });
+        /**
+         * POST /api/products/sync
+         * Sync product stock status
+         */
+        this.syncProducts = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            console.log("🔄 Controller: Syncing product stock status");
+            const products = await ProductService_1.default.getProducts({ storeId: "" });
+            const updates = products.map(async (product) => {
+                const newStatus = product.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
+                const newState = product.quantity > 0 ? "available" : "sold";
+                if (product.stockStatus !== newStatus || product.state !== newState) {
+                    return ProductService_1.default.updateProduct(product.id, {
+                        quantity: product.quantity,
+                    });
+                }
+            });
+            await Promise.all(updates);
+            res.json({ message: "Stock status synchronized", count: updates.length });
+        });
+        /**
+         * GET /api/products/by-ids
+         * Get products by IDs
+         */
+        this.getProductsByIds = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { ids } = req.query;
+            if (!ids) {
+                return res.status(400).json({ error: "Missing required parameter: ids" });
+            }
+            const idArray = Array.isArray(ids)
+                ? ids.map((id) => Number(id))
+                : String(ids)
+                    .split(",")
+                    .map((id) => Number(id.trim()));
+            console.log("📥 Controller: Fetching products by IDs", idArray);
+            // For now, fetch one by one (can be optimized later)
+            const products = await Promise.all(idArray.map((id) => ProductService_1.default.getProductById(id).catch(() => null)));
+            const validProducts = products.filter((p) => p !== null);
+            res.json(validProducts);
+        });
+    }
+}
+exports.ProductController = ProductController;
+exports.default = new ProductController();

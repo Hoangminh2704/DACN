@@ -1,0 +1,46 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.createApp = createApp;
+// src/app.ts - Express Application Setup
+const express_1 = __importDefault(require("express"));
+const cors_1 = __importDefault(require("cors"));
+const path_1 = __importDefault(require("path"));
+const errorHandler_1 = require("./middlewares/errorHandler");
+// Import routes
+const auth_1 = __importDefault(require("./routes/auth"));
+const storeRoutes_1 = __importDefault(require("./routes/storeRoutes"));
+const products_1 = __importDefault(require("./routes/products"));
+const orders_1 = __importDefault(require("./routes/orders"));
+/**
+ * Create and configure Express application
+ */
+function createApp() {
+    const app = (0, express_1.default)();
+    // ===== MIDDLEWARE =====
+    app.use((0, cors_1.default)());
+    app.use(express_1.default.json());
+    // Serve static files (uploads)
+    app.use("/uploads", express_1.default.static(path_1.default.join(__dirname, "../uploads")));
+    console.log("📁 Static files served from:", path_1.default.join(__dirname, "../uploads"));
+    // ===== ROUTES =====
+    // Health check
+    app.get("/health", (_req, res) => {
+        res.json({ status: "ok", timestamp: new Date().toISOString() });
+    });
+    // Auth routes
+    app.use("/api/auth", auth_1.default);
+    // Store routes
+    app.use("/api/store", storeRoutes_1.default);
+    // Product routes
+    app.use("/api/products", products_1.default);
+    // Order routes
+    app.use("/api/orders", orders_1.default);
+    // ===== ERROR HANDLERS (MUST BE LAST) =====
+    app.use(errorHandler_1.notFoundHandler); // 404 handler
+    app.use(errorHandler_1.errorHandler); // Global error handler
+    return app;
+}
+exports.default = createApp;
