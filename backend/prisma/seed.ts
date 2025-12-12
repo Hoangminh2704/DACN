@@ -11,10 +11,10 @@ const DATA_FILES = (
   process.env.SEED_PRODUCTS_PATH
     ? process.env.SEED_PRODUCTS_PATH.split(path.delimiter)
     : [
-        path.join(DATA_DIR, "cellphones_accessories2.json"),
-        path.join(DATA_DIR, "cellphones_laptops2.json"),
-        path.join(DATA_DIR, "cellphones_phones2.json"),
-      ]
+      path.join(DATA_DIR, "cellphones_accessories2.json"),
+      path.join(DATA_DIR, "cellphones_laptops2.json"),
+      path.join(DATA_DIR, "cellphones_phones2.json"),
+    ]
 ).map((p) => path.resolve(p));
 
 const FORCE_CLEAN =
@@ -221,3 +221,5 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+//  npx ts-node src/server.ts
+//  python -m uvicorn api:app --reload --host 127.0.0.1 --port 8000 
