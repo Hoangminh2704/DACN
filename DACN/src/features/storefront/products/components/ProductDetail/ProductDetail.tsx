@@ -1,11 +1,8 @@
 import { useState } from "react";
 import "./ProductDetail.scss";
 import { Rate, MinusIcon, PlusIcon } from "@assets/svg/svg";
-import {
-  addToCart,
-  getCartItemCount,
-  type CartItem,
-} from "@shared/utils/cartUtils";
+import { getCartItemCount, type CartItem } from "@shared/utils/cartUtils";
+import * as cartApi from "../../../../../services/cartApi";
 import Notification from "@shared/components/ui/Notification/Notification";
 
 export interface ProductDataType {
@@ -81,7 +78,39 @@ function ProductDetail({ product }: ProductDetailProps) {
     window.dispatchEvent(new CustomEvent("cartUpdated"));
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
+    // Check if user is logged in
+    const token = localStorage.getItem("auth_token");
+
+    if (!token) {
+      // Not logged in - show login prompt
+      const shouldLogin = window.confirm(
+        "Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng.\n\nBấm OK để chuyển đến trang đăng nhập."
+      );
+
+      if (shouldLogin) {
+        // Save current page to return after login
+        const currentPath = window.location.pathname;
+        localStorage.setItem("redirect_after_login", currentPath);
+
+        // Extract shop slug from current URL path
+        // URL format: /shop/{slug}/product/{id} or /shop/{slug}/...
+        const pathParts = currentPath.split("/");
+        const shopIndex = pathParts.indexOf("shop");
+        const shopSlug =
+          shopIndex >= 0 && pathParts[shopIndex + 1]
+            ? pathParts[shopIndex + 1]
+            : localStorage.getItem("last_visited_shop_slug") || "";
+
+        // Redirect to shop-specific auth page
+        if (shopSlug) {
+          window.location.href = `/shop/${shopSlug}/auth`;
+        } else {
+          window.location.href = "/auth/login"; // Fallback
+        }
+      }
+      return;
+    }
     if (
       !product ||
       product.quantity === 0 ||
@@ -113,13 +142,33 @@ function ProductDetail({ product }: ProductDetailProps) {
       isChecked: true,
     };
 
-    addToCart(cartItem);
-    updateCartDisplay();
+    try {
+      // Logged in: call API
+      console.log("📦 Adding to cart via API:", {
+        productId: product.id,
+        quantity: quantity,
+        selectedColor: finalColor || null,
+        selectedSize: finalSize || null,
+      });
 
-    setNotificationCartItem(cartItem);
-    setShowNotification(true);
+      const response = await cartApi.addToCart({
+        productId: product.id,
+        quantity: quantity,
+        selectedColor: finalColor || null,
+        selectedSize: finalSize || null,
+      });
 
-    console.log("Added to cart:", cartItem);
+      console.log("✅ API Response:", response);
+
+      updateCartDisplay();
+      setNotificationCartItem(cartItem);
+      setShowNotification(true);
+    } catch (error) {
+      console.error("❌ Error adding to cart:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Lỗi không xác định";
+      alert(`Không thể thêm sản phẩm vào giỏ hàng.\n\nLỗi: ${errorMessage}`);
+    }
   };
 
   const handleBuyNow = () => {

@@ -49,6 +49,20 @@ const Login: React.FC = () => {
       }
       localStorage.setItem("user", JSON.stringify(user));
 
+      // A.1. Sync cart from localStorage to database (for CUSTOMER role only)
+      if (user.role === "CUSTOMER") {
+        try {
+          const { syncLocalStorageCart } = await import(
+            "../../../../services/cartApi"
+          );
+          await syncLocalStorageCart();
+          console.log("✅ Cart synced successfully after login");
+        } catch (syncError) {
+          console.error("⚠️ Failed to sync cart:", syncError);
+          // Don't block login if sync fails
+        }
+      }
+
       // B. Logic chuyển hướng
       if (user.role === "MERCHANT") {
         if (shop) {
@@ -68,7 +82,43 @@ const Login: React.FC = () => {
       } else {
         // Trường hợp 3: Là khách hàng mua sắm
         console.log("🛒 Customer Login -> Home");
-        navigate("/");
+
+        // Check if user was redirected here from another page
+        const redirectPath = localStorage.getItem("redirect_after_login");
+
+        if (redirectPath) {
+          // Clear the redirect path and navigate back
+          localStorage.removeItem("redirect_after_login");
+          console.log("↩️ Redirecting back to:", redirectPath);
+          navigate(redirectPath);
+          return;
+        }
+
+        // Debug: Kiểm tra tất cả localStorage keys
+        console.log("📦 All localStorage keys:", Object.keys(localStorage));
+        console.log(
+          "📦 last_visited_shop_slug:",
+          localStorage.getItem("last_visited_shop_slug")
+        );
+        console.log(
+          "📦 last_visited_shop_name:",
+          localStorage.getItem("last_visited_shop_name")
+        );
+
+        // Kiểm tra xem có đang ở trong shop không
+        const lastVisitedShopSlug = localStorage.getItem(
+          "last_visited_shop_slug"
+        );
+
+        if (lastVisitedShopSlug) {
+          // Nếu đã từng vào shop nào đó -> Quay lại shop đó
+          console.log("🏪 Redirect to shop:", lastVisitedShopSlug);
+          navigate(`/shop/${lastVisitedShopSlug}/home`);
+        } else {
+          // Nếu không có shop nào -> Về landing page
+          console.log("🏠 Redirect to landing page");
+          navigate("/");
+        }
       }
     } catch (err: any) {
       console.error("Login Failed:", err);

@@ -11,18 +11,22 @@ import { useNavigate } from "react-router-dom";
 import {
   removeFromCart,
   updateCartItemQuantity,
-  updateCartItemColorSize,
   updateCartItemChecked,
   type CartItem as CartItemType,
-  getCartItemCount,
 } from "@shared/utils/cartUtils";
+import * as cartApi from "../../../../../services/cartApi";
 
 interface CartItemProps {
   cartItem: CartItemType;
   onUpdateCart: () => void;
+  apiItemId?: string; // Cart item ID from API (for logged-in users)
 }
 
-const CartItem: React.FC<CartItemProps> = ({ cartItem, onUpdateCart }) => {
+const CartItem: React.FC<CartItemProps> = ({
+  cartItem,
+  onUpdateCart,
+  apiItemId,
+}) => {
   console.log("CartItem:", cartItem);
   const navigate = useNavigate();
 
@@ -51,18 +55,13 @@ const CartItem: React.FC<CartItemProps> = ({ cartItem, onUpdateCart }) => {
     cartItem.selectedSize || ""
   );
   const [quantity, setQuantity] = React.useState<number>(cartItem.quantity);
+
+  // Helper to check if user is logged in
+  const isLoggedIn = (): boolean => {
+    return !!localStorage.getItem("auth_token");
+  };
+
   function updateCartDisplay(): void {
-    const cartCountElements = document.querySelectorAll(
-      ".header__right-cart-count"
-    );
-    const count = getCartItemCount();
-
-    cartCountElements.forEach((element) => {
-      if (element) {
-        element.textContent = count.toString();
-      }
-    });
-
     window.dispatchEvent(new CustomEvent("cartUpdated"));
   }
   const togglePopupCart = () => {
@@ -86,8 +85,22 @@ const CartItem: React.FC<CartItemProps> = ({ cartItem, onUpdateCart }) => {
     setPopupCart(false);
   };
 
-  const handleConfirm = (e: React.MouseEvent) => {
+  const handleConfirm = async (e: React.MouseEvent) => {
     e.stopPropagation();
+
+    // For color/size changes, we need to remove old and add new
+    // This is complex with API, so for now we'll force users to remove and re-add
+    // Or we keep it as localStorage only for guests
+    if (isLoggedIn()) {
+      alert(
+        "Để thay đổi màu/size, vui lòng xóa sản phẩm và thêm lại với lựa chọn mới."
+      );
+      setPopupCart(false);
+      return;
+    }
+
+    // Guest users: use localStorage
+    const { updateCartItemColorSize } = await import("@shared/utils/cartUtils");
     updateCartItemColorSize(
       cartItem.id,
       selectedColor,
@@ -105,62 +118,110 @@ const CartItem: React.FC<CartItemProps> = ({ cartItem, onUpdateCart }) => {
     );
   };
 
-  const handleRemoveItem = () => {
+  const handleRemoveItem = async () => {
     console.log("Remove item");
-    removeFromCart(cartItem.id, selectedColor, selectedSize);
-    updateCartDisplay();
 
-    onUpdateCart();
+    try {
+      if (isLoggedIn() && apiItemId) {
+        // Logged in: call API
+        await cartApi.removeItem(apiItemId);
+      } else {
+        // Guest: use localStorage
+        removeFromCart(cartItem.id, selectedColor, selectedSize);
+      }
+
+      updateCartDisplay();
+      onUpdateCart();
+    } catch (error) {
+      console.error("Error removing item:", error);
+      alert("Không thể xóa sản phẩm. Vui lòng thử lại.");
+    }
   };
+
   const handlePageChange = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDecreaseQuantity = () => {
+  const handleDecreaseQuantity = async () => {
     console.log("Decrease quantity");
     if (quantity > 1) {
       const newQuantity = quantity - 1;
       setQuantity(newQuantity);
-      updateCartItemQuantity(
-        cartItem.id,
-        newQuantity,
-        selectedColor,
-        selectedSize
-      );
-      updateCartDisplay();
-      onUpdateCart();
+
+      try {
+        if (isLoggedIn() && apiItemId) {
+          // Logged in: call API
+          await cartApi.updateItemQuantity(apiItemId, newQuantity);
+        } else {
+          // Guest: use localStorage
+          updateCartItemQuantity(
+            cartItem.id,
+            newQuantity,
+            selectedColor,
+            selectedSize
+          );
+        }
+
+        updateCartDisplay();
+        onUpdateCart();
+      } catch (error) {
+        console.error("Error updating quantity:", error);
+        setQuantity(cartItem.quantity); // Revert on error
+        alert("Không thể cập nhật số lượng. Vui lòng thử lại.");
+      }
     } else {
       handleRemoveItem();
     }
   };
+
   const gettotalQuantityLeft = () => {
     return cartItem.totalQuantityLeft || 0;
   };
+
   const handleCheckboxChange = () => {
     const newCheckedState = !isChecked;
     setIsChecked(newCheckedState);
 
-    updateCartItemChecked(
-      cartItem.id,
-      selectedColor,
-      selectedSize,
-      newCheckedState
-    );
+    // For logged-in users, checkbox state is managed in parent component
+    // For guests, update localStorage
+    if (!isLoggedIn()) {
+      updateCartItemChecked(
+        cartItem.id,
+        selectedColor,
+        selectedSize,
+        newCheckedState
+      );
+    }
+
     onUpdateCart();
   };
 
-  const handleIncreaseQuantity = () => {
+  const handleIncreaseQuantity = async () => {
     console.log("Increase quantity");
     const newQuantity = quantity + 1;
     setQuantity(newQuantity);
-    updateCartItemQuantity(
-      cartItem.id,
-      newQuantity,
-      selectedColor,
-      selectedSize
-    );
-    updateCartDisplay();
-    onUpdateCart();
+
+    try {
+      if (isLoggedIn() && apiItemId) {
+        // Logged in: call API
+        await cartApi.updateItemQuantity(apiItemId, newQuantity);
+      } else {
+        // Guest: use localStorage
+        updateCartItemQuantity(
+          cartItem.id,
+          newQuantity,
+          selectedColor,
+          selectedSize
+        );
+      }
+
+      updateCartDisplay();
+      onUpdateCart();
+    } catch (error) {
+      console.error("Error updating quantity:", error);
+      setQuantity(cartItem.quantity); // Revert on error
+      alert("Không thể cập nhật số lượng. Vui lòng thử lại.");
+    }
   };
   const formatPrice = (price: number | string): string => {
     console.log("formatPrice", typeof price, price);

@@ -1,17 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Card.scss";
-import {
-  HeartIcon,
-  CartIcon,
-  CartFillIcon,
-  CloseIcon,
-} from "@assets/svg/svg";
-import {
-  addToCart,
-  getCartItemCount,
-  type CartItem,
-} from "@shared/utils/cartUtils";
+import { HeartIcon, CartIcon, CartFillIcon, CloseIcon } from "@assets/svg/svg";
+import { getCartItemCount, type CartItem } from "@shared/utils/cartUtils";
+import * as cartApi from "../../../../services/cartApi";
 import Notification from "@shared/components/ui/Notification/Notification";
 
 interface ProductData {
@@ -69,9 +61,41 @@ const Card: React.FC<CardProps> = ({ product }) => {
   };
 
   const handleAddToCart = () => {
+    // Check if user is logged in
+    const token = localStorage.getItem("auth_token");
+
+    if (!token) {
+      // Not logged in - show login prompt
+      const shouldLogin = window.confirm(
+        "Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng.\n\nBấm OK để chuyển đến trang đăng nhập."
+      );
+
+      if (shouldLogin) {
+        // Save current page to return after login
+        const currentPath = window.location.pathname;
+        localStorage.setItem("redirect_after_login", currentPath);
+
+        // Extract shop slug from current URL path
+        // URL format: /shop/{slug}/...
+        const pathParts = currentPath.split("/");
+        const shopIndex = pathParts.indexOf("shop");
+        const shopSlug =
+          shopIndex >= 0 && pathParts[shopIndex + 1]
+            ? pathParts[shopIndex + 1]
+            : localStorage.getItem("last_visited_shop_slug") || "";
+
+        // Redirect to shop-specific auth page
+        if (shopSlug) {
+          window.location.href = `/shop/${shopSlug}/auth`;
+        } else {
+          window.location.href = "/auth/login"; // Fallback
+        }
+      }
+      return;
+    }
+
     setShowAddToCartPopup(true);
   };
-
   const handleClosePopup = () => {
     setShowAddToCartPopup(false);
   };
@@ -88,7 +112,7 @@ const Card: React.FC<CardProps> = ({ product }) => {
     return price.toLocaleString("vi-VN");
   };
 
-  const handleConfirmAddToCart = () => {
+  const handleConfirmAddToCart = async () => {
     const cartItem = {
       id: product.id,
       productName: product.productName,
@@ -106,15 +130,35 @@ const Card: React.FC<CardProps> = ({ product }) => {
       isChecked: true,
     };
 
-    const updatedCart = addToCart(cartItem);
-    console.log("Update New:", cartItem);
-    console.log("Cart:", updatedCart);
+    try {
+      // User must be logged in to reach here (checked in handleAddToCart)
+      console.log("📦 Adding to cart via API:", {
+        productId: product.id,
+        quantity: 1,
+        selectedColor: selectedColor || null,
+        selectedSize: selectedSize || null,
+      });
 
-    updateCartDisplay();
-    setShowAddToCartPopup(false);
+      const response = await cartApi.addToCart({
+        productId: product.id,
+        quantity: 1,
+        selectedColor: selectedColor || null,
+        selectedSize: selectedSize || null,
+      });
 
-    setNotificationCartItem(cartItem);
-    setShowNotification(true);
+      console.log("✅ API Response:", response);
+
+      updateCartDisplay();
+      setShowAddToCartPopup(false);
+      setNotificationCartItem(cartItem);
+      setShowNotification(true);
+    } catch (error) {
+      console.error("❌ Error adding to cart:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Lỗi không xác định";
+      alert(`Không thể thêm sản phẩm vào giỏ hàng.\n\nLỗi: ${errorMessage}`);
+      setShowAddToCartPopup(false);
+    }
   };
 
   const handleCloseNotification = () => {

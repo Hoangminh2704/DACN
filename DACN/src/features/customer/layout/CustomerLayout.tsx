@@ -42,11 +42,21 @@ const CustomerLayout: React.FC = () => {
         } else {
           console.error("Failed to load profile:", response.error);
           // Redirect to login if not authenticated
-          navigate("/login");
+          const shopSlug = localStorage.getItem("last_visited_shop_slug");
+          if (shopSlug) {
+            navigate(`/shop/${shopSlug}/auth`);
+          } else {
+            navigate("/auth/login");
+          }
         }
       } catch (error) {
         console.error("Error fetching profile:", error);
-        navigate("/login");
+        const shopSlug = localStorage.getItem("last_visited_shop_slug");
+        if (shopSlug) {
+          navigate(`/shop/${shopSlug}/auth`);
+        } else {
+          navigate("/auth/login");
+        }
       } finally {
         setLoading(false);
       }
@@ -69,9 +79,16 @@ const CustomerLayout: React.FC = () => {
     // Clear all auth data
     localStorage.removeItem("auth_token");
     localStorage.removeItem("user");
+    localStorage.removeItem("shopping_cart"); // Clear cart data
+    localStorage.removeItem("redirect_after_login"); // Clear redirect path
 
-    // Navigate to login page
-    navigate("/login");
+    // Navigate to login page - prefer shop auth if available
+    const shopSlug = localStorage.getItem("last_visited_shop_slug");
+    if (shopSlug) {
+      navigate(`/shop/${shopSlug}/auth`);
+    } else {
+      navigate("/auth/login");
+    }
 
     // Reload to clear all state
     window.location.reload();

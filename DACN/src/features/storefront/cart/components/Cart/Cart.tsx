@@ -7,15 +7,12 @@ import { ArrowRightPagination } from "@assets/svg/svg";
 import { useStore } from "@shared/contexts/StoreContext"; // Import useStore
 import {
   getCartFromStorage,
-  getCartTotal,
-  updateAllCartItemsChecked,
-  isAllCartItemsChecked,
-  getCartItemCount,
   type CartItem as CartItemType,
 } from "@shared/utils/cartUtils";
 import cartEmpty from "@assets/image/CartEmpty.png";
 import { getAddresses } from "../../../../../services/customerApi";
 import type { Address } from "../../../../../types/customer";
+import * as cartApi from "../../../../../services/cartApi";
 
 const CartComponent: React.FC = () => {
   const { store } = useStore(); // Lấy store từ Context
@@ -27,21 +24,99 @@ const CartComponent: React.FC = () => {
   const [customerName, setCustomerName] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [customerEmail, setCustomerEmail] = useState<string>("");
-  // const [nameError, setNameError] = useState<string>("");
-  // const [phoneError, setPhoneError] = useState<string>("");
+  const [nameError, setNameError] = useState<string>("");
+  const [phoneError, setPhoneError] = useState<string>("");
   const [showSuccessPopup, setShowSuccessPopup] = useState<boolean>(false);
   const [currentOrderCode, setCurrentOrderCode] = useState<string>("");
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
+  const [isLoadingCart, setIsLoadingCart] = useState<boolean>(true);
+  const [cartError, setCartError] = useState<string>("");
+  const [cartItemIdMap, setCartItemIdMap] = useState<Map<string, string>>(
+    new Map()
+  ); // Map product key to cart item ID
 
   useEffect(() => {
-    const loadCartData = () => {
-      const items = getCartFromStorage();
-      setCartItems(items);
-      setCartTotal(getCartTotal());
-      setIsAllSelected(isAllCartItemsChecked());
+    const loadCartData = async () => {
+      try {
+        setIsLoadingCart(true);
+        setCartError("");
+
+        const token = localStorage.getItem("auth_token");
+        const storeId = store?.id;
+
+        if (token && storeId) {
+          // Logged in: fetch from API
+          const response = await cartApi.getCart(storeId);
+          if (response.success && response.data.cart) {
+            // Create map of cart item IDs
+            const idMap = new Map<string, string>();
+
+            // Convert API cart items to CartItemType
+            const apiItems: CartItemType[] = response.data.cart.items.map(
+              (item: cartApi.CartItem) => {
+                const itemKey = `${item.product.id}-${
+                  item.selectedColor || ""
+                }-${item.selectedSize || ""}`;
+                idMap.set(itemKey, item.id);
+
+                return {
+                  id: item.product.id,
+                  productName: item.product.productName || "",
+                  productType: "", // Not available from API
+                  price: item.product.price,
+                  oldPrice: 0, // Not available from API
+                  quantity: item.quantity,
+                  imageUrl: item.product.imageUrl || "",
+                  color: item.product.color || [],
+                  selectedColor: item.selectedColor || "",
+                  size: item.product.size || [],
+                  selectedSize: item.selectedSize || "",
+                  isChecked: true, // Default to checked
+                  totalQuantityLeft: item.product.quantity,
+                  state: "active", // Default state
+                };
+              }
+            );
+
+            setCartItemIdMap(idMap);
+            setCartItems(apiItems);
+            setCartTotal(response.data.total);
+            setIsAllSelected(
+              apiItems.length > 0 && apiItems.every((item) => item.isChecked)
+            );
+          } else {
+            // No cart data from API
+            setCartItemIdMap(new Map());
+            setCartItems([]);
+            setCartTotal(0);
+            setIsAllSelected(false);
+          }
+        } else {
+          // Not logged in: empty cart
+          setCartItems([]);
+          setCartTotal(0);
+          setIsAllSelected(false);
+        }
+      } catch (error) {
+        console.error("Error loading cart:", error);
+        
+        // If not logged in, don't show localStorage items
+        const token = localStorage.getItem("auth_token");
+        if (!token) {
+          setCartItems([]);
+          setCartTotal(0);
+          setIsAllSelected(false);
+        } else {
+          // Only show error if user is logged in but API failed
+          setCartError("Không thể tải giỏ hàng. Vui lòng thử lại.");
+          setCartItems([]);
+        }
+      } finally {
+        setIsLoadingCart(false);
+      }
     };
     loadCartData();
 
@@ -104,56 +179,137 @@ const CartComponent: React.FC = () => {
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("cartUpdated", handleCartUpdate);
     };
-  }, []);
+  }, [store?.id]);
 
-  const updateCartData = () => {
-    const items = getCartFromStorage();
-    setCartItems(items);
-    setCartTotal(getCartTotal());
-    setIsAllSelected(isAllCartItemsChecked());
+  const updateCartData = async () => {
+    try {
+      const token = localStorage.getItem("auth_token");
+      const storeId = store?.id;
+
+      if (token && storeId) {
+        // Logged in: fetch from API
+        const response = await cartApi.getCart(storeId);
+        if (response.success && response.data.cart) {
+          const idMap = new Map<string, string>();
+
+          const apiItems: CartItemType[] = response.data.cart.items.map(
+            (item: cartApi.CartItem) => {
+              const itemKey = `${item.product.id}-${item.selectedColor || ""}-${
+                item.selectedSize || ""
+              }`;
+              idMap.set(itemKey, item.id);
+
+              return {
+                id: item.product.id,
+                productName: item.product.productName || "",
+                productType: "",
+                price: item.product.price,
+                oldPrice: 0,
+                quantity: item.quantity,
+                imageUrl: item.product.imageUrl || "",
+                color: item.product.color || [],
+                selectedColor: item.selectedColor || "",
+                size: item.product.size || [],
+                selectedSize: item.selectedSize || "",
+                isChecked: true,
+                totalQuantityLeft: item.product.quantity,
+                state: "active",
+              };
+            }
+          );
+
+          setCartItemIdMap(idMap);
+          setCartItems(apiItems);
+          setCartTotal(response.data.total);
+          setIsAllSelected(
+            apiItems.length > 0 && apiItems.every((item) => item.isChecked)
+          );
+        }
+      } else {
+        // Guest: use localStorage
+        const items = getCartFromStorage();
+        setCartItems(items);
+        const total = items.reduce(
+          (sum: number, item: CartItemType) =>
+            item.isChecked ? sum + item.price * item.quantity : sum,
+          0
+        );
+        setCartTotal(total);
+        setIsAllSelected(
+          items.length > 0 && items.every((item) => item.isChecked)
+        );
+      }
+    } catch (error) {
+      console.error("Error updating cart:", error);
+    }
   };
 
   const handleSelectAll = () => {
     const newSelectAllState = !isAllSelected;
-    updateAllCartItemsChecked(newSelectAllState);
+    const updatedItems = cartItems.map((item) => ({
+      ...item,
+      isChecked: newSelectAllState,
+    }));
+
+    setCartItems(updatedItems);
     setIsAllSelected(newSelectAllState);
 
-    const updatedItems = getCartFromStorage();
-    setCartItems([...updatedItems]);
-    setCartTotal(getCartTotal());
+    const total = updatedItems.reduce(
+      (sum: number, item: CartItemType) =>
+        item.isChecked ? sum + item.price * item.quantity : sum,
+      0
+    );
+    setCartTotal(total);
+
+    // Update localStorage for guest users
+    const token = localStorage.getItem("auth_token");
+    if (!token) {
+      const localItems = getCartFromStorage();
+      const updatedLocalItems = localItems.map((item) => ({
+        ...item,
+        isChecked: newSelectAllState,
+      }));
+      localStorage.setItem("shopping_cart", JSON.stringify(updatedLocalItems));
+    }
   };
 
   const formatPrice = (price: number): string => {
     return price.toLocaleString("vi-VN") + "đ";
   };
 
-  // Tạm thời comment validateForm vì đã ẩn phần thông tin khách hàng
   const validateForm = (): boolean => {
-    // let isValid = true;
+    // Nếu đã đăng nhập thì không cần validate form (dùng thông tin từ account)
+    if (isLoggedIn) {
+      return true;
+    }
 
-    // setNameError("");
-    // setPhoneError("");
-    // if (!customerName.trim()) {
-    //   setNameError("Vui lòng nhập họ tên của bạn");
-    //   isValid = false;
-    // }
+    // Chưa đăng nhập thì validate
+    let isValid = true;
 
-    // if (!customerPhone.trim()) {
-    //   setPhoneError(
-    //     "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
-    //   );
-    //   isValid = false;
-    // } else {
-    //   const phoneRegex = /^[0-9]{10,11}$/;
-    //   if (!phoneRegex.test(customerPhone.replace(/\s/g, ""))) {
-    //     setPhoneError(
-    //       "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
-    //     );
-    //     isValid = false;
-    //   }
-    // }
+    setNameError("");
+    setPhoneError("");
 
-    return true; // Tạm thời return true
+    if (!customerName.trim()) {
+      setNameError("Vui lòng nhập họ tên của bạn");
+      isValid = false;
+    }
+
+    if (!customerPhone.trim()) {
+      setPhoneError(
+        "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
+      );
+      isValid = false;
+    } else {
+      const phoneRegex = /^[0-9]{10,11}$/;
+      if (!phoneRegex.test(customerPhone.replace(/\s/g, ""))) {
+        setPhoneError(
+          "Số điện thoại không đúng định dạng. Xin vui lòng nhập lại"
+        );
+        isValid = false;
+      }
+    }
+
+    return isValid;
   };
 
   const handleAddressChange = (addressId: string) => {
@@ -166,7 +322,7 @@ const CartComponent: React.FC = () => {
     const cartCountElements = document.querySelectorAll(
       ".header__right-cart-count"
     );
-    const count = getCartItemCount();
+    const count = cartItems.length;
 
     cartCountElements.forEach((element) => {
       if (element) {
@@ -327,7 +483,17 @@ const CartComponent: React.FC = () => {
       <div className="background">
         <div className="cart">
           <div className="cart__name">Giỏ hàng</div>
-          {cartItems.length > 0 ? (
+          {isLoadingCart ? (
+            <div className="cart__loading">
+              <div className="spinner"></div>
+              <p>Đang tải giỏ hàng...</p>
+            </div>
+          ) : cartError ? (
+            <div className="cart__error">
+              <p>{cartError}</p>
+              <button onClick={() => window.location.reload()}>Thử lại</button>
+            </div>
+          ) : cartItems.length > 0 ? (
             <div className="cart__content">
               <div className="cart__content-list">
                 {
@@ -348,13 +514,21 @@ const CartComponent: React.FC = () => {
                 }
                 <div className="cart__item">
                   {cartItems.length > 0 ? (
-                    cartItems.map((item) => (
-                      <CartItem
-                        key={`${item.id}-${item.selectedColor}-${item.selectedSize}`}
-                        cartItem={item}
-                        onUpdateCart={updateCartData}
-                      />
-                    ))
+                    cartItems.map((item) => {
+                      const itemKey = `${item.id}-${item.selectedColor || ""}-${
+                        item.selectedSize || ""
+                      }`;
+                      const apiItemId = cartItemIdMap.get(itemKey);
+
+                      return (
+                        <CartItem
+                          key={itemKey}
+                          cartItem={item}
+                          onUpdateCart={updateCartData}
+                          apiItemId={apiItemId}
+                        />
+                      );
+                    })
                   ) : (
                     <div className="cart__empty">
                       <img src={cartEmpty} alt="Giỏ hàng trống" />
@@ -367,7 +541,68 @@ const CartComponent: React.FC = () => {
               </div>
               <div className="cart__content-info">
                 <div className="Customer">
-                  {/* Tạm thời ẩn phần thông tin khách hàng */}
+                  {/* Hiển thị form nhập thông tin khi chưa đăng nhập */}
+                  {!isLoggedIn && (
+                    <div className="Customer__infomation">
+                      <div className="Customer__infomation-header">
+                        Thông tin khách hàng
+                      </div>
+                      <div className="Customer__infomation-input">
+                        <div className="input-field">
+                          <input
+                            title="Name"
+                            type="text"
+                            className={`Customer__infomation-input-item ${
+                              nameError ? "error" : ""
+                            }`}
+                            placeholder="Họ tên"
+                            value={customerName}
+                            onChange={(e) => {
+                              setCustomerName(e.target.value);
+                              if (nameError) setNameError("");
+                            }}
+                          />
+                          {nameError && (
+                            <div className="error-message">
+                              <span className="error-icon">!</span>
+                              {nameError}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="input-field">
+                          <input
+                            title="Phone"
+                            type="text"
+                            className={`Customer__infomation-input-item ${
+                              phoneError ? "error" : ""
+                            }`}
+                            placeholder="Số điện thoại"
+                            value={customerPhone}
+                            onChange={(e) => {
+                              setCustomerPhone(e.target.value);
+                              if (phoneError) setPhoneError("");
+                            }}
+                          />
+                          {phoneError && (
+                            <div className="error-message">
+                              <span className="error-icon">!</span>
+                              {phoneError}
+                            </div>
+                          )}
+                        </div>
+
+                        <input
+                          title="Email"
+                          type="text"
+                          className="Customer__infomation-input-item"
+                          placeholder="Email (Vui lòng điền email để nhận hóa đơn VAT)"
+                          value={customerEmail}
+                          onChange={(e) => setCustomerEmail(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <div className="Customer__address">
                     <div className="Customer__address-header">
@@ -517,6 +752,29 @@ const CartComponent: React.FC = () => {
                   </div>
                 </div>
               </div>
+            </div>
+          ) : !localStorage.getItem("auth_token") ? (
+            <div className="cart__empty">
+              <img src={cartEmpty} alt="Giỏ hàng trống" />
+              <div className="cart__empty-text">
+                Bạn cần đăng nhập để sử dụng giỏ hàng
+              </div>
+              <button
+                className="cart__empty-button"
+                onClick={() => {
+                  const currentPath = window.location.pathname;
+                  localStorage.setItem("redirect_after_login", currentPath);
+
+                  // Navigate to shop-specific auth page
+                  if (slug) {
+                    navigate(`/shop/${slug}/auth`);
+                  } else {
+                    navigate("/auth/login"); // Fallback
+                  }
+                }}
+              >
+                Đăng nhập ngay
+              </button>
             </div>
           ) : (
             <div className="cart__empty">
