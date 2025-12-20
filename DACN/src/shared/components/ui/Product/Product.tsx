@@ -33,78 +33,81 @@ const Product: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    // Kiểm tra store đã load chưa
+    if (!store || !store.id) {
+      console.log("⏳ Waiting for store to load...");
+      return;
+    }
+
+    const storeId = store.id;
+
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        // Try to fetch from API first
-        if (store && store.id) {
-          const storeId = store.id;
-          const res = await fetch(`/api/products?storeId=${storeId}&limit=6`);
+        const url = `/api/products?storeId=${storeId}&limit=6&sort=newest`;
+        console.log('🔍 Fetching newest products from:', url);
 
-          if (res.ok) {
-            const body = await res.json();
-            let data: ProductData[] = [];
+        const res = await fetch(url);
+        const body = await res.json();
 
-            if (Array.isArray(body)) {
-              data = body;
-            } else if (body && Array.isArray(body.products)) {
-              data = body.products;
-            }
+        console.log('📦 Response data:', body);
 
-            // Map API data to ProductData format
-            const mappedProducts = data.slice(0, 6).map((p: ProductData) => ({
-              id: p.id,
-              productType: p.productType || "",
-              productName: p.productName || "",
-              imageUrl: p.imageUrl || "",
-              price: Number(p.price || 0),
-              oldPrice: Number(p.oldPrice || 0),
+        let data: any[] = [];
+        if (Array.isArray(body)) {
+          data = body;
+        } else if (body && Array.isArray(body.products)) {
+          data = body.products;
+        }
+
+        console.log('✅ Products found for storeId:', storeId, '- Count:', data.length);
+
+        // Map data tương tự component khác
+        const mappedProducts = data
+          .slice(0, 6)
+          .map((p: any) => {
+            const imageFromUrls =
+              (p.imageUrls && Array.isArray(p.imageUrls) && p.imageUrls[0]) ||
+              null;
+
+            return {
+              id: Number(p.id ?? p._id ?? 0),
+              productType: p.productType || p.category || "",
+              productName: p.productName || p.name || p.title || "",
+              imageUrl: imageFromUrls || p.imageUrl || p.image || "",
+              price: Number(p.price ?? p.priceV2 ?? 0) || 0,
+              oldPrice: Number(p.oldPrice ?? 0) || 0,
               discount: p.discount,
-              state: p.state || "available",
-              order: p.order || 0,
-              type: p.type || "",
+              state:
+                p.state ||
+                (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
+              order: Number(p.order ?? 0) || 0,
+              type: p.type || p.productType || "",
               brand: p.brand || "",
-              size: Array.isArray(p.size) ? p.size : [],
-              color: Array.isArray(p.color) ? p.color : [],
-              quantity: Number(p.quantity || 0),
+              size: Array.isArray(p.size) ? p.size : p.size ? [p.size] : [],
+              color: Array.isArray(p.color)
+                ? p.color
+                : p.color
+                  ? [p.color]
+                  : [],
+              quantity: Number(p.quantity ?? p.qty ?? 0) || 0,
               description: p.description || "",
               rating: p.rating || { rate: 0, count: 0 },
-            }));
+            };
+          })
+          .filter((x) => !!x.id);
 
-            if (mappedProducts.length > 0) {
-              setProducts(mappedProducts);
-              return;
-            }
-          }
-        }
-
-        // Fallback to mock data
-        console.log("📦 Loading mock data...");
-        const mockData = await import("@mocks/Data/products.json");
-        const products = Array.isArray(mockData.default)
-          ? mockData.default.slice(0, 6)
-          : [];
-        setProducts(products);
+        console.log('🎯 Final mapped products:', mappedProducts.length);
+        setProducts(mappedProducts);
       } catch (error) {
         console.error("❌ Error fetching products:", error);
-
-        // Fallback to mock data on error
-        try {
-          const mockData = await import("@mocks/Data/products.json");
-          const products = Array.isArray(mockData.default)
-            ? mockData.default.slice(0, 6)
-            : [];
-          setProducts(products);
-        } catch (mockError) {
-          console.error("❌ Error loading mock data:", mockError);
-        }
+        setProducts([]); // Set empty array on error, no fallback
       } finally {
         setLoading(false);
       }
     };
 
     fetchProducts();
-  }, [store]); // Thêm store vào dependency
+  }, [store]);
 
   return (
     <div className="product">

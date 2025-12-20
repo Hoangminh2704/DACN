@@ -2,6 +2,8 @@
 import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import ProductService from "../services/ProductService";
+import { ChatbotSyncService } from "../services/ChatbotSyncService";
+import prisma from "../utils/prisma";
 
 export class ProductController {
   /**
@@ -103,6 +105,11 @@ export class ProductController {
       discount,
     });
 
+    // 🔄 Trigger chatbot sync (async, không chờ)
+    ChatbotSyncService.syncProducts(String(storeId), 'create').catch(err =>
+      console.error('Chatbot sync error:', err)
+    );
+
     res.status(201).json(newProduct);
   });
 
@@ -140,6 +147,13 @@ export class ProductController {
       discount,
     });
 
+    // 🔄 Trigger chatbot sync if storeId available
+    if (updatedProduct.storeId) {
+      ChatbotSyncService.syncProducts(updatedProduct.storeId, 'update').catch(err =>
+        console.error('Chatbot sync error:', err)
+      );
+    }
+
     res.json(updatedProduct);
   });
 
@@ -166,20 +180,28 @@ export class ProductController {
 
     const products = await ProductService.getProducts({ storeId: "" });
 
+    // Update stock status based on quantity
     const updates = products.map(async (product) => {
       const newStatus = product.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
-      const newState = product.quantity > 0 ? "available" : "sold";
 
-      if (product.stockStatus !== newStatus || product.state !== newState) {
-        return ProductService.updateProduct(product.id, {
-          quantity: product.quantity,
+      // Only update if status changed
+      if (product.stockStatus !== newStatus) {
+        await prisma.product.update({
+          where: { id: product.id },
+          data: { stockStatus: newStatus },
         });
+        return true;
       }
+      return false;
     });
 
-    await Promise.all(updates);
+    const results = await Promise.all(updates);
+    const updatedCount = results.filter(Boolean).length;
 
-    res.json({ message: "Stock status synchronized", count: updates.length });
+    res.json({
+      message: "Stock status synchronized",
+      count: updatedCount
+    });
   });
 
   /**
@@ -196,8 +218,8 @@ export class ProductController {
     const idArray = Array.isArray(ids)
       ? ids.map((id) => Number(id))
       : String(ids)
-          .split(",")
-          .map((id) => Number(id.trim()));
+        .split(",")
+        .map((id) => Number(id.trim()));
 
     console.log("📥 Controller: Fetching products by IDs", idArray);
 

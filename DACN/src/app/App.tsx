@@ -36,6 +36,8 @@ import Order from "@features/admin/orders/order/Order";
 import Customer from "@features/admin/customers/customer/Customer";
 import Appearance from "@features/admin/pages/Appearance/Appearance";
 import SelectShop from "@features/admin/pages/SelectShop/SelectShop";
+import ShopPolicyPage from "@features/admin/pages/ShopPolicyPage/ShopPolicyPage";
+import CategoryPage from "@features/admin/pages/CategoryPage/CategoryPage";
 
 // Chatbot
 import { ChatbotWidget } from "@features/chatbot/ChatbotWidget";
@@ -99,9 +101,10 @@ function App() {
           >
             <Route index element={<Dashboard />} />
             <Route path="products" element={<ProductManager />} />
-            <Route path="categories" element={<div>Categories Page</div>} />
+            <Route path="categories" element={<CategoryPage />} />
             <Route path="orders" element={<Order />} />
             <Route path="customers" element={<Customer />} />
+            <Route path="policies" element={<ShopPolicyPage />} />
             <Route path="appearance" element={<Appearance />} />
             <Route path="analytics" element={<div>Analytics Page</div>} />
             <Route path="settings" element={<div>Settings Page</div>} />

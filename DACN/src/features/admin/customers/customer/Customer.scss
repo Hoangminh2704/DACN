@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 $primary-color: #0f766e; // Teal-700
 $primary-bg-hover: rgba(15, 118, 110, 0.1);
 $bg-light: #f8fafc;
@@ -77,6 +79,7 @@ $red-color: #ef4444;
           &:hover {
             background-color: $bg-light;
           }
+
           span {
             font-size: 18px;
           }
@@ -100,6 +103,7 @@ $red-color: #ef4444;
         &:hover {
           background-color: $primary-bg-hover;
         }
+
         span {
           font-size: 18px;
         }
@@ -118,6 +122,7 @@ $red-color: #ef4444;
 
         thead {
           background-color: #f8fafc; // slate-50
+
           th {
             padding: 12px 24px;
             font-weight: 600;
@@ -130,6 +135,7 @@ $red-color: #ef4444;
         tbody {
           tr {
             border-bottom: 1px solid $border-color;
+
             &:hover {
               background-color: #f8fafc;
             }
@@ -161,6 +167,7 @@ $red-color: #ef4444;
         // Column Styles
         .checkbox-col {
           padding: 16px;
+
           input {
             accent-color: $primary-color;
             width: 16px;
@@ -181,12 +188,27 @@ $red-color: #ef4444;
             object-fit: cover;
             transition: transform 0.2s;
           }
+
+          .avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, $primary-color, #14b8a6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+          }
+
           .name {
             font-weight: 500;
             color: $text-primary;
             margin: 0;
             transition: color 0.2s;
           }
+
           .email {
             font-size: 12px;
             color: $text-secondary;
@@ -197,6 +219,7 @@ $red-color: #ef4444;
         .text-secondary {
           color: $text-secondary;
         }
+
         .text-bold {
           font-weight: 600;
           color: $text-primary;
@@ -220,28 +243,36 @@ $red-color: #ef4444;
           &.active {
             background-color: #dcfce7;
             color: #15803d;
-          } // Green
+          }
+
+          // Green
           &.blocked {
             background-color: #fee2e2;
             color: #b91c1c;
-          } // Red
+          }
+
+          // Red
         }
 
         .actions {
           display: flex;
           gap: 12px;
+
           .btn-icon {
             background: none;
             border: none;
             cursor: pointer;
             padding: 0;
             color: $text-secondary;
+
             &:hover.edit {
               color: $primary-color;
             }
+
             &:hover.delete {
               color: $red-color;
             }
+
             span {
               font-size: 20px;
             }
@@ -254,7 +285,13 @@ $red-color: #ef4444;
     .pagination-wrapper {
       padding: 16px;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+
+      .showing-info {
+        color: $text-secondary;
+        font-size: 14px;
+      }
 
       .pagination {
         display: flex;
@@ -279,6 +316,34 @@ $red-color: #ef4444;
             color: white;
             border-color: $primary-color;
           }
+        }
+      }
+    }
+
+    // Loading/Error/Empty States
+    .loading-state,
+    .error-state,
+    .empty-state {
+      padding: 4rem 2rem;
+      text-align: center;
+      color: $text-secondary;
+
+      p {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      button {
+        padding: 0.5rem 1.5rem;
+        background: $primary-color;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+
+        &:hover {
+          background: color.adjust($primary-color, $lightness: -10%);
         }
       }
     }

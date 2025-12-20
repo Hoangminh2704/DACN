@@ -1,89 +1,85 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Customer.scss";
 import CustomerDetailModal from "../components/CustomerDetailModal/CustomerDetailModal";
+import { useAdmin } from "@shared/contexts/AdminContext";
 
 // Định nghĩa kiểu dữ liệu Khách hàng
 interface Customer {
-  id: number;
-  name: string;
+  id: string;
+  username: string;
   email: string;
-  phone: string;
-  joinDate: string;
+  phoneNumber: string;
+  address: string;
+  createdAt: string;
   totalOrders: number;
   totalSpent: number;
-  status: "Active" | "Blocked";
-  avatar: string;
+  lastOrderDate: string | null;
 }
 
-// Dữ liệu mẫu (Mock Data) lấy từ HTML của bạn
-const mockCustomers: Customer[] = [
-  {
-    id: 1,
-    name: "Sarah Johnson",
-    email: "sarah.johnson@email.com",
-    phone: "+1 (555) 123-4567",
-    joinDate: "Mar 15, 2024",
-    totalOrders: 24,
-    totalSpent: 2340,
-    status: "Active",
-    avatar: "https://i.pravatar.cc/150?img=1",
-  },
-  {
-    id: 2,
-    name: "Michael Chen",
-    email: "michael.chen@email.com",
-    phone: "+1 (555) 987-6543",
-    joinDate: "Feb 28, 2024",
-    totalOrders: 18,
-    totalSpent: 1850,
-    status: "Blocked",
-    avatar: "https://i.pravatar.cc/150?img=2",
-  },
-  {
-    id: 3,
-    name: "Emily Rodriguez",
-    email: "emily.rodriguez@email.com",
-    phone: "+1 (555) 456-7890",
-    joinDate: "Jan 10, 2024",
-    totalOrders: 31,
-    totalSpent: 3120,
-    status: "Active",
-    avatar: "https://i.pravatar.cc/150?img=5",
-  },
-  {
-    id: 4,
-    name: "David Thompson",
-    email: "david.thompson@email.com",
-    phone: "+1 (555) 234-5678",
-    joinDate: "Dec 20, 2023",
-    totalOrders: 12,
-    totalSpent: 980,
-    status: "Active",
-    avatar: "https://i.pravatar.cc/150?img=11",
-  },
-  {
-    id: 5,
-    name: "Lisa Anderson",
-    email: "lisa.anderson@email.com",
-    phone: "+1 (555) 345-6789",
-    joinDate: "Nov 15, 2023",
-    totalOrders: 27,
-    totalSpent: 2750,
-    status: "Active",
-    avatar: "https://i.pravatar.cc/150?img=9",
-  },
-];
-
 const Customer: React.FC = () => {
+  const { shop } = useAdmin();
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null
   );
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (shop?.id) {
+      fetchCustomers();
+    }
+  }, [shop?.id]);
+
+  const fetchCustomers = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(
+        `http://localhost:4000/api/stores/${shop?.id}/customers`
+      );
+      if (!response.ok) throw new Error("Failed to fetch customers");
+      const data = await response.json();
+      setCustomers(data);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching customers:", err);
+      setError("Không thể tải danh sách khách hàng");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleViewCustomer = (customer: Customer) => {
     setSelectedCustomer(customer);
     setIsModalOpen(true);
   };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("vi-VN", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(amount);
+  };
+
+  const filteredCustomers = customers.filter((customer) => {
+    const searchLower = searchQuery.toLowerCase();
+    return (
+      customer.username.toLowerCase().includes(searchLower) ||
+      customer.email.toLowerCase().includes(searchLower) ||
+      customer.phoneNumber.includes(searchQuery)
+    );
+  });
 
   return (
     <div className="customer-content">
@@ -95,7 +91,12 @@ const Customer: React.FC = () => {
               <span className="material-icons-outlined search-icon">
                 search
               </span>
-              <input type="text" placeholder="Search Customer..." />
+              <input
+                type="text"
+                placeholder="Tìm kiếm khách hàng..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
             <button className="btn-filter">
               <span className="material-icons-outlined">filter_list</span>
@@ -108,86 +109,117 @@ const Customer: React.FC = () => {
           </button>
         </div>
 
-        {/* --- Data Table --- */}
-        <div className="table-container">
-          <table className="customer-table">
-            <thead>
-              <tr>
-                <th className="checkbox-col">
-                  <input title="Select All Customers" type="checkbox" />
-                </th>
-                <th>Customer Info</th>
-                <th>Phone Number</th>
-                <th>Join Date</th>
-                <th>Total Orders</th>
-                <th>Total Spent</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockCustomers.map((customer) => (
-                <tr key={customer.id}>
-                  <td className="checkbox-col">
-                    <input title={`Select ${customer.name}`} type="checkbox" />
-                  </td>
-                  <td
-                    onClick={() => handleViewCustomer(customer)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <div className="user-info">
-                      <img
-                        src={customer.avatar}
-                        alt={customer.name}
-                        className="avatar"
-                      />
-                      <div>
-                        <p className="name">{customer.name}</p>
-                        <p className="email">{customer.email}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="text-secondary">{customer.phone}</td>
-                  <td className="text-secondary">{customer.joinDate}</td>
-                  <td>
-                    <span className="badge-orders">{customer.totalOrders}</span>
-                  </td>
-                  <td className="text-bold">
-                    ${customer.totalSpent.toLocaleString()}
-                  </td>
-                  <td>
-                    <span
-                      className={`badge-status ${customer.status.toLowerCase()}`}
-                    >
-                      {customer.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="actions">
-                      <button className="btn-icon edit">
-                        <span className="material-icons-outlined">edit</span>
-                      </button>
-                      <button className="btn-icon delete">
-                        <span className="material-icons-outlined">delete</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {/* Loading / Error State */}
+        {loading && (
+          <div className="loading-state">
+            <p>Đang tải danh sách khách hàng...</p>
+          </div>
+        )}
 
-        {/* --- Pagination --- */}
-        <div className="pagination-wrapper">
-          <nav className="pagination">
-            <button className="page-btn">Previous</button>
-            <button className="page-btn active">1</button>
-            <button className="page-btn">2</button>
-            <button className="page-btn">3</button>
-            <button className="page-btn">Next</button>
-          </nav>
-        </div>
+        {error && (
+          <div className="error-state">
+            <p>{error}</p>
+            <button onClick={fetchCustomers}>Thử lại</button>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loading && !error && filteredCustomers.length === 0 && (
+          <div className="empty-state">
+            <p>
+              {searchQuery
+                ? "Không tìm thấy khách hàng phù hợp"
+                : "Chưa có khách hàng nào"}
+            </p>
+          </div>
+        )}
+
+        {/* --- Data Table --- */}
+        {!loading && !error && filteredCustomers.length > 0 && (
+          <>
+            <div className="table-container">
+              <table className="customer-table">
+                <thead>
+                  <tr>
+                    <th className="checkbox-col">
+                      <input title="Select All Customers" type="checkbox" />
+                    </th>
+                    <th>Thông tin khách hàng</th>
+                    <th>Số điện thoại</th>
+                    <th>Ngày tham gia</th>
+                    <th>Tổng đơn</th>
+                    <th>Tổng chi tiêu</th>
+                    <th>Đơn gần nhất</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCustomers.map((customer) => (
+                    <tr key={customer.id}>
+                      <td className="checkbox-col">
+                        <input
+                          title={`Select ${customer.username}`}
+                          type="checkbox"
+                        />
+                      </td>
+                      <td
+                        onClick={() => handleViewCustomer(customer)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        <div className="user-info">
+                          <div className="avatar-placeholder">
+                            {customer.username.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="name">{customer.username}</p>
+                            <p className="email">{customer.email}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="text-secondary">{customer.phoneNumber}</td>
+                      <td className="text-secondary">
+                        {formatDate(customer.createdAt)}
+                      </td>
+                      <td>
+                        <span className="badge-orders">
+                          {customer.totalOrders}
+                        </span>
+                      </td>
+                      <td className="text-bold">
+                        {formatCurrency(customer.totalSpent)}
+                      </td>
+                      <td className="text-secondary">
+                        {customer.lastOrderDate
+                          ? formatDate(customer.lastOrderDate)
+                          : "Chưa có"}
+                      </td>
+                      <td>
+                        <div className="actions">
+                          <button
+                            className="btn-icon view"
+                            onClick={() => handleViewCustomer(customer)}
+                            title="Xem chi tiết"
+                          >
+                            <span className="material-icons-outlined">
+                              visibility
+                            </span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* --- Pagination --- */}
+            <div className="pagination-wrapper">
+              <div className="showing-info">
+                Hiển thị {filteredCustomers.length} khách hàng
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Customer Detail Modal */}

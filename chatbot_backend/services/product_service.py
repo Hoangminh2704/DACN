@@ -64,9 +64,15 @@ class ProductService:
         return score
     
     @staticmethod
-    def search_products(query: str, limit: int = 10):
+    def search_products(query: str, store_id: str = None, limit: int = 10):
         """
-        Tìm kiếm semantic với price filtering.
+        Tìm kiếm semantic với price filtering + STORE FILTERING
+        
+        Args:
+            query: Câu truy vấn
+            store_id: ID của shop (nếu có, chỉ search trong shop đó)
+            limit: Số lượng kết quả
+        
         Returns: {"products": [...], "total": int, "price_filters": {...}}
         """
         # 1. Phân tích giá
@@ -77,8 +83,17 @@ class ProductService:
         expanded_query = ProductService.expand_query(query)
         print(f"[Product Service] Expanded query: '{expanded_query}'")
         
-        # 3. Vector search
-        results = vector_service.similarity_search(expanded_query, k=limit * 2)
+        # 3. Vector search (với hoặc không filter theo shop)
+        if store_id:
+            print(f"[Product Service] Searching in store: {store_id}")
+            results = vector_service.similarity_search_by_store(
+                expanded_query, 
+                store_id=store_id,  # ◄─── Filter theo shop
+                k=limit * 2
+            )
+        else:
+            print("[Product Service] Searching in all stores")
+            results = vector_service.similarity_search(expanded_query, k=limit * 2)
         
         # 4. Filter & Score
         products = []
@@ -108,10 +123,11 @@ class ProductService:
                 seen_ids.add(product_id)
                 products.append({
                     "id": product_id,
-                    "name": metadata.get("name", ""),
-                    "brand": metadata.get("brand", ""),
+                    "name": metadata.get("productName", ""),
                     "category": metadata.get("category", ""),
                     "price": product_price,
+                    "imageUrl": metadata.get("imageUrl", ""),
+                    "rating": metadata.get("rating", 0),
                     "relevance_score": score,
                     "snippet": doc.page_content[:200]
                 })
@@ -122,7 +138,8 @@ class ProductService:
         return {
             "products": products,
             "total": len(products),
-            "price_filters": price_filters
+            "price_filters": price_filters,
+            "store_filtered": bool(store_id)
         }
 
 product_service = ProductService()

@@ -13,6 +13,9 @@ class Settings:
     OPENAI_TEMPERATURE: float = 0.0
     OPENAI_MAX_TOKENS: int = 512
     
+    # PostgreSQL (for direct sync)
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    
     # Supabase
     SUPABASE_URL: Optional[str] = os.getenv("SUPABASE_URL")
     SUPABASE_KEY: Optional[str] = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")

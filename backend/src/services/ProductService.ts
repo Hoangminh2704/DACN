@@ -42,7 +42,6 @@ export class ProductService {
       andConditions.push({
         OR: [
           { productName: { contains: search, mode: "insensitive" } },
-          { brand: { contains: search, mode: "insensitive" } },
           { description: { contains: search, mode: "insensitive" } },
           { category: { contains: search, mode: "insensitive" } },
         ],
@@ -52,19 +51,16 @@ export class ProductService {
     // Type/Category filter
     if (type && type.trim()) {
       andConditions.push({
-        OR: [
-          { productType: { equals: type, mode: "insensitive" } },
-          { category: { equals: type, mode: "insensitive" } },
-        ],
+        category: { equals: type, mode: "insensitive" },
       });
     }
 
-    // Brand filter
-    if (brand && brand.trim()) {
-      andConditions.push({
-        brand: { equals: brand, mode: "insensitive" },
-      });
-    }
+    // Brand filter removed - field doesn't exist in schema
+    // if (brand && brand.trim()) {
+    //   andConditions.push({
+    //     brand: { equals: brand, mode: "insensitive" },
+    //   });
+    // }
 
     const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
@@ -113,6 +109,11 @@ export class ProductService {
       throw new AppError("Store not found", 404);
     }
 
+    // Build attributes object for extra fields
+    const attributes: any = {};
+    if (data.brand) attributes.brand = data.brand;
+    if (data.discount) attributes.discount = String(data.discount);
+
     const product = await prisma.product.create({
       data: {
         storeId: data.storeId,
@@ -122,12 +123,10 @@ export class ProductService {
         category: data.category,
         description: data.description,
         imageUrl: data.imageUrl || "https://via.placeholder.com/300",
-        brand: data.brand,
         sku: data.sku || `SKU-${Date.now()}`,
         oldPrice: data.oldPrice,
-        discount: data.discount ? String(data.discount) : null,
         stockStatus: data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK",
-        state: data.quantity > 0 ? "available" : "sold",
+        attributes: Object.keys(attributes).length > 0 ? attributes : undefined,
       },
     });
 
@@ -148,22 +147,27 @@ export class ProductService {
     }
 
     const updateData: any = {};
+    const attributes: any = existing.attributes || {};
+
     if (data.name !== undefined) updateData.productName = data.name;
     if (data.price !== undefined) updateData.price = data.price;
     if (data.quantity !== undefined) {
       updateData.quantity = data.quantity;
       updateData.stockStatus = data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
-      updateData.state = data.quantity > 0 ? "available" : "sold";
     }
     if (data.category !== undefined) updateData.category = data.category;
-    if (data.description !== undefined)
-      updateData.description = data.description;
+    if (data.description !== undefined) updateData.description = data.description;
     if (data.imageUrl !== undefined) updateData.imageUrl = data.imageUrl;
-    if (data.brand !== undefined) updateData.brand = data.brand;
     if (data.sku !== undefined) updateData.sku = data.sku;
     if (data.oldPrice !== undefined) updateData.oldPrice = data.oldPrice;
-    if (data.discount !== undefined)
-      updateData.discount = data.discount ? String(data.discount) : null;
+
+    // Store brand and discount in attributes
+    if (data.brand !== undefined) attributes.brand = data.brand;
+    if (data.discount !== undefined) attributes.discount = String(data.discount);
+
+    if (Object.keys(attributes).length > 0) {
+      updateData.attributes = attributes;
+    }
 
     const product = await prisma.product.update({
       where: { id },

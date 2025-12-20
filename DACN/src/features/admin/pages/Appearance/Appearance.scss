@@ -1,6 +1,8 @@
 // ====================================
 // Variables
 // ====================================
+@use 'sass:color';
+
 $primary-color: #4a90e2;
 $primary-hover: #357abd;
 $success-color: #10b981;
@@ -209,7 +211,7 @@ $transition: all 0.3s ease;
     }
 
     &:hover {
-      border-color: darken($border-color, 10%);
+      border-color: color.adjust($border-color, $lightness: -10%);
     }
 
     &:focus {
@@ -376,8 +378,8 @@ $transition: all 0.3s ease;
 
       &:hover {
         background: rgba($error-color, 0.05);
-        border-color: darken($error-color, 10%);
-        color: darken($error-color, 10%);
+        border-color: color.adjust($error-color, $lightness: -10%);
+        color: color.adjust($error-color, $lightness: -10%);
       }
     }
 
@@ -469,6 +471,7 @@ $transition: all 0.3s ease;
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -479,6 +482,7 @@ $transition: all 0.3s ease;
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }

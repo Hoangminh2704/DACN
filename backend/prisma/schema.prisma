@@ -5,111 +5,73 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL") // Dùng pooler cho client
-  directUrl = env("DIRECT_URL")   // Dùng direct cho migration
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// ==========================================
-// 1. MODEL MỚI: STORE (Quản lý các Shop con)
-// ==========================================
 model Store {
-  id          String   @id @default(uuid())
-  name        String   // Tên shop (VD: Shop Quần Áo A)
-  slug        String   @unique // Đường dẫn định danh (VD: shop-quan-ao-a)
-  
-  // Các trường cấu hình giao diện
+  id          String        @id @default(uuid())
+  name        String
+  slug        String        @unique
   logoUrl     String?
   bannerUrl   String?
   description String?
-  themeConfig Json?    // Lưu cấu hình màu sắc, font chữ (nếu sau này phát triển thêm)
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // Quan hệ: Một Shop có nhiều Sản phẩm, nhiều Đơn hàng
-  products    Product[]
+  themeConfig Json?x`
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  ownerId     String        @db.Uuid
   orders      Order[]
-  
-  // Quan hệ: Một Shop thuộc về một Chủ Shop (User)
-  ownerId     String   @db.Uuid
-  owner       User     @relation("StoreOwner", fields: [ownerId], references: [id])
+  products    Product[]
+  policies    ShopPolicy[]
+  categories  Category[]
+  owner       User          @relation("StoreOwner", fields: [ownerId], references: [id])
 }
 
-// ==========================================
-// 2. CẬP NHẬT: PRODUCT (Thêm storeId)
-// ==========================================
 model Product {
-  id          Int       @id @default(autoincrement())
-
-  // --- QUAN HỆ SAAS ---
+  id          Int         @id @default(autoincrement())
   storeId     String
-  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  // --------------------
-
   sku         String?
-  productName String?
-  productType String?
+  productName String
   category    String?
-  brand       String?
-
-  price       Float     @default(0)
+  price       Float       @default(0)
   oldPrice    Float?
-  quantity    Int       @default(0)
-
+  quantity    Int         @default(0)
   imageUrl    String?
-  imageUrls   String[]  @default([])
-
-  state       String?
-  discount    String?
+  imageUrls   String[]    @default([])
   description String?
-
-  color       String[]  @default([])
-  type        String?
-  size        String[]  @default([])
-
   order       Int?
   ratingRate  Float?
   ratingCount Int?
   link        String?
-  versions    String[]  @default([])
-  meta        Json?
-  specs       Json?
-
   stockStatus StockStatus @default(IN_STOCK)
-
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  attributes  Json?
+  variants    Json?
+  CartItem    CartItem[]
   orderItems  OrderItem[]
+  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([attributes], type: Gin)
+  @@index([category])
+  @@index([stockStatus])
+  @@index([storeId])
+  @@index([variants], type: Gin)
 }
 
-// ==========================================
-// 3. CẬP NHẬT: ORDER (Thêm storeId + customerId)
-// ==========================================
 model Order {
   id            String      @id
-  
-  // --- QUAN HỆ SAAS: LIÊN KẾT SHOP (Bán) ---
   storeId       String
-  store         Store       @relation(fields: [storeId], references: [id])
-  
-  // --- LIÊN KẾT KHÁCH (Mua) - MỚI THÊM ---
-  // Optional (?) vì hỗ trợ "Mua không cần đăng nhập" (Guest Checkout)
-  customerId    String?     @db.Uuid
-  customer      User?       @relation("CustomerOrders", fields: [customerId], references: [id])
-  // --------------------
-
-  // Thông tin Snapshot (Lưu tại thời điểm mua)
-  // Giữ lại để dù User có đổi tên/địa chỉ thì đơn cũ không bị sai
   customerName  String
   customerPhone String
   customerEmail String?
-  address       String?     // Địa chỉ giao hàng
-  
   total         Float
   status        String      @default("PENDING")
-  
   createdAt     DateTime    @default(now())
+  address       String?
+  customerId    String?     @db.Uuid
+  customer      User?       @relation("CustomerOrders", fields: [customerId], references: [id])
+  store         Store       @relation(fields: [storeId], references: [id])
   items         OrderItem[]
 }
 
@@ -122,9 +84,51 @@ model OrderItem {
   quantity      Int
   selectedColor String?
   selectedSize  String?
-  
   order         Order    @relation(fields: [orderId], references: [id])
   product       Product? @relation(fields: [productId], references: [id])
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String?
+  email        String   @unique
+  passwordHash String
+  phoneNumber  String?
+  address      String?
+  role         String   @default("CUSTOMER")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  Cart         Cart?
+  orders       Order[]  @relation("CustomerOrders")
+  stores       Store[]  @relation("StoreOwner")
+}
+
+model Cart {
+  id        String     @id
+  userId    String     @unique @db.Uuid
+  createdAt DateTime   @default(now())
+  updatedAt DateTime
+  User      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  CartItem  CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id            String   @id
+  cartId        String
+  productId     Int
+  quantity      Int      @default(1)
+  selectedColor String?
+  selectedSize  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime
+  Cart          Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  Product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId, selectedColor, selectedSize])
+  @@index([cartId])
+  @@index([productId])
 }
 
 enum StockStatus {
@@ -133,29 +137,37 @@ enum StockStatus {
   PRE_ORDER    @map("Pre-order")
 }
 
-// ==========================================
-// 4. CẬP NHẬT: USER (Trung tâm - Quản lý cả MERCHANT và CUSTOMER)
-// ==========================================
-model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  username     String?
-  email        String   @unique
-  passwordHash String
-  phoneNumber  String?
-  address      String?
-  
-  // Role: "ADMIN" (Chủ sàn), "MERCHANT" (Chủ shop), "CUSTOMER" (Người mua)
-  role         String   @default("CUSTOMER") 
+/// Model lưu trữ chính sách của từng Shop (đổi trả, bảo hành, vận chuyển...)
+model ShopPolicy {
+  id          String   @id @default(uuid())
+  storeId     String
+  policyType  String   // "return", "warranty", "shipping", "payment", "privacy"
+  title       String
+  content     String?  @db.Text
+  pdfUrl      String?
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
-  // --- QUAN HỆ ---
-  // A. Dành cho Merchant (Người bán)
-  stores       Store[]  @relation("StoreOwner")
+  @@index([storeId, policyType])
+  @@index([storeId, isActive])
+}
 
-  // B. Dành cho Customer (Người mua) - MỚI THÊM
-  orders       Order[]  @relation("CustomerOrders")
+model Category {
+  id          String   @id @default(uuid())
+  storeId     String
+  name        String
+  slug        String
+  description String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
-  // 💡 Một User có thể vừa có Shop, vừa có Order (vừa bán vừa mua)
-
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  @@unique([storeId, slug])
+  @@index([storeId, isActive])
 }

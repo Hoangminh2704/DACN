@@ -1,6 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./addProductPopup.scss";
 import type { ProductType } from "@shared/types/product";
+import { useAdmin } from "@shared/contexts/AdminContext";
+
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  isActive: boolean;
+}
 
 interface addProductPopupProps {
   isOpen: boolean;
@@ -13,6 +21,8 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
   onClose,
   onSave,
 }) => {
+  const { shop } = useAdmin();
+
   // State quản lý form data
   const [formData, setFormData] = useState({
     productName: "",
@@ -26,10 +36,40 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
     stockStatus: "In Stock",
   });
 
+  // State quản lý categories
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
+
   // State quản lý màu sắc (dạng text)
   const [colors, setColors] = useState<string[]>([""]);
   // const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>("");
+
+  // Fetch categories when popup opens
+  useEffect(() => {
+    if (isOpen && shop?.id) {
+      fetchCategories();
+    }
+  }, [isOpen, shop?.id]);
+
+  const fetchCategories = async () => {
+    if (!shop?.id) return;
+
+    setLoadingCategories(true);
+    try {
+      const response = await fetch(
+        `http://localhost:4000/api/stores/${shop.id}/categories?isActive=true`
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setCategories(data);
+      }
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
 
   // Xử lý thay đổi input
   const handleInputChange = (
@@ -193,13 +233,22 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
                 id="productType"
                 value={formData.productType}
                 onChange={handleInputChange}
+                disabled={loadingCategories}
               >
-                <option value="">Select category</option>
-                <option value="Smart Lock">Smart Lock</option>
-                <option value="Camera">Camera</option>
-                <option value="Lighting">Lighting</option>
-                <option value="Security">Security</option>
+                <option value="">
+                  {loadingCategories ? "Đang tải..." : "Chọn danh mục"}
+                </option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.name}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
+              {categories.length === 0 && !loadingCategories && (
+                <small style={{ color: "#6b7280", fontSize: "0.8rem" }}>
+                  Chưa có danh mục nào. Vui lòng tạo danh mục trước.
+                </small>
+              )}
             </div>
 
             <div className="form-row">

@@ -168,8 +168,27 @@ const Card: React.FC<CardProps> = ({ product }) => {
     });
   }
 
+  // Calculate discount percentage
+  const calculateDiscount = (): string | null => {
+    if (product.oldPrice > product.price && product.price > 0) {
+      const discountPercent = Math.round(
+        ((product.oldPrice - product.price) / product.oldPrice) * 100
+      );
+      return `${discountPercent}%`;
+    }
+    return null;
+  };
+
+  const discountPercentage = calculateDiscount();
+
   return (
     <div className="product__content-list-item">
+      {/* Discount Badge */}
+      {discountPercentage && (
+        <div className="product__content-list-item-discount-badge">
+          -{discountPercentage}
+        </div>
+      )}
       <div className="product__content-list-item-title">
         <span className="product-type">{product.productType}</span>
         <span
@@ -193,8 +212,14 @@ const Card: React.FC<CardProps> = ({ product }) => {
         <img src={product.imageUrl} alt={product.productName} />
       </div>
       <div className="product__content-list-item-footer">
-        {renderOldPrice()}
-        {renderPrice()}
+        <div className="product__content-list-item-price-wrapper">
+          {product.oldPrice > product.price && (
+            <div className="product__content-list-item-oldPrice">
+              {formatPrice(product.oldPrice)}đ
+            </div>
+          )}
+          {renderPrice()}
+        </div>
         <div className="product__content-list-item-active">
           <HeartIcon className="product__content-list-item-heart-icon" />
           <div
@@ -264,9 +289,8 @@ const Card: React.FC<CardProps> = ({ product }) => {
                       {product.color.map((color, index) => (
                         <div
                           key={index}
-                          className={`product__selected-info-act-color-box-item  ${
-                            selectedColor === color ? "selected" : ""
-                          }`}
+                          className={`product__selected-info-act-color-box-item  ${selectedColor === color ? "selected" : ""
+                            }`}
                           onClick={() => handleColorSelect(color)}
                           style={{ backgroundColor: color }}
                         ></div>
@@ -281,9 +305,8 @@ const Card: React.FC<CardProps> = ({ product }) => {
                       {product.size.map((size, index) => (
                         <div
                           key={index}
-                          className={`product__selected-info-act-size-box-item ${size.toLowerCase()} ${
-                            selectedSize === size ? "selected" : ""
-                          }`}
+                          className={`product__selected-info-act-size-box-item ${size.toLowerCase()} ${selectedSize === size ? "selected" : ""
+                            }`}
                           onClick={() => handleSizeSelect(size)}
                         >
                           {size}
