@@ -19,6 +19,17 @@ interface ShopPolicy {
     updatedAt: string;
 }
 
+interface AIDocument {
+    id: string;
+    file_name: string;
+    file_url: string;
+    document_type: string;
+    file_size: number;
+    status: 'processing' | 'indexed' | 'failed';
+    uploaded_at: string;
+    indexed_at?: string;
+}
+
 const POLICY_TYPES = [
     { value: 'return', label: 'Return Policy' },
     { value: 'warranty', label: 'Warranty' },
@@ -27,13 +38,24 @@ const POLICY_TYPES = [
     { value: 'privacy', label: 'Privacy' },
 ];
 
+const DOCUMENT_TYPES = [
+    { value: 'policy', label: 'Policy' },
+    { value: 'catalog', label: 'Catalog' },
+    { value: 'guide', label: 'Guide' },
+    { value: 'manual', label: 'Manual' },
+    { value: 'general', label: 'General' },
+];
+
 export const ShopPolicyPage: React.FC = () => {
     const { shop } = useAdmin();
     const [policies, setPolicies] = useState<ShopPolicy[]>([]);
+    const [aiDocuments, setAiDocuments] = useState<AIDocument[]>([]);
     const [loading, setLoading] = useState(false);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingPolicy, setEditingPolicy] = useState<ShopPolicy | null>(null);
     const [error, setError] = useState('');
+    const [uploadingAI, setUploadingAI] = useState(false);
+    const [selectedDocType, setSelectedDocType] = useState('policy');
 
     // Form state
     const [formData, setFormData] = useState({
@@ -51,6 +73,7 @@ export const ShopPolicyPage: React.FC = () => {
     useEffect(() => {
         if (storeId) {
             fetchPolicies();
+            fetchAIDocuments();
         }
     }, [storeId]);
 
@@ -66,6 +89,85 @@ export const ShopPolicyPage: React.FC = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const fetchAIDocuments = async () => {
+        try {
+            console.log('📥 Fetching AI documents for store:', storeId);
+            const response = await fetch(`http://localhost:8000/api/stores/${storeId}/documents`);
+            const data = await response.json();
+            console.log('📄 AI Documents response:', data);
+
+            if (data.success) {
+                setAiDocuments(data.documents);
+                console.log('✓ Set AI documents:', data.documents.length, 'items');
+            } else {
+                console.warn('⚠️ Fetch AI documents failed:', data);
+            }
+        } catch (err) {
+            console.error('❌ Failed to fetch AI documents:', err);
+        }
+    };
+
+    const handleUploadAIDocument = async (file: File, docType: string) => {
+        try {
+            setUploadingAI(true);
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await fetch(
+                `http://localhost:8000/api/stores/${storeId}/documents/upload?document_type=${docType}`,
+                {
+                    method: 'POST',
+                    body: formData,
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.success) {
+                setError('');
+                alert('✓ Upload successful! AI is learning from the document...');
+                await fetchAIDocuments();
+            } else {
+                throw new Error(data.message || 'Upload failed');
+            }
+        } catch (err) {
+            console.error('Upload AI document failed:', err);
+            setError('Failed to upload document for AI');
+        } finally {
+            setUploadingAI(false);
+        }
+    };
+
+    const handleDeleteAIDocument = async (docId: string) => {
+        if (!window.confirm('Delete this document? AI will no longer have access to it.')) return;
+
+        try {
+            const response = await fetch(
+                `http://localhost:8000/api/stores/${storeId}/documents/${docId}`,
+                { method: 'DELETE' }
+            );
+
+            const data = await response.json();
+            if (data.success) {
+                alert('✓ Document deleted successfully');
+                await fetchAIDocuments();
+            }
+        } catch (err) {
+            console.error('Delete AI document failed:', err);
+            setError('Failed to delete document');
+        }
+    };
+
+    const handleViewAIDocument = (fileUrl: string) => {
+        window.open(fileUrl, '_blank');
+    };
+
+    const formatFileSize = (bytes: number): string => {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     };
 
     const handleOpenDialog = (policy?: ShopPolicy) => {
@@ -109,27 +211,29 @@ export const ShopPolicyPage: React.FC = () => {
         }
     };
 
-    const handleUploadPDF = async (): Promise<string | null> => {
-        if (!selectedFile) return null;
-
-        const formDataUpload = new FormData();
-        formDataUpload.append('file', selectedFile);
-        formDataUpload.append('storeId', storeId);
-
+    const handleUploadPDFToChatbot = async (file: File): Promise<void> => {
+        // Upload PDF qua chatbot backend (port 8000) để AI học
         try {
-            const response = await fetch(`http://localhost:4000/api/upload/policy-pdf`, {
-                method: 'POST',
-                body: formDataUpload,
-            });
+            const formDataUpload = new FormData();
+            formDataUpload.append('file', file);
 
-            if (!response.ok) throw new Error('Upload failed');
+            const response = await fetch(
+                `http://localhost:8000/api/stores/${storeId}/documents/upload?document_type=policy`,
+                {
+                    method: 'POST',
+                    body: formDataUpload,
+                }
+            );
 
             const data = await response.json();
-            return data.url; // URL của PDF đã upload
+            if (!data.success) {
+                throw new Error(data.message || 'Upload to AI failed');
+            }
+
+            console.log('✓ PDF uploaded to AI successfully');
         } catch (err) {
-            console.error('Upload failed:', err);
-            setError('Upload PDF thất bại');
-            return null;
+            console.error('Upload to chatbot failed:', err);
+            throw err;
         }
     };
 
@@ -138,18 +242,19 @@ export const ShopPolicyPage: React.FC = () => {
             setLoading(true);
             setError('');
 
-            // Upload PDF nếu có
-            let pdfUrl = formData.pdfUrl;
+            // Case 1: User uploaded PDF → Gửi qua chatbot backend
             if (selectedFile) {
-                const uploadedUrl = await handleUploadPDF();
-                if (uploadedUrl) {
-                    pdfUrl = uploadedUrl;
-                }
+                await handleUploadPDFToChatbot(selectedFile);
+                alert('✓ PDF uploaded successfully! AI is learning from it...');
+                await fetchAIDocuments();
+                handleCloseDialog();
+                return;
             }
 
+            // Case 2: Manual policy (text) → Lưu vào database
             const payload = {
                 ...formData,
-                pdfUrl: pdfUrl || null,
+                pdfUrl: null,
                 content: formData.content || null,
             };
 
@@ -167,13 +272,40 @@ export const ShopPolicyPage: React.FC = () => {
 
             if (!response.ok) throw new Error('Failed to save policy');
 
+            const savedPolicy = await response.json();
+
+            // Sync manual policy to AI (chatbot backend)
+            await syncPolicyToAI(savedPolicy);
+
             await fetchPolicies();
             handleCloseDialog();
+            alert('✓ Policy saved and synced to AI successfully!');
         } catch (err) {
             console.error('Save failed:', err);
             setError('Lưu chính sách thất bại');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const syncPolicyToAI = async (policy: any) => {
+        // Sync manual policy to chatbot backend for AI to learn
+        try {
+            await fetch('http://localhost:8000/api/sync/policy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    policy_id: policy.id,
+                    store_id: storeId,
+                    policy_type: policy.policyType,
+                    title: policy.title,
+                    content: policy.content || '',
+                    description: policy.description || '',
+                }),
+            });
+            console.log('✓ Policy synced to AI');
+        } catch (err) {
+            console.error('Failed to sync policy to AI:', err);
         }
     };
 
@@ -187,6 +319,11 @@ export const ShopPolicyPage: React.FC = () => {
             });
 
             if (!response.ok) throw new Error('Delete failed');
+
+            // Delete from AI
+            await fetch(`http://localhost:8000/api/sync/policy/${id}?store_id=${storeId}`, {
+                method: 'DELETE',
+            });
 
             await fetchPolicies();
         } catch (err) {
@@ -205,17 +342,14 @@ export const ShopPolicyPage: React.FC = () => {
         <div className="policy-page">
             <div className="page-header">
                 <div className="header-content">
-                    <h1 className="page-title">Shop Policies</h1>
-                    <p className="page-subtitle">Manage your shop policies and terms</p>
+                    <h1 className="page-title">
+                        <span className="material-symbols-outlined">policy</span>
+                        Shop Policies
+                    </h1>
+                    <p className="page-subtitle">
+                        Manage store policies (manual or PDF). AI chatbot learns from all policies automatically.
+                    </p>
                 </div>
-            </div>
-
-            <div className="toolbar-wrapper">
-                <button className="btn-add-new" onClick={() => handleOpenDialog()}>
-                    <span className="material-symbols-outlined">add</span>
-                    Add New Policy
-                </button>
-                <div className="filters-group"></div>
             </div>
 
             {error && (
@@ -225,15 +359,27 @@ export const ShopPolicyPage: React.FC = () => {
                 </div>
             )}
 
+            <div className="toolbar-wrapper">
+                <button className="btn-add-new" onClick={() => handleOpenDialog()}>
+                    <span className="material-symbols-outlined">add</span>
+                    Add New Policy
+                </button>
+            </div>
+
             <div className="policy-list">
+                {/* Manual Policies from Database */}
                 {policies.map((policy) => (
-                    <div key={policy.id} className="policy-card">
+                    <div key={`manual-${policy.id}`} className="policy-card">
                         <div className="policy-content">
                             <div className="policy-badges">
-                                <span className="badge badge-primary">
-                                    {POLICY_TYPES.find(t => t.value === policy.policyType)?.label}
+                                <span className="badge badge-manual">
+                                    <span className="material-symbols-outlined">edit_note</span>
+                                    Manual
                                 </span>
-                                <span className={`badge ${policy.isActive ? 'badge-success' : 'badge-default'}`}>
+                                <span className="badge badge-primary">
+                                    {POLICY_TYPES.find(t => t.value === policy.policyType)?.label || policy.policyType}
+                                </span>
+                                <span className={`badge ${policy.isActive ? 'badge-active' : 'badge-inactive'}`}>
                                     {policy.isActive ? 'Active' : 'Inactive'}
                                 </span>
                             </div>
@@ -244,21 +390,15 @@ export const ShopPolicyPage: React.FC = () => {
                                 <p className="policy-description">{policy.description}</p>
                             )}
 
-                            {policy.pdfUrl && (
-                                <button
-                                    className="btn-link"
-                                    onClick={() => handleViewPDF(policy.pdfUrl!)}
-                                >
-                                    <span className="material-symbols-outlined">visibility</span>
-                                    View PDF
-                                </button>
-                            )}
-
-                            {policy.content && !policy.pdfUrl && (
+                            {policy.content && (
                                 <p className="policy-preview">
                                     {policy.content.substring(0, 150)}...
                                 </p>
                             )}
+
+                            <p className="policy-meta">
+                                Created: {new Date(policy.createdAt).toLocaleDateString()}
+                            </p>
                         </div>
 
                         <div className="policy-actions">
@@ -280,9 +420,52 @@ export const ShopPolicyPage: React.FC = () => {
                     </div>
                 ))}
 
-                {policies.length === 0 && !loading && (
+                {/* PDF Documents from Chatbot Backend */}
+                {aiDocuments.map((doc) => (
+                    <div key={`pdf-${doc.id}`} className="policy-card">
+                        <div className="policy-content">
+                            <div className="policy-badges">
+                                <span className="badge badge-pdf">
+                                    <span className="material-symbols-outlined">description</span>
+                                    PDF
+                                </span>
+                                <span className="badge badge-primary">
+                                    {DOCUMENT_TYPES.find(t => t.value === doc.document_type)?.label || doc.document_type}
+                                </span>
+                                <span className={`badge ${doc.status === 'indexed' ? 'badge-active' : 'badge-inactive'}`}>
+                                    {doc.status === 'indexed' ? 'Active' : doc.status === 'processing' ? 'Processing' : 'Failed'}
+                                </span>
+                            </div>
+
+                            <h3>{doc.file_name}</h3>
+                            <p className="policy-description">
+                                {formatFileSize(doc.file_size)} • Uploaded {new Date(doc.uploaded_at).toLocaleDateString()}
+                            </p>
+                        </div>
+
+                        <div className="policy-actions">
+                            <button
+                                className="btn-icon"
+                                onClick={() => handleViewAIDocument(doc.file_url)}
+                                title="View PDF"
+                            >
+                                <span className="material-symbols-outlined">visibility</span>
+                            </button>
+                            <button
+                                className="btn-icon btn-danger"
+                                onClick={() => handleDeleteAIDocument(doc.id)}
+                                title="Delete"
+                            >
+                                <span className="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                ))}
+
+                {policies.length === 0 && aiDocuments.length === 0 && !loading && (
                     <div className="policy-empty">
-                        <p>No policies yet. Click "Add New Policy" to create one.</p>
+                        <span className="material-symbols-outlined">description</span>
+                        <p>No policies yet. Add manual policy or upload PDF to get started.</p>
                     </div>
                 )}
             </div>

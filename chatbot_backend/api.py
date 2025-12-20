@@ -15,6 +15,8 @@ import subprocess
 
 # Import new multi-merchant routes
 from routes.merchant_routes import router as merchant_router
+from routes.documents import router as documents_router
+from routes.policy_sync import router as policy_sync_router
 
 print("🚀 Đang khởi động Chatbot Backend...")
 
@@ -34,6 +36,8 @@ app.add_middleware(
 
 # Include multi-merchant routes
 app.include_router(merchant_router)
+app.include_router(documents_router, prefix="/api", tags=["documents"])
+app.include_router(policy_sync_router, prefix="/api", tags=["policy-sync"])
 
 # Chat history per store (dict of store_id -> history)
 chat_histories = {}

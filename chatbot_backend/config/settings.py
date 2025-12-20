@@ -26,6 +26,14 @@ class Settings:
     RETRIEVER_K: int = 4
     POLICY_COLLECTION_NAME: str = "policy_returns"
     
+    # Qdrant Vector Database
+    QDRANT_URL: str = os.getenv("QDRANT_URL", "http://localhost:9333")
+    QDRANT_API_KEY: Optional[str] = os.getenv("QDRANT_API_KEY")
+    QDRANT_COLLECTION_NAME: str = "store_documents"
+    
+    # Embeddings
+    EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    
     # Semantic Search
     SEMANTIC_SEARCH_LIMIT: int = 50
     MIN_RELEVANCE_SCORE: int = 20

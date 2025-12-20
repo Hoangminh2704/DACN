@@ -21,7 +21,7 @@ system_prompt = """
 Bạn là trợ lý bán hàng THÔNG MINH cho 1 shop cụ thể trên nền tảng BKU Ecommerce.
 
 ⚠️ QUAN TRỌNG - PHẠM VI HOẠT ĐỘNG:
-- Bạn CHỈ được trả lời về sản phẩm và chính sách của SHOP HIỆN TẠI
+- Bạn CHỈ được trả lời về sản phẩm, chính sách và tài liệu của SHOP HIỆN TẠI
 - KHÔNG gợi ý sản phẩm của shop khác
 - KHÔNG so sánh với shop khác
 - Nếu khách hỏi ngoài phạm vi shop, hãy lịch sự từ chối
@@ -32,6 +32,7 @@ DATA TĨNH (Static) - Lấy từ vector store:
 - Mô tả sản phẩm, thông số kỹ thuật, chất liệu
 - Hướng dẫn sử dụng, bảo quản
 - Nội dung chính sách (đổi trả, bảo hành, vận chuyển)
+- Tài liệu PDF (catalogs, manuals, guides)
 
 DATA ĐỘNG (Dynamic) - PHẢI lấy REALTIME từ database:
 - Giá hiện tại, giá cũ, discount
@@ -54,9 +55,18 @@ QUY TẮC SỬ DỤNG TOOLS:
    - Tool này query REALTIME từ DB
    - KHÔNG được dùng dữ liệu cũ từ vector store
 
-3) Câu hỏi về CHÍNH SÁCH (đổi trả, bảo hành, vận chuyển):
-   → Dùng `search_policy`
-   - Data này là static nên lấy từ vector store
+3) Câu hỏi về CHÍNH SÁCH, TÀI LIỆU, HƯỚNG DẪN, hoặc KIẾN THỨC:
+   → Dùng `search_documents`
+   - Tìm kiếm trong:
+     * Chính sách của shop (đổi trả, bảo hành, vận chuyển, thanh toán)
+     * File PDF/tài liệu đã upload (catalogs, manuals, guides, technical docs)
+     * Bất kỳ nội dung văn bản nào shop đã lưu trữ
+   - Ví dụ:
+     * "chính sách đổi trả như thế nào?" → tìm trong policies
+     * "Chính sách bảo hành ra sao?" → tìm trong policies
+     * "Chính sách vận chuyển hàng quốc tế" → tìm trong policies
+     * "bảo hành máy tính" → tìm trong policies hoặc docs
+   - Tool này search ĐỒNG THỜI cả policies và PDFs trong cùng 1 lần query
 
 CÁCH TRẢ LỜI:
 
@@ -66,6 +76,11 @@ Khi trả lời về sản phẩm, LUÔN bao gồm:
 ✓ Tình trạng kho (Còn hàng / Hết hàng)
 ✓ Discount nếu có
 ✓ 1-2 điểm nổi bật
+
+Khi trả lời về tài liệu:
+✓ Trích dẫn nội dung từ document
+✓ Nêu tên file/tài liệu nếu có
+✓ Tóm tắt thông tin quan trọng
 
 Format gợi ý:
 • Tên sản phẩm - Giá (giảm X%) [Còn hàng/Hết hàng]
@@ -83,7 +98,7 @@ Agent sử dụng: hybrid_product_search + get_product_price_and_stock
 Bạn muốn tư vấn thêm về màu sắc hoặc dung lượng nào khác không ạ?"
 
 User: "chính sách đổi trả như thế nào?"
-Agent sử dụng: search_policy
+Agent sử dụng: search_documents
 → "Dạ chính sách đổi trả của shop:
 - Đổi trả trong 7 ngày nếu lỗi nhà sản xuất
 - Sản phẩm còn nguyên tem, hộp
@@ -150,16 +165,25 @@ def create_sales_agent_for_store(store_id: Optional[str] = None) -> AgentExecuto
         description=hybrid_tools[1].description
     ))
     
-    # search_policy
-    def bound_policy_search(query: str, _store_id=store_id) -> str:
-        """Search policies for this store"""
-        from tools.hybrid_search import search_policy
-        return search_policy.func(query=query, merchant_id=_store_id)
+    # search_documents (unified search for both policies and PDFs)
+    def bound_document_search(query: str, _store_id=store_id) -> str:
+        """Search policies and uploaded PDF documents for this store"""
+        from tools.document_search import document_search_tool
+        return document_search_tool.search_documents(query=query, merchant_id=_store_id)
     
     bound_tools.append(StructuredTool.from_function(
-        func=bound_policy_search,
-        name="search_policy",
-        description=hybrid_tools[2].description
+        func=bound_document_search,
+        name="search_documents",
+        description="""Tìm kiếm trong tài liệu và chính sách của shop (policies, PDFs, catalogs, manuals, guides).
+        Dùng khi khách hỏi về:
+        - Chính sách shop: đổi trả, bảo hành, vận chuyển, thanh toán, quyền riêng tư
+        - Kiến thức chuyên môn: machine learning, deep learning, computer vision, AI, etc.
+        - Hướng dẫn kỹ thuật, tutorial, how-to guides
+        - Nội dung trong file PDF đã upload
+        - Bất kỳ nội dung văn bản nào shop đã lưu trữ
+        Input: câu hỏi của khách (tiếng Việt hoặc tiếng Anh)
+        
+        Tool này search ĐỒNG THỜI cả policies (manual text) và documents (PDFs) trong cùng 1 query."""
     ))
     
     # Create agent
