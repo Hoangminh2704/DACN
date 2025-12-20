@@ -1,17 +1,45 @@
 // Variables (Nên đưa vào file variable chung, nhưng tạm để đây cho bạn dễ copy)
-$primary-color: #008080; // Teal
-$primary-hover: #006666;
+$primary-color: #5b3cc4; // Purple theme
+$primary-hover: #4a2fa3;
 $bg-light: #f9fafb;
 $border-color: #e5e7eb;
 $text-primary: #1f2937;
 $text-secondary: #6b7280;
 $red-color: #ef4444;
 $red-bg: #fee2e2;
-$green-bg: #ccfbf1; // Teal-100
-$green-text: #0f766e; // Teal-700
+$green-bg: rgba(91, 60, 196, 0.1); // Purple light
+$green-text: #5b3cc4; // Purple
 
 .product-manager-content {
   padding: 32px;
+  background-color: $bg-light;
+  min-height: calc(100vh - 80px);
+  max-width: 1400px;
+  margin: 0 auto;
+
+  // --- Page Header ---
+  .page-header {
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid $border-color;
+
+    .header-content {
+      .page-title {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: $text-primary;
+        margin: 0 0 0.5rem 0;
+      }
+
+      .page-subtitle {
+        font-size: 0.875rem;
+        color: $text-secondary;
+        margin: 0;
+      }
+    }
+  }
 
   // --- Toolbar ---
   .toolbar-wrapper {
@@ -183,13 +211,16 @@ $green-text: #0f766e; // Teal-700
           color: $text-primary;
           transition: color 0.2s;
         }
+
         .product-sku {
           font-size: 12px;
           color: $text-secondary;
         }
+
         .text-category {
           color: #1f2937;
         }
+
         .text-price {
           font-weight: 500;
           color: #111827;
@@ -214,6 +245,7 @@ $green-text: #0f766e; // Teal-700
           &.in-stock {
             background-color: $green-bg;
             color: $green-text;
+
             .dot {
               background-color: #14b8a6;
             }
@@ -222,6 +254,7 @@ $green-text: #0f766e; // Teal-700
           &.out-stock {
             background-color: $red-bg;
             color: #b91c1c;
+
             .dot {
               background-color: $red-color;
             }
@@ -241,12 +274,15 @@ $green-text: #0f766e; // Teal-700
 
             &.edit {
               color: $primary-color;
+
               &:hover {
                 color: $primary-hover;
               }
             }
+
             &.delete {
               color: $red-color;
+
               &:hover {
                 color: #b91c1c;
               }
@@ -287,13 +323,17 @@ $green-text: #0f766e; // Teal-700
           border-top-left-radius: 6px;
           border-bottom-left-radius: 6px;
         }
+
         &:last-child {
           border-top-right-radius: 6px;
           border-bottom-right-radius: 6px;
         }
+
         &:not(:first-child) {
           margin-left: -1px;
-        } // Overlap borders
+        }
+
+        // Overlap borders
 
         &:hover {
           background-color: $bg-light;

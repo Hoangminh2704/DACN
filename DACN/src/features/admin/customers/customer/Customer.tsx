@@ -93,8 +93,7 @@ const Customer: React.FC = () => {
       // Load lại danh sách để cập nhật trạng thái mới nhất
       await fetchCustomers();
       alert(
-        `Customer ${
-          newStatus === "BLOCKED" ? "blocked" : "unblocked"
+        `Customer ${newStatus === "BLOCKED" ? "blocked" : "unblocked"
         } successfully!`
       );
     } catch (err) {
@@ -130,33 +129,39 @@ const Customer: React.FC = () => {
 
   return (
     <div className="customer-content">
-      <div className="customer-card">
-        <div className="page-header">
+      {/* Header */}
+      <div className="page-header">
+        <div className="header-content">
           <h1 className="page-title">Customers</h1>
           <p className="page-subtitle">
             Manage your customer base ({totalCustomers} total)
           </p>
         </div>
-
-        <div className="toolbar">
-          <div className="left-actions">
-            <div className="search-box">
-              <span className="material-icons-outlined search-icon">
-                search
-              </span>
-              <input
-                type="text"
-                placeholder="Search by name, email, or phone..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </div>
+        <div className="header-actions">
           <button className="btn-refresh" onClick={fetchCustomers}>
             <span className="material-icons-outlined">refresh</span>
             Refresh
           </button>
         </div>
+      </div>
+
+      {/* Search Box */}
+      <div className="search-card">
+        <div className="search-box">
+          <span className="material-icons-outlined search-icon">
+            search
+          </span>
+          <input
+            type="text"
+            placeholder="Search by name, email, or phone..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {/* Table Card */}
+      <div className="customer-card">
 
         {loading ? (
           <div className="loading-container">
@@ -258,11 +263,10 @@ const Customer: React.FC = () => {
                               </span>
                             </button>
                             <button
-                              className={`btn-icon ${
-                                customer.status === "ACTIVE"
-                                  ? "block"
-                                  : "unblock"
-                              }`}
+                              className={`btn-icon ${customer.status === "ACTIVE"
+                                ? "block"
+                                : "unblock"
+                                }`}
                               onClick={() =>
                                 handleBlockCustomer(
                                   customer.id,
@@ -307,9 +311,8 @@ const Customer: React.FC = () => {
                       // Chỉ hiển thị trang nếu tổng trang ít, hoặc logic hiển thị ... (rút gọn ở đây cho đơn giản)
                       <button
                         key={page}
-                        className={`page-btn ${
-                          currentPage === page ? "active" : ""
-                        }`}
+                        className={`page-btn ${currentPage === page ? "active" : ""
+                          }`}
                         onClick={() => handlePageChange(page)}
                       >
                         {page}

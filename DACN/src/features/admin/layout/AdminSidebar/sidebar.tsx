@@ -1,13 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthService } from "@shared/services/authService";
 import { useAdmin } from "@shared/contexts/AdminContext";
 import "./Sidebar.scss";
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  collapsed: boolean;
+  onToggle: (collapsed: boolean) => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
   const navigate = useNavigate();
   const { shop } = useAdmin();
-  const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = () => {
     AuthService.logout();
@@ -34,7 +38,7 @@ const Sidebar: React.FC = () => {
         </div>
         <button
           className="toggle-btn"
-          onClick={() => setCollapsed(!collapsed)}
+          onClick={() => onToggle(!collapsed)}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <span className="material-symbols-outlined">

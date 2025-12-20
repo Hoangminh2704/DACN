@@ -13,10 +13,11 @@ $bg-light: #f4f6f8;
     flex-direction: column;
     margin-left: $sidebar-width;
     transition: margin-left 0.3s ease;
+  }
 
-    @media (max-width: 768px) {
-      margin-left: $sidebar-collapsed-width;
-    }
+  // When sidebar is collapsed, adjust main content
+  &.sidebar-collapsed .admin-main {
+    margin-left: $sidebar-collapsed-width;
   }
 
   .admin-content {

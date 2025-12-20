@@ -211,7 +211,10 @@ const Appearance: React.FC = () => {
       {/* Header with Save Button */}
       <div className="page-header">
         <div className="header-left">
-          <h1>🎨 Store Appearance</h1>
+          <h1>
+            <span className="material-symbols-outlined">palette</span>
+            Store Appearance
+          </h1>
           <p className="subtitle">Customize your store's look and feel</p>
         </div>
         <button onClick={handleSave} className="save-button" disabled={saving}>
@@ -222,7 +225,7 @@ const Appearance: React.FC = () => {
             </>
           ) : (
             <>
-              <span>💾</span>
+              <span className="material-symbols-outlined">save</span>
               Save Changes
             </>
           )}
@@ -236,23 +239,22 @@ const Appearance: React.FC = () => {
             className={`tab-button ${activeTab === "branding" ? "active" : ""}`}
             onClick={() => setActiveTab("branding")}
           >
-            <span className="tab-icon">🎨</span>
+            <span className="material-symbols-outlined tab-icon">palette</span>
             General Branding
           </button>
           <button
             className={`tab-button ${activeTab === "homepage" ? "active" : ""}`}
             onClick={() => setActiveTab("homepage")}
           >
-            <span className="tab-icon">🏠</span>
+            <span className="material-symbols-outlined tab-icon">home</span>
             Homepage
           </button>
           <button
-            className={`tab-button ${
-              activeTab === "introduction" ? "active" : ""
-            }`}
+            className={`tab-button ${activeTab === "introduction" ? "active" : ""
+              }`}
             onClick={() => setActiveTab("introduction")}
           >
-            <span className="tab-icon">📄</span>
+            <span className="material-symbols-outlined tab-icon">description</span>
             Introduction Page
           </button>
         </div>
@@ -309,7 +311,9 @@ const Appearance: React.FC = () => {
                         htmlFor="logo-input"
                         className="upload-placeholder"
                       >
-                        <div className="upload-icon">📷</div>
+                        <div className="upload-icon">
+                          <span className="material-symbols-outlined">add_photo_alternate</span>
+                        </div>
                         <p>Click to upload logo</p>
                         <span>Recommended: 200x200px (Max 10MB)</span>
                       </label>
@@ -351,7 +355,9 @@ const Appearance: React.FC = () => {
                         htmlFor="favicon-input"
                         className="upload-placeholder"
                       >
-                        <div className="upload-icon small">🔖</div>
+                        <div className="upload-icon small">
+                          <span className="material-symbols-outlined">bookmark</span>
+                        </div>
                         <p>Upload Favicon</p>
                         <span>32x32px (Max 5MB)</span>
                       </label>
@@ -426,7 +432,7 @@ const Appearance: React.FC = () => {
                         htmlFor="banner-left-input"
                         className="banner-placeholder vertical"
                       >
-                        <div className="upload-icon">🖼️</div>
+                        <div className="upload-icon"><span className="material-symbols-outlined">image</span></div>
                         <p>Upload Banner</p>
                         <span>600x800px</span>
                       </label>
@@ -461,7 +467,9 @@ const Appearance: React.FC = () => {
                         htmlFor="banner-right-input"
                         className="banner-placeholder horizontal"
                       >
-                        <div className="upload-icon">🖼️</div>
+                        <div className="upload-icon">
+                          <span className="material-symbols-outlined">image</span>
+                        </div>
                         <p>Upload Banner</p>
                         <span>800x400px</span>
                       </label>
@@ -504,7 +512,9 @@ const Appearance: React.FC = () => {
                       htmlFor="intro-image-input"
                       className="cover-placeholder"
                     >
-                      <div className="upload-icon">🖼️</div>
+                      <div className="upload-icon">
+                        <span className="material-symbols-outlined">image</span>
+                      </div>
                       <p>Upload Cover Image</p>
                       <span>Recommended: 1920x400px (Max 10MB)</span>
                     </label>

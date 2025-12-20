@@ -1,10 +1,12 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../AdminSidebar/sidebar";
 import Header from "../AdminHeader/header";
 import "./AdminLayout.scss";
 
 const AdminLayout: React.FC = () => {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
   useEffect(() => {
     document.body.classList.add("admin-page");
     return () => {
@@ -13,8 +15,11 @@ const AdminLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="admin-layout">
-      <Sidebar />
+    <div className={`admin-layout ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        onToggle={setSidebarCollapsed}
+      />
       <div className="admin-main">
         <Header />
         <main className="admin-content">

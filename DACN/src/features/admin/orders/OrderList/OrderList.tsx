@@ -219,12 +219,9 @@ const OrderList: React.FC = () => {
   return (
     <div className="order-list-container">
       {/* Header */}
-      <div className="order-list-header">
-        <div className="header-left">
-          <h1 className="page-title">
-            <span className="material-icons-outlined">shopping_bag</span>
-            Orders
-          </h1>
+      <div className="page-header">
+        <div className="header-content">
+          <h1 className="page-title">Orders</h1>
           <p className="page-subtitle">Manage and fulfill customer orders</p>
         </div>
         <div className="header-actions">
@@ -291,8 +288,8 @@ const OrderList: React.FC = () => {
               {activeTab === "ALL"
                 ? "Orders will appear here once customers place them"
                 : `No ${getStatusText(
-                    activeTab as OrderStatus
-                  ).toLowerCase()} orders`}
+                  activeTab as OrderStatus
+                ).toLowerCase()} orders`}
             </p>
           </div>
         ) : (

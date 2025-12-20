@@ -32,6 +32,8 @@ import ChangePassword from "@features/customer/password/ChangePassword";
 import AdminLayout from "@features/admin/layout/admin/AdminLayout";
 import Dashboard from "@features/admin/dashboard/dashBoard/dashBoard";
 import ProductManager from "@features/admin/products/productManager/productManager";
+import CategoryManager from "@features/admin/categories/CategoryManager";
+import ShopPolicyPage from "@features/admin/policies/ShopPolicyPage";
 import OrderList from "@features/admin/orders/OrderList/OrderList";
 import AdminOrderDetail from "@features/admin/orders/OrderDetail/OrderDetail";
 import Customer from "@features/admin/customers/customer/Customer";
@@ -105,7 +107,8 @@ function App() {
           >
             <Route index element={<Dashboard />} />
             <Route path="products" element={<ProductManager />} />
-            <Route path="categories" element={<div>Categories Page</div>} />
+            <Route path="categories" element={<CategoryManager />} />
+            <Route path="policies" element={<ShopPolicyPage />} />
             <Route path="orders" element={<OrderList />} />
             <Route path="orders/:orderId" element={<AdminOrderDetail />} />
             <Route path="customers" element={<Customer />} />

@@ -150,7 +150,9 @@ const Appearance: React.FC = () => {
       {/* Page Header */}
       <div className="page-header">
         <div className="header-content">
-          <div className="header-icon">🎨</div>
+          <div className="header-icon">
+            <span className="material-symbols-outlined">palette</span>
+          </div>
           <div>
             <h1>Shop Appearance</h1>
             <p className="subtitle">
@@ -178,13 +180,15 @@ const Appearance: React.FC = () => {
                       <img src={logoPreview} alt="Logo preview" />
                       <div className="preview-overlay">
                         <label htmlFor="logo-upload" className="change-button">
-                          <span>📷</span> Change Logo
+                          <span className="material-symbols-outlined">photo_camera</span> Change Logo
                         </label>
                       </div>
                     </>
                   ) : (
                     <label htmlFor="logo-upload" className="empty-state">
-                      <div className="upload-icon">📷</div>
+                      <div className="upload-icon">
+                        <span className="material-symbols-outlined">add_photo_alternate</span>
+                      </div>
                       <p>Upload Logo</p>
                       <span>PNG, JPG up to 10MB</span>
                     </label>
@@ -201,7 +205,7 @@ const Appearance: React.FC = () => {
 
                 {logoFile && (
                   <div className="file-info">
-                    <span className="file-icon">📎</span>
+                    <span className="material-symbols-outlined file-icon">attach_file</span>
                     <span className="file-name">{logoFile.name}</span>
                     <span className="file-size">
                       {(logoFile.size / 1024 / 1024).toFixed(2)} MB
@@ -228,13 +232,15 @@ const Appearance: React.FC = () => {
                           htmlFor="banner-upload"
                           className="change-button"
                         >
-                          <span>🖼️</span> Change Banner
+                          <span className="material-symbols-outlined">image</span> Change Banner
                         </label>
                       </div>
                     </>
                   ) : (
                     <label htmlFor="banner-upload" className="empty-state">
-                      <div className="upload-icon">🖼️</div>
+                      <div className="upload-icon">
+                        <span className="material-symbols-outlined">image</span>
+                      </div>
                       <p>Upload Banner</p>
                       <span>PNG, JPG up to 10MB</span>
                     </label>
@@ -251,7 +257,7 @@ const Appearance: React.FC = () => {
 
                 {bannerFile && (
                   <div className="file-info">
-                    <span className="file-icon">📎</span>
+                    <span className="material-symbols-outlined file-icon">attach_file</span>
                     <span className="file-name">{bannerFile.name}</span>
                     <span className="file-size">
                       {(bannerFile.size / 1024 / 1024).toFixed(2)} MB
@@ -368,7 +374,7 @@ const Appearance: React.FC = () => {
               </>
             ) : (
               <>
-                <span>💾</span>
+                <span className="material-symbols-outlined">save</span>
                 Save Appearance
               </>
             )}

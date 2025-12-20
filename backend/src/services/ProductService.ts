@@ -23,6 +23,8 @@ interface CreateProductData {
   sku?: string;
   oldPrice?: number;
   stockStatus?: "IN_STOCK" | "OUT_OF_STOCK" | "PRE_ORDER";
+  brand?: string;
+  discount?: number;
   // JSONB fields
   attributes?: Record<string, any>;
   variants?: any[];
@@ -80,13 +82,13 @@ export class ProductService {
     });
 
     console.log(`✅ Found ${products.length} products for storeId: ${storeId}`);
-    
+
     // Debug: Check if attributes and variants are returned
     if (products.length > 0) {
       console.log("🔍 Sample product attributes:", products[0].attributes);
       console.log("🔍 Sample product variants:", products[0].variants);
     }
-    
+
     return products;
   }
 
@@ -171,7 +173,7 @@ export class ProductService {
     }
 
     const updateData: any = {};
-    
+
     // Basic fields
     if (data.productName !== undefined) updateData.productName = data.productName;
     if (data.price !== undefined) updateData.price = data.price;

@@ -1,8 +1,8 @@
 // ====================================
 // Variables
 // ====================================
-$primary-color: #4a90e2;
-$primary-hover: #357abd;
+$primary-color: #5b3cc4;
+$primary-hover: #4a2fa3;
 $success-color: #10b981;
 $error-color: #ef4444;
 $text-primary: #1f2937;
@@ -469,6 +469,7 @@ $transition: all 0.3s ease;
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -479,6 +480,7 @@ $transition: all 0.3s ease;
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }

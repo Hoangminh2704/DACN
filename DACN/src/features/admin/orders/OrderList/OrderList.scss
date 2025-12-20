@@ -1,30 +1,30 @@
 // OrderList.scss
+$bg-light: #f9fafb;
+
 .order-list-container {
-  padding: 24px;
+  padding: 32px;
+  background-color: $bg-light;
+  min-height: calc(100vh - 80px);
   max-width: 1400px;
   margin: 0 auto;
 
   // Header
-  .order-list-header {
+  .page-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     margin-bottom: 24px;
+    padding: 2rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
 
-    .header-left {
+    .header-content {
       .page-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 28px;
+        font-size: 1.875rem;
         font-weight: 700;
         color: #111827;
-        margin: 0 0 8px 0;
-
-        .material-icons-outlined {
-          font-size: 32px;
-          color: #3b82f6;
-        }
+        margin: 0 0 0.5rem 0;
       }
 
       .page-subtitle {
@@ -43,18 +43,17 @@
         align-items: center;
         gap: 8px;
         padding: 10px 20px;
-        background: white;
-        border: 1px solid #e5e7eb;
+        background: #5b3cc4; // Purple theme
+        border: none;
         border-radius: 8px;
         font-size: 14px;
         font-weight: 500;
-        color: #374151;
+        color: white;
         cursor: pointer;
         transition: all 0.2s;
 
         &:hover {
-          background: #f9fafb;
-          border-color: #d1d5db;
+          background: #4a2fa3; // Purple hover
         }
 
         .material-icons-outlined {
@@ -70,7 +69,7 @@
     gap: 8px;
     margin-bottom: 24px;
     border-bottom: 2px solid #e5e7eb;
-    overflow-x: auto;
+    // Remove horizontal scrolling from tabs
 
     .tab {
       display: flex;
@@ -94,9 +93,9 @@
       }
 
       &.active {
-        color: #3b82f6;
-        border-bottom-color: #3b82f6;
-        background: #eff6ff;
+        color: #5b3cc4; // Purple theme
+        border-bottom-color: #5b3cc4; // Purple theme
+        background: rgba(91, 60, 196, 0.05);
       }
 
       .tab-count {
@@ -114,7 +113,7 @@
       }
 
       &.active .tab-count {
-        background: #3b82f6;
+        background: #5b3cc4; // Purple theme
         color: white;
       }
     }
@@ -130,7 +129,7 @@
   }
 
   .table-wrapper {
-    overflow-x: auto;
+    // Remove horizontal scrolling from table wrapper
   }
 
   .order-table {
@@ -431,6 +430,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
