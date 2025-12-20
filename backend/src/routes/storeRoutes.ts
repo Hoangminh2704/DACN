@@ -69,7 +69,8 @@ router.patch(
   StoreController.updateStoreSettings
 );
 
-// PATCH /api/store/appearance/:storeId - Update appearance with Supabase Storage
+// PATCH /api/store/appearance/:storeId - Temporarily disabled (schema not ready)
+/*
 router.patch(
   "/appearance/:storeId",
   uploadMemory.fields([
@@ -82,6 +83,7 @@ router.patch(
   ]),
   StoreController.updateAppearance
 );
+*/
 
 // Generic routes (these should come last)
 router.get("/:slug", StoreController.getStoreBySlug);

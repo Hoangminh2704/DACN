@@ -72,17 +72,8 @@ export class StoreController {
         slug: store.slug,
         // Branding
         logoUrl: store.logoUrl,
-        faviconUrl: (store as any).faviconUrl,
-        bannerUrl: store.bannerUrl, // Legacy
+        bannerUrl: store.bannerUrl,
         themeColor: store.themeColor,
-        // Homepage
-        heroBanners: (store as any).heroBanners,
-        featuredBanner1: (store as any).featuredBanner1,
-        featuredBanner2: (store as any).featuredBanner2,
-        // Introduction
-        introCoverUrl: (store as any).introCoverUrl,
-        introHeadline: (store as any).introHeadline,
-        introContent: (store as any).introContent,
         // Contact
         description: store.description,
         phone: store.phone,
@@ -177,8 +168,10 @@ export class StoreController {
   /**
    * PATCH /api/store/appearance/:storeId
    * Update store appearance with Supabase Storage uploads
-   * Handles: logo, favicon, hero banners, featured banners, intro cover
+   * NOTE: Temporarily disabled - database schema doesn't have these fields yet
+   * TODO: Add migration for: faviconUrl, heroBanners, featuredBanner1/2, introCoverUrl, introHeadline, introContent
    */
+  /* COMMENTED OUT - Schema not ready
   updateAppearance = catchAsync(async (req: Request, res: Response) => {
     const { storeId } = req.params;
     const files = req.files as { [fieldname: string]: Express.Multer.File[] };
@@ -309,6 +302,7 @@ export class StoreController {
       throw error;
     }
   });
+  */ // END COMMENTED OUT - updateAppearance
 }
 
 export default new StoreController();

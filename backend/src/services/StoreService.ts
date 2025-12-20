@@ -17,21 +17,14 @@ export class StoreService {
         slug: true,
         logoUrl: true,
         bannerUrl: true,
-        faviconUrl: true,
         themeColor: true,
         description: true,
         phone: true,
         email: true,
         address: true,
         socialLinks: true,
-        heroBanners: true,
-        featuredBanner1: true,
-        featuredBanner2: true,
-        introCoverUrl: true,
-        introHeadline: true,
-        introContent: true,
       },
-    } as any);
+    });
 
     if (!store) {
       console.warn("⚠️ Store not found for ID:", id);
@@ -80,18 +73,11 @@ export class StoreService {
       description?: string;
       logoUrl?: string;
       bannerUrl?: string;
-      faviconUrl?: string;
       themeColor?: string;
       phone?: string | null;
       email?: string | null;
       address?: string | null;
       socialLinks?: any;
-      heroBanners?: string[];
-      featuredBanner1?: string;
-      featuredBanner2?: string;
-      introCoverUrl?: string;
-      introHeadline?: string;
-      introContent?: string;
     }
   ) {
     console.log("📝 Service: Updating store:", idOrSlug);
@@ -124,25 +110,12 @@ export class StoreService {
       updateData.description = data.description;
     if (data.logoUrl !== undefined) updateData.logoUrl = data.logoUrl;
     if (data.bannerUrl !== undefined) updateData.bannerUrl = data.bannerUrl;
-    if (data.faviconUrl !== undefined) updateData.faviconUrl = data.faviconUrl;
     if (data.themeColor !== undefined) updateData.themeColor = data.themeColor;
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.email !== undefined) updateData.email = data.email;
     if (data.address !== undefined) updateData.address = data.address;
     if (data.socialLinks !== undefined)
       updateData.socialLinks = data.socialLinks;
-    if (data.heroBanners !== undefined)
-      updateData.heroBanners = data.heroBanners;
-    if (data.featuredBanner1 !== undefined)
-      updateData.featuredBanner1 = data.featuredBanner1;
-    if (data.featuredBanner2 !== undefined)
-      updateData.featuredBanner2 = data.featuredBanner2;
-    if (data.introCoverUrl !== undefined)
-      updateData.introCoverUrl = data.introCoverUrl;
-    if (data.introHeadline !== undefined)
-      updateData.introHeadline = data.introHeadline;
-    if (data.introContent !== undefined)
-      updateData.introContent = data.introContent;
 
     // Update store
     const updatedStore = await prisma.store.update({
@@ -154,21 +127,14 @@ export class StoreService {
         slug: true,
         logoUrl: true,
         bannerUrl: true,
-        faviconUrl: true,
         themeColor: true,
         description: true,
         phone: true,
         email: true,
         address: true,
         socialLinks: true,
-        heroBanners: true,
-        featuredBanner1: true,
-        featuredBanner2: true,
-        introCoverUrl: true,
-        introHeadline: true,
-        introContent: true,
       },
-    } as any);
+    });
 
     console.log("✅ Store updated successfully:", updatedStore.name);
     return updatedStore;
