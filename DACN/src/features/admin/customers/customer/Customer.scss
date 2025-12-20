@@ -181,6 +181,22 @@ $red-color: #ef4444;
             object-fit: cover;
             transition: transform 0.2s;
           }
+
+          .avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            transition: transform 0.2s;
+          }
+
           .name {
             font-weight: 500;
             color: $text-primary;

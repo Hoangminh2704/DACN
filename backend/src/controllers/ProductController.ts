@@ -91,16 +91,17 @@ export class ProductController {
 
     const newProduct = await ProductService.createProduct({
       storeId: String(storeId),
-      name,
+      productName: name,
       price: Number(price),
       quantity: Number(quantity) || 0,
       category,
       description,
       imageUrl,
-      brand,
       sku,
       oldPrice: oldPrice ? Number(oldPrice) : undefined,
-      discount,
+      // JSONB fields
+      attributes: req.body.attributes,
+      variants: req.body.variants,
     });
 
     res.status(201).json(newProduct);
@@ -128,16 +129,17 @@ export class ProductController {
     console.log("📝 Controller: Updating product", id);
 
     const updatedProduct = await ProductService.updateProduct(Number(id), {
-      name,
+      productName: name,
       price: price ? Number(price) : undefined,
       quantity: quantity !== undefined ? Number(quantity) : undefined,
       category,
       description,
       imageUrl,
-      brand,
       sku,
       oldPrice: oldPrice !== undefined ? Number(oldPrice) : undefined,
-      discount,
+      // JSONB fields
+      attributes: req.body.attributes,
+      variants: req.body.variants,
     });
 
     res.json(updatedProduct);
@@ -166,13 +168,13 @@ export class ProductController {
 
     const products = await ProductService.getProducts({ storeId: "" });
 
-    const updates = products.map(async (product) => {
+    const updates = products.map(async (product: any) => {
       const newStatus = product.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
-      const newState = product.quantity > 0 ? "available" : "sold";
 
-      if (product.stockStatus !== newStatus || product.state !== newState) {
+      // Only update if stock status changed
+      if (product.stockStatus !== newStatus) {
         return ProductService.updateProduct(product.id, {
-          quantity: product.quantity,
+          stockStatus: newStatus,
         });
       }
     });
@@ -206,7 +208,7 @@ export class ProductController {
       idArray.map((id) => ProductService.getProductById(id).catch(() => null))
     );
 
-    const validProducts = products.filter((p) => p !== null);
+    const validProducts = products.filter((p: any) => p !== null);
 
     res.json(validProducts);
   });

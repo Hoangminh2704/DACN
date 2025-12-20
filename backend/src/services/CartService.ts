@@ -33,8 +33,6 @@ interface CartWithItems {
       imageUrl: string | null;
       quantity: number;
       storeId: string;
-      color: string[];
-      size: string[];
     };
   }>;
 }
@@ -86,16 +84,15 @@ export class CartService {
     const selectedColor = options?.selectedColor ?? null;
     const selectedSize = options?.selectedSize ?? null;
 
-    const existingItem = await prisma.cartItem.findUnique({
+    const existingItem = await prisma.cartItem.findFirst({
       where: {
-        cartId_productId_selectedColor_selectedSize: {
-          cartId: cart.id,
-          productId,
-          selectedColor: selectedColor!,
-          selectedSize: selectedSize!,
-        },
+        cartId: cart.id,
+        productId,
+        selectedColor,
+        selectedSize,
       },
     });
+
     if (existingItem) {
       // Update existing item - increment quantity
       const newQuantity = existingItem.quantity + quantity;
@@ -119,8 +116,6 @@ export class CartService {
               imageUrl: true,
               quantity: true,
               storeId: true,
-              color: true,
-              size: true,
             },
           },
         },
@@ -134,8 +129,8 @@ export class CartService {
           cartId: cart.id,
           productId,
           quantity,
-          selectedColor: options?.selectedColor,
-          selectedSize: options?.selectedSize,
+          selectedColor: selectedColor,
+          selectedSize: selectedSize,
         },
         include: {
           product: {
@@ -146,8 +141,6 @@ export class CartService {
               imageUrl: true,
               quantity: true,
               storeId: true,
-              color: true,
-              size: true,
             },
           },
         },
@@ -183,8 +176,6 @@ export class CartService {
                 imageUrl: true,
                 quantity: true,
                 storeId: true,
-                color: true,
-                size: true,
               },
             },
           },
@@ -216,8 +207,6 @@ export class CartService {
                 imageUrl: true,
                 quantity: true,
                 storeId: true,
-                color: true,
-                size: true,
               },
             },
           },
@@ -274,8 +263,6 @@ export class CartService {
             imageUrl: true,
             quantity: true,
             storeId: true,
-            color: true,
-            size: true,
           },
         },
       },
@@ -349,14 +336,12 @@ export class CartService {
           const syncSelectedColor = localItem.selectedColor ?? null;
           const syncSelectedSize = localItem.selectedSize ?? null;
 
-          const existingItem = await tx.cartItem.findUnique({
+          const existingItem = await tx.cartItem.findFirst({
             where: {
-              cartId_productId_selectedColor_selectedSize: {
-                cartId: cart.id,
-                productId: localItem.productId,
-                selectedColor: syncSelectedColor!,
-                selectedSize: syncSelectedSize!,
-              },
+              cartId: cart.id,
+              productId: localItem.productId,
+              selectedColor: syncSelectedColor,
+              selectedSize: syncSelectedSize,
             },
           });
 
@@ -398,8 +383,8 @@ export class CartService {
                 cartId: cart.id,
                 productId: localItem.productId,
                 quantity: localItem.quantity,
-                selectedColor: localItem.selectedColor,
-                selectedSize: localItem.selectedSize,
+                selectedColor: syncSelectedColor,
+                selectedSize: syncSelectedSize,
               },
               include: {
                 product: {

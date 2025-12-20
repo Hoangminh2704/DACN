@@ -86,25 +86,15 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               )}
             </div>
 
-            {/* Details Grid */}
+            {/* Basic Details Grid */}
             <div className="details-grid-box">
-              <div className="detail-item">
-                <div className="icon-circle teal">
-                  <span className="material-icons-outlined">store</span>
-                </div>
-                <div>
-                  <p className="label">Brand</p>
-                  <p className="value">{product.brand}</p>
-                </div>
-              </div>
-
               <div className="detail-item">
                 <div className="icon-circle purple">
                   <span className="material-icons-outlined">category</span>
                 </div>
                 <div>
                   <p className="label">Category</p>
-                  <p className="value">{product.productType}</p>
+                  <p className="value">{product.category || product.productType || "N/A"}</p>
                 </div>
               </div>
 
@@ -113,42 +103,71 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <span className="material-icons-outlined">inventory_2</span>
                 </div>
                 <div>
-                  <p className="label">Quantity</p>
+                  <p className="label">Stock Quantity</p>
                   <p className="value">{product.quantity} Units</p>
                 </div>
               </div>
 
               <div className="detail-item">
-                <div className="icon-circle orange">
-                  <span className="material-icons-outlined">percent</span>
+                <div className="icon-circle teal">
+                  <span className="material-icons-outlined">tag</span>
                 </div>
                 <div>
-                  <p className="label">Discount</p>
-                  <p className="value">
-                    {product.discount ? `${product.discount}%` : "None"}
-                  </p>
+                  <p className="label">SKU</p>
+                  <p className="value">{product.sku || `ID-${product.id}`}</p>
                 </div>
               </div>
             </div>
 
-            {/* Colors */}
-            <div className="colors-section">
-              <h3>Available Colors</h3>
-              <div className="color-list">
-                {product.color.map((color: string, index: number) => (
-                  <div
-                    key={index}
-                    className="color-dot"
-                    style={{ backgroundColor: color }}
-                    title={color}
-                  ></div>
-                ))}
-                {/* Fallback nếu không có màu */}
-                {product.color.length === 0 && (
-                  <span className="no-color">No color options</span>
-                )}
+            {/* Product Attributes (Dynamic Specifications) */}
+            {product.attributes && Object.keys(product.attributes).length > 0 && (
+              <div className="attributes-section">
+                <h3>Product Specifications</h3>
+                <div className="attributes-grid">
+                  {Object.entries(product.attributes).map(([key, value]) => (
+                    <div key={key} className="attribute-item">
+                      <span className="attr-label">{key}:</span>
+                      <span className="attr-value">{String(value)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Product Variants */}
+            {product.variants && product.variants.length > 0 && (
+              <div className="variants-section">
+                <h3>Product Variants</h3>
+                <div className="variants-table-wrapper">
+                  <table className="variants-table">
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        {product.variants.some(v => v.tier1) && <th>Tier 1</th>}
+                        {product.variants.some(v => v.tier2) && <th>Tier 2</th>}
+                        <th>Price</th>
+                        <th>Stock</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {product.variants.map((variant, index) => (
+                        <tr key={variant.id || index}>
+                          <td className="sku-cell">{variant.sku}</td>
+                          {product.variants && product.variants.some(v => v.tier1) && (
+                            <td>{variant.tier1 || "-"}</td>
+                          )}
+                          {product.variants && product.variants.some(v => v.tier2) && (
+                            <td>{variant.tier2 || "-"}</td>
+                          )}
+                          <td className="price-cell">${variant.price}</td>
+                          <td className="stock-cell">{variant.stock}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
 
             {/* Description */}
             <div className="description-section">

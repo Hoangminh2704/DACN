@@ -70,8 +70,9 @@ const Login: React.FC = () => {
           console.log("👑 Merchant Login -> Dashboard");
           console.log("🏪 Shop Info:", shop); // Debug shop info
 
-          // Lưu slug của shop vào localStorage
+          // Lưu slug và storeId của shop vào localStorage
           localStorage.setItem("admin_shop_slug", shop.slug);
+          localStorage.setItem("storeId", shop.id); // ✅ Lưu storeId
 
           navigate("/admin"); // Chuyển vào trang quản trị
         } else {

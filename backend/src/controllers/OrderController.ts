@@ -74,7 +74,12 @@ export class OrderController {
 
     const orders = await OrderService.getOrdersByStoreId(String(storeId));
 
-    res.json(orders);
+    // Return consistent response format for admin
+    res.json({
+      success: true,
+      count: orders.length,
+      orders: orders,
+    });
   });
 
   /**

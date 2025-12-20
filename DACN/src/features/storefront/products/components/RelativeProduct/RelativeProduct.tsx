@@ -60,7 +60,20 @@ const RelativeProduct: React.FC<RelativeProductProps> = ({
   }, [currentProductId, currentProductType]);
 
   const handleProductClick = (productId: number) => {
-    navigate(`/product/${productId}`);
+    // 🔥 FIX: Extract shop slug from current URL
+    const currentPath = window.location.pathname;
+    const pathParts = currentPath.split("/");
+    const shopIndex = pathParts.indexOf("shop");
+    const shopSlug =
+      shopIndex >= 0 && pathParts[shopIndex + 1]
+        ? pathParts[shopIndex + 1]
+        : localStorage.getItem("last_visited_shop_slug") || "";
+
+    if (shopSlug) {
+      navigate(`/shop/${shopSlug}/product/${productId}`);
+    } else {
+      navigate(`/product/${productId}`);
+    }
   };
   return (
     <div className="Relative">

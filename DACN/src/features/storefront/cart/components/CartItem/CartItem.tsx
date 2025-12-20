@@ -31,7 +31,20 @@ const CartItem: React.FC<CartItemProps> = ({
   const navigate = useNavigate();
 
   const handleProductClick = (id: number) => {
-    navigate(`/product/${id}`);
+    // 🔥 FIX: Extract shop slug from current URL
+    const currentPath = window.location.pathname;
+    const pathParts = currentPath.split("/");
+    const shopIndex = pathParts.indexOf("shop");
+    const shopSlug =
+      shopIndex >= 0 && pathParts[shopIndex + 1]
+        ? pathParts[shopIndex + 1]
+        : localStorage.getItem("last_visited_shop_slug") || "";
+
+    if (shopSlug) {
+      navigate(`/shop/${shopSlug}/product/${id}`);
+    } else {
+      navigate(`/product/${id}`);
+    }
   };
   const [isChecked, setIsChecked] = React.useState<boolean>(
     cartItem.isChecked ?? true
@@ -272,6 +285,21 @@ const CartItem: React.FC<CartItemProps> = ({
                 >
                   {cartItem.productName}
                 </div>
+
+                {/* 🔥 NEW: Display variant info if exists */}
+                {(selectedColor || selectedSize) && (
+                  <div className="product-info-variant">
+                    <span className="product-info-variant-label">
+                      Phân loại:
+                    </span>
+                    <span className="product-info-variant-value">
+                      {selectedColor && <span>{selectedColor}</span>}
+                      {selectedColor && selectedSize && <span> / </span>}
+                      {selectedSize && <span>{selectedSize}</span>}
+                    </span>
+                  </div>
+                )}
+
                 <div
                   className={`product-info-color ${
                     popupCart ? "product-info-color--active" : ""

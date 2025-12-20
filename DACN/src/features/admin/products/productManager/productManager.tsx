@@ -39,6 +39,11 @@ const ProductManager: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(
     null
   );
+  // Edit mode states
+  const [isEditPopupOpen, setIsEditPopupOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<ProductType | null>(
+    null
+  );
 
   // --- 1. HÀM FETCH DỮ LIỆU ---
   const fetchProducts = useCallback(async () => {
@@ -93,6 +98,9 @@ const ProductManager: React.FC = () => {
           discount: p.discount || 0,
           brand: p.brand || "",
           color: p.color || [],
+          // JSONB fields
+          attributes: p.attributes || undefined,
+          variants: p.variants || undefined,
         };
       });
 
@@ -136,6 +144,35 @@ const ProductManager: React.FC = () => {
     }
   };
 
+  // --- NEW: HANDLE EDIT PRODUCT ---
+  const handleUpdateProduct = async (formData: any) => {
+    if (!editingProduct?.id) {
+      alert("Lỗi: Không xác định được product ID!");
+      return;
+    }
+
+    try {
+      const payload = {
+        ...formData,
+        price: Number(formData.price),
+        quantity: Number(formData.quantity),
+      };
+
+      await axios.put(
+        `http://localhost:4000/api/products/${editingProduct.id}`,
+        payload
+      );
+      alert("✅ Cập nhật sản phẩm thành công!");
+      setIsEditPopupOpen(false);
+      setEditingProduct(null);
+      setRefreshKey((prev) => prev + 1);
+    } catch (error: any) {
+      const errorMsg =
+        error.response?.data?.error || error.message || "Unknown error";
+      alert(`❌ Cập nhật sản phẩm thất bại!\n\nLỗi: ${errorMsg}`);
+    }
+  };
+
   // --- 3. HÀM XÓA SẢN PHẨM ---
   const handleDeleteProduct = async (productId: string | number) => {
     if (!window.confirm("Bạn có chắc chắn muốn xóa sản phẩm này?")) return;
@@ -157,8 +194,11 @@ const ProductManager: React.FC = () => {
   };
 
   const handleEditProduct = (product: ProductType) => {
-    console.log("Edit product:", product);
+    console.log("🔧 handleEditProduct called with product:", product);
+    console.log("🔧 product.attributes:", product.attributes);
     setIsDetailModalOpen(false);
+    setEditingProduct(product);
+    setIsEditPopupOpen(true);
   };
 
   // Fake usage để TypeScript không báo lỗi unused variables (nếu bạn chưa dùng tới UI pagination)
@@ -304,6 +344,17 @@ const ProductManager: React.FC = () => {
         isOpen={isAddPopupOpen}
         onClose={() => setIsAddPopupOpen(false)}
         onSave={handleAddProduct}
+      />
+
+      {/* Edit Product Popup (uses same component as Add) */}
+      <AddProductPopup
+        isOpen={isEditPopupOpen}
+        onClose={() => {
+          setIsEditPopupOpen(false);
+          setEditingProduct(null);
+        }}
+        onSave={handleUpdateProduct}
+        initialData={editingProduct || undefined}
       />
 
       <ProductDetailModal

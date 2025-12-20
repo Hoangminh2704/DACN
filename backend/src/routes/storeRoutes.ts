@@ -47,12 +47,49 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // Max 10MB
 });
 
+// Multer memory storage for Supabase uploads (appearance endpoint)
+const uploadMemory = multer({
+  storage: multer.memoryStorage(),
+  fileFilter: fileFilter,
+  limits: { fileSize: 10 * 1024 * 1024 }, // Max 10MB
+});
+
 // Routes
+// Specific routes first (to avoid being caught by /:slug wildcard)
+// GET /api/store/settings/:storeId - Get full store settings
+router.get("/settings/:storeId", StoreController.getStoreSettings);
+
+// PATCH /api/store/settings/:storeId - Update store settings (Supabase)
+router.patch(
+  "/settings/:storeId",
+  uploadMemory.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "banner", maxCount: 1 },
+  ]),
+  StoreController.updateStoreSettings
+);
+
+// PATCH /api/store/appearance/:storeId - Update appearance with Supabase Storage
+router.patch(
+  "/appearance/:storeId",
+  uploadMemory.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "favicon", maxCount: 1 },
+    { name: "heroBanners", maxCount: 5 },
+    { name: "featuredBanner1", maxCount: 1 },
+    { name: "featuredBanner2", maxCount: 1 },
+    { name: "introCover", maxCount: 1 },
+  ]),
+  StoreController.updateAppearance
+);
+
+// Generic routes (these should come last)
 router.get("/:slug", StoreController.getStoreBySlug);
 
+// PUT /api/store/:idOrSlug - Legacy update endpoint (Supabase)
 router.put(
   "/:idOrSlug",
-  upload.fields([
+  uploadMemory.fields([
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
   ]),

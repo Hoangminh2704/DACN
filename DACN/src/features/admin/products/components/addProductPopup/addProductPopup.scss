@@ -30,6 +30,11 @@ $bg-input: #f3f4f6;
   max-height: 90vh; // Không cao quá màn hình
   overflow-y: auto; // Cho phép cuộn nếu màn hình nhỏ
 
+  // Wider modal for new UI with components
+  &.modal-container-wide {
+    max-width: 1200px;
+  }
+
   // --- Header ---
   .modal-header {
     display: flex;
@@ -75,6 +80,62 @@ $bg-input: #f3f4f6;
 
     @media (max-width: 768px) {
       grid-template-columns: 1fr; // Mobile thì 1 cột
+    }
+
+    // Scrollable body for long forms
+    &.modal-body-scrollable {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      max-height: calc(90vh - 200px);
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    // Form sections
+    .form-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      background-color: $bg-light;
+      border-radius: 8px;
+
+      .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: $text-primary;
+        margin: 0;
+      }
+
+      .section-hint {
+        font-size: 14px;
+        color: $text-secondary;
+        margin: 0;
+      }
+    }
+
+    // Flex utilities for form rows
+    .form-row {
+      display: flex;
+      gap: 16px;
+
+      .form-group {
+        flex: 1;
+
+        &.flex-2 {
+          flex: 2;
+        }
+
+        &.flex-1 {
+          flex: 1;
+        }
+      }
+    }
+
+    // Hidden file input
+    .hidden-file-input {
+      display: none;
     }
 
     // Common Form Styles
@@ -396,6 +457,36 @@ $bg-input: #f3f4f6;
 
       span {
         font-size: 18px;
+      }
+    }
+  }
+
+  // ✅ Info box for variant mode
+  .form-info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 1px solid #fbbf24;
+    border-radius: 8px;
+    margin: 16px 0;
+
+    .material-icons-outlined {
+      color: #d97706;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      color: #78350f;
+      line-height: 1.5;
+
+      strong {
+        font-weight: 600;
+        color: #92400e;
       }
     }
   }

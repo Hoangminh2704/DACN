@@ -5,6 +5,7 @@ import { HeartIcon, CartIcon, CartFillIcon, CloseIcon } from "@assets/svg/svg";
 import { getCartItemCount, type CartItem } from "@shared/utils/cartUtils";
 import * as cartApi from "../../../../services/cartApi";
 import Notification from "@shared/components/ui/Notification/Notification";
+import { createUniqueSlug } from "@shared/utils/slugUtils"; // 🔥 NEW: For SEO-friendly URLs
 
 interface ProductData {
   id: number;
@@ -53,7 +54,25 @@ const Card: React.FC<CardProps> = ({ product }) => {
   }, [product]);
 
   const handleProductClick = () => {
-    navigate(`/product/${product.id}`);
+    // 🔥 Extract shop slug from current URL
+    const currentPath = window.location.pathname;
+    const pathParts = currentPath.split("/");
+    const shopIndex = pathParts.indexOf("shop");
+    const shopSlug =
+      shopIndex >= 0 && pathParts[shopIndex + 1]
+        ? pathParts[shopIndex + 1]
+        : localStorage.getItem("last_visited_shop_slug") || "";
+
+    // 🔥 NEW: Create SEO-friendly slug from product name
+    // Example: "Áo Thun Cotton Nam" (ID: 267) → "ao-thun-cotton-nam-267"
+    const productSlug = createUniqueSlug(product.productName, product.id);
+
+    if (shopSlug) {
+      navigate(`/shop/${shopSlug}/product/${productSlug}`);
+    } else {
+      // Fallback to old route if no shop slug found
+      navigate(`/product/${productSlug}`);
+    }
   };
 
   const handlePageChange = () => {

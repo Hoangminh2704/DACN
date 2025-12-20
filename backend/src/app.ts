@@ -10,6 +10,8 @@ import storeRoutes from "./routes/storeRoutes";
 import productRoutes from "./routes/products";
 import orderRoutes from "./routes/orders";
 import cartRoutes from "./routes/cart.routes";
+import customerRoutes from "./routes/customers";
+import statsRoutes from "./routes/stats";
 
 /**
  * Create and configure Express application
@@ -49,6 +51,12 @@ export function createApp(): Application {
 
   // Cart routes
   app.use("/api/cart", cartRoutes);
+
+  // Customer routes (Admin)
+  app.use("/api/customers", customerRoutes);
+
+  // Stats routes (Analytics Dashboard)
+  app.use("/api/stats", statsRoutes);
 
   // ===== ERROR HANDLERS (MUST BE LAST) =====
   app.use(notFoundHandler); // 404 handler

@@ -1,173 +1,236 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { getDashboardStats } from "../../../../services/adminStatsApi";
+import type { DashboardStats } from "../../../../services/adminStatsApi";
 import "./Dashboard.scss";
 
 const Dashboard: React.FC = () => {
-  const [showAllActivities, setShowAllActivities] = useState(false);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const activities = [
-    {
-      icon: "check",
-      color: "green",
-      title: "New order received",
-      subtitle: "Order #4521 - $234.00",
-      time: "2 minutes ago",
-    },
-    {
-      icon: "person",
-      color: "blue",
-      title: "New customer registered",
-      subtitle: "Sarah Johnson joined",
-      time: "15 minutes ago",
-    },
-    {
-      icon: "inventory_2",
-      color: "purple",
-      title: "Product updated",
-      subtitle: "Smart Watch Pro inventory",
-      time: "1 hour ago",
-    },
-    {
-      icon: "local_shipping",
-      color: "orange",
-      title: "Order shipped",
-      subtitle: "Order #4518 dispatched",
-      time: "2 hours ago",
-    },
-    {
-      icon: "priority_high",
-      color: "red",
-      title: "Low stock alert",
-      subtitle: "Wireless Earbuds - 5 left",
-      time: "3 hours ago",
-    },
-    {
-      icon: "star",
-      color: "cyan",
-      title: "New review posted",
-      subtitle: "5-star review on Laptop Pro",
-      time: "5 hours ago",
-    },
-  ];
+  useEffect(() => {
+    fetchDashboardStats();
+  }, []);
 
-  const displayedActivities = showAllActivities
-    ? activities
-    : activities.slice(0, 3);
+  const fetchDashboardStats = async () => {
+    try {
+      setLoading(true);
+      const data = await getDashboardStats();
+      setStats(data);
+      setError(null);
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load dashboard stats";
+      setError(errorMessage);
+      console.error("Error fetching dashboard stats:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatCurrency = (value: number): string => {
+    return new Intl.NumberFormat("vi-VN").format(value) + " VNĐ";
+  };
+
+  const formatCurrencyShort = (value: number): string => {
+    return new Intl.NumberFormat("vi-VN").format(value);
+  };
+
+  const formatGrowth = (growth: number): string => {
+    const sign = growth >= 0 ? "+" : "";
+    return `${sign}${growth.toFixed(1)}%`;
+  };
+
+  const getGrowthColor = (growth: number): string => {
+    if (growth > 0) return "green";
+    if (growth < 0) return "red";
+    return "gray";
+  };
+
+  if (loading) {
+    return (
+      <div className="dashboard-content">
+        <div className="loading-state">
+          <div className="spinner"></div>
+          <p>Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="dashboard-content">
+        <div className="error-state">
+          <span className="material-icons-outlined">error_outline</span>
+          <p>{error}</p>
+          <button onClick={fetchDashboardStats} className="retry-btn">
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!stats) return null;
 
   return (
     <div className="dashboard-content">
-      {/* Search Bar */}
-      <div className="search-section">
-        <span className="material-icons-outlined search-icon">search</span>
-        <input
-          type="text"
-          placeholder="Search products, orders, customers..."
-          className="search-input"
-        />
-      </div>
-
       {/* Stats Grid */}
       <div className="stats-grid">
-        {/* Card 1 */}
+        {/* Total Revenue */}
         <div className="stat-card">
-          <div className="card-header">
-            <div className="icon-box teal">
-              <span className="material-icons-outlined">attach_money</span>
-            </div>
-            <div className="badge green">+12.5%</div>
+          <div className="stat-header">
+            <span className="stat-label">Total Revenue</span>
+            <span
+              className={`growth-badge ${getGrowthColor(stats.revenueGrowth)}`}
+            >
+              {formatGrowth(stats.revenueGrowth)}
+            </span>
           </div>
-          <p className="stat-label">Total Sales</p>
-          <p className="stat-value">$54,239</p>
+          <p className="stat-value">{formatCurrency(stats.totalRevenue)}</p>
           <p className="stat-desc">Last 30 days</p>
         </div>
 
-        {/* Card 2 */}
+        {/* Total Orders */}
         <div className="stat-card">
-          <div className="card-header">
-            <div className="icon-box teal">
-              <span className="material-icons-outlined">shopping_bag</span>
-            </div>
-            <div className="badge green">+8.2%</div>
+          <div className="stat-header">
+            <span className="stat-label">Orders</span>
+            <span
+              className={`growth-badge ${getGrowthColor(stats.ordersGrowth)}`}
+            >
+              {formatGrowth(stats.ordersGrowth)}
+            </span>
           </div>
-          <p className="stat-label">New Orders</p>
-          <p className="stat-value">1,428</p>
+          <p className="stat-value">{stats.totalOrders.toLocaleString()}</p>
           <p className="stat-desc">Last 30 days</p>
         </div>
 
-        {/* Card 3 */}
+        {/* Total Products */}
         <div className="stat-card">
-          <div className="card-header">
-            <div className="icon-box teal">
-              <span className="material-icons-outlined">inventory</span>
-            </div>
-            <div className="badge blue">+24</div>
+          <div className="stat-header">
+            <span className="stat-label">Products</span>
+            <span
+              className={`growth-badge ${getGrowthColor(stats.productsGrowth)}`}
+            >
+              {formatGrowth(stats.productsGrowth)}
+            </span>
           </div>
-          <p className="stat-label">Total Products</p>
-          <p className="stat-value">892</p>
+          <p className="stat-value">{stats.totalProducts.toLocaleString()}</p>
           <p className="stat-desc">Active listings</p>
         </div>
 
-        {/* Card 4 */}
+        {/* Total Customers */}
         <div className="stat-card">
-          <div className="card-header">
-            <div className="icon-box teal">
-              <span className="material-icons-outlined">person_add</span>
-            </div>
-            <div className="badge green">+18.7%</div>
+          <div className="stat-header">
+            <span className="stat-label">Customers</span>
+            <span
+              className={`growth-badge ${getGrowthColor(
+                stats.customersGrowth
+              )}`}
+            >
+              {formatGrowth(stats.customersGrowth)}
+            </span>
           </div>
-          <p className="stat-label">Customer Growth</p>
-          <p className="stat-value">3,842</p>
-          <p className="stat-desc">Total customers</p>
+          <p className="stat-value">{stats.totalCustomers.toLocaleString()}</p>
+          <p className="stat-desc">Last 30 days</p>
         </div>
       </div>
 
-      {/* Main Content Split: Chart + Activity */}
+      {/* Main Content Split: Chart + Recent Orders */}
       <div className="content-split">
-        {/* Left: Chart */}
+        {/* Left: Sales Chart */}
         <div className="chart-section card">
           <div className="section-header">
             <div>
               <h2>Revenue Analytics</h2>
-              <p>Last 30 days performance</p>
-            </div>
-            <div className="time-filter">
-              <button className="active">30 Days</button>
-              <button>90 Days</button>
+              <p>Last 7 days performance</p>
             </div>
           </div>
-          <div className="chart-placeholder">
-            {/* Ở đây bạn có thể nhúng thư viện ChartJS hoặc Recharts sau này */}
-            <img
-              src="https://via.placeholder.com/800x300/f1f5f9/0f172a?text=Revenue+Chart+Placeholder"
-              alt="Chart"
-            />
+          <div className="chart-container">
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={stats.salesOverTime}>
+                <defs>
+                  <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0f766e" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#0f766e" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis
+                  dataKey="name"
+                  stroke="#64748b"
+                  style={{ fontSize: "12px" }}
+                />
+                <YAxis
+                  stroke="#64748b"
+                  style={{ fontSize: "12px" }}
+                  tickFormatter={(value) =>
+                    new Intl.NumberFormat("vi-VN").format(value)
+                  }
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#fff",
+                    border: "1px solid #e2e8f0",
+                    borderRadius: "8px",
+                    padding: "12px",
+                  }}
+                  formatter={(value: number | undefined) =>
+                    value !== undefined
+                      ? [formatCurrencyShort(value) + " VNĐ", "Sales"]
+                      : ["0 VNĐ", "Sales"]
+                  }
+                />
+                <Area
+                  type="monotone"
+                  dataKey="sales"
+                  stroke="#0f766e"
+                  strokeWidth={2}
+                  fill="url(#colorSales)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Right: Recent Activity */}
-        <div className="activity-section card">
-          <h2>Recent Activity</h2>
-          <div className="activity-list">
-            {displayedActivities.map((activity, index) => (
-              <div className="activity-item" key={index}>
-                <div className={`icon-circle ${activity.color}`}>
-                  <span className="material-icons-outlined">
-                    {activity.icon}
-                  </span>
-                </div>
-                <div className="item-content">
-                  <p className="title">{activity.title}</p>
-                  <p className="subtitle">{activity.subtitle}</p>
-                  <p className="time">{activity.time}</p>
-                </div>
+        {/* Right: Recent Orders */}
+        <div className="recent-orders-section card">
+          <h2>Recent Orders</h2>
+          <div className="orders-list">
+            {stats.recentOrders.length === 0 ? (
+              <div className="empty-state">
+                <span className="material-icons-outlined">shopping_bag</span>
+                <p>No orders yet</p>
               </div>
-            ))}
+            ) : (
+              stats.recentOrders.map((order) => (
+                <div className="order-item" key={order.id}>
+                  <div className="order-info">
+                    <p className="order-id">{order.id}</p>
+                    <p className="customer-name">{order.customerName}</p>
+                  </div>
+                  <div className="order-meta">
+                    <p className="order-total">{formatCurrency(order.total)}</p>
+                    <span
+                      className={`status-badge ${order.status.toLowerCase()}`}
+                    >
+                      {order.status}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
-          <button
-            className="view-all-btn"
-            onClick={() => setShowAllActivities(!showAllActivities)}
-          >
-            {showAllActivities ? "Show Less" : "View All Activity"}
-          </button>
         </div>
       </div>
     </div>

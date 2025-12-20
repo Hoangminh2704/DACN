@@ -15,7 +15,20 @@ const PopupHoverCart: React.FC = () => {
   const navigate = useNavigate();
 
   const handleProductClick = (id: number) => {
-    navigate(`/product/${id}`);
+    // 🔥 FIX: Extract shop slug from current URL
+    const currentPath = window.location.pathname;
+    const pathParts = currentPath.split("/");
+    const shopIndex = pathParts.indexOf("shop");
+    const shopSlug =
+      shopIndex >= 0 && pathParts[shopIndex + 1]
+        ? pathParts[shopIndex + 1]
+        : localStorage.getItem("last_visited_shop_slug") || "";
+
+    if (shopSlug) {
+      navigate(`/shop/${shopSlug}/product/${id}`);
+    } else {
+      navigate(`/product/${id}`);
+    }
   };
   useEffect(() => {
     setCartItems(getCartFromStorage());

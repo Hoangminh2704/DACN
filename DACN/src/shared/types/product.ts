@@ -16,4 +16,15 @@ export interface ProductType {
   brand: string;
   color: string[];
   quantity: number;
+  // JSONB fields for Hybrid Schema
+  attributes?: Record<string, string | number | boolean>;
+  variants?: Array<{
+    id?: string;
+    sku: string;
+    tier1?: string;
+    tier2?: string;
+    price: number;
+    stock: number;
+    imageUrl?: string;
+  }>;
 }

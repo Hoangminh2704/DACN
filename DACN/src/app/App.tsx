@@ -32,9 +32,11 @@ import ChangePassword from "@features/customer/password/ChangePassword";
 import AdminLayout from "@features/admin/layout/admin/AdminLayout";
 import Dashboard from "@features/admin/dashboard/dashBoard/dashBoard";
 import ProductManager from "@features/admin/products/productManager/productManager";
-import Order from "@features/admin/orders/order/Order";
+import OrderList from "@features/admin/orders/OrderList/OrderList";
+import AdminOrderDetail from "@features/admin/orders/OrderDetail/OrderDetail";
 import Customer from "@features/admin/customers/customer/Customer";
-import Appearance from "@features/admin/pages/Appearance/Appearance";
+import Appearance from "@features/admin/settings/appearance/AppearanceNew";
+import Settings from "@features/admin/settings/general/Settings";
 import SelectShop from "@features/admin/pages/SelectShop/SelectShop";
 
 // Chatbot
@@ -78,7 +80,11 @@ function App() {
           {/* Ví dụ: /shop/bk-smart-home/home */}
           <Route path="/shop/:slug/home" element={<Home />} />
           <Route path="/shop/:slug/products" element={<Production />} />
-          <Route path="/shop/:slug/product/:id" element={<ProductDetail />} />
+          {/* 🔥 NEW: SEO-friendly product URL with product name slug */}
+          <Route
+            path="/shop/:slug/product/:productSlug"
+            element={<ProductDetail />}
+          />
           <Route path="/shop/:slug/about" element={<About />} />
           <Route path="/shop/:slug/contact" element={<Contact />} />
           <Route path="/shop/:slug/cart" element={<Cart />} />
@@ -100,11 +106,12 @@ function App() {
             <Route index element={<Dashboard />} />
             <Route path="products" element={<ProductManager />} />
             <Route path="categories" element={<div>Categories Page</div>} />
-            <Route path="orders" element={<Order />} />
+            <Route path="orders" element={<OrderList />} />
+            <Route path="orders/:orderId" element={<AdminOrderDetail />} />
             <Route path="customers" element={<Customer />} />
             <Route path="appearance" element={<Appearance />} />
             <Route path="analytics" element={<div>Analytics Page</div>} />
-            <Route path="settings" element={<div>Settings Page</div>} />
+            <Route path="settings" element={<Settings />} />
           </Route>
           {/* 5. Redirect unknown routes */}
           <Route

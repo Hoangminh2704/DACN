@@ -14,6 +14,8 @@ const auth_1 = __importDefault(require("./routes/auth"));
 const storeRoutes_1 = __importDefault(require("./routes/storeRoutes"));
 const products_1 = __importDefault(require("./routes/products"));
 const orders_1 = __importDefault(require("./routes/orders"));
+const cart_routes_1 = __importDefault(require("./routes/cart.routes"));
+const customers_1 = __importDefault(require("./routes/customers"));
 /**
  * Create and configure Express application
  */
@@ -38,6 +40,10 @@ function createApp() {
     app.use("/api/products", products_1.default);
     // Order routes
     app.use("/api/orders", orders_1.default);
+    // Cart routes
+    app.use("/api/cart", cart_routes_1.default);
+    // Customer routes (Admin)
+    app.use("/api/customers", customers_1.default);
     // ===== ERROR HANDLERS (MUST BE LAST) =====
     app.use(errorHandler_1.notFoundHandler); // 404 handler
     app.use(errorHandler_1.errorHandler); // Global error handler

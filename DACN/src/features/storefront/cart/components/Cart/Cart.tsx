@@ -102,7 +102,7 @@ const CartComponent: React.FC = () => {
         }
       } catch (error) {
         console.error("Error loading cart:", error);
-        
+
         // If not logged in, don't show localStorage items
         const token = localStorage.getItem("auth_token");
         if (!token) {
@@ -130,7 +130,7 @@ const CartComponent: React.FC = () => {
           const user = JSON.parse(userStr);
           setIsLoggedIn(true);
           setCustomerName(user.fullName || user.name || user.username || "");
-          setCustomerPhone(user.phone || "");
+          setCustomerPhone(user.phoneNumber || user.phone || ""); // ✅ Fix: phoneNumber is correct field
           setCustomerEmail(user.email || "");
 
           // Load danh sách địa chỉ

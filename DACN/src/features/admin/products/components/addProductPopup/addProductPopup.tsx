@@ -1,35 +1,87 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./addProductPopup.scss";
 import type { ProductType } from "@shared/types/product";
+import ProductAttributes from "../ProductAttributes/ProductAttributes";
+import ProductVariants, {
+  type ProductVariant,
+} from "../ProductVariants/ProductVariants";
 
 interface addProductPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onSave?: (data: Partial<ProductType>) => void;
+  initialData?: ProductType; // For edit mode
 }
 
 const AddProductPopup: React.FC<addProductPopupProps> = ({
   isOpen,
   onClose,
   onSave,
+  initialData,
 }) => {
-  // State quản lý form data
+  // State quản lý form data cơ bản
   const [formData, setFormData] = useState({
     productName: "",
-    brand: "",
-    productType: "",
+    category: "",
     price: "",
-    oldPrice: "",
-    discount: "",
     quantity: "0",
     description: "",
-    stockStatus: "In Stock",
   });
 
-  // State quản lý màu sắc (dạng text)
-  const [colors, setColors] = useState<string[]>([""]);
-  // const [imageFile, setImageFile] = useState<File | null>(null);
+  // State cho JSONB attributes (dynamic specifications)
+  const [attributes, setAttributes] = useState<
+    Record<string, string | number | boolean>
+  >({});
+
+  // State cho JSONB variants (Shopee-style variants)
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+
+  // State để track xem có bật variant mode hay không
+  const isVariantEnabled = variants.length > 0;
+
   const [imagePreview, setImagePreview] = useState<string>("");
+
+  // Populate form when editing (initialData provided)
+  useEffect(() => {
+    if (initialData) {
+      console.log("🔍 Edit mode - initialData:", initialData);
+      console.log("🔍 initialData.attributes:", initialData.attributes);
+      console.log("🔍 typeof attributes:", typeof initialData.attributes);
+
+      setFormData({
+        productName: initialData.productName || "",
+        category: initialData.category || initialData.productType || "",
+        price: String(initialData.price || ""),
+        quantity: String(initialData.quantity || "0"),
+        description: initialData.description || "",
+      });
+      setImagePreview(initialData.imageUrl || "");
+
+      // Parse attributes if it's a JSON string
+      let parsedAttributes = {};
+      if (initialData.attributes) {
+        if (typeof initialData.attributes === "string") {
+          try {
+            parsedAttributes = JSON.parse(initialData.attributes);
+            console.log("✅ Parsed attributes from string:", parsedAttributes);
+          } catch (e) {
+            console.error("❌ Failed to parse attributes:", e);
+          }
+        } else if (typeof initialData.attributes === "object") {
+          parsedAttributes = initialData.attributes;
+          console.log("✅ Attributes already object:", parsedAttributes);
+        }
+      }
+      setAttributes(parsedAttributes);
+
+      // Map variants to ensure they have id field
+      const mappedVariants = (initialData.variants || []).map((v, idx) => ({
+        ...v,
+        id: v.id || `variant-${idx}`,
+      }));
+      setVariants(mappedVariants);
+    }
+  }, [initialData]);
 
   // Xử lý thay đổi input
   const handleInputChange = (
@@ -41,30 +93,10 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
     setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
-  // Xử lý thay đổi màu
-  const handleColorChange = (index: number, value: string) => {
-    const newColors = [...colors];
-    newColors[index] = value;
-    setColors(newColors);
-  };
-
-  // Thêm input màu mới
-  const addColorInput = () => {
-    setColors([...colors, ""]);
-  };
-
-  // Xóa màu
-  const removeColor = (index: number) => {
-    if (colors.length > 1) {
-      setColors(colors.filter((_, i) => i !== index));
-    }
-  };
-
   // Xử lý upload ảnh
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result as string);
@@ -73,39 +105,68 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
     }
   };
 
-  // Xử lý stock status
-  const handleStockStatusChange = (status: string) => {
-    setFormData((prev) => ({ ...prev, stockStatus: status }));
-  };
-
   // Xử lý lưu
   const handleSave = () => {
-    // Validate
-    if (!formData.productName || !formData.price) {
-      alert("Please fill in required fields!");
+    // ✅ SHOPEE LOGIC: Validate based on variant mode
+    if (!formData.productName) {
+      alert("Please fill in required field: Product Name!");
       return;
+    }
+
+    // Case A: No variants - validate base price
+    if (!isVariantEnabled && !formData.price) {
+      alert("Please fill in Base Price!");
+      return;
+    }
+
+    // Case B: Has variants - validate all variants have price/stock
+    if (isVariantEnabled) {
+      const invalidVariants = variants.filter(
+        (v) => !v.price || v.price <= 0 || v.stock < 0
+      );
+      if (invalidVariants.length > 0) {
+        alert(
+          `Please ensure all variants have valid price (> 0) and stock (≥ 0).\n${invalidVariants.length} variant(s) need attention.`
+        );
+        return;
+      }
+    }
+
+    // ✅ Calculate price and stock based on variant mode
+    let finalPrice: number;
+    let finalQuantity: number;
+
+    if (isVariantEnabled) {
+      // Use min price from variants
+      const prices = variants.map((v) => v.price).filter((p) => p > 0);
+      finalPrice = prices.length > 0 ? Math.min(...prices) : 0;
+
+      // Use total stock from all variants
+      finalQuantity = variants.reduce((sum, v) => sum + (v.stock || 0), 0);
+    } else {
+      // Use base inputs
+      finalPrice = parseFloat(formData.price) || 0;
+      finalQuantity = parseInt(formData.quantity) || 0;
     }
 
     const productData: Partial<ProductType> = {
       productName: formData.productName,
-      name: formData.productName,
-      brand: formData.brand,
-      productType: formData.productType,
-      category: formData.productType,
-      price: parseFloat(formData.price) || 0,
-      oldPrice: parseFloat(formData.oldPrice) || 0,
-      discount: formData.discount,
-      quantity: parseInt(formData.quantity) || 0,
+      name: formData.productName, // Backend expects 'name' field
+      category: formData.category,
+      price: finalPrice,
+      quantity: finalQuantity,
       description: formData.description,
-      state: formData.stockStatus,
-      stockStatus: formData.stockStatus as
-        | "In Stock"
-        | "Out of Stock"
-        | "Pre-order",
-      color: colors.filter((c) => c.trim() !== ""),
       imageUrl: imagePreview,
+      // JSONB fields
+      attributes: Object.keys(attributes).length > 0 ? attributes : undefined,
+      variants: variants.length > 0 ? variants : undefined,
     };
 
+    console.log("📤 Submitting product with JSONB data:", productData);
+    console.log(`📊 Price: ${finalPrice} | Stock: ${finalQuantity}`);
+    console.log(
+      `🎯 Mode: ${isVariantEnabled ? "VARIANT MODE" : "SIMPLE MODE"}`
+    );
     onSave?.(productData);
     resetForm();
     onClose();
@@ -115,17 +176,13 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
   const resetForm = () => {
     setFormData({
       productName: "",
-      brand: "",
-      productType: "",
+      category: "",
       price: "",
-      oldPrice: "",
-      discount: "",
       quantity: "0",
       description: "",
-      stockStatus: "In Stock",
     });
-    setColors([""]);
-    // setImageFile(null);
+    setAttributes({});
+    setVariants([]);
     setImagePreview("");
   };
 
@@ -147,12 +204,19 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="modal-container modal-container-wide"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* --- Header --- */}
         <div className="modal-header">
           <div className="header-text">
-            <h2>Add New Product</h2>
-            <p>Fill in the details to add a new product to your inventory</p>
+            <h2>{initialData ? "Edit Product" : "Add New Product"}</h2>
+            <p>
+              {initialData
+                ? "Update product details with dynamic specifications and variants"
+                : "Fill in the details to add a new product with dynamic specifications and variants"}
+            </p>
           </div>
           <button className="btn-close" onClick={onClose}>
             <span className="material-icons-outlined">close</span>
@@ -160,107 +224,82 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
         </div>
 
         {/* --- Body --- */}
-        <div className="modal-body">
-          {/* Cột Trái */}
-          <div className="form-column left">
-            <div className="form-group">
-              <label htmlFor="productName">
-                Product Name <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="productName"
-                value={formData.productName}
-                onChange={handleInputChange}
-                placeholder="Enter product name"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="brand">Brand</label>
-              <input
-                type="text"
-                id="brand"
-                value={formData.brand}
-                onChange={handleInputChange}
-                placeholder="Enter brand name"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="productType">Product Type (Category)</label>
-              <select
-                id="productType"
-                value={formData.productType}
-                onChange={handleInputChange}
-              >
-                <option value="">Select category</option>
-                <option value="Smart Lock">Smart Lock</option>
-                <option value="Camera">Camera</option>
-                <option value="Lighting">Lighting</option>
-                <option value="Security">Security</option>
-              </select>
-            </div>
-
+        <div className="modal-body modal-body-scrollable">
+          {/* SECTION 1: Basic Information */}
+          <div className="form-section">
+            <h3 className="section-title">Basic Information</h3>
             <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="price">
-                  Price <span className="required">*</span>
+              <div className="form-group flex-2">
+                <label htmlFor="productName">
+                  Product Name <span className="required">*</span>
                 </label>
-                <div className="input-icon-wrapper">
-                  <span className="icon">$</span>
-                  <input
-                    type="number"
-                    id="price"
-                    value={formData.price}
-                    onChange={handleInputChange}
-                    placeholder="0.00"
-                    step="0.01"
-                  />
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="oldPrice">Old Price</label>
-                <div className="input-icon-wrapper">
-                  <span className="icon">$</span>
-                  <input
-                    type="number"
-                    id="oldPrice"
-                    value={formData.oldPrice}
-                    onChange={handleInputChange}
-                    placeholder="0.00"
-                    step="0.01"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="discount">
-                  Discount <span className="optional">(Optional)</span>
-                </label>
-                <div className="input-icon-wrapper right">
-                  <input
-                    type="number"
-                    id="discount"
-                    value={formData.discount}
-                    onChange={handleInputChange}
-                    placeholder="0"
-                  />
-                  <span className="icon">%</span>
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="quantity">Quantity</label>
                 <input
-                  type="number"
-                  id="quantity"
-                  value={formData.quantity}
+                  type="text"
+                  id="productName"
+                  value={formData.productName}
                   onChange={handleInputChange}
+                  placeholder="Enter product name"
                 />
               </div>
+
+              <div className="form-group flex-1">
+                <label htmlFor="category">Category</label>
+                <select
+                  id="category"
+                  value={formData.category}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select category</option>
+                  <option value="Smart Lock">Smart Lock</option>
+                  <option value="Camera">Camera</option>
+                  <option value="Lighting">Lighting</option>
+                  <option value="Security">Security</option>
+                  <option value="Electronics">Electronics</option>
+                </select>
+              </div>
             </div>
+
+            {/* ✅ SHOPEE LOGIC: Only show Base Price/Stock when NO variants */}
+            {!isVariantEnabled && (
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="price">
+                    Base Price <span className="required">*</span>
+                  </label>
+                  <div className="input-icon-wrapper">
+                    <span className="icon">$</span>
+                    <input
+                      type="number"
+                      id="price"
+                      value={formData.price}
+                      onChange={handleInputChange}
+                      placeholder="0.00"
+                      step="0.01"
+                    />
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="quantity">Stock Quantity</label>
+                  <input
+                    type="number"
+                    id="quantity"
+                    value={formData.quantity}
+                    onChange={handleInputChange}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* ℹ️ Info message when variants are enabled */}
+            {isVariantEnabled && (
+              <div className="form-info-box">
+                <span className="material-icons-outlined">info</span>
+                <p>
+                  <strong>Variant Mode Active:</strong> Price and stock are
+                  managed individually for each variant in the table below.
+                </p>
+              </div>
+            )}
 
             <div className="form-group">
               <label htmlFor="description">Description</label>
@@ -272,10 +311,7 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
                 placeholder="Enter product description..."
               ></textarea>
             </div>
-          </div>
 
-          {/* Cột Phải */}
-          <div className="form-column right">
             {/* Upload Image */}
             <div className="form-group">
               <label>Product Image</label>
@@ -286,10 +322,7 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
                     <button
                       type="button"
                       className="btn-remove-image"
-                      onClick={() => {
-                        // setImageFile(null);
-                        setImagePreview("");
-                      }}
+                      onClick={() => setImagePreview("")}
                     >
                       <span className="material-icons-outlined">close</span>
                     </button>
@@ -309,84 +342,34 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
                       id="file-input"
                       accept="image/*"
                       onChange={handleImageChange}
-                      style={{ display: "none" }}
+                      className="hidden-file-input"
                     />
                     <p className="file-hint">PNG, JPG, GIF up to 10MB</p>
                   </div>
                 )}
               </div>
             </div>
+          </div>
 
-            {/* Colors */}
-            <div className="form-group">
-              <label>Available Colors</label>
-              <div className="color-inputs">
-                {colors.map((color, index) => (
-                  <div key={index} className="color-input-row">
-                    <input
-                      type="text"
-                      value={color}
-                      onChange={(e) => handleColorChange(index, e.target.value)}
-                      placeholder="Enter color (e.g., Red, Blue, #FF0000)"
-                    />
-                    {colors.length > 1 && (
-                      <button
-                        type="button"
-                        className="btn-remove-color"
-                        onClick={() => removeColor(index)}
-                      >
-                        <span className="material-icons-outlined">close</span>
-                      </button>
-                    )}
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  className="btn-add-color"
-                  onClick={addColorInput}
-                >
-                  <span className="material-icons-outlined">add</span>
-                  Add Color
-                </button>
-              </div>
-            </div>
+          {/* SECTION 2: Product Attributes (Dynamic Specifications) */}
+          <div className="form-section">
+            <h3 className="section-title">
+              Product Specifications (Dynamic Attributes)
+            </h3>
+            <p className="section-hint">
+              Add custom specifications like Screen Size, RAM, Processor, etc.
+            </p>
+            <ProductAttributes value={attributes} onChange={setAttributes} />
+          </div>
 
-            {/* Stock Status */}
-            <div className="form-group">
-              <label>Stock Status</label>
-              <div className="radio-group">
-                <div className="radio-item">
-                  <input
-                    type="radio"
-                    id="in-stock"
-                    name="stock-status"
-                    checked={formData.stockStatus === "In Stock"}
-                    onChange={() => handleStockStatusChange("In Stock")}
-                  />
-                  <label htmlFor="in-stock">In Stock</label>
-                </div>
-                <div className="radio-item">
-                  <input
-                    type="radio"
-                    id="out-of-stock"
-                    name="stock-status"
-                    checked={formData.stockStatus === "Out of Stock"}
-                    onChange={() => handleStockStatusChange("Out of Stock")}
-                  />
-                  <label htmlFor="out-of-stock">Out of Stock</label>
-                </div>
-                <div className="radio-item">
-                  <input
-                    type="radio"
-                    id="pre-order"
-                    name="stock-status"
-                    checked={formData.stockStatus === "Pre-order"}
-                    onChange={() => handleStockStatusChange("Pre-order")}
-                  />
-                  <label htmlFor="pre-order">Pre-order</label>
-                </div>
-              </div>
-            </div>
+          {/* SECTION 3: Product Variants (Shopee-style) */}
+          <div className="form-section">
+            <h3 className="section-title">Product Variants (Shopee-style)</h3>
+            <p className="section-hint">
+              Create variants like Color × Size with individual pricing and
+              stock
+            </p>
+            <ProductVariants value={variants} onChange={setVariants} />
           </div>
         </div>
 

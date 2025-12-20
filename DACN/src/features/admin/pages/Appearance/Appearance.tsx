@@ -136,7 +136,7 @@ const Appearance: React.FC = () => {
     try {
       // Tạo FormData để gửi file
       const submitFormData = new FormData();
-      
+
       // Thêm text fields
       submitFormData.append("name", formData.name);
       submitFormData.append("description", formData.description);
@@ -155,9 +155,9 @@ const Appearance: React.FC = () => {
 
       console.log("💾 Saving appearance data with files...");
 
-      // Send to backend
-      const response = await axios.put(
-        `http://localhost:4000/api/store/${shop.slug}`,
+      // Send to backend - PATCH /api/store/appearance/:storeId (Supabase Upload)
+      const response = await axios.patch(
+        `http://localhost:4000/api/store/appearance/${shop.id}`,
         submitFormData,
         {
           headers: {

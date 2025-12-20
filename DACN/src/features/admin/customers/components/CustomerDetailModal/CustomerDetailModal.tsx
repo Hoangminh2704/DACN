@@ -1,20 +1,13 @@
 import React from "react";
 import "./CustomerDetailModal.scss";
-export interface Customer {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  joinDate: string;
-  totalOrders: number;
-  totalSpent: number;
-  status: string; // 'Active' | 'Blocked' | 'Pending'
-  avatar: string;
-}
+
+// Import ICustomer từ Customer.tsx để đồng bộ type
+import type { ICustomer } from "../../customer/Customer";
+
 interface CustomerDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
-  customer: Customer | null;
+  customer: ICustomer | null;
 }
 
 const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
@@ -55,22 +48,19 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
         {/* --- Header --- */}
         <div className="modal-header">
           <div className="header-left">
-            <img
-              src={customer.avatar}
-              alt={customer.name}
-              className="avatar-large"
-            />
+            {/* Avatar placeholder thay vì image */}
+            <div className="avatar-large">
+              {(customer.name || customer.email || "?")[0].toUpperCase()}
+            </div>
             <div>
-              <h1 className="customer-name">{customer.name}</h1>
+              <h1 className="customer-name">{customer.name || "N/A"}</h1>
               <div className="customer-meta">
                 <span
                   className={`status-badge ${customer.status.toLowerCase()}`}
                 >
                   {customer.status}
                 </span>
-                <span className="customer-id">
-                  Customer ID: #CUS-{customer.id}
-                </span>
+                <span className="customer-id">Customer ID: {customer.id}</span>
               </div>
             </div>
           </div>
@@ -109,7 +99,10 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             <div>
               <p className="label">Avg. Order Value</p>
               <p className="value">
-                ${Math.round(customer.totalSpent / customer.totalOrders)}
+                $
+                {customer.totalOrders > 0
+                  ? Math.round(customer.totalSpent / customer.totalOrders)
+                  : 0}
               </p>
             </div>
             <div className="icon-box purple">
@@ -139,7 +132,7 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                 </div>
                 <div>
                   <p className="label">Phone Number</p>
-                  <p className="val">{customer.phone}</p>
+                  <p className="val">{customer.phone || "N/A"}</p>
                 </div>
               </div>
               <div className="info-item">
@@ -159,7 +152,13 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                 </div>
                 <div>
                   <p className="label">Registration Date</p>
-                  <p className="val">{customer.joinDate}</p>
+                  <p className="val">
+                    {new Date(customer.joinDate).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
                 </div>
               </div>
 

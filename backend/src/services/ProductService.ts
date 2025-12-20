@@ -13,16 +13,24 @@ interface ProductFilters {
 
 interface CreateProductData {
   storeId: string;
-  name: string;
+  productName: string;
   price: number;
   quantity: number;
   category?: string;
   description?: string;
   imageUrl?: string;
-  brand?: string;
+  imageUrls?: string[];
   sku?: string;
   oldPrice?: number;
-  discount?: number;
+  stockStatus?: "IN_STOCK" | "OUT_OF_STOCK" | "PRE_ORDER";
+  // JSONB fields
+  attributes?: Record<string, any>;
+  variants?: any[];
+  // Metadata
+  order?: number;
+  ratingRate?: number;
+  ratingCount?: number;
+  link?: string;
 }
 
 export class ProductService {
@@ -42,9 +50,9 @@ export class ProductService {
       andConditions.push({
         OR: [
           { productName: { contains: search, mode: "insensitive" } },
-          { brand: { contains: search, mode: "insensitive" } },
           { description: { contains: search, mode: "insensitive" } },
           { category: { contains: search, mode: "insensitive" } },
+          { sku: { contains: search, mode: "insensitive" } },
         ],
       });
     }
@@ -52,18 +60,15 @@ export class ProductService {
     // Type/Category filter
     if (type && type.trim()) {
       andConditions.push({
-        OR: [
-          { productType: { equals: type, mode: "insensitive" } },
-          { category: { equals: type, mode: "insensitive" } },
-        ],
+        category: { equals: type, mode: "insensitive" },
       });
     }
 
-    // Brand filter
+    // Brand filter (search in JSONB attributes field)
     if (brand && brand.trim()) {
-      andConditions.push({
-        brand: { equals: brand, mode: "insensitive" },
-      });
+      // This would require JSONB query support
+      // For now, we can skip or implement basic search
+      console.log("⚠️ Brand filter not yet implemented for JSONB attributes");
     }
 
     const where = andConditions.length > 0 ? { AND: andConditions } : {};
@@ -76,6 +81,13 @@ export class ProductService {
     });
 
     console.log(`✅ Found ${products.length} products for storeId: ${storeId}`);
+    
+    // Debug: Check if attributes and variants are returned
+    if (products.length > 0) {
+      console.log("🔍 Sample product attributes:", products[0].attributes);
+      console.log("🔍 Sample product variants:", products[0].variants);
+    }
+    
     return products;
   }
 
@@ -102,7 +114,7 @@ export class ProductService {
    * Create new product
    */
   async createProduct(data: CreateProductData) {
-    console.log("📝 Service: Creating product:", data.name);
+    console.log("📝 Service: Creating product:", data.productName);
 
     // Validate storeId exists
     const store = await prisma.store.findUnique({
@@ -116,18 +128,25 @@ export class ProductService {
     const product = await prisma.product.create({
       data: {
         storeId: data.storeId,
-        productName: data.name,
+        productName: data.productName,
         price: data.price,
         quantity: data.quantity,
         category: data.category,
         description: data.description,
         imageUrl: data.imageUrl || "https://via.placeholder.com/300",
-        brand: data.brand,
+        imageUrls: data.imageUrls || [],
         sku: data.sku || `SKU-${Date.now()}`,
         oldPrice: data.oldPrice,
-        discount: data.discount ? String(data.discount) : null,
-        stockStatus: data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK",
-        state: data.quantity > 0 ? "available" : "sold",
+        stockStatus:
+          data.stockStatus || (data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK"),
+        // JSONB fields
+        attributes: data.attributes || undefined,
+        variants: data.variants || undefined,
+        // Metadata
+        order: data.order,
+        ratingRate: data.ratingRate,
+        ratingCount: data.ratingCount,
+        link: data.link,
       },
     });
 
@@ -148,22 +167,32 @@ export class ProductService {
     }
 
     const updateData: any = {};
-    if (data.name !== undefined) updateData.productName = data.name;
+    if (data.productName !== undefined)
+      updateData.productName = data.productName;
     if (data.price !== undefined) updateData.price = data.price;
     if (data.quantity !== undefined) {
       updateData.quantity = data.quantity;
-      updateData.stockStatus = data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
-      updateData.state = data.quantity > 0 ? "available" : "sold";
     }
+    if (data.stockStatus !== undefined)
+      updateData.stockStatus = data.stockStatus;
     if (data.category !== undefined) updateData.category = data.category;
     if (data.description !== undefined)
       updateData.description = data.description;
     if (data.imageUrl !== undefined) updateData.imageUrl = data.imageUrl;
-    if (data.brand !== undefined) updateData.brand = data.brand;
+    if (data.imageUrls !== undefined) updateData.imageUrls = data.imageUrls;
     if (data.sku !== undefined) updateData.sku = data.sku;
     if (data.oldPrice !== undefined) updateData.oldPrice = data.oldPrice;
-    if (data.discount !== undefined)
-      updateData.discount = data.discount ? String(data.discount) : null;
+
+    // JSONB fields
+    if (data.attributes !== undefined) updateData.attributes = data.attributes;
+    if (data.variants !== undefined) updateData.variants = data.variants;
+
+    // Metadata
+    if (data.order !== undefined) updateData.order = data.order;
+    if (data.ratingRate !== undefined) updateData.ratingRate = data.ratingRate;
+    if (data.ratingCount !== undefined)
+      updateData.ratingCount = data.ratingCount;
+    if (data.link !== undefined) updateData.link = data.link;
 
     const product = await prisma.product.update({
       where: { id },

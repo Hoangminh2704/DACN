@@ -261,6 +261,33 @@
               color: rgba(30, 43, 54, 1);
               cursor: pointer;
             }
+
+            // 🔥 NEW: Variant display styles
+            &-variant {
+              display: flex;
+              gap: 6px;
+              align-items: center;
+              margin-top: -4px;
+
+              &-label {
+                font-weight: 400;
+                font-size: 12px;
+                line-height: 18px;
+                color: rgba(142, 155, 166, 1);
+              }
+
+              &-value {
+                font-weight: 400;
+                font-size: 12px;
+                line-height: 18px;
+                color: rgba(97, 115, 130, 1);
+
+                span {
+                  display: inline;
+                }
+              }
+            }
+
             &-color {
               display: flex;
               justify-content: flex-start;
