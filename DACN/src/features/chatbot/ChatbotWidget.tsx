@@ -4,21 +4,23 @@ import ChatMessageBubble from "./components/ChatMessageBubble";
 import ImagePreviewBubble from "./components/ImagePreviewBubble";
 import ProductResultBubble from "./components/ProductResultBubble";
 import type { Product } from "./components/ProductResultBubble";
+import { useStore } from "@shared/contexts/StoreContext";
 
 type ChatItem =
   | { id: number; sender: "user" | "bot"; type: "text"; text: string }
   | {
-      id: number;
-      sender: "user" | "bot";
-      type: "image";
-      src: string;
-      pending?: boolean;
-    }
+    id: number;
+    sender: "user" | "bot";
+    type: "image";
+    src: string;
+    pending?: boolean;
+  }
   | { id: number; sender: "bot"; type: "products"; products: Product[] };
 
 const API_BASE = "";
 
 export const ChatbotWidget: React.FC = () => {
+  const { store } = useStore(); // Get store context
   const [isOpen, setIsOpen] = useState(false);
   const [items, setItems] = useState<ChatItem[]>([]);
   const [inputValue, setInputValue] = useState("");
@@ -118,7 +120,10 @@ export const ChatbotWidget: React.FC = () => {
         const resp = await fetch(askUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: text }),
+          body: JSON.stringify({
+            query: text,
+            storeId: store?.id // Pass store ID to chatbot
+          }),
         });
         if (!resp.ok) throw new Error("Chat backend error");
         const data = await resp.json();

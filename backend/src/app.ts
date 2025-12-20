@@ -12,6 +12,9 @@ import orderRoutes from "./routes/orders";
 import cartRoutes from "./routes/cart.routes";
 import customerRoutes from "./routes/customers";
 import statsRoutes from "./routes/stats";
+import policyRoutes from "./routes/policyRoutes";
+import categoryRoutes from "./routes/categoryRoutes";
+import uploadRoutes from "./routes/uploadRoutes";
 
 /**
  * Create and configure Express application
@@ -42,6 +45,15 @@ export function createApp(): Application {
 
   // Store routes
   app.use("/api/store", storeRoutes);
+
+  // Shop Policy routes
+  app.use("/api/stores", policyRoutes);
+
+  // Category routes
+  app.use("/api/stores", categoryRoutes);
+
+  // Upload routes
+  app.use("/api/upload", uploadRoutes);
 
   // Product routes
   app.use("/api/products", productRoutes);

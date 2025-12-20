@@ -1,4 +1,5 @@
 /* LoginPage.scss */
+@use 'sass:color';
 
 // Import Fonts
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap");
@@ -68,8 +69,9 @@ body:has(.login-page) {
     .brand-name {
       color: $text-light;
     }
+
     .subtitle {
-      color: darken($text-light, 20%);
+      color: color.adjust($text-light, $lightness: -20%);
     }
 
     .input-wrapper {
@@ -77,23 +79,26 @@ body:has(.login-page) {
       border-color: $border-dark;
 
       .input-icon {
-        color: darken($text-light, 30%);
+        color: color.adjust($text-light, $lightness: -30%);
       }
 
       input {
         color: $text-light;
+
         &::placeholder {
-          color: darken($text-light, 40%);
+          color: color.adjust($text-light, $lightness: -40%);
         }
       }
     }
 
     .remember-me span {
-      color: darken($text-light, 10%);
+      color: color.adjust($text-light, $lightness: -10%);
     }
+
     .form-footer p {
-      color: darken($text-light, 20%);
+      color: color.adjust($text-light, $lightness: -20%);
     }
+
     .remember-me input {
       border-color: $border-dark;
     }
@@ -122,11 +127,9 @@ body:has(.login-page) {
     inset: 0;
     background-size: cover;
     background-position: center;
-    background-image: linear-gradient(
-        0deg,
+    background-image: linear-gradient(0deg,
         rgba(0, 0, 0, 0.4) 0%,
-        rgba(0, 0, 0, 0) 40%
-      ),
+        rgba(0, 0, 0, 0) 40%),
       url("https://lh3.googleusercontent.com/aida-public/AB6AXuBCkQeG8BAfZdW_mP1G_VrwCUyluJt1qOm1QyURdLxECeOAdgXfEjKpCFMMySpzkAKWztA5hK9VL-naBSSLH4yOXbcM2ORW8-LCsHqfsaMvegUiJDxjm4HbAVy0KQXEtpFipHk09rFUAQHK6p3jlHpfF0QixttTmPnKdo5LLQU8re7gpmRReNURscxLvJGB9GqZXj6HUGc_HLx8k4TGhOVjFx9rpT2VnH0qnw2sr4yDzk7Buiua2acsLd1ivE1QJLsKPuZtkhHak0AG");
   }
 
@@ -189,6 +192,7 @@ body:has(.login-page) {
       color: $primary;
       font-size: 2.25rem;
     }
+
     .brand-name {
       font-size: 1.5rem;
       font-weight: 700;
@@ -222,6 +226,7 @@ body:has(.login-page) {
   .icon {
     color: #dc2626;
   }
+
   .text {
     color: $error-text;
     font-size: 0.875rem;

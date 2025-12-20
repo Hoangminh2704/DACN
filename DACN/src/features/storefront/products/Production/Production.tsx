@@ -22,11 +22,20 @@ function Production() {
   });
   const [searchKeyword, setSearchKeyword] = useState<string>("");
 
-  // Get search keyword from URL on mount
+  // Get search keyword and type filter from URL on mount/change
   useEffect(() => {
     const search = searchParams.get("search");
+    const type = searchParams.get("type");
+
     if (search) {
       setSearchKeyword(search);
+    }
+
+    if (type) {
+      setCurrentFilter((prev) => ({
+        ...prev,
+        type: type,
+      }));
     }
   }, [searchParams]);
 
