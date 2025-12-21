@@ -13,6 +13,9 @@ class Settings:
     OPENAI_TEMPERATURE: float = 0.0
     OPENAI_MAX_TOKENS: int = 512
     
+    # PostgreSQL (for direct sync)
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    
     # Supabase
     SUPABASE_URL: Optional[str] = os.getenv("SUPABASE_URL")
     SUPABASE_KEY: Optional[str] = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
@@ -22,6 +25,14 @@ class Settings:
     VECTOR_STORE_DIR: str = "vector_store"
     RETRIEVER_K: int = 4
     POLICY_COLLECTION_NAME: str = "policy_returns"
+    
+    # Qdrant Vector Database
+    QDRANT_URL: str = os.getenv("QDRANT_URL", "http://localhost:9333")
+    QDRANT_API_KEY: Optional[str] = os.getenv("QDRANT_API_KEY")
+    QDRANT_COLLECTION_NAME: str = "store_documents"
+    
+    # Embeddings
+    EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     
     # Semantic Search
     SEMANTIC_SEARCH_LIMIT: int = 50

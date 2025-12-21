@@ -133,9 +133,26 @@ const PopupHoverCart: React.FC = () => {
           </div>
         )}
       </div>
-      <Link to="/cart" className="header--search-hover-button">
+      <button
+        className="header--search-hover-button"
+        onClick={() => {
+          const currentPath = window.location.pathname;
+          const pathParts = currentPath.split("/");
+          const shopIndex = pathParts.indexOf("shop");
+          const shopSlug =
+            shopIndex >= 0 && pathParts[shopIndex + 1]
+              ? pathParts[shopIndex + 1]
+              : localStorage.getItem("last_visited_shop_slug") || "";
+
+          if (shopSlug) {
+            navigate(`/shop/${shopSlug}/cart`);
+          } else {
+            navigate("/cart");
+          }
+        }}
+      >
         Xem giỏ hàng
-      </Link>
+      </button>
     </div>
   );
 };

@@ -51,6 +51,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 }) => {
   const { store } = useStore(); // Lấy store từ Context
   const [allProducts, setAllProducts] = useState<ProductData[]>([]); // Lưu TẤT CẢ sản phẩm
+  const [categories, setCategories] = useState<Array<{ name: string; isActive: boolean }>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -63,19 +64,37 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 
   const productsPerPage = window.innerWidth >= 1280 ? 9 : 6; // Số sản phẩm mỗi trang
 
-  // ===== CẬP NHẬT: 2 DANH MỤC CHÍNH + 5 DANH MỤC TẠM THỜI (CHƯA ACTIVE) =====
-  const productTypeFilters = [
-    // 🟢 ACTIVE - Có sản phẩm
-    { name: "Điện thoại", isActive: true },
-    { name: "Phụ kiện điện thoại", isActive: true },
+  // ===== FETCH CATEGORIES FROM API =====
+  useEffect(() => {
+    const fetchCategories = async () => {
+      if (!store || !store.id) return;
 
-    // 🔵 COMING SOON - Chưa có sản phẩm
-    { name: "Laptop", isActive: true },
-    { name: "Tablet", isActive: true },
-    { name: "Tai nghe", isActive: true },
-    { name: "Sạc dự phòng", isActive: true },
-    { name: "Ốp lưng & Bao da", isActive: true },
-  ];
+      try {
+        const response = await fetch(
+          `http://localhost:4000/api/stores/${store.id}/categories?isActive=true`
+        );
+        if (!response.ok) throw new Error("Failed to fetch categories");
+        const data = await response.json();
+
+        // Map categories to filter format
+        const categoryFilters = data.map((cat: any) => ({
+          name: cat.name,
+          isActive: cat.isActive,
+        }));
+
+        setCategories(categoryFilters);
+      } catch (err) {
+        console.error("Error fetching categories:", err);
+        // Fallback to empty array if fetch fails
+        setCategories([]);
+      }
+    };
+
+    fetchCategories();
+  }, [store?.id]);
+
+  // Use fetched categories directly from database (no fallback)
+  const productTypeFilters = categories;
 
   // ===== FETCH PRODUCTS (BẢN CẢI TIẾN VỚI SEMANTIC SEARCH) =====
   useEffect(() => {
@@ -113,7 +132,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           if (currentFilter.brand)
             keywordParams.append("brand", currentFilter.brand);
 
-          const keywordUrl = `/api/products?${keywordParams.toString()}`; // ✅ No duplicate storeId
+          const keywordUrl = `http://localhost:4000/api/products?${keywordParams.toString()}`;
           const keywordRes = await fetch(keywordUrl, {
             signal: controller.signal,
           });
@@ -167,7 +186,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 
                   if (productIds.length > 0) {
                     // Fetch chi tiết sản phẩm từ backend
-                    const detailsUrl = `/api/products/by-ids?ids=${productIds.join(
+                    const detailsUrl = `http://localhost:4000/api/products/by-ids?ids=${productIds.join(
                       ","
                     )}&storeId=${storeId}`;
                     console.log(
@@ -267,7 +286,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           if (currentFilter.type) params.append("type", currentFilter.type);
           if (currentFilter.brand) params.append("brand", currentFilter.brand);
 
-          const apiUrl = `/api/products?${params.toString()}`; // ✅ No duplicate
+          const apiUrl = `http://localhost:4000/api/products?${params.toString()}`;
           const res = await fetch(apiUrl, { signal: controller.signal });
 
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -404,9 +423,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           return (
             <button
               key={page}
-              className={`pagination__button ${
-                currentPage === page ? "pagination__button--active" : ""
-              }`}
+              className={`pagination__button ${currentPage === page ? "pagination__button--active" : ""
+                }`}
               onClick={() => handlePageChange(page as number)}
             >
               {page}
@@ -429,9 +447,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   return (
     <div className="productGrid">
       <div
-        className={`productGrid__overlay ${
-          isFilterOpen ? "productGrid__overlay--open" : ""
-        }`}
+        className={`productGrid__overlay ${isFilterOpen ? "productGrid__overlay--open" : ""
+          }`}
         onClick={toggleFilter}
       ></div>
 
@@ -509,9 +526,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 
       {/* ===== UPDATED FILTER SECTION ===== */}
       <div
-        className={`productGrid__filter ${
-          isFilterOpen ? "productGrid__filter--open" : ""
-        }`}
+        className={`productGrid__filter ${isFilterOpen ? "productGrid__filter--open" : ""
+          }`}
       >
         <div className="productGrid__filter-close" onClick={toggleFilter}>
           ✕
@@ -521,9 +537,8 @@ const ProductGrid: React.FC<ProductGridProps> = ({
           {productTypeFilters.map((filterType, index) => (
             <label
               key={filterType.name}
-              className={`productGrid__filter-list-item ${
-                !filterType.isActive ? "disabled" : ""
-              }`}
+              className={`productGrid__filter-list-item ${!filterType.isActive ? "disabled" : ""
+                }`}
               data-type={filterType.name}
             >
               <input

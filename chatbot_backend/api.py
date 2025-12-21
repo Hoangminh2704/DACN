@@ -8,8 +8,15 @@ import re
 
 from config.settings import settings
 from services.product_service import product_service
-from agents.sales_agent import sales_agent
+from agents.sales_agent import sales_agent, create_sales_agent_for_store
 from langchain_core.messages import HumanMessage, AIMessage
+import asyncio
+import subprocess
+
+# Import new multi-merchant routes
+from routes.merchant_routes import router as merchant_router
+from routes.documents import router as documents_router
+from routes.policy_sync import router as policy_sync_router
 
 print("🚀 Đang khởi động Chatbot Backend...")
 
@@ -17,7 +24,7 @@ print("🚀 Đang khởi động Chatbot Backend...")
 settings.validate()
 
 # Initialize FastAPI
-app = FastAPI(title="Chatbot RAG API", version="2.0.0")
+app = FastAPI(title="Chatbot RAG API", version="3.0.0 (Multi-Store)")
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,56 +34,101 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Chat history (temporary storage)
-chat_history = []
+# Include multi-merchant routes
+app.include_router(merchant_router)
+app.include_router(documents_router, prefix="/api", tags=["documents"])
+app.include_router(policy_sync_router, prefix="/api", tags=["policy-sync"])
+
+# Chat history per store (dict of store_id -> history)
+chat_histories = {}
 
 # ========================================
-# API ENDPOINTS
+# API ENDPOINTS (Legacy - v1)
 # ========================================
 
 class Question(BaseModel):
     query: str
+    storeId: Optional[str] = None  # ◄─── MỚI: Store ID (optional for backward compat)
 
 class SemanticSearchRequest(BaseModel):
     query: str
     limit: int = 10
 
+class WebhookData(BaseModel):
+    """Webhook payload từ backend"""
+    action: str  # "create", "update", "delete"
+    entityType: str  # "product", "policy"
+    storeId: str
+    entityId: Optional[str] = None
+
 @app.get("/")
 def read_root():
     return {
-        "message": "Chatbot RAG API v2.0 (Refactored)",
+        "message": "Chatbot RAG API v3.0 (Multi-Store Support)",
         "status": "ready",
-        "features": ["semantic_search", "price_filtering", "agent_chat"]
+        "features": ["semantic_search", "price_filtering", "agent_chat", "multi_store", "auto_sync"],
+        "api_versions": {
+            "v1": "Legacy endpoints (/ask, /search, /webhook)",
+            "v2": "Multi-merchant endpoints (/api/v2/chat, /api/v2/sync, ...)"
+        }
     }
 
 @app.post("/ask")
 async def ask_question(question: Question):
-    """Endpoint chat với AI agent"""
-    global chat_history
+    """
+    Endpoint chat với AI agent
     
+    Body:
+        query: Câu hỏi
+        storeId: (Optional) ID của shop. Nếu có, chatbot chỉ trả lời về shop đó.
+    """
+    global chat_histories
+    
+    store_id = question.storeId
     print(f"\n💬 Question: {question.query}")
+    if store_id:
+        print(f"🏪 Store: {store_id}")
     
     try:
-        result = await sales_agent.ainvoke({
+        # Tạo agent cho shop cụ thể (hoặc dùng default nếu không có storeId)
+        agent = create_sales_agent_for_store(store_id) if store_id else sales_agent
+        
+        # Lấy chat history của shop này
+        if store_id:
+            if store_id not in chat_histories:
+                chat_histories[store_id] = []
+            history = chat_histories[store_id]
+        else:
+            if "default" not in chat_histories:
+                chat_histories["default"] = []
+            history = chat_histories["default"]
+        
+        result = await agent.ainvoke({
             "input": question.query,
-            "chat_history": chat_history
+            "chat_history": history
         })
         
         answer = result.get('output', 'Không tìm thấy câu trả lời.')
         
         # Update history
-        chat_history.append(HumanMessage(content=question.query))
-        chat_history.append(AIMessage(content=answer))
+        history.append(HumanMessage(content=question.query))
+        history.append(AIMessage(content=answer))
         
-        if len(chat_history) > 6:
-            chat_history = chat_history[-6:]
+        # Giữ tối đa 6 messages (3 turns)
+        if len(history) > 6:
+            if store_id:
+                chat_histories[store_id] = history[-6:]
+            else:
+                chat_histories["default"] = history[-6:]
         
-        print(f"🤖 Answer: {answer}")
+        print(f"🤖 Answer: {answer[:100]}...")
         
-        return {"answer": answer}
+        return {"answer": answer, "storeId": store_id}
     
     except Exception as e:
         print(f"❌ Error: {e}")
+        import traceback
+        traceback.print_exc()
         return {"error": str(e)}
 
 @app.post("/semantic-search")
@@ -112,6 +164,82 @@ def health_check():
         "vector_store": "loaded",
         "agent": "ready"
     }
+
+# ========================================
+# WEBHOOK ENDPOINTS - AUTO SYNC
+# ========================================
+
+@app.post("/webhook/sync")
+async def webhook_sync(data: WebhookData):
+    """
+    Webhook nhận trigger từ backend để auto-sync data
+    
+    Khi backend có thay đổi (thêm/sửa/xóa product hoặc policy),
+    gọi endpoint này để chatbot tự động sync lại.
+    """
+    print(f"\n🔔 Webhook received: {data.action} {data.entityType} for store {data.storeId}")
+    
+    try:
+        if data.entityType == "product":
+            # Sync lại products của shop này
+            print(f"🔄 Syncing products for store: {data.storeId}")
+            result = subprocess.run(
+                ["python", "scripts/sync_products.py", "--store-id", data.storeId],
+                capture_output=True,
+                text=True,
+                cwd=os.path.dirname(__file__)
+            )
+            
+            if result.returncode == 0:
+                print(f"✅ Product sync completed: {result.stdout}")
+                return {
+                    "status": "success",
+                    "message": f"Synced products for store {data.storeId}",
+                    "output": result.stdout
+                }
+            else:
+                print(f"❌ Product sync failed: {result.stderr}")
+                return {
+                    "status": "error",
+                    "message": f"Failed to sync products: {result.stderr}"
+                }
+        
+        elif data.entityType == "policy":
+            # Sync lại policies của shop này
+            print(f"🔄 Syncing policies for store: {data.storeId}")
+            result = subprocess.run(
+                ["python", "scripts/sync_policies.py", "--store-id", data.storeId],
+                capture_output=True,
+                text=True,
+                cwd=os.path.dirname(__file__)
+            )
+            
+            if result.returncode == 0:
+                print(f"✅ Policy sync completed: {result.stdout}")
+                return {
+                    "status": "success",
+                    "message": f"Synced policies for store {data.storeId}",
+                    "output": result.stdout
+                }
+            else:
+                print(f"❌ Policy sync failed: {result.stderr}")
+                return {
+                    "status": "error",
+                    "message": f"Failed to sync policies: {result.stderr}"
+                }
+        
+        else:
+            return {
+                "status": "error",
+                "message": f"Unknown entity type: {data.entityType}"
+            }
+    
+    except Exception as e:
+        print(f"❌ Webhook error: {e}")
+        return {
+            "status": "error",
+            "message": str(e)
+        }
 
 print("✅ Chatbot Backend khởi động thành công!")
 print(f"📍 API: http://localhost:8000")

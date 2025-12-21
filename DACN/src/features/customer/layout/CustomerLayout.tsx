@@ -24,10 +24,32 @@ const CustomerLayout: React.FC = () => {
 
   // Get last visited shop from localStorage
   useEffect(() => {
-    const slug = localStorage.getItem("last_visited_shop_slug");
-    const name = localStorage.getItem("last_visited_shop_name");
-    if (slug && name) {
-      setLastShop({ slug, name });
+    // Try to get shop slug from URL first (if navigating from /shop/:slug/...)
+    const currentPath = window.location.pathname;
+    const shopMatch = currentPath.match(/\/shop\/([^\/]+)/);
+
+    if (shopMatch && shopMatch[1]) {
+      // User just came from a shop page, save it
+      const currentShopSlug = shopMatch[1];
+      localStorage.setItem("last_visited_shop_slug", currentShopSlug);
+
+      // Try to get shop name from URL or use slug as fallback
+      const existingSlug = localStorage.getItem("last_visited_shop_slug");
+      const existingName = localStorage.getItem("last_visited_shop_name");
+
+      if (existingSlug === currentShopSlug && existingName) {
+        setLastShop({ slug: currentShopSlug, name: existingName });
+      } else {
+        // Just use slug as name temporarily
+        setLastShop({ slug: currentShopSlug, name: currentShopSlug });
+      }
+    } else {
+      // Fallback to stored values
+      const slug = localStorage.getItem("last_visited_shop_slug");
+      const name = localStorage.getItem("last_visited_shop_name");
+      if (slug && name) {
+        setLastShop({ slug, name });
+      }
     }
   }, []);
 
@@ -120,9 +142,8 @@ const CustomerLayout: React.FC = () => {
 
         {/* Sidebar */}
         <aside
-          className={`customer-layout__sidebar ${
-            showMobileMenu ? "customer-layout__sidebar--open" : ""
-          }`}
+          className={`customer-layout__sidebar ${showMobileMenu ? "customer-layout__sidebar--open" : ""
+            }`}
         >
           {/* User Info */}
           <div className="customer-layout__user">

@@ -143,7 +143,10 @@ const Settings: React.FC = () => {
   return (
     <div className="settings-page">
       <div className="page-header">
-        <h1>⚙️ General Settings</h1>
+        <h1>
+          <span className="material-symbols-outlined">settings</span>
+          General Settings
+        </h1>
         <p className="subtitle">
           Manage your store information and contact details
         </p>
@@ -188,7 +191,10 @@ const Settings: React.FC = () => {
           <h2>Contact Information</h2>
 
           <div className="form-group">
-            <label htmlFor="phone">📞 Phone Number</label>
+            <label htmlFor="phone">
+              <span className="material-symbols-outlined">phone</span>
+              Phone Number
+            </label>
             <input
               type="tel"
               id="phone"
@@ -199,7 +205,10 @@ const Settings: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="email">📧 Email Address</label>
+            <label htmlFor="email">
+              <span className="material-symbols-outlined">mail</span>
+              Email Address
+            </label>
             <input
               type="email"
               id="email"
@@ -210,7 +219,10 @@ const Settings: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="address">📍 Physical Address</label>
+            <label htmlFor="address">
+              <span className="material-symbols-outlined">location_on</span>
+              Physical Address
+            </label>
             <textarea
               id="address"
               value={address}
@@ -292,7 +304,10 @@ const Settings: React.FC = () => {
         {/* Submit Button */}
         <div className="form-actions">
           <button type="submit" className="save-button" disabled={saving}>
-            {saving ? "💾 Saving..." : "💾 Save Changes"}
+            <span className="material-symbols-outlined">
+              {saving ? "progress_activity" : "save"}
+            </span>
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>

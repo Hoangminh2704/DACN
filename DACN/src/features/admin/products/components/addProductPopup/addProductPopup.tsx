@@ -5,6 +5,14 @@ import ProductAttributes from "../ProductAttributes/ProductAttributes";
 import ProductVariants, {
   type ProductVariant,
 } from "../ProductVariants/ProductVariants";
+import { useAdmin } from "@shared/contexts/AdminContext";
+
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  isActive: boolean;
+}
 
 interface addProductPopupProps {
   isOpen: boolean;
@@ -19,6 +27,8 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
   onSave,
   initialData,
 }) => {
+  const { shop } = useAdmin();
+
   // State quản lý form data cơ bản
   const [formData, setFormData] = useState({
     productName: "",
@@ -27,6 +37,10 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
     quantity: "0",
     description: "",
   });
+
+  // State quản lý categories
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
 
   // State cho JSONB attributes (dynamic specifications)
   const [attributes, setAttributes] = useState<
@@ -40,6 +54,32 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
   const isVariantEnabled = variants.length > 0;
 
   const [imagePreview, setImagePreview] = useState<string>("");
+
+  // Fetch categories when popup opens
+  useEffect(() => {
+    if (isOpen && shop?.id) {
+      fetchCategories();
+    }
+  }, [isOpen, shop?.id]);
+
+  const fetchCategories = async () => {
+    if (!shop?.id) return;
+
+    setLoadingCategories(true);
+    try {
+      const response = await fetch(
+        `http://localhost:4000/api/stores/${shop.id}/categories?isActive=true`
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setCategories(data);
+      }
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
 
   // Populate form when editing (initialData provided)
   useEffect(() => {
@@ -248,14 +288,22 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
                   id="category"
                   value={formData.category}
                   onChange={handleInputChange}
+                  disabled={loadingCategories}
                 >
-                  <option value="">Select category</option>
-                  <option value="Smart Lock">Smart Lock</option>
-                  <option value="Camera">Camera</option>
-                  <option value="Lighting">Lighting</option>
-                  <option value="Security">Security</option>
-                  <option value="Electronics">Electronics</option>
+                  <option value="">
+                    {loadingCategories ? "Loading..." : "Select category"}
+                  </option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.name}>
+                      {category.name}
+                    </option>
+                  ))}
                 </select>
+                {categories.length === 0 && !loadingCategories && (
+                  <small style={{ color: "#6b7280", fontSize: "0.8rem", display: "block", marginTop: "4px" }}>
+                    No categories available. Please create categories first.
+                  </small>
+                )}
               </div>
             </div>
 

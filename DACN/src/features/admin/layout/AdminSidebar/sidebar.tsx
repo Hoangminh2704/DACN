@@ -1,13 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthService } from "@shared/services/authService";
 import { useAdmin } from "@shared/contexts/AdminContext";
 import "./Sidebar.scss";
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  collapsed: boolean;
+  onToggle: (collapsed: boolean) => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
   const navigate = useNavigate();
   const { shop } = useAdmin();
-  const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = () => {
     AuthService.logout();
@@ -34,7 +38,7 @@ const Sidebar: React.FC = () => {
         </div>
         <button
           className="toggle-btn"
-          onClick={() => setCollapsed(!collapsed)}
+          onClick={() => onToggle(!collapsed)}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <span className="material-symbols-outlined">
@@ -77,11 +81,27 @@ const Sidebar: React.FC = () => {
           </NavLink>
 
           <NavLink
+            to="/admin/categories"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">category</span>
+            {!collapsed && <span className="nav-label">Categories</span>}
+          </NavLink>
+
+          <NavLink
             to="/admin/customers"
             className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
           >
             <span className="material-symbols-outlined nav-icon">group</span>
             {!collapsed && <span className="nav-label">Customers</span>}
+          </NavLink>
+
+          <NavLink
+            to="/admin/policies"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">description</span>
+            {!collapsed && <span className="nav-label">Policies</span>}
           </NavLink>
 
           <NavLink

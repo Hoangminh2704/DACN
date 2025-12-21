@@ -8,9 +8,17 @@
     margin-bottom: 2rem;
 
     h1 {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
       font-size: 2rem;
       color: #1f2937;
       margin-bottom: 0.5rem;
+
+      .material-symbols-outlined {
+        font-size: 2rem;
+        color: #5b3cc4;
+      }
     }
 
     .subtitle {
@@ -72,6 +80,11 @@
         color: #ef4444;
       }
 
+      .material-symbols-outlined {
+        font-size: 20px;
+        color: #5b3cc4;
+      }
+
       .social-icon {
         width: 18px;
         height: 18px;
@@ -123,8 +136,11 @@
     justify-content: flex-end;
 
     .save-button {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       padding: 1rem 2.5rem;
-      background: #0f766e;
+      background: #5b3cc4;
       color: white;
       border: none;
       border-radius: 8px;
@@ -133,10 +149,14 @@
       cursor: pointer;
       transition: all 0.2s;
 
+      .material-symbols-outlined {
+        font-size: 20px;
+      }
+
       &:hover:not(:disabled) {
-        background: #0d665e;
+        background: #4a2fa3;
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+        box-shadow: 0 4px 12px rgba(91, 60, 196, 0.3);
       }
 
       &:disabled {

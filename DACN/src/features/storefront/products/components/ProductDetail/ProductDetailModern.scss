@@ -396,7 +396,7 @@ $tablet: 1024px;
         color: white;
 
         &:hover:not(.disabled) {
-          background: darken($primary-color, 5%);
+          background: #4a2fa3;
           box-shadow: $shadow-md;
         }
       }
@@ -499,6 +499,7 @@ $tablet: 1024px;
             opacity: 0;
             transform: translateY(10px);
           }
+
           to {
             opacity: 1;
             transform: translateY(0);

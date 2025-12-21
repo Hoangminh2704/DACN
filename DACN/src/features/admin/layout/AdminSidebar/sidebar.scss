@@ -34,6 +34,24 @@ $badge-bg: #dc2626;
     .sidebar-shop-info {
       display: none !important;
     }
+
+    .nav-item {
+      justify-content: center;
+      padding: 12px;
+
+      .nav-icon {
+        margin: 0;
+      }
+    }
+
+    .sidebar-header {
+      padding: 0 12px;
+      justify-content: center;
+
+      .toggle-btn {
+        margin: 0;
+      }
+    }
   }
 
   .sidebar-header {
@@ -118,9 +136,11 @@ $badge-bg: #dc2626;
       cursor: pointer;
       width: 100%;
       text-align: left;
+      position: relative;
 
       .nav-icon {
         font-size: 22px;
+        flex-shrink: 0;
       }
 
       .nav-label {

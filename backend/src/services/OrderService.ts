@@ -534,6 +534,7 @@ export class OrderService {
                 imageUrl: true,
                 price: true,
                 category: true,
+                attributes: true, // Contains brand, discount, etc.
               },
             },
           },

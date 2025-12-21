@@ -18,6 +18,37 @@ const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [cartCount, setCartCount] = useState<number>(getCartItemCount());
   const [searchKeyword, setSearchKeyword] = useState<string>("");
+  const [menuItems, setMenuItems] = useState<Array<{ id: number; name: string; hasIcon: boolean }>>([]);
+
+  // Fetch categories from database
+  useEffect(() => {
+    const fetchCategories = async () => {
+      if (!store || !store.id) return;
+
+      try {
+        const response = await fetch(
+          `http://localhost:4000/api/stores/${store.id}/categories?isActive=true`
+        );
+        if (!response.ok) throw new Error("Failed to fetch categories");
+        const data = await response.json();
+
+        // Map categories to menu items format
+        const categoryItems = data.map((cat: any, index: number) => ({
+          id: index,
+          name: cat.name,
+          hasIcon: true,
+        }));
+
+        setMenuItems(categoryItems);
+      } catch (err) {
+        console.error("Error fetching categories:", err);
+        // Fallback to empty array
+        setMenuItems([]);
+      }
+    };
+
+    fetchCategories();
+  }, [store?.id]);
 
   useEffect(() => {
     const updateCartCount = () => {
@@ -32,22 +63,17 @@ const Header: React.FC = () => {
     };
   }, []);
 
-  const menuItems = [
-    { id: 0, name: "Bộ điều khiển trung tâm", hasIcon: false },
-    { id: 1, name: "Rèm cửa thông minh", hasIcon: true },
-    { id: 2, name: "Khóa cửa cao cấp", hasIcon: true },
-    { id: 3, name: "Ổ cắm cao cấp", hasIcon: true },
-    { id: 4, name: "Công tắc thông minh", hasIcon: true },
-    { id: 5, name: "Đèn thông minh", hasIcon: true },
-    { id: 6, name: "Thiết bị phụ trợ khác", hasIcon: true },
-  ];
-
   const handleItemHover = (itemId: number) => {
     setActiveItem(itemId);
   };
 
   const handleCategoryMouseLeave = () => {
     setActiveItem(-1); // Reset cho highlight khi rời khỏi khu vực danh mục
+  };
+
+  const handleCategoryClick = (categoryName: string) => {
+    navigate(getShopLink(`/products?type=${encodeURIComponent(categoryName)}`));
+    handlePageChange();
   };
 
   const handleCartMouseEnter = () => {
@@ -125,9 +151,8 @@ const Header: React.FC = () => {
               <button
                 title="hamburger"
                 type="button"
-                className={`header-hamberger-mobile header-hamberger-mobile--htx ${
-                  isMenuOpen ? "is-active" : ""
-                }`}
+                className={`header-hamberger-mobile header-hamberger-mobile--htx ${isMenuOpen ? "is-active" : ""
+                  }`}
                 onClick={handleMenuToggle}
               >
                 <span className="header-hamberger-mobile-line"></span>
@@ -205,6 +230,10 @@ const Header: React.FC = () => {
                           </button>
                           <button
                             onClick={() => {
+                              // Save current shop slug before navigating
+                              if (slug) {
+                                localStorage.setItem("last_visited_shop_slug", slug);
+                              }
                               navigate("/my-orders");
                               setShowUserMenu(false);
                             }}
@@ -233,9 +262,8 @@ const Header: React.FC = () => {
                   </Link>
                   {showCartPopup && (
                     <div
-                      className={`popup-hover-cart ${
-                        showCartPopup ? "popup-hover-cart--active" : ""
-                      }`}
+                      className={`popup-hover-cart ${showCartPopup ? "popup-hover-cart--active" : ""
+                        }`}
                     >
                       <PopupHoverCart />
                     </div>
@@ -256,10 +284,11 @@ const Header: React.FC = () => {
                 {menuItems.map((item) => (
                   <div
                     key={item.id}
-                    className={`header__element-left-bottom-item ${
-                      activeItem === item.id ? "active" : ""
-                    }`}
+                    className={`header__element-left-bottom-item ${activeItem === item.id ? "active" : ""
+                      }`}
                     onMouseEnter={() => handleItemHover(item.id)}
+                    onClick={() => handleCategoryClick(item.name)}
+                    style={{ cursor: 'pointer' }}
                   >
                     {activeItem === item.id && (
                       <div className="header__element-left-bottom-active"></div>
@@ -277,27 +306,24 @@ const Header: React.FC = () => {
               <Link
                 to={getShopLink("/home")}
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  location.pathname.includes("/home") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${location.pathname.includes("/home") ? "active" : ""
+                  }`}
               >
                 <span>Trang chủ</span>
               </Link>
               <Link
                 to={getShopLink("/about")}
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  location.pathname.includes("/about") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${location.pathname.includes("/about") ? "active" : ""
+                  }`}
               >
                 <span>Giới thiệu</span>
               </Link>
               <Link
                 to={getShopLink("/products")}
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  location.pathname.includes("/products") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${location.pathname.includes("/products") ? "active" : ""
+                  }`}
               >
                 <span>Sản phẩm</span>
                 <DownIcon className="header__element-right-option-icon" />
@@ -305,9 +331,8 @@ const Header: React.FC = () => {
               <Link
                 to={getShopLink("/about")}
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  location.pathname.includes("/about") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${location.pathname.includes("/about") ? "active" : ""
+                  }`}
               >
                 <span>Tin tức</span>
                 <DownIcon className="header__element-right-option-icon" />
@@ -315,27 +340,24 @@ const Header: React.FC = () => {
               <Link
                 to={getShopLink("/promotion")}
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  location.pathname.includes("/promotion") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${location.pathname.includes("/promotion") ? "active" : ""
+                  }`}
               >
                 <span>Khuyến mãi</span>
               </Link>
               <Link
                 to={getShopLink("/orders")}
                 onClick={handlePageChange}
-                className={`header__element-right-option ${
-                  location.pathname.includes("/orders") ? "active" : ""
-                }`}
+                className={`header__element-right-option ${location.pathname.includes("/orders") ? "active" : ""
+                  }`}
               >
                 <span>Đơn hàng</span>
               </Link>
               <Link
                 to={getShopLink("/contact")}
                 onClick={handlePageChange}
-                className={`header__element-right-option special ${
-                  location.pathname.includes("/contact") ? "active" : ""
-                }`}
+                className={`header__element-right-option special ${location.pathname.includes("/contact") ? "active" : ""
+                  }`}
               >
                 <span>Liên hệ</span>
               </Link>
@@ -345,9 +367,8 @@ const Header: React.FC = () => {
       </div>
 
       <div
-        className={`mobileMenu-overlay ${
-          isMenuOpen ? "mobileMenu-overlay--active" : ""
-        }`}
+        className={`mobileMenu-overlay ${isMenuOpen ? "mobileMenu-overlay--active" : ""
+          }`}
         onClick={() => setIsMenuOpen(false)}
       ></div>
 
@@ -380,27 +401,24 @@ const Header: React.FC = () => {
           <div className="mobileMenu-main">
             <Link
               to={getShopLink("/home")}
-              className={`mobileMenu-item ${
-                location.pathname.includes("/home") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${location.pathname.includes("/home") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Trang chủ
             </Link>
             <Link
               to={getShopLink("/about")}
-              className={`mobileMenu-item ${
-                location.pathname.includes("/about") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${location.pathname.includes("/about") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Giới thiệu
             </Link>
             <Link
               to={getShopLink("/products")}
-              className={`mobileMenu-item ${
-                location.pathname.includes("/products") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${location.pathname.includes("/products") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Sản phẩm</span>
@@ -408,9 +426,8 @@ const Header: React.FC = () => {
             </Link>
             <Link
               to={getShopLink("/about")}
-              className={`mobileMenu-item ${
-                location.pathname.includes("/about") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${location.pathname.includes("/about") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Tin tức</span>
@@ -418,18 +435,16 @@ const Header: React.FC = () => {
             </Link>
             <Link
               to={getShopLink("/promotion")}
-              className={`mobileMenu-item ${
-                location.pathname.includes("/promotion") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${location.pathname.includes("/promotion") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Khuyến mãi</span>
             </Link>
             <Link
               to={getShopLink("/orders")}
-              className={`mobileMenu-item ${
-                location.pathname.includes("/orders") ? "active" : ""
-              }`}
+              className={`mobileMenu-item ${location.pathname.includes("/orders") ? "active" : ""
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               <span>Đơn hàng</span>

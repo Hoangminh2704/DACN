@@ -215,6 +215,14 @@ const ProductManager: React.FC = () => {
 
   return (
     <div className="product-manager-content">
+      {/* Page Header */}
+      <div className="page-header">
+        <div className="header-content">
+          <h1 className="page-title">Products</h1>
+          <p className="page-subtitle">Manage your product inventory</p>
+        </div>
+      </div>
+
       {/* Toolbar */}
       <div className="toolbar-wrapper">
         <button className="btn-add-new" onClick={() => setIsAddPopupOpen(true)}>
@@ -287,10 +295,10 @@ const ProductManager: React.FC = () => {
                       className={`status-badge ${
                         // So sánh string "In Stock" thay vì "IN_STOCK"
                         product.stockStatus === "In Stock" ||
-                        product.stockStatus === ("IN_STOCK" as any)
+                          product.stockStatus === ("IN_STOCK" as any)
                           ? "in-stock"
                           : "out-stock"
-                      }`}
+                        }`}
                     >
                       {product.stockStatus}
                     </span>

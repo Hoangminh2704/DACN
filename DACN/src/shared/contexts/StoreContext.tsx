@@ -108,9 +108,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
       try {
         setLoading(true);
-        const targetSlug = currentSlugInUrl || "bk-smart-home"; // Fallback
+
+        // Try to get slug from localStorage if not in URL
+        const storedSlug = localStorage.getItem("last_visited_shop_slug");
+        const targetSlug = currentSlugInUrl || storedSlug || "bk-smart-home"; // Fallback chain
 
         console.log("🔄 [StoreContext] Fetching store info for:", targetSlug);
+        console.log("  - From URL:", currentSlugInUrl || "none");
+        console.log("  - From localStorage:", storedSlug || "none");
+        console.log("  - Final target:", targetSlug);
 
         // 1. Gọi API lấy thông tin Shop
         const response = await axios.get(
