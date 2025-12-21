@@ -67,7 +67,7 @@ export class StoreController {
     // Helper function to parse JSON fields
     const parseJsonField = (field: any) => {
       if (!field) return field;
-      if (typeof field === 'string') {
+      if (typeof field === "string") {
         try {
           return JSON.parse(field);
         } catch {
@@ -336,15 +336,15 @@ export class StoreController {
 
         // ALWAYS APPEND category banners (user can add multiple)
         const currentStore = (await StoreService.getStoreById(storeId)) as any;
-        const existingBanners = Array.isArray(currentStore.categoryBanners) 
-          ? currentStore.categoryBanners 
+        const existingBanners = Array.isArray(currentStore.categoryBanners)
+          ? currentStore.categoryBanners
           : [];
-        
+
         updateData.categoryBanners = [
           ...existingBanners,
-          ...newCategoryBanners
+          ...newCategoryBanners,
         ] as any;
-        
+
         console.log(
           "✅ Category banners uploaded:",
           newCategoryBanners.length,
