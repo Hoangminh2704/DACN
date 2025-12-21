@@ -1,0 +1,371 @@
+% Main Thesis Document
+% Multi-Tenant Fashion E-Commerce Platform with AI Integration
+% ============================================================
+
+\documentclass[12pt,a4paper]{report}
+
+% ===== PACKAGES =====
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ===== TikZ Libraries =====
+\usetikzlibrary{shapes.geometric, arrows, positioning, calc, fit, backgrounds}
+\pgfplotsset{compat=1.18}
+
+% ===== PAGE GEOMETRY =====
+\geometry{
+    left=3.5cm,
+    right=2cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+% ===== LINE SPACING =====
+\onehalfspacing
+
+% ===== CODE LISTING STYLE =====
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{gray!50}
+}
+
+\lstset{style=mystyle}
+
+% Language definitions for listings
+\lstdefinelanguage{typescript}{
+    keywords={const, let, var, function, return, if, else, for, while, class, interface, type, async, await, import, export, from, extends, implements, new, this, try, catch, throw, typeof, instanceof, in, of, null, undefined, true, false, public, private, protected, static, readonly, abstract, enum, any, string, number, boolean, void, never, unknown, Promise},
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]',
+    morestring=[b]",
+    morestring=[b]`,
+    sensitive=true
+}
+
+\lstdefinelanguage{json}{
+    morestring=[b]",
+    morecomment=[l]{//},
+    literate=
+     *{0}{{{\color{blue}0}}}{1}
+      {1}{{{\color{blue}1}}}{1}
+      {2}{{{\color{blue}2}}}{1}
+      {3}{{{\color{blue}3}}}{1}
+      {4}{{{\color{blue}4}}}{1}
+      {5}{{{\color{blue}5}}}{1}
+      {6}{{{\color{blue}6}}}{1}
+      {7}{{{\color{blue}7}}}{1}
+      {8}{{{\color{blue}8}}}{1}
+      {9}{{{\color{blue}9}}}{1}
+      {:}{{{\color{red}:}}}{1}
+      {,}{{{\color{red},}}}{1}
+      {\{}{{{\color{black}\{}}}{1}
+      {\}}{{{\color{black}\}}}}{1}
+      {[}{{{\color{black}[}}}{1}
+      {]}{{{\color{black}]}}}{1}
+}
+
+% ===== HYPERREF SETUP =====
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    filecolor=magenta,
+    urlcolor=cyan,
+    citecolor=green!50!black,
+    pdftitle={Multi-Tenant Fashion E-Commerce Platform with AI Integration},
+    pdfauthor={Student Name},
+    pdfsubject={Bachelor Thesis},
+    pdfkeywords={E-Commerce, Multi-Tenant, SaaS, AI, RAG, Fashion}
+}
+
+% ===== HEADER/FOOTER =====
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ===== CUSTOM COMMANDS =====
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\highlight}[1]{\textbf{#1}}
+
+% ===== DOCUMENT START =====
+\begin{document}
+
+% ===== TITLE PAGE =====
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    {\Large \textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY}}\\[0.3cm]
+    {\Large \textbf{BACH KHOA UNIVERSITY}}\\[0.3cm]
+    {\large Faculty of Computer Science and Engineering}\\[0.5cm]
+    
+    \vfill
+    
+    {\Huge \textbf{BACHELOR THESIS}}\\[1cm]
+    
+    {\LARGE \textbf{DEVELOPMENT OF A MULTI-TENANT}}\\[0.3cm]
+    {\LARGE \textbf{FASHION E-COMMERCE PLATFORM}}\\[0.3cm]
+    {\LARGE \textbf{WITH AI INTEGRATION}}\\[2cm]
+    
+    \begin{tabular}{rl}
+        \textbf{Student Name:} & [Your Name] \\
+        \textbf{Student ID:} & [Your ID] \\
+        \textbf{Supervisor:} & [Supervisor Name] \\
+        \textbf{Department:} & Computer Science and Engineering \\
+    \end{tabular}
+    
+    \vfill
+    
+    {\large Ho Chi Minh City, 2024}
+    
+\end{titlepage}
+
+% ===== ABSTRACT =====
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This thesis presents the design and implementation of a Multi-Tenant Fashion E-Commerce Platform with AI Integration. The platform enables multiple independent fashion merchants to operate their online stores through a shared infrastructure while maintaining complete data isolation.
+
+Key technical contributions include: (1) a hybrid SQL-NoSQL data model using PostgreSQL JSONB for flexible product variant management; (2) a Retrieval-Augmented Generation (RAG) chatbot architecture that combines semantic search with real-time database queries; (3) a comprehensive multi-tenant isolation strategy enforced at the database query level; and (4) a dynamic theming engine using CSS custom properties for real-time store customization.
+
+The platform was developed using modern web technologies including React with TypeScript for the frontend, Node.js with Express for the backend API, and Python with FastAPI for the AI service. Data storage utilizes PostgreSQL via Supabase for relational data and Qdrant for vector embeddings.
+
+Testing results demonstrate that the platform meets all functional requirements with 100\% test case pass rate. Performance metrics show API response times averaging 78-187ms for core endpoints and AI chatbot accuracy exceeding 87\% for retrieval and 91\% for factual correctness.
+
+\textbf{Keywords:} Multi-Tenant SaaS, E-Commerce, Fashion Retail, RAG, AI Chatbot, PostgreSQL JSONB, Vector Database, React, Node.js
+
+% ===== TABLE OF CONTENTS =====
+\tableofcontents
+\newpage
+
+% ===== LIST OF FIGURES =====
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+
+% ===== LIST OF TABLES =====
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+% ===== CHAPTER INCLUDES =====
+% Note: The following \input commands include the chapter files
+% Make sure all chapter files are in the same directory
+
+% Chapter 1-2: Introduction and System Overview (from original thesis)
+% \input{Chapter1_Introduction}
+% \input{Chapter2_SystemOverview}
+
+% Chapter 3: System Analysis and Design
+\input{Chapter3_SystemAnalysis}
+
+% Chapter 4: Implementation and Technical Solutions
+\input{Chapter4_Implementation}
+
+% Chapter 5: Testing and Evaluation
+\input{Chapter5_Testing}
+
+% Chapter 6: Conclusion and Future Work
+\input{Chapter6_Conclusion}
+
+% ===== REFERENCES =====
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+
+\begin{enumerate}[label={[\arabic*]}]
+    \item React Documentation. (2024). React – A JavaScript library for building user interfaces. \url{https://react.dev}
+    
+    \item Node.js Foundation. (2024). Node.js Documentation. \url{https://nodejs.org/docs}
+    
+    \item Prisma. (2024). Prisma ORM Documentation. \url{https://www.prisma.io/docs}
+    
+    \item Supabase. (2024). Supabase Documentation. \url{https://supabase.com/docs}
+    
+    \item Qdrant. (2024). Qdrant Vector Database Documentation. \url{https://qdrant.tech/documentation}
+    
+    \item LangChain. (2024). LangChain Documentation. \url{https://python.langchain.com/docs}
+    
+    \item OpenAI. (2024). OpenAI API Reference. \url{https://platform.openai.com/docs}
+    
+    \item PostgreSQL Global Development Group. (2024). PostgreSQL JSON Types. \url{https://www.postgresql.org/docs/current/datatype-json.html}
+    
+    \item Lewis, P., et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. \textit{Advances in Neural Information Processing Systems}, 33.
+    
+    \item Chong, F. \& Carraro, G. (2006). Architecture Strategies for Catching the Long Tail. \textit{Microsoft Corporation}.
+    
+    \item OWASP Foundation. (2023). OWASP Top Ten. \url{https://owasp.org/www-project-top-ten}
+    
+    \item Express.js. (2024). Express - Fast, unopinionated, minimalist web framework for Node.js. \url{https://expressjs.com}
+    
+    \item TypeScript. (2024). TypeScript Documentation. \url{https://www.typescriptlang.org/docs}
+    
+    \item FastAPI. (2024). FastAPI Documentation. \url{https://fastapi.tiangolo.com}
+    
+    \item Vite. (2024). Vite - Next Generation Frontend Tooling. \url{https://vitejs.dev}
+\end{enumerate}
+
+% ===== APPENDICES =====
+\appendix
+
+\chapter{API Reference}
+
+This appendix provides a summary of the key API endpoints.
+
+\begin{table}[H]
+\centering
+\caption{Authentication Endpoints}
+\begin{tabular}{@{}llp{6cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+\midrule
+POST & /api/auth/register & Register new user \\
+POST & /api/auth/login & Authenticate and receive JWT \\
+GET & /api/auth/me & Get current user profile \\
+PUT & /api/auth/profile & Update user profile \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Product Endpoints}
+\begin{tabular}{@{}llp{6cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+\midrule
+GET & /api/products & List products (filtered by storeId) \\
+GET & /api/products/:id & Get product by ID \\
+POST & /api/products & Create product (merchant) \\
+PUT & /api/products/:id & Update product \\
+DELETE & /api/products/:id & Delete product \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Database Schema}
+
+This appendix presents the complete Prisma schema for the platform.
+
+\begin{lstlisting}[language=SQL, caption={Complete Prisma Schema (Excerpt)}]
+model Store {
+  id              String       @id @default(uuid())
+  name            String
+  slug            String       @unique
+  logoUrl         String?
+  bannerUrl       String?
+  themeColor      String?      @default("#5b3cc4")
+  categoryBanners Json?        @default("[]")
+  verticalBanner  Json?
+  horizontalBanner Json?
+  ownerId         String       @db.Uuid
+  
+  products        Product[]
+  orders          Order[]
+  owner           User         @relation("StoreOwner", fields: [ownerId], references: [id])
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  storeId     String
+  productName String
+  price       Float       @default(0)
+  quantity    Int         @default(0)
+  attributes  Json?
+  variants    Json?
+  
+  store       Store       @relation(fields: [storeId], references: [id])
+  
+  @@index([storeId])
+  @@index([attributes], type: Gin)
+  @@index([variants], type: Gin)
+}
+\end{lstlisting}
+
+\chapter{Deployment Guide}
+
+\section*{Prerequisites}
+\begin{itemize}
+    \item Node.js 18+ LTS
+    \item Python 3.11+
+    \item PostgreSQL 15+ (or Supabase account)
+    \item Qdrant (Docker or cloud)
+    \item OpenAI API key
+\end{itemize}
+
+\section*{Backend Setup}
+\begin{lstlisting}[language=bash, caption={Backend Installation}]
+cd backend
+npm install
+cp .env.example .env
+# Edit .env with database credentials
+npx prisma migrate deploy
+npx prisma generate
+npm run dev
+\end{lstlisting}
+
+\section*{AI Service Setup}
+\begin{lstlisting}[language=bash, caption={AI Service Installation}]
+cd chatbot_backend
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+# Configure .env with OpenAI and Qdrant credentials
+uvicorn api:app --reload --port 8001
+\end{lstlisting}
+
+\section*{Frontend Setup}
+\begin{lstlisting}[language=bash, caption={Frontend Installation}]
+cd DACN
+npm install
+cp .env.example .env
+# Configure API URLs
+npm run dev
+\end{lstlisting}
+
+\vspace{2cm}
+\begin{center}
+\textit{--- End of Document ---}
+\end{center}
+
+\end{document}

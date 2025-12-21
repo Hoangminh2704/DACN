@@ -388,11 +388,11 @@ const Appearance: React.FC = () => {
       {/* Header */}
       <div className="page-header">
         <div className="header-left">
-          <h1>🎨 Store Appearance</h1>
+          <h1>Store Appearance</h1>
           <p className="subtitle">Customize your store's look and feel</p>
         </div>
         <button onClick={handleSave} className="save-button" disabled={saving}>
-          {saving ? "Saving..." : "💾 Save Changes"}
+          {saving ? "Saving..." : "Save Changes"}
         </button>
       </div>
 
@@ -403,13 +403,13 @@ const Appearance: React.FC = () => {
             className={`tab-button ${activeTab === "branding" ? "active" : ""}`}
             onClick={() => setActiveTab("branding")}
           >
-            🎨 General Branding
+            General Branding
           </button>
           <button
             className={`tab-button ${activeTab === "homepage" ? "active" : ""}`}
             onClick={() => setActiveTab("homepage")}
           >
-            🏠 Homepage
+            Homepage
           </button>
           <button
             className={`tab-button ${
@@ -417,7 +417,7 @@ const Appearance: React.FC = () => {
             }`}
             onClick={() => setActiveTab("introduction")}
           >
-            📄 Introduction
+            Introduction
           </button>
         </div>
 

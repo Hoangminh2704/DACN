@@ -1,0 +1,572 @@
+% Chapter 3: System Analysis and Design (Version 3 - Fixed Tables)
+% ==================================================================
+
+\chapter{System Analysis and Design}
+
+This chapter presents comprehensive system analysis for the Multi-Tenant Fashion E-Commerce Platform with AI Integration. The analysis covers functional requirements, use case specifications, and both dynamic and static modeling using industry-standard UML notation.
+
+\section{Functional Requirements and Use Case Overview}
+
+\subsection{Use Case List (Comprehensive)}
+
+The system supports four primary actor types, each with distinct responsibilities and interactions. Table~\ref{tab:usecase-customer} through Table~\ref{tab:usecase-admin} present the complete use case inventory grouped by actor.
+
+\begin{table}[H]
+\centering
+\caption{Customer Use Cases}
+\label{tab:usecase-customer}
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Use Case ID} & \textbf{Use Case Name} & \textbf{Description} \\
+\hline
+UC-C01 & Register Account & Customer creates new account with email and password \\
+\hline
+UC-C02 & Login to System & Customer authenticates using credentials \\
+\hline
+UC-C03 & Update Profile & Customer updates personal information \\
+\hline
+UC-C04 & Manage Addresses & Customer adds/edits delivery addresses \\
+\hline
+UC-C05 & Browse Catalog & Customer browses products with filter/search \\
+\hline
+UC-C06 & View Product Detail & Customer views product information and variants \\
+\hline
+UC-C07 & Add to Cart & Customer adds product with selected variant to cart \\
+\hline
+UC-C08 & Update Cart & Customer modifies cart item quantities \\
+\hline
+UC-C09 & Remove from Cart & Customer removes items from cart \\
+\hline
+UC-C10 & Checkout/Place Order & Customer completes purchase transaction \\
+\hline
+UC-C11 & View Order History & Customer views past orders and status \\
+\hline
+UC-C12 & Cancel Order & Customer cancels pending order \\
+\hline
+UC-C13 & Chat with AI & Customer asks questions via AI chatbot \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Merchant Use Cases}
+\label{tab:usecase-merchant}
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Use Case ID} & \textbf{Use Case Name} & \textbf{Description} \\
+\hline
+UC-M01 & Register Store & Merchant creates new store on platform \\
+\hline
+UC-M02 & Login Dashboard & Merchant accesses admin dashboard \\
+\hline
+UC-M03 & Configure Theme & Merchant sets store colors and branding \\
+\hline
+UC-M04 & Manage Banners & Merchant uploads hero/promotional banners \\
+\hline
+UC-M05 & Manage Categories & Merchant creates/edits product categories \\
+\hline
+UC-M06 & Create Product & Merchant adds product with dynamic variants (JSONB) \\
+\hline
+UC-M07 & Update Product & Merchant edits product information \\
+\hline
+UC-M08 & Delete Product & Merchant removes product from catalog \\
+\hline
+UC-M09 & View Orders & Merchant views incoming orders \\
+\hline
+UC-M10 & Update Order Status & Merchant changes order status (Confirm/Ship/Complete) \\
+\hline
+UC-M11 & Upload Policy PDF & Merchant uploads policy documents for AI training \\
+\hline
+UC-M12 & View Analytics & Merchant views sales statistics and reports \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{AI Agent and Admin Use Cases}
+\label{tab:usecase-admin}
+\begin{tabular}{|l|l|l|p{6cm}|}
+\hline
+\textbf{Actor} & \textbf{Use Case ID} & \textbf{Use Case Name} & \textbf{Description} \\
+\hline
+AI Agent & UC-A01 & Ingest Document & Parse PDF and generate embeddings \\
+\hline
+AI Agent & UC-A02 & RAG Retrieval & Search relevant context from vector DB \\
+\hline
+AI Agent & UC-A03 & Generate Response & Produce answer using LLM with context \\
+\hline
+Admin & UC-AD01 & View System Stats & Monitor platform-wide metrics \\
+\hline
+Admin & UC-AD02 & Manage Users & Administer platform user accounts \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Overall Use Case Diagram}
+
+Figure~\ref{fig:usecase-overall} presents the system use case diagram. The diagram can be rendered using the Mermaid code provided in Appendix or at \url{https://mermaid.live}.
+
+\textbf{Key Relationships:}
+\begin{itemize}
+    \item \textbf{Include:} UC-C13 (Chat with AI) includes UC-A02 (RAG Retrieval) and UC-A03 (Generate Response)
+    \item \textbf{Trigger:} UC-M11 (Upload Policy) triggers UC-A01 (Ingest Document)
+    \item \textbf{Multi-tenant Isolation:} All Customer and Merchant use cases are scoped by \texttt{storeId}
+\end{itemize}
+
+% ============================================================
+\section{Detailed Use Case Specifications (Key Features)}
+% ============================================================
+
+This section provides detailed specifications for the three most complex use cases that demonstrate the system's core technical innovations.
+
+% ------------------------------------------------------------
+\subsection{UC-Core-01: Merchant Creates Dynamic Product}
+% ------------------------------------------------------------
+
+This use case demonstrates the hybrid SQL-NoSQL approach using PostgreSQL JSONB for flexible product variants.
+
+\begin{table}[H]
+\centering
+\caption{Use Case Specification: Create Dynamic Product}
+\label{tab:uc-product}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Use Case ID} & UC-M06 \\
+\hline
+\textbf{Use Case Name} & Create Product with Dynamic Variants \\
+\hline
+\textbf{Actor} & Merchant \\
+\hline
+\textbf{Description} & Merchant creates a new product with flexible variant combinations (Color/Size) stored as JSONB, with multiple images uploaded to cloud storage. \\
+\hline
+\textbf{Preconditions} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Merchant is authenticated and authorized
+    \item Merchant has an active store (\texttt{storeId} available)
+    \item At least one product category exists
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Main Flow} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Merchant navigates to "Add Product" page
+    \item System displays product creation form
+    \item Merchant enters: Product Name, Description, Category, Base Price
+    \item Merchant uploads product images (1-5 files)
+    \item \textbf{[JSONB Feature]} Merchant defines variant structure:
+        \begin{itemize}[nosep, leftmargin=*]
+            \item Tier 1 Label (e.g., "Color")
+            \item Tier 2 Label (e.g., "Size")
+        \end{itemize}
+    \item Merchant adds variant combinations with: Value, SKU, Price, Stock
+    \item Merchant clicks "Save Product"
+    \item System uploads images to Supabase Storage
+    \item System constructs JSONB object for variants
+    \item System saves product to PostgreSQL with \texttt{storeId}
+    \item System returns success with product ID
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Alternative Flows} & 
+\textbf{A1: Image Upload Failure} - System detects error, displays message, merchant retries.
+
+\textbf{A2: Duplicate SKU} - System detects duplicate, shows validation error, merchant corrects. \\
+\hline
+\textbf{Postconditions} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Product created with \texttt{storeId} for multi-tenant isolation
+    \item Images stored in Supabase with public URLs
+    \item Variants stored as JSONB array with GIN index
+    \item Product appears in store catalog
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Technical Notes} & 
+JSONB Variants Structure:
+\texttt{\{"tierLabels": \{"tier1": "Color", "tier2": "Size"\}, "variants": [\{"tier1": "Red", "tier2": "M", "price": 299000, "stock": 50\}, ...]\}} \\
+\hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------
+\subsection{UC-Core-02: Customer Places Order (Checkout)}
+% ------------------------------------------------------------
+
+This use case demonstrates ACID transaction handling with stock validation and atomic operations.
+
+\begin{table}[H]
+\centering
+\caption{Use Case Specification: Checkout and Place Order}
+\label{tab:uc-checkout}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Use Case ID} & UC-C10 \\
+\hline
+\textbf{Use Case Name} & Checkout and Place Order \\
+\hline
+\textbf{Actor} & Customer \\
+\hline
+\textbf{Description} & Customer completes purchase with atomic transaction ensuring data consistency across Order, OrderItem, Product stock, and Cart tables. \\
+\hline
+\textbf{Preconditions} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Customer is authenticated (or guest with session)
+    \item Cart contains at least one item
+    \item All cart items belong to the current store
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Main Flow} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Customer navigates to Checkout page
+    \item System displays cart summary with current prices
+    \item Customer enters/selects delivery address
+    \item Customer enters contact information (Name, Phone)
+    \item Customer selects payment method (COD)
+    \item Customer clicks "Place Order"
+    \item \textbf{[TRANSACTION START]}
+    \item System validates stock for each cart item
+    \item System creates Order record with PENDING status
+    \item System creates OrderItem records (snapshot data)
+    \item System decrements product stock (JSONB or quantity field)
+    \item System clears customer's cart items
+    \item \textbf{[TRANSACTION COMMIT]}
+    \item System displays order confirmation
+    \item System sends confirmation email (async)
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Alternative Flows} & 
+\textbf{A1: Insufficient Stock} - System detects stock < quantity, ROLLBACK transaction, shows error, cart preserved.
+
+\textbf{A2: Concurrent Order Conflict} - Transaction isolation detects conflict, ROLLBACK, prompt retry.
+
+\textbf{A3: Product Deleted} - Invalid item removed from cart, customer notified. \\
+\hline
+\textbf{Postconditions} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Order created with unique ID (ORD-timestamp)
+    \item OrderItems contain snapshot of product name/price
+    \item Product stock decremented atomically
+    \item Customer cart cleared
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Technical Notes} & 
+\textbf{Transaction Isolation:} Uses Prisma \texttt{\$transaction} with PostgreSQL READ COMMITTED.
+
+\textbf{Snapshot Data:} OrderItem stores \texttt{productName} and \texttt{price} at purchase time. \\
+\hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------
+\subsection{UC-Core-03: AI Chatbot Assistance (RAG)}
+% ------------------------------------------------------------
+
+This use case demonstrates the Retrieval-Augmented Generation pipeline with multi-tenant isolation.
+
+\begin{table}[H]
+\centering
+\caption{Use Case Specification: AI Chatbot with RAG}
+\label{tab:uc-rag}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Use Case ID} & UC-C13 \\
+\hline
+\textbf{Use Case Name} & Chat with AI Assistant (RAG) \\
+\hline
+\textbf{Actor} & Customer \\
+\hline
+\textbf{Description} & Customer asks questions and receives AI-generated responses grounded in store-specific policies and real-time product data. \\
+\hline
+\textbf{Preconditions} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Customer is on a valid store page (\texttt{storeId} available)
+    \item AI service is operational
+    \item Vector database contains indexed documents for the store
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Main Flow} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Customer opens chat widget
+    \item Customer types question (e.g., "What is your return policy?")
+    \item Frontend sends request to Python AI Service with: query, \texttt{storeId}, history
+    \item AI Service embeds query using OpenAI text-embedding-ada-002
+    \item \textbf{[MULTI-TENANT SECURITY]} AI Service searches Qdrant with filter: \texttt{store\_id = storeId}
+    \item Qdrant returns top-5 relevant document chunks
+    \item \textbf{[HYBRID RAG]} For product queries: Fetch real-time price/stock from PostgreSQL
+    \item AI Service constructs prompt: System + Context + History + Query
+    \item AI Service calls OpenAI GPT-4o-mini
+    \item Response streamed back to customer
+    \item Frontend displays AI message in chat
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Alternative Flows} & 
+\textbf{A1: No Relevant Documents} - AI responds with fallback message.
+
+\textbf{A2: Out-of-Scope Question} - AI politely declines.
+
+\textbf{A3: API Timeout} - System returns fallback, logs error. \\
+\hline
+\textbf{Postconditions} & 
+\vspace{-3mm}
+\begin{enumerate}[leftmargin=*, nosep]
+    \item Customer receives contextually accurate response
+    \item Conversation history updated for follow-up
+    \item No cross-store data leakage (tenant isolation verified)
+\end{enumerate}
+\vspace{-3mm} \\
+\hline
+\textbf{Technical Notes} & 
+\textbf{Tenant Isolation:} Qdrant query MUST include: \texttt{filter: \{must: [\{key: "store\_id", match: \{value: storeId\}\}]\}}
+
+\textbf{Hybrid RAG:} Static data from vector store; Dynamic data (price/stock) from real-time DB. \\
+\hline
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Dynamic Modeling}
+% ============================================================
+
+This section presents behavioral diagrams for the three core use cases, illustrating process flows and system interactions.
+
+\subsection{Activity Diagram: Checkout Process}
+
+Figure~\ref{fig:activity-checkout} shows the checkout workflow with transaction boundaries. The Mermaid code is provided for rendering.
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.95\textwidth}{
+\small
+\textbf{Mermaid Code - Activity Diagram: Checkout Process}
+\begin{verbatim}
+flowchart TD
+    Start((Start)) --> A[Customer clicks Checkout]
+    A --> B{Is Authenticated?}
+    B -->|No| C[Redirect to Login]
+    C --> B
+    B -->|Yes| D[Display Checkout Form]
+    D --> E[Enter Address and Contact]
+    E --> F[Select Payment Method]
+    F --> G[Click Place Order]
+    G --> H{Cart Not Empty?}
+    H -->|Empty| I[Show Error]
+    I --> End1((End))
+    H -->|Has Items| J["START TRANSACTION"]
+    J --> K[Fetch Cart Items]
+    K --> L{Stock >= Quantity?}
+    L -->|No| M["ROLLBACK"]
+    M --> N[Show Insufficient Stock Error]
+    N --> End2((End))
+    L -->|Yes| P[Create Order - PENDING]
+    P --> Q[Create OrderItems - Snapshot]
+    Q --> R[Decrement Product Stock]
+    R --> U[Delete Cart Items]
+    U --> V["COMMIT TRANSACTION"]
+    V --> W[Return Confirmation]
+    W --> X[Send Email Async]
+    X --> End3((End))
+\end{verbatim}
+}}
+\caption{Activity Diagram: Checkout Process with Transaction Handling}
+\label{fig:activity-checkout}
+\end{figure}
+
+\textbf{Key Transaction Boundaries:}
+\begin{itemize}
+    \item \textbf{Transaction Start:} After cart validation passes
+    \item \textbf{Atomic Operations:} Order creation, OrderItem creation, Stock update, Cart clearing
+    \item \textbf{Rollback Trigger:} Stock validation failure or database error
+    \item \textbf{Commit:} Only after all operations succeed
+\end{itemize}
+
+\subsection{Sequence Diagram: AI RAG Workflow}
+
+Figure~\ref{fig:seq-rag} illustrates the RAG pipeline with multi-tenant filtering.
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.95\textwidth}{
+\small
+\textbf{Mermaid Code - Sequence Diagram: AI RAG Workflow}
+\begin{verbatim}
+sequenceDiagram
+    autonumber
+    participant C as Customer
+    participant FE as Frontend
+    participant AI as Python AI Service
+    participant Q as Qdrant Vector DB
+    participant DB as PostgreSQL
+    participant LLM as OpenAI GPT-4o
+
+    C->>FE: Type message
+    FE->>AI: POST /api/v2/chat {query, storeId, history}
+    AI->>LLM: Embed query (text-embedding-ada-002)
+    LLM-->>AI: Vector [1536 dims]
+    
+    Note over AI,Q: MULTI-TENANT FILTER
+    AI->>Q: search(vector, filter: {store_id: storeId}, limit: 5)
+    Q-->>AI: Top 5 relevant chunks
+    
+    alt Product/Price Query
+        AI->>DB: SELECT price, stock WHERE storeId = X
+        DB-->>AI: Current price and stock
+    end
+    
+    AI->>AI: Construct prompt with context
+    AI->>LLM: ChatCompletion(messages)
+    LLM-->>AI: Generated response
+    AI-->>FE: Stream response
+    FE-->>C: Display AI message
+\end{verbatim}
+}}
+\caption{Sequence Diagram: AI RAG Workflow with Multi-Tenant Security}
+\label{fig:seq-rag}
+\end{figure}
+
+\textbf{Multi-Tenant Security:}
+\begin{itemize}
+    \item The mandatory filter \texttt{store\_id = storeId} ensures documents from other stores are NEVER retrieved
+    \item Hybrid RAG combines vector search (static) with real-time DB (dynamic) for accurate pricing
+\end{itemize}
+
+\subsection{Sequence Diagram: Dynamic Product Creation}
+
+Figure~\ref{fig:seq-product} shows the product creation flow with JSONB construction.
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.95\textwidth}{
+\small
+\textbf{Mermaid Code - Sequence Diagram: Product Creation}
+\begin{verbatim}
+sequenceDiagram
+    autonumber
+    participant M as Merchant
+    participant FE as Frontend Admin
+    participant BE as Node.js Backend
+    participant SB as Supabase Storage
+    participant DB as PostgreSQL
+
+    M->>FE: Fill product form + upload images
+    FE->>BE: POST /api/products (multipart/form-data + JWT)
+    BE->>BE: Verify JWT, extract storeId
+    
+    loop For each image
+        BE->>SB: upload(bucket, path, file)
+        SB-->>BE: Public URL
+    end
+    
+    BE->>BE: Construct JSONB variants object
+    BE->>BE: Calculate totalStock = sum(variant.stock)
+    BE->>DB: prisma.product.create({storeId, variants: JSONB, ...})
+    DB-->>BE: Created Product {id}
+    BE-->>FE: 201 Created {success, product}
+    FE-->>M: Show success, redirect to list
+\end{verbatim}
+}}
+\caption{Sequence Diagram: Dynamic Product Creation with JSONB Variants}
+\label{fig:seq-product}
+\end{figure}
+
+% ============================================================
+\section{Static Modeling}
+% ============================================================
+
+\subsection{Domain Class Diagram}
+
+Figure~\ref{fig:class-diagram} presents the domain model. The complete Mermaid code is in the appendix.
+
+\textbf{Key Entities:}
+\begin{itemize}
+    \item \textbf{User:} id, email, passwordHash, role, fullName, phoneNumber
+    \item \textbf{Store:} id, ownerId, name, slug, themeColor, \textit{socialLinks (JSONB)}, \textit{categoryBanners (JSONB)}
+    \item \textbf{Product:} id, \textbf{storeId}, productName, price, \textit{variants (JSONB)}, \textit{attributes (JSONB)}, imageUrls
+    \item \textbf{Order:} id, \textbf{storeId}, customerId, total, status, address
+    \item \textbf{OrderItem:} id, orderId, productId, \textit{productName (snapshot)}, \textit{price (snapshot)}, quantity
+    \item \textbf{Cart:} id, userId
+    \item \textbf{CartItem:} id, cartId, productId, quantity, selectedColor, selectedSize
+    \item \textbf{ShopPolicy:} id, \textbf{storeId}, type, title, pdfUrl, content
+    \item \textbf{Category:} id, \textbf{storeId}, name, slug
+\end{itemize}
+
+\subsection{Entity Relationship Summary}
+
+\begin{table}[H]
+\centering
+\caption{Entity Attributes with Multi-Tenant and JSONB Indicators}
+\label{tab:entity-summary}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Entity} & \textbf{Primary Key} & \textbf{Multi-Tenant Key} & \textbf{JSONB Columns} \\
+\hline
+Store & id (UUID) & ownerId (FK) & socialLinks, categoryBanners \\
+\hline
+Product & id (INT) & storeId (FK) & attributes, variants \\
+\hline
+Order & id (String) & storeId (FK) & - \\
+\hline
+OrderItem & id (INT) & via Order & - \\
+\hline
+Category & id (UUID) & storeId (FK) & - \\
+\hline
+ShopPolicy & id (UUID) & storeId (FK) & - \\
+\hline
+Cart & id (UUID) & userId (FK) & - \\
+\hline
+User & id (UUID) & - & - \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Key Design Decisions:}
+
+\begin{enumerate}
+    \item \textbf{Multi-Tenant Isolation:} Every tenant-specific entity contains \texttt{storeId} as mandatory foreign key, enabling shared-database multi-tenancy with query-level isolation.
+    
+    \item \textbf{Hybrid SQL-NoSQL (JSONB):}
+    \begin{itemize}
+        \item \texttt{Product.variants}: Flexible variant combinations as JSONB array
+        \item \texttt{Product.attributes}: Flexible product attributes
+        \item \texttt{Store.categoryBanners}: Dynamic banner configuration
+    \end{itemize}
+    
+    \item \textbf{Snapshot Pattern:} OrderItem stores \texttt{productName} and \texttt{price} at purchase time, preserving historical accuracy.
+    
+    \item \textbf{Cart Persistence:} Cart stored in database (not session) for cross-device access.
+\end{enumerate}
+
+% ============================================================
+\section{Chapter Summary}
+% ============================================================
+
+This chapter presented comprehensive system analysis for the Multi-Tenant Fashion E-Commerce Platform:
+
+\begin{itemize}
+    \item \textbf{29 Use Cases} identified across 4 actor types (Customer, Merchant, AI Agent, Admin)
+    \item \textbf{3 Detailed Specifications} for complex features: Dynamic Product, Checkout Transaction, RAG Chatbot
+    \item \textbf{Dynamic Models:} Activity and Sequence diagrams for core workflows
+    \item \textbf{Static Model:} Domain class diagram with 9 entities
+\end{itemize}
+
+\textbf{Key Technical Patterns:}
+\begin{enumerate}
+    \item \textbf{Multi-Tenant Isolation:} Mandatory \texttt{storeId} filtering in all queries
+    \item \textbf{Hybrid SQL-NoSQL:} PostgreSQL JSONB for flexible variant/attribute storage
+    \item \textbf{ACID Transactions:} Atomic checkout with rollback on failure
+    \item \textbf{Hybrid RAG:} Vector search (static) + real-time DB (dynamic) for accurate AI responses
+\end{enumerate}
