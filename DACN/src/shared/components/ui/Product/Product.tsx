@@ -125,21 +125,24 @@ const Product: React.FC = () => {
           <div className="product__content-banner-info">
             <div className="product__content-banner-header">
               <span className="product__content-banner-name">
-                Huawei matebook d15
+                {store?.verticalBanner?.productName || "Huawei matebook d15"}
               </span>
               <span className="product__content-banner-discount">
-                Giảm 15% khi mua online
+                {store?.verticalBanner?.discount || "Giảm 15% khi mua online"}
               </span>
             </div>
             <div className="product__content-banner-button">
               <span className="product__content-banner-button-text">
-                Shop now{" "}
+                {store?.verticalBanner?.ctaText || "Shop now"}{" "}
               </span>
               <RightIcon className="product__content-banner-button-icon" />
             </div>
           </div>
           <div className="product__content-banner-image">
-            <img src={banner_product} alt="Banner Product" />
+            <img
+              src={store?.verticalBanner?.imageUrl || banner_product}
+              alt="Banner Product"
+            />
           </div>
           <div className="product__content-banner-circle-1"></div>
           <div className="product__content-banner-circle-2"></div>

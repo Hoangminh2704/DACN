@@ -62,7 +62,20 @@ export class StoreController {
   getStoreSettings = catchAsync(async (req: Request, res: Response) => {
     const { storeId } = req.params;
 
-    const store = await StoreService.getStoreById(storeId);
+    const store = (await StoreService.getStoreById(storeId)) as any;
+
+    // Helper function to parse JSON fields
+    const parseJsonField = (field: any) => {
+      if (!field) return field;
+      if (typeof field === 'string') {
+        try {
+          return JSON.parse(field);
+        } catch {
+          return field;
+        }
+      }
+      return field;
+    };
 
     res.json({
       success: true,
@@ -72,14 +85,27 @@ export class StoreController {
         slug: store.slug,
         // Branding
         logoUrl: store.logoUrl,
+        faviconUrl: store.faviconUrl,
         bannerUrl: store.bannerUrl,
         themeColor: store.themeColor,
+        // Homepage
+        heroBanners: store.heroBanners,
+        featuredBanner1: store.featuredBanner1,
+        featuredBanner2: store.featuredBanner2,
+        // NEW: 3 Banner Types (parse JSON if needed)
+        categoryBanners: parseJsonField(store.categoryBanners),
+        verticalBanner: parseJsonField(store.verticalBanner),
+        horizontalBanner: parseJsonField(store.horizontalBanner),
+        // Introduction
+        introCoverUrl: store.introCoverUrl,
+        introHeadline: store.introHeadline,
+        introContent: store.introContent,
         // Contact
         description: store.description,
         phone: store.phone,
         email: store.email,
         address: store.address,
-        socialLinks: store.socialLinks,
+        socialLinks: parseJsonField(store.socialLinks),
       },
     });
   });
@@ -168,10 +194,8 @@ export class StoreController {
   /**
    * PATCH /api/store/appearance/:storeId
    * Update store appearance with Supabase Storage uploads
-   * NOTE: Temporarily disabled - database schema doesn't have these fields yet
-   * TODO: Add migration for: faviconUrl, heroBanners, featuredBanner1/2, introCoverUrl, introHeadline, introContent
+   * Handles: logo, favicon, hero banners, featured banners, intro cover
    */
-  /* COMMENTED OUT - Schema not ready
   updateAppearance = catchAsync(async (req: Request, res: Response) => {
     const { storeId } = req.params;
     const files = req.files as { [fieldname: string]: Express.Multer.File[] };
@@ -186,27 +210,31 @@ export class StoreController {
     try {
       // 1. Upload Logo (single file)
       if (files?.logo && files.logo[0]) {
-        console.log("📤 Uploading logo...");
+        console.log("📤 Uploading logo to Supabase...");
         const logoUrl = await StorageService.uploadFile(files.logo[0], "logos");
         updateData.logoUrl = logoUrl;
+        console.log("✅ Logo uploaded:", logoUrl);
       }
 
       // 2. Upload Favicon (single file)
       if (files?.favicon && files.favicon[0]) {
-        console.log("📤 Uploading favicon...");
+        console.log("📤 Uploading favicon to Supabase...");
         const faviconUrl = await StorageService.uploadFile(
           files.favicon[0],
           "favicons"
         );
         updateData.faviconUrl = faviconUrl;
+        console.log("✅ Favicon uploaded:", faviconUrl);
       }
 
       // 3. Upload Hero Banners (multiple files - slider)
       if (files?.heroBanners && files.heroBanners.length > 0) {
-        console.log(`📤 Uploading ${files.heroBanners.length} hero banners...`);
+        console.log(
+          `📤 Uploading ${files.heroBanners.length} hero banners to Supabase...`
+        );
         const heroBannerUrls = await StorageService.uploadMultipleFiles(
           files.heroBanners,
-          "banners/hero"
+          "slides"
         );
 
         // Check if we should append or replace
@@ -223,57 +251,182 @@ export class StoreController {
           ];
           console.log("➕ Appending hero banners to existing ones");
         } else {
-          // Replace all banners
+          // Replace all banners - DELETE OLD FILES FROM SUPABASE
+          const currentStore = (await StoreService.getStoreById(
+            storeId
+          )) as any;
+
+          if (currentStore.heroBanners && currentStore.heroBanners.length > 0) {
+            console.log(
+              `🗑️  Deleting ${currentStore.heroBanners.length} old slide images...`
+            );
+
+            // Extract file paths from URLs and delete from Supabase
+            for (const oldUrl of currentStore.heroBanners) {
+              try {
+                await StorageService.deleteFileByUrl(oldUrl);
+              } catch (error) {
+                console.error("⚠️ Failed to delete old slide:", oldUrl, error);
+              }
+            }
+            console.log("✅ Old slides deleted successfully");
+          }
+
           updateData.heroBanners = heroBannerUrls;
           console.log("🔄 Replacing all hero banners");
         }
+        console.log("✅ Hero banners uploaded:", heroBannerUrls.length);
       }
 
       // 4. Upload Featured Banner 1 (single file)
       if (files?.featuredBanner1 && files.featuredBanner1[0]) {
-        console.log("📤 Uploading featured banner 1...");
+        console.log("📤 Uploading featured banner 1 to Supabase...");
         const bannerUrl = await StorageService.uploadFile(
           files.featuredBanner1[0],
           "banners/featured"
         );
         updateData.featuredBanner1 = bannerUrl;
+        console.log("✅ Featured banner 1 uploaded:", bannerUrl);
       }
 
       // 5. Upload Featured Banner 2 (single file)
       if (files?.featuredBanner2 && files.featuredBanner2[0]) {
-        console.log("📤 Uploading featured banner 2...");
+        console.log("📤 Uploading featured banner 2 to Supabase...");
         const bannerUrl = await StorageService.uploadFile(
           files.featuredBanner2[0],
           "banners/featured"
         );
         updateData.featuredBanner2 = bannerUrl;
+        console.log("✅ Featured banner 2 uploaded:", bannerUrl);
+      }
+
+      // 5a. Upload Category Banners (multiple files with metadata)
+      if (files?.categoryBanners && files.categoryBanners.length > 0) {
+        console.log(
+          `📤 Uploading ${files.categoryBanners.length} category banners to Supabase...`
+        );
+        const categoryBannerUrls = await StorageService.uploadMultipleFiles(
+          files.categoryBanners,
+          "banners/categories"
+        );
+
+        // Parse metadata from body (sent as JSON string)
+        let categoryBannersMetadata: Array<{
+          header: string;
+          content: string;
+        }> = [];
+        if (req.body.categoryBannersData) {
+          try {
+            categoryBannersMetadata = JSON.parse(req.body.categoryBannersData);
+          } catch (e) {
+            console.warn(
+              "Failed to parse categoryBannersData, using empty array"
+            );
+          }
+        }
+
+        const newCategoryBanners = categoryBannerUrls.map(
+          (imageUrl, index) => ({
+            id: `category-${Date.now()}-${index}`,
+            imageUrl,
+            header: categoryBannersMetadata[index]?.header || "",
+            content: categoryBannersMetadata[index]?.content || "",
+          })
+        );
+
+        // ALWAYS APPEND category banners (user can add multiple)
+        const currentStore = (await StoreService.getStoreById(storeId)) as any;
+        const existingBanners = Array.isArray(currentStore.categoryBanners) 
+          ? currentStore.categoryBanners 
+          : [];
+        
+        updateData.categoryBanners = [
+          ...existingBanners,
+          ...newCategoryBanners
+        ] as any;
+        
+        console.log(
+          "✅ Category banners uploaded:",
+          newCategoryBanners.length,
+          "| Total now:",
+          updateData.categoryBanners.length
+        );
+      }
+
+      // 5b. Upload Vertical Banner (single file with metadata)
+      if (files?.verticalBanner && files.verticalBanner[0]) {
+        console.log("📤 Uploading vertical banner to Supabase...");
+        const verticalBannerUrl = await StorageService.uploadFile(
+          files.verticalBanner[0],
+          "banners/vertical"
+        );
+
+        // Parse metadata from body (sent as JSON string)
+        let verticalMetadata = { productName: "", discount: "", ctaText: "" };
+        if (req.body.verticalBannerData) {
+          try {
+            verticalMetadata = JSON.parse(req.body.verticalBannerData);
+          } catch (e) {
+            console.warn("Failed to parse verticalBannerData");
+          }
+        }
+
+        const verticalBannerData = {
+          imageUrl: verticalBannerUrl,
+          productName: verticalMetadata.productName || "",
+          discount: verticalMetadata.discount || "",
+          ctaText: verticalMetadata.ctaText || "",
+        };
+
+        updateData.verticalBanner = verticalBannerData as any;
+        console.log("✅ Vertical banner uploaded:", verticalBannerUrl);
+      }
+
+      // 5c. Update Horizontal Banner items (no file upload, just data)
+      if (req.body.horizontalBannerData) {
+        try {
+          const horizontalBannerItems = JSON.parse(
+            req.body.horizontalBannerData
+          );
+          updateData.horizontalBanner = horizontalBannerItems as any;
+          console.log(
+            "✅ Horizontal banner items updated:",
+            horizontalBannerItems.length
+          );
+        } catch (e) {
+          console.warn("Failed to parse horizontalBannerData");
+        }
       }
 
       // 6. Upload Intro Cover (single file)
       if (files?.introCover && files.introCover[0]) {
-        console.log("📤 Uploading intro cover...");
+        console.log("📤 Uploading intro cover to Supabase...");
         const introCoverUrl = await StorageService.uploadFile(
           files.introCover[0],
           "intro"
         );
         updateData.introCoverUrl = introCoverUrl;
+        console.log("✅ Intro cover uploaded:", introCoverUrl);
       }
 
       // 7. Update text fields (intro headline & content)
       if (req.body.introHeadline !== undefined) {
         updateData.introHeadline = req.body.introHeadline || null;
+        console.log("📝 Intro headline updated");
       }
 
       if (req.body.introContent !== undefined) {
         updateData.introContent = req.body.introContent || null;
+        console.log("📝 Intro content updated");
       }
 
       // 8. Handle theme color if provided
       if (req.body.themeColor !== undefined) {
         updateData.themeColor = req.body.themeColor;
+        console.log("🎨 Theme color updated:", req.body.themeColor);
       }
 
-      console.log("💾 Updating store with data:", updateData);
+      console.log("💾 Updating store with data:", Object.keys(updateData));
 
       // Update store in database
       const updatedStore = (await StoreService.updateStore(
@@ -292,6 +445,9 @@ export class StoreController {
           heroBanners: updatedStore.heroBanners,
           featuredBanner1: updatedStore.featuredBanner1,
           featuredBanner2: updatedStore.featuredBanner2,
+          categoryBanners: updatedStore.categoryBanners,
+          verticalBanner: updatedStore.verticalBanner,
+          horizontalBanner: updatedStore.horizontalBanner,
           introCoverUrl: updatedStore.introCoverUrl,
           introHeadline: updatedStore.introHeadline,
           introContent: updatedStore.introContent,
@@ -302,7 +458,6 @@ export class StoreController {
       throw error;
     }
   });
-  */ // END COMMENTED OUT - updateAppearance
 }
 
 export default new StoreController();

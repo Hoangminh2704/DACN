@@ -46,9 +46,36 @@ const upload = (0, multer_1.default)({
     fileFilter: fileFilter,
     limits: { fileSize: 10 * 1024 * 1024 }, // Max 10MB
 });
+// Multer memory storage for Supabase uploads (appearance endpoint)
+const uploadMemory = (0, multer_1.default)({
+    storage: multer_1.default.memoryStorage(),
+    fileFilter: fileFilter,
+    limits: { fileSize: 10 * 1024 * 1024 }, // Max 10MB
+});
 // Routes
+// Specific routes first (to avoid being caught by /:slug wildcard)
+// GET /api/store/settings/:storeId - Get full store settings
+router.get("/settings/:storeId", StoreController_1.default.getStoreSettings);
+// PATCH /api/store/settings/:storeId - Update store settings (Supabase)
+router.patch("/settings/:storeId", uploadMemory.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "banner", maxCount: 1 },
+]), StoreController_1.default.updateStoreSettings);
+// PATCH /api/store/appearance/:storeId - Update appearance with Supabase Storage
+router.patch("/appearance/:storeId", uploadMemory.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "favicon", maxCount: 1 },
+    { name: "heroBanners", maxCount: 5 },
+    { name: "featuredBanner1", maxCount: 1 },
+    { name: "featuredBanner2", maxCount: 1 },
+    { name: "introCover", maxCount: 1 },
+    { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
+    { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
+]), StoreController_1.default.updateAppearance);
+// Generic routes (these should come last)
 router.get("/:slug", StoreController_1.default.getStoreBySlug);
-router.put("/:idOrSlug", upload.fields([
+// PUT /api/store/:idOrSlug - Legacy update endpoint (Supabase)
+router.put("/:idOrSlug", uploadMemory.fields([
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
 ]), StoreController_1.default.updateStore);

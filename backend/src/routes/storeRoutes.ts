@@ -69,8 +69,7 @@ router.patch(
   StoreController.updateStoreSettings
 );
 
-// PATCH /api/store/appearance/:storeId - Temporarily disabled (schema not ready)
-/*
+// PATCH /api/store/appearance/:storeId - Update appearance with Supabase Storage
 router.patch(
   "/appearance/:storeId",
   uploadMemory.fields([
@@ -80,10 +79,11 @@ router.patch(
     { name: "featuredBanner1", maxCount: 1 },
     { name: "featuredBanner2", maxCount: 1 },
     { name: "introCover", maxCount: 1 },
+    { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
+    { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
   ]),
   StoreController.updateAppearance
 );
-*/
 
 // Generic routes (these should come last)
 router.get("/:slug", StoreController.getStoreBySlug);

@@ -9,6 +9,44 @@ const prisma_1 = __importDefault(require("../utils/prisma"));
 const errorHandler_1 = require("../middlewares/errorHandler");
 class StoreService {
     /**
+     * Get store by ID (full fields including branding)
+     */
+    async getStoreById(id) {
+        console.log("📥 Service: Fetching store by ID:", id);
+        const store = await prisma_1.default.store.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                name: true,
+                slug: true,
+                logoUrl: true,
+                faviconUrl: true,
+                bannerUrl: true,
+                themeColor: true,
+                description: true,
+                phone: true,
+                email: true,
+                address: true,
+                socialLinks: true,
+                heroBanners: true,
+                featuredBanner1: true,
+                featuredBanner2: true,
+                categoryBanners: true,
+                verticalBanner: true,
+                horizontalBanner: true,
+                introCoverUrl: true,
+                introHeadline: true,
+                introContent: true,
+            },
+        });
+        if (!store) {
+            console.warn("⚠️ Store not found for ID:", id);
+            throw new errorHandler_1.AppError("Shop not found", 404);
+        }
+        console.log("✅ Store found:", store.name, "(ID:", store.id, ")");
+        return store;
+    }
+    /**
      * Get store by slug or ID
      */
     async getStoreBySlug(slug) {
@@ -22,6 +60,16 @@ class StoreService {
                 logoUrl: true,
                 bannerUrl: true,
                 description: true,
+                heroBanners: true,
+                faviconUrl: true,
+                featuredBanner1: true,
+                featuredBanner2: true,
+                categoryBanners: true,
+                verticalBanner: true,
+                horizontalBanner: true,
+                introCoverUrl: true,
+                introHeadline: true,
+                introContent: true,
             },
         });
         if (!store) {
@@ -32,7 +80,7 @@ class StoreService {
         return store;
     }
     /**
-     * Update store (Appearance)
+     * Update store (Appearance & Settings)
      * Supports update by ID or Slug
      */
     async updateStore(idOrSlug, data) {
@@ -57,8 +105,32 @@ class StoreService {
             updateData.description = data.description;
         if (data.logoUrl !== undefined)
             updateData.logoUrl = data.logoUrl;
+        if (data.faviconUrl !== undefined)
+            updateData.faviconUrl = data.faviconUrl;
         if (data.bannerUrl !== undefined)
             updateData.bannerUrl = data.bannerUrl;
+        if (data.themeColor !== undefined)
+            updateData.themeColor = data.themeColor;
+        if (data.phone !== undefined)
+            updateData.phone = data.phone;
+        if (data.email !== undefined)
+            updateData.email = data.email;
+        if (data.address !== undefined)
+            updateData.address = data.address;
+        if (data.socialLinks !== undefined)
+            updateData.socialLinks = data.socialLinks;
+        if (data.heroBanners !== undefined)
+            updateData.heroBanners = data.heroBanners;
+        if (data.featuredBanner1 !== undefined)
+            updateData.featuredBanner1 = data.featuredBanner1;
+        if (data.featuredBanner2 !== undefined)
+            updateData.featuredBanner2 = data.featuredBanner2;
+        if (data.introCoverUrl !== undefined)
+            updateData.introCoverUrl = data.introCoverUrl;
+        if (data.introHeadline !== undefined)
+            updateData.introHeadline = data.introHeadline;
+        if (data.introContent !== undefined)
+            updateData.introContent = data.introContent;
         // Update store
         const updatedStore = await prisma_1.default.store.update({
             where: { id: existingStore.id },
@@ -68,8 +140,23 @@ class StoreService {
                 name: true,
                 slug: true,
                 logoUrl: true,
+                faviconUrl: true,
                 bannerUrl: true,
+                themeColor: true,
                 description: true,
+                phone: true,
+                email: true,
+                address: true,
+                socialLinks: true,
+                heroBanners: true,
+                featuredBanner1: true,
+                featuredBanner2: true,
+                categoryBanners: true,
+                verticalBanner: true,
+                horizontalBanner: true,
+                introCoverUrl: true,
+                introHeadline: true,
+                introContent: true,
             },
         });
         console.log("✅ Store updated successfully:", updatedStore.name);

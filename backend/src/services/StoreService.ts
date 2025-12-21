@@ -16,6 +16,7 @@ export class StoreService {
         name: true,
         slug: true,
         logoUrl: true,
+        faviconUrl: true,
         bannerUrl: true,
         themeColor: true,
         description: true,
@@ -23,6 +24,15 @@ export class StoreService {
         email: true,
         address: true,
         socialLinks: true,
+        heroBanners: true,
+        featuredBanner1: true,
+        featuredBanner2: true,
+        categoryBanners: true,
+        verticalBanner: true,
+        horizontalBanner: true,
+        introCoverUrl: true,
+        introHeadline: true,
+        introContent: true,
       },
     });
 
@@ -50,6 +60,16 @@ export class StoreService {
         logoUrl: true,
         bannerUrl: true,
         description: true,
+        heroBanners: true,
+        faviconUrl: true,
+        featuredBanner1: true,
+        featuredBanner2: true,
+        categoryBanners: true,
+        verticalBanner: true,
+        horizontalBanner: true,
+        introCoverUrl: true,
+        introHeadline: true,
+        introContent: true,
       },
     });
 
@@ -72,12 +92,22 @@ export class StoreService {
       name?: string;
       description?: string;
       logoUrl?: string;
+      faviconUrl?: string;
       bannerUrl?: string;
       themeColor?: string;
       phone?: string | null;
       email?: string | null;
       address?: string | null;
       socialLinks?: any;
+      heroBanners?: string[];
+      featuredBanner1?: string;
+      featuredBanner2?: string;
+      categoryBanners?: any;
+      verticalBanner?: any;
+      horizontalBanner?: any;
+      introCoverUrl?: string;
+      introHeadline?: string;
+      introContent?: string;
     }
   ) {
     console.log("📝 Service: Updating store:", idOrSlug);
@@ -109,6 +139,7 @@ export class StoreService {
     if (data.description !== undefined)
       updateData.description = data.description;
     if (data.logoUrl !== undefined) updateData.logoUrl = data.logoUrl;
+    if (data.faviconUrl !== undefined) updateData.faviconUrl = data.faviconUrl;
     if (data.bannerUrl !== undefined) updateData.bannerUrl = data.bannerUrl;
     if (data.themeColor !== undefined) updateData.themeColor = data.themeColor;
     if (data.phone !== undefined) updateData.phone = data.phone;
@@ -116,6 +147,25 @@ export class StoreService {
     if (data.address !== undefined) updateData.address = data.address;
     if (data.socialLinks !== undefined)
       updateData.socialLinks = data.socialLinks;
+    if (data.heroBanners !== undefined)
+      updateData.heroBanners = data.heroBanners;
+    if (data.featuredBanner1 !== undefined)
+      updateData.featuredBanner1 = data.featuredBanner1;
+    if (data.featuredBanner2 !== undefined)
+      updateData.featuredBanner2 = data.featuredBanner2;
+    // NEW: 3 Banner Types
+    if (data.categoryBanners !== undefined)
+      updateData.categoryBanners = data.categoryBanners;
+    if (data.verticalBanner !== undefined)
+      updateData.verticalBanner = data.verticalBanner;
+    if (data.horizontalBanner !== undefined)
+      updateData.horizontalBanner = data.horizontalBanner;
+    if (data.introCoverUrl !== undefined)
+      updateData.introCoverUrl = data.introCoverUrl;
+    if (data.introHeadline !== undefined)
+      updateData.introHeadline = data.introHeadline;
+    if (data.introContent !== undefined)
+      updateData.introContent = data.introContent;
 
     // Update store
     const updatedStore = await prisma.store.update({
@@ -126,6 +176,7 @@ export class StoreService {
         name: true,
         slug: true,
         logoUrl: true,
+        faviconUrl: true,
         bannerUrl: true,
         themeColor: true,
         description: true,
@@ -133,6 +184,15 @@ export class StoreService {
         email: true,
         address: true,
         socialLinks: true,
+        heroBanners: true,
+        featuredBanner1: true,
+        featuredBanner2: true,
+        categoryBanners: true,
+        verticalBanner: true,
+        horizontalBanner: true,
+        introCoverUrl: true,
+        introHeadline: true,
+        introContent: true,
       },
     });
 

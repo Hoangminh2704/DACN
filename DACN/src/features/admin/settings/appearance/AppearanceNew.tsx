@@ -3,9 +3,11 @@ import React, { useState, useEffect } from "react";
 import {
   getStoreSettings,
   updateStoreSettings,
+  updateStoreAppearance,
 } from "../../../../services/storeSettingsApi";
 import "./AppearanceNew.scss";
 
+// --- 1. INTERFACES (Đã sửa lỗi cú pháp) ---
 type TabType = "branding" | "homepage" | "introduction";
 
 interface SlideImage {
@@ -14,121 +16,205 @@ interface SlideImage {
   file?: File;
 }
 
-interface BannerSlot {
+interface CategoryBanner {
   id: string;
-  name: string;
-  url: string | null;
+  imageUrl: string;
+  header: string;
+  content: string;
   file?: File;
 }
 
+interface VerticalBannerData {
+  imageUrl: string;
+  productName: string;
+  discount: string;
+  ctaText: string;
+  file?: File;
+}
+
+interface HorizontalBannerItem {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+}
+
+// --- 2. COMPONENT ---
 const Appearance: React.FC = () => {
   const storeId = localStorage.getItem("storeId") || "";
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 
-  // Tab state
+  // State: UI Control
   const [activeTab, setActiveTab] = useState<TabType>("branding");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Tab 1: Branding
+  // State: Tab 1 - Branding
   const [shopName, setShopName] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>("");
-  const [faviconPreview, setFaviconPreview] = useState<string>("");
+  // const [faviconPreview, setFaviconPreview] = useState<string>(""); // Future feature
 
-  // Tab 2: Homepage
+  // State: Tab 2 - Homepage
   const [heroSlides, setHeroSlides] = useState<SlideImage[]>([]);
-  const [bannerLeft, setBannerLeft] = useState<BannerSlot>({
-    id: "banner-left",
-    name: "Left Banner (Vertical)",
-    url: null,
+  const [categoryBanners, setCategoryBanners] = useState<CategoryBanner[]>([]);
+  const [verticalBanner, setVerticalBanner] = useState<VerticalBannerData>({
+    imageUrl: "",
+    productName: "",
+    discount: "",
+    ctaText: "",
   });
-  const [bannerRight, setBannerRight] = useState<BannerSlot>({
-    id: "banner-right",
-    name: "Right Banner (Horizontal)",
-    url: null,
-  });
+  const [horizontalBanners, setHorizontalBanners] = useState<
+    HorizontalBannerItem[]
+  >([
+    {
+      id: "h1",
+      icon: "transit",
+      title: "Giao hàng toàn quốc",
+      description: "Thanh toán khi nhận hàng",
+    },
+    {
+      id: "h2",
+      icon: "guarantee",
+      title: "Cam kết chính hãng",
+      description: "Đảm bảo chất lượng 100%",
+    },
+    {
+      id: "h3",
+      icon: "hours",
+      title: "Giao hàng hỏa tốc",
+      description: "Áp dụng tại Thanh Hóa",
+    },
+    {
+      id: "h4",
+      icon: "headset",
+      title: "Thời gian làm việc",
+      description: "Thứ 2-Chủ Nhật: 8h30 - 18h30",
+    },
+  ]);
 
-  // Tab 3: Introduction
+  // State: Tab 3 - Introduction
   const [introImage, setIntroImage] = useState<string>("");
   const [introImageFile, setIntroImageFile] = useState<File | null>(null);
   const [introHeadline, setIntroHeadline] = useState("");
   const [introContent, setIntroContent] = useState("");
 
-  // Load settings
+  // --- 3. LOAD SETTINGS ---
   useEffect(() => {
     const loadSettings = async () => {
       if (!storeId) {
-        alert("Store ID not found");
         setLoading(false);
         return;
       }
 
       try {
         const data = await getStoreSettings(storeId);
-        setShopName(data.name || "");
 
-        if (data.logoUrl) {
-          setLogoPreview(`${import.meta.env.VITE_API_BASE_URL}${data.logoUrl}`);
-        }
-        if (data.bannerUrl) {
-          setIntroImage(
-            `${import.meta.env.VITE_API_BASE_URL}${data.bannerUrl}`
+        // 1. Branding
+        setShopName(data.name || "");
+        if (data.logoUrl) setLogoPreview(`${API_BASE}${data.logoUrl}`);
+        // if (data.faviconUrl) setFaviconPreview(`${API_BASE}${data.faviconUrl}`); // Future feature
+
+        // 2. Homepage - Hero Banners
+        if (data.heroBanners && Array.isArray(data.heroBanners)) {
+          setHeroSlides(
+            data.heroBanners.map((url: string, index: number) => ({
+              id: `server-slide-${index}`,
+              url: `${API_BASE}${url}`,
+            }))
           );
         }
+
+        // 3. Homepage - Category Banners
+        if (data.categoryBanners && Array.isArray(data.categoryBanners)) {
+          console.log(
+            "📦 Loading category banners from DB:",
+            data.categoryBanners
+          );
+          setCategoryBanners(
+            data.categoryBanners.map((banner, index: number) => ({
+              id: banner.id || `server-cat-${index}`,
+              // imageUrl is already full Supabase URL, don't add API_BASE prefix
+              imageUrl: banner.imageUrl,
+              header: banner.header || "",
+              content: banner.content || "",
+            }))
+          );
+          console.log("✅ Category banners loaded successfully");
+        } else {
+          console.log("⚠️ No category banners in database");
+        }
+
+        // 4. Homepage - Vertical Banner
+        if (data.verticalBanner && typeof data.verticalBanner === "object") {
+          const vb = data.verticalBanner;
+          setVerticalBanner({
+            // imageUrl is already full Supabase URL
+            imageUrl: vb.imageUrl || "",
+            productName: vb.productName || "",
+            discount: vb.discount || "",
+            ctaText: vb.ctaText || "",
+          });
+        }
+
+        // 5. Homepage - Horizontal Banner Items
+        if (data.horizontalBanner && Array.isArray(data.horizontalBanner)) {
+          setHorizontalBanners(data.horizontalBanner);
+        }
+
+        // 6. Intro Page
+        if (data.introCoverUrl)
+          setIntroImage(`${API_BASE}${data.introCoverUrl}`);
+        if (data.introHeadline) setIntroHeadline(data.introHeadline);
+        if (data.introContent) setIntroContent(data.introContent);
       } catch (error) {
         console.error("Failed to load settings:", error);
-        const err = error as { response?: { data?: { message?: string } } };
-        alert(err.response?.data?.message || "Failed to load settings");
       } finally {
         setLoading(false);
       }
     };
 
     loadSettings();
-  }, [storeId]);
+  }, [storeId, API_BASE]);
 
-  // Image handlers
-  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        alert("Logo file size must be less than 10MB");
-        return;
-      }
-      setLogoFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => setLogoPreview(reader.result as string);
-      reader.readAsDataURL(file);
-    }
-  };
+  // --- 4. HANDLERS ---
 
-  const handleFaviconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Image Helper
+  const handleImagePreview = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setFile: (file: File | null) => void,
+    setPreview: (preview: string) => void
+  ) => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        alert("Favicon file size must be less than 5MB");
+        // 5MB limit
+        alert("File size must be less than 5MB");
         return;
       }
+      setFile(file);
       const reader = new FileReader();
-      reader.onloadend = () => setFaviconPreview(reader.result as string);
+      reader.onloadend = () => setPreview(reader.result as string);
       reader.readAsDataURL(file);
     }
   };
 
-  const handleIntroImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        alert("Image file size must be less than 10MB");
-        return;
-      }
-      setIntroImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => setIntroImage(reader.result as string);
-      reader.readAsDataURL(file);
-    }
-  };
+  // Branding Handlers
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    handleImagePreview(e, setLogoFile, setLogoPreview);
 
+  // Favicon - Future feature
+  // const handleFaviconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = e.target.files?.[0];
+  //   if (file) {
+  //     handleImagePreview(e, () => {}, setFaviconPreview);
+  //   }
+  // };
+
+  const handleIntroImageChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    handleImagePreview(e, setIntroImageFile, setIntroImage);
+
+  // Hero Slider Handlers
   const addHeroSlide = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -140,11 +226,7 @@ const Appearance: React.FC = () => {
         reader.onloadend = () => {
           setHeroSlides([
             ...heroSlides,
-            {
-              id: `slide-${Date.now()}`,
-              url: reader.result as string,
-              file,
-            },
+            { id: `new-${Date.now()}`, url: reader.result as string, file },
           ]);
         };
         reader.readAsDataURL(file);
@@ -157,19 +239,81 @@ const Appearance: React.FC = () => {
     setHeroSlides(heroSlides.filter((slide) => slide.id !== id));
   };
 
-  const handleBannerChange = (bannerId: string, file: File) => {
+  // Category Banner Handlers
+  const addCategoryBanner = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setCategoryBanners([
+            ...categoryBanners,
+            {
+              id: `cat-${Date.now()}`,
+              imageUrl: reader.result as string,
+              header: "",
+              content: "",
+              file,
+            },
+          ]);
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    input.click();
+  };
+
+  const removeCategoryBanner = (id: string) => {
+    setCategoryBanners(categoryBanners.filter((b) => b.id !== id));
+  };
+
+  const updateCategoryBanner = (
+    id: string,
+    field: keyof CategoryBanner,
+    value: string
+  ) => {
+    setCategoryBanners(
+      categoryBanners.map((b) => (b.id === id ? { ...b, [field]: value } : b))
+    );
+  };
+
+  // Vertical Banner Handlers
+  const handleVerticalBannerImage = (file: File) => {
     const reader = new FileReader();
     reader.onloadend = () => {
-      if (bannerId === "banner-left") {
-        setBannerLeft({ ...bannerLeft, url: reader.result as string, file });
-      } else {
-        setBannerRight({ ...bannerRight, url: reader.result as string, file });
-      }
+      setVerticalBanner({
+        ...verticalBanner,
+        imageUrl: reader.result as string,
+        file,
+      });
     };
     reader.readAsDataURL(file);
   };
 
-  // Save handler
+  const updateVerticalBannerField = (
+    field: keyof VerticalBannerData,
+    value: string
+  ) => {
+    setVerticalBanner({ ...verticalBanner, [field]: value });
+  };
+
+  // Horizontal Banner Handlers
+  const updateHorizontalBannerItem = (
+    id: string,
+    field: keyof HorizontalBannerItem,
+    value: string
+  ) => {
+    setHorizontalBanners(
+      horizontalBanners.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  // SAVE Handler
   const handleSave = async () => {
     if (!shopName.trim()) {
       alert("Shop name is required");
@@ -178,14 +322,49 @@ const Appearance: React.FC = () => {
 
     setSaving(true);
     try {
-      const updateData = {
-        name: shopName,
-        logo: logoFile || undefined,
-        banner: introImageFile || undefined,
-      };
+      // 1. Prepare Files
+      const heroBannerFiles = heroSlides
+        .filter((s) => s.file)
+        .map((s) => s.file!);
+      const categoryBannerFiles = categoryBanners
+        .filter((b) => b.file)
+        .map((b) => b.file!);
 
-      await updateStoreSettings(storeId, updateData);
-      alert("✅ Changes saved successfully!");
+      // 2. Update Appearance (Multipart/Form-data logic handled in API service)
+      await updateStoreAppearance(storeId, {
+        logo: logoFile || undefined,
+        heroBanners: heroBannerFiles.length > 0 ? heroBannerFiles : undefined,
+
+        // Complex JSON data maps
+        categoryBanners:
+          categoryBannerFiles.length > 0 ? categoryBannerFiles : undefined,
+        categoryBannersData: categoryBanners.map((b) => ({
+          header: b.header,
+          content: b.content,
+        })),
+
+        verticalBanner: verticalBanner.file || undefined,
+        verticalBannerData: {
+          productName: verticalBanner.productName,
+          discount: verticalBanner.discount,
+          ctaText: verticalBanner.ctaText,
+        },
+
+        horizontalBannerData: horizontalBanners,
+
+        introCover: introImageFile || undefined,
+        introHeadline: introHeadline,
+        introContent: introContent,
+        appendHeroBanners: false, // Replace mode
+      });
+
+      // 3. Update Basic Settings
+      await updateStoreSettings(storeId, { name: shopName });
+
+      alert("✅ Changes saved successfully! Reloading page...");
+
+      // Reload page to fetch updated data
+      window.location.reload();
     } catch (error) {
       console.error("Failed to save:", error);
       const err = error as { response?: { data?: { message?: string } } };
@@ -198,53 +377,39 @@ const Appearance: React.FC = () => {
   if (loading) {
     return (
       <div className="appearance-page-new">
-        <div className="loading-state">
-          <div className="spinner"></div>
-          <p>Loading settings...</p>
-        </div>
+        <div className="loading-state">Loading...</div>
       </div>
     );
   }
 
+  // --- 5. RENDER ---
   return (
     <div className="appearance-page-new">
-      {/* Header with Save Button */}
+      {/* Header */}
       <div className="page-header">
         <div className="header-left">
           <h1>🎨 Store Appearance</h1>
           <p className="subtitle">Customize your store's look and feel</p>
         </div>
         <button onClick={handleSave} className="save-button" disabled={saving}>
-          {saving ? (
-            <>
-              <span className="spinner-small"></span>
-              Saving...
-            </>
-          ) : (
-            <>
-              <span>💾</span>
-              Save Changes
-            </>
-          )}
+          {saving ? "Saving..." : "💾 Save Changes"}
         </button>
       </div>
 
-      {/* Tabs Navigation */}
+      {/* Tabs */}
       <div className="tabs-container">
         <div className="tabs-nav">
           <button
             className={`tab-button ${activeTab === "branding" ? "active" : ""}`}
             onClick={() => setActiveTab("branding")}
           >
-            <span className="tab-icon">🎨</span>
-            General Branding
+            🎨 General Branding
           </button>
           <button
             className={`tab-button ${activeTab === "homepage" ? "active" : ""}`}
             onClick={() => setActiveTab("homepage")}
           >
-            <span className="tab-icon">🏠</span>
-            Homepage
+            🏠 Homepage
           </button>
           <button
             className={`tab-button ${
@@ -252,119 +417,53 @@ const Appearance: React.FC = () => {
             }`}
             onClick={() => setActiveTab("introduction")}
           >
-            <span className="tab-icon">📄</span>
-            Introduction Page
+            📄 Introduction
           </button>
         </div>
 
-        {/* Tab Content */}
         <div className="tabs-content">
           {/* TAB 1: BRANDING */}
           {activeTab === "branding" && (
             <div className="tab-panel">
-              <div className="form-grid">
-                {/* Shop Name */}
-                <div className="form-group full-width">
-                  <label htmlFor="shop-name">
-                    Shop Name <span className="required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="shop-name"
-                    value={shopName}
-                    onChange={(e) => setShopName(e.target.value)}
-                    placeholder="Enter your shop name"
-                    className="input-field"
-                  />
-                  <span className="hint">
-                    This appears in your header and browser title
-                  </span>
-                </div>
+              <div className="form-group full-width">
+                <label>Shop Name *</label>
+                <input
+                  type="text"
+                  value={shopName}
+                  onChange={(e) => setShopName(e.target.value)}
+                  className="input-field"
+                  placeholder="Enter shop name"
+                  aria-label="Shop name"
+                />
+              </div>
 
-                {/* Store Logo */}
-                <div className="form-group">
-                  <label>Store Logo</label>
-                  <div className="image-upload-card">
-                    {logoPreview ? (
-                      <div className="image-preview">
-                        <img src={logoPreview} alt="Logo" />
-                        <div className="image-actions">
-                          <label htmlFor="logo-input" className="btn-change">
-                            Change
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setLogoPreview("");
-                              setLogoFile(null);
-                            }}
-                            className="btn-remove"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <label
-                        htmlFor="logo-input"
-                        className="upload-placeholder"
+              <div className="form-group">
+                <label>Store Logo</label>
+                <div className="image-upload-card">
+                  {logoPreview ? (
+                    <div className="image-preview">
+                      <img src={logoPreview} alt="Logo" />
+                      <button
+                        onClick={() => {
+                          setLogoPreview("");
+                          setLogoFile(null);
+                        }}
+                        className="btn-remove"
                       >
-                        <div className="upload-icon">📷</div>
-                        <p>Click to upload logo</p>
-                        <span>Recommended: 200x200px (Max 10MB)</span>
-                      </label>
-                    )}
-                    <input
-                      type="file"
-                      id="logo-input"
-                      accept="image/*"
-                      onChange={handleLogoChange}
-                      className="file-input"
-                    />
-                  </div>
-                </div>
-
-                {/* Favicon */}
-                <div className="form-group">
-                  <label>Favicon (Optional)</label>
-                  <div className="image-upload-card small">
-                    {faviconPreview ? (
-                      <div className="image-preview">
-                        <img src={faviconPreview} alt="Favicon" />
-                        <div className="image-actions">
-                          <label htmlFor="favicon-input" className="btn-change">
-                            Change
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFaviconPreview("");
-                            }}
-                            className="btn-remove"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <label
-                        htmlFor="favicon-input"
-                        className="upload-placeholder"
-                      >
-                        <div className="upload-icon small">🔖</div>
-                        <p>Upload Favicon</p>
-                        <span>32x32px (Max 5MB)</span>
-                      </label>
-                    )}
-                    <input
-                      type="file"
-                      id="favicon-input"
-                      accept="image/*"
-                      onChange={handleFaviconChange}
-                      className="file-input"
-                    />
-                  </div>
-                  <span className="hint">Browser tab icon</span>
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="upload-placeholder">
+                      <input
+                        type="file"
+                        onChange={handleLogoChange}
+                        accept="image/*"
+                        aria-label="Upload logo"
+                      />
+                      <p>Upload Logo</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -375,12 +474,7 @@ const Appearance: React.FC = () => {
             <div className="tab-panel">
               {/* Hero Slider */}
               <div className="section-card">
-                <h3 className="section-title">Hero Slider (Main Banners)</h3>
-                <p className="section-description">
-                  Upload multiple images for your homepage carousel. Recommended
-                  size: 1920x600px
-                </p>
-
+                <h3>Hero Slider</h3>
                 <div className="slides-grid">
                   {heroSlides.map((slide) => (
                     <div key={slide.id} className="slide-item">
@@ -394,89 +488,175 @@ const Appearance: React.FC = () => {
                     </div>
                   ))}
                   <button onClick={addHeroSlide} className="add-slide-button">
-                    <span className="plus-icon">+</span>
-                    <p>Add Slide</p>
+                    + Add Slide
                   </button>
                 </div>
               </div>
 
-              {/* Featured Banners */}
+              {/* Category Banners */}
               <div className="section-card">
-                <h3 className="section-title">Featured Banners</h3>
-                <p className="section-description">
-                  Two promotional banners displayed mid-page
-                </p>
-
-                <div className="banners-grid">
-                  {/* Left Banner */}
-                  <div className="banner-slot">
-                    <label className="banner-label">{bannerLeft.name}</label>
-                    {bannerLeft.url ? (
-                      <div className="banner-preview vertical">
-                        <img src={bannerLeft.url} alt="Left Banner" />
-                        <label
-                          htmlFor="banner-left-input"
-                          className="btn-change-banner"
-                        >
-                          Change
-                        </label>
-                      </div>
-                    ) : (
-                      <label
-                        htmlFor="banner-left-input"
-                        className="banner-placeholder vertical"
+                <h3>Category Banners</h3>
+                <div className="slides-grid">
+                  {categoryBanners.map((banner) => (
+                    <div key={banner.id} className="category-banner-item">
+                      <img src={banner.imageUrl} alt="Banner" />
+                      <input
+                        type="text"
+                        placeholder="Header"
+                        value={banner.header}
+                        onChange={(e) =>
+                          updateCategoryBanner(
+                            banner.id,
+                            "header",
+                            e.target.value
+                          )
+                        }
+                        className="banner-input"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Content"
+                        value={banner.content}
+                        onChange={(e) =>
+                          updateCategoryBanner(
+                            banner.id,
+                            "content",
+                            e.target.value
+                          )
+                        }
+                        className="banner-input"
+                      />
+                      <button
+                        onClick={() => removeCategoryBanner(banner.id)}
+                        className="btn-delete"
                       >
-                        <div className="upload-icon">🖼️</div>
-                        <p>Upload Banner</p>
-                        <span>600x800px</span>
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    onClick={addCategoryBanner}
+                    className="add-slide-button"
+                  >
+                    + Add Banner
+                  </button>
+                </div>
+              </div>
+
+              {/* Vertical Banner */}
+              <div className="section-card">
+                <h3>Vertical Sidebar Banner</h3>
+                <div className="vertical-banner-form">
+                  {verticalBanner.imageUrl ? (
+                    <div className="banner-preview vertical">
+                      <img
+                        src={verticalBanner.imageUrl}
+                        alt="Vertical Banner"
+                      />
+                      <label htmlFor="vb-input" className="btn-change-banner">
+                        Change
                       </label>
-                    )}
+                    </div>
+                  ) : (
+                    <label htmlFor="vb-input" className="banner-placeholder">
+                      Upload Banner
+                    </label>
+                  )}
+                  <input
+                    id="vb-input"
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    aria-label="Upload vertical banner"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleVerticalBannerImage(file);
+                    }}
+                  />
+
+                  <div className="form-fields">
                     <input
-                      type="file"
-                      id="banner-left-input"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleBannerChange("banner-left", file);
-                      }}
-                      className="file-input"
+                      type="text"
+                      placeholder="Product Name"
+                      value={verticalBanner.productName}
+                      onChange={(e) =>
+                        updateVerticalBannerField("productName", e.target.value)
+                      }
+                      className="banner-input"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Discount"
+                      value={verticalBanner.discount}
+                      onChange={(e) =>
+                        updateVerticalBannerField("discount", e.target.value)
+                      }
+                      className="banner-input"
+                    />
+                    <input
+                      type="text"
+                      placeholder="CTA Text"
+                      value={verticalBanner.ctaText}
+                      onChange={(e) =>
+                        updateVerticalBannerField("ctaText", e.target.value)
+                      }
+                      className="banner-input"
                     />
                   </div>
+                </div>
+              </div>
 
-                  {/* Right Banner */}
-                  <div className="banner-slot">
-                    <label className="banner-label">{bannerRight.name}</label>
-                    {bannerRight.url ? (
-                      <div className="banner-preview horizontal">
-                        <img src={bannerRight.url} alt="Right Banner" />
-                        <label
-                          htmlFor="banner-right-input"
-                          className="btn-change-banner"
-                        >
-                          Change
-                        </label>
-                      </div>
-                    ) : (
-                      <label
-                        htmlFor="banner-right-input"
-                        className="banner-placeholder horizontal"
+              {/* Horizontal Banners (Fixed Syntax Error Here) */}
+              <div className="section-card">
+                <h3>Horizontal Service Items</h3>
+                <div className="horizontal-banner-list">
+                  {horizontalBanners.map((item) => (
+                    <div key={item.id} className="horizontal-banner-item">
+                      <select
+                        value={item.icon}
+                        onChange={(e) =>
+                          updateHorizontalBannerItem(
+                            item.id,
+                            "icon",
+                            e.target.value
+                          )
+                        }
+                        className="icon-select"
+                        aria-label="Select service icon"
                       >
-                        <div className="upload-icon">🖼️</div>
-                        <p>Upload Banner</p>
-                        <span>800x400px</span>
-                      </label>
-                    )}
-                    <input
-                      type="file"
-                      id="banner-right-input"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleBannerChange("banner-right", file);
-                      }}
-                      className="file-input"
-                    />
-                  </div>
+                        <option value="transit">🚚 Transit</option>
+                        <option value="guarantee">✓ Guarantee</option>
+                        <option value="hours">⏰ Hours</option>
+                        <option value="headset">🎧 Headset</option>
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Title"
+                        value={item.title}
+                        onChange={(e) =>
+                          updateHorizontalBannerItem(
+                            item.id,
+                            "title",
+                            e.target.value
+                          )
+                        }
+                        className="banner-input"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Description"
+                        value={item.description}
+                        onChange={(e) =>
+                          updateHorizontalBannerItem(
+                            item.id,
+                            "description",
+                            e.target.value
+                          )
+                        }
+                        className="banner-input"
+                      />
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -485,67 +665,52 @@ const Appearance: React.FC = () => {
           {/* TAB 3: INTRODUCTION */}
           {activeTab === "introduction" && (
             <div className="tab-panel">
-              {/* Cover Image */}
               <div className="form-group full-width">
-                <label>Page Cover Image</label>
+                <label>Cover Image</label>
                 <div className="cover-upload">
                   {introImage ? (
                     <div className="cover-preview">
                       <img src={introImage} alt="Cover" />
-                      <label
-                        htmlFor="intro-image-input"
-                        className="btn-change-cover"
-                      >
-                        Change Cover Image
+                      <label htmlFor="intro-file" className="btn-change-cover">
+                        Change
                       </label>
                     </div>
                   ) : (
-                    <label
-                      htmlFor="intro-image-input"
-                      className="cover-placeholder"
-                    >
-                      <div className="upload-icon">🖼️</div>
-                      <p>Upload Cover Image</p>
-                      <span>Recommended: 1920x400px (Max 10MB)</span>
+                    <label htmlFor="intro-file" className="cover-placeholder">
+                      Upload Cover
                     </label>
                   )}
                   <input
+                    id="intro-file"
                     type="file"
-                    id="intro-image-input"
+                    hidden
                     accept="image/*"
+                    aria-label="Upload introduction cover image"
                     onChange={handleIntroImageChange}
-                    className="file-input"
                   />
                 </div>
               </div>
-
-              {/* Headline */}
               <div className="form-group full-width">
-                <label htmlFor="intro-headline">Page Headline</label>
+                <label>Headline</label>
                 <input
                   type="text"
-                  id="intro-headline"
                   value={introHeadline}
                   onChange={(e) => setIntroHeadline(e.target.value)}
-                  placeholder="e.g., About Our Story"
                   className="input-field"
+                  placeholder="Enter headline"
+                  aria-label="Introduction headline"
                 />
               </div>
-
-              {/* Content */}
               <div className="form-group full-width">
-                <label htmlFor="intro-content">Main Content</label>
+                <label>Content</label>
                 <textarea
-                  id="intro-content"
                   value={introContent}
                   onChange={(e) => setIntroContent(e.target.value)}
-                  placeholder="Write your store's story here..."
                   className="textarea-field"
-                  rows={12}
+                  rows={10}
+                  placeholder="Enter content"
+                  aria-label="Introduction content"
                 />
-                <span className="hint">
-                  Tell customers about your brand, mission, and values
-                </span>
               </div>
             </div>
           )}

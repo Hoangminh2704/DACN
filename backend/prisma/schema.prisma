@@ -10,27 +10,37 @@ datasource db {
 }
 
 model Store {
-  id          String       @id @default(uuid())
-  name        String
-  slug        String       @unique
-  logoUrl     String?
-  bannerUrl   String?
-  description String?
-  themeConfig Json?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  ownerId     String       @db.Uuid
-  banners     Json?
-  themeColor  String?      @default("#0f766e")
-  phone       String?
-  email       String?
-  address     String?
-  socialLinks Json?
-  Category    Category[]
-  orders      Order[]
-  products    Product[]
-  ShopPolicy  ShopPolicy[]
-  owner       User         @relation("StoreOwner", fields: [ownerId], references: [id])
+  id              String       @id @default(uuid())
+  name            String
+  slug            String       @unique
+  logoUrl         String?
+  bannerUrl       String?
+  description     String?
+  themeConfig     Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  ownerId         String       @db.Uuid
+  banners         Json?
+  themeColor      String?      @default("#0f766e")
+  phone           String?
+  email           String?
+  address         String?
+  socialLinks     Json?
+  faviconUrl      String?
+  featuredBanner1 String?
+  featuredBanner2 String?
+  heroBanners     String[]     @default([])
+  categoryBanners Json?        @default("[]")
+  verticalBanner  Json?
+  horizontalBanner Json?
+  introContent    String?
+  introCoverUrl   String?
+  introHeadline   String?
+  Category        Category[]
+  orders          Order[]
+  products        Product[]
+  ShopPolicy      ShopPolicy[]
+  owner           User         @relation("StoreOwner", fields: [ownerId], references: [id])
 }
 
 model Product {
@@ -95,18 +105,23 @@ model OrderItem {
 }
 
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
+  id           String    @id @default(uuid()) @db.Uuid
   username     String?
-  email        String   @unique
+  email        String    @unique
   passwordHash String
   phoneNumber  String?
   address      String?
-  role         String   @default("CUSTOMER")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  cart         Cart?    @relation("UserCart")
-  orders       Order[]  @relation("CustomerOrders")
-  stores       Store[]  @relation("StoreOwner")
+  role         String    @default("CUSTOMER")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  avatar       String?
+  dateOfBirth  String?
+  fullName     String?
+  gender       String?
+  Address      Address[]
+  cart         Cart?     @relation("UserCart")
+  orders       Order[]   @relation("CustomerOrders")
+  stores       Store[]   @relation("StoreOwner")
 }
 
 model Cart {
@@ -169,6 +184,26 @@ model ShopPolicy {
 
   @@index([storeId, isActive])
   @@index([storeId, policyType])
+}
+
+model Address {
+  id          String   @id
+  userId      String   @db.Uuid
+  name        String
+  phone       String
+  province    String
+  district    String
+  ward        String
+  street      String
+  fullAddress String
+  type        String   @default("home")
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+  User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isDefault])
 }
 
 enum StockStatus {

@@ -18,10 +18,17 @@ class CustomerService {
             limit,
             search: params.search,
             status: params.status,
+            storeId: params.storeId,
         });
         // Build where clause
+        // IMPORTANT: Get ALL users who have placed orders at this store
+        // Not just role="CUSTOMER", because a VENDOR/ADMIN can also buy from other stores
         const whereClause = {
-            role: "CUSTOMER", // Only fetch customers
+            orders: {
+                some: {
+                    storeId: params.storeId, // Must have at least one order at this store
+                },
+            },
         };
         // Add search filter
         if (params.search) {
@@ -38,6 +45,7 @@ class CustomerService {
         // Get total count
         const total = await prisma_1.default.user.count({ where: whereClause });
         // Fetch customers with order aggregation
+        // IMPORTANT: Only include orders from THIS store
         const customers = await prisma_1.default.user.findMany({
             where: whereClause,
             select: {
@@ -46,8 +54,11 @@ class CustomerService {
                 email: true,
                 phoneNumber: true,
                 createdAt: true,
-                // Aggregation fields - we'll calculate these separately
+                // Only fetch orders from this specific store
                 orders: {
+                    where: {
+                        storeId: params.storeId, // Filter orders by store
+                    },
                     select: {
                         total: true,
                         status: true,
@@ -60,10 +71,11 @@ class CustomerService {
         });
         console.log(`✅ [CustomerService] Found ${customers.length} customers`);
         // Transform data with aggregation
+        // Now customer.orders only contains orders from THIS store
         const data = customers.map((customer) => {
-            // Calculate totalOrders (all orders)
+            // Calculate totalOrders (only from this store)
             const totalOrders = customer.orders.length;
-            // Calculate totalSpent (exclude CANCELLED orders)
+            // Calculate totalSpent (exclude CANCELLED orders, only from this store)
             const totalSpent = customer.orders
                 .filter((order) => order.status !== "CANCELLED")
                 .reduce((sum, order) => sum + order.total, 0);

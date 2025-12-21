@@ -3,6 +3,26 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 
+interface CategoryBanner {
+  id: string;
+  imageUrl: string;
+  header: string;
+  content: string;
+}
+
+interface VerticalBanner {
+  imageUrl: string;
+  productName: string;
+  discount: string;
+  ctaText: string;
+}
+
+interface HorizontalBannerItem {
+  icon: string;
+  title: string;
+  description: string;
+}
+
 interface Store {
   id: string;
   name: string;
@@ -10,6 +30,16 @@ interface Store {
   logoUrl: string | null;
   bannerUrl: string | null;
   description: string | null;
+  heroBanners?: string[];
+  faviconUrl?: string | null;
+  featuredBanner1?: string | null;
+  featuredBanner2?: string | null;
+  introCoverUrl?: string | null;
+  introHeadline?: string | null;
+  introContent?: string | null;
+  categoryBanners?: CategoryBanner[];
+  verticalBanner?: VerticalBanner;
+  horizontalBanner?: HorizontalBannerItem[];
 }
 
 interface StoreContextType {

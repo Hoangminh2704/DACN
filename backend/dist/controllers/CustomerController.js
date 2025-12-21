@@ -12,18 +12,27 @@ class CustomerController {
          * Get all customers with pagination and search
          */
         this.getCustomers = (0, catchAsync_1.catchAsync)(async (req, res) => {
-            const { page = "1", limit = "10", search = "", status, } = req.query;
+            const { page = "1", limit = "10", search = "", status, storeId, } = req.query;
+            // Validate storeId is provided
+            if (!storeId) {
+                return res.status(400).json({
+                    success: false,
+                    error: "storeId is required",
+                });
+            }
             console.log(`📥 [CustomerController] GET /api/customers`, {
                 page,
                 limit,
                 search,
                 status,
+                storeId,
             });
             const result = await CustomerService_1.default.getCustomers({
                 page: parseInt(page),
                 limit: parseInt(limit),
                 search: search || undefined,
                 status,
+                storeId, // Pass storeId to service
             });
             res.json({
                 success: true,

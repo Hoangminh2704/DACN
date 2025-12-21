@@ -124,6 +124,15 @@ class StorageService {
   }
 
   /**
+   * Delete a file by URL (alias for deleteFile)
+   * @param fileUrl - Public URL of the file
+   * @returns Success boolean
+   */
+  async deleteFileByUrl(fileUrl: string): Promise<boolean> {
+    return this.deleteFile(fileUrl);
+  }
+
+  /**
    * Check if bucket exists, create if not
    */
   async ensureBucket(): Promise<void> {
