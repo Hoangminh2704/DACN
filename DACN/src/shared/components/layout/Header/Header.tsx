@@ -230,6 +230,10 @@ const Header: React.FC = () => {
                           </button>
                           <button
                             onClick={() => {
+                              // Save current shop slug before navigating
+                              if (slug) {
+                                localStorage.setItem("last_visited_shop_slug", slug);
+                              }
                               navigate("/my-orders");
                               setShowUserMenu(false);
                             }}

@@ -16,6 +16,18 @@ const OrderDetail: React.FC = () => {
   // Remove header padding for this page
   useEffect(() => {
     document.body.classList.add("no-header-padding");
+
+    // Save shop context from URL if coming from shop page
+    const referrer = document.referrer;
+
+    // Try to extract shop slug from referrer URL
+    if (referrer) {
+      const shopMatch = referrer.match(/\/shop\/([^\/]+)/);
+      if (shopMatch && shopMatch[1]) {
+        localStorage.setItem("last_visited_shop_slug", shopMatch[1]);
+      }
+    }
+
     return () => {
       document.body.classList.remove("no-header-padding");
     };

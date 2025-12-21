@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./Notification.scss";
 import { type CartItem as CartItemType } from "@shared/utils/cartUtils";
 import { CloseIcon } from "@assets/svg/svg";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface NotificationProps {
   cartItem: CartItemType;
@@ -11,6 +11,7 @@ interface NotificationProps {
 
 const Notification: React.FC<NotificationProps> = ({ cartItem, onClose }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const navigate = useNavigate();
 
   const formatPrice = (price: number): string => {
     return price.toLocaleString("vi-VN");
@@ -72,9 +73,26 @@ const Notification: React.FC<NotificationProps> = ({ cartItem, onClose }) => {
           </div>
         </div>
         <div className="notification-actions">
-          <Link to="/cart" className="btn-view-cart">
+          <button
+            className="btn-view-cart"
+            onClick={() => {
+              const currentPath = window.location.pathname;
+              const pathParts = currentPath.split("/");
+              const shopIndex = pathParts.indexOf("shop");
+              const shopSlug =
+                shopIndex >= 0 && pathParts[shopIndex + 1]
+                  ? pathParts[shopIndex + 1]
+                  : localStorage.getItem("last_visited_shop_slug") || "";
+
+              if (shopSlug) {
+                navigate(`/shop/${shopSlug}/cart`);
+              } else {
+                navigate("/cart");
+              }
+            }}
+          >
             <span>Xem giỏ hàng</span>
-          </Link>
+          </button>
         </div>
       </div>
     </div>

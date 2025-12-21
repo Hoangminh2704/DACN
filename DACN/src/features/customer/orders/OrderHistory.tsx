@@ -26,7 +26,7 @@ const OrderHistory: React.FC = () => {
   return (
     <div className="order-history">
       {/* Reuse existing MyOrders component */}
-      <MyOrders />
+      <MyOrders showBackButton={false} />
     </div>
   );
 };

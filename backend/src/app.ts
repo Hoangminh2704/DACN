@@ -15,6 +15,8 @@ import statsRoutes from "./routes/stats";
 import policyRoutes from "./routes/policyRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
 import uploadRoutes from "./routes/uploadRoutes";
+import addressRoutes from "./routes/addressRoutes";
+import profileRoutes from "./routes/profileRoutes";
 
 /**
  * Create and configure Express application
@@ -66,6 +68,12 @@ export function createApp(): Application {
 
   // Customer routes (Admin)
   app.use("/api/customers", customerRoutes);
+
+  // Customer Profile routes
+  app.use("/api/customer/profile", profileRoutes);
+
+  // Address routes (Customer addresses)
+  app.use("/api/customer/addresses", addressRoutes);
 
   // Stats routes (Analytics Dashboard)
   app.use("/api/stats", statsRoutes);

@@ -168,6 +168,8 @@ const Card: React.FC<CardProps> = ({ product }) => {
       console.log("✅ API Response:", response);
 
       updateCartDisplay();
+      // Dispatch event to update Header cart count
+      window.dispatchEvent(new Event("cartUpdated"));
       setShowAddToCartPopup(false);
       setNotificationCartItem(cartItem);
       setShowNotification(true);

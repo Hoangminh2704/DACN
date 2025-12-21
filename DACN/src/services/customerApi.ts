@@ -172,17 +172,42 @@ export const updateProfile = async (
   }
 
   try {
-    // TODO: Replace with real API call
-    // const response = await axios.put<ProfileResponse>(`${API_BASE_URL}/customer/profile`, data, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // });
-    // return response.data;
+    const response = await fetch('http://localhost:4000/api/customer/profile', {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    });
 
-    // Mock response
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: result.error || 'Failed to update profile'
+      };
+    }
+
+    // Update localStorage user data
+    if (result.data) {
+      const currentUser = localStorage.getItem('user');
+      if (currentUser) {
+        try {
+          const userData = JSON.parse(currentUser);
+          const updatedUser = { ...userData, ...result.data };
+          localStorage.setItem('user', JSON.stringify(updatedUser));
+        } catch (e) {
+          console.warn('Failed to update localStorage user');
+        }
+      }
+    }
+
     return {
       success: true,
-      data: { ...MOCK_PROFILE, ...data },
+      data: result.data,
+      message: result.message
     };
   } catch (error) {
     console.error("Error updating profile:", error);
@@ -252,18 +277,23 @@ export const getAddresses = async (): Promise<AddressListResponse> => {
   }
 
   try {
-    // TODO: Replace with real API call
-    // const response = await axios.get<AddressListResponse>(`${API_BASE_URL}/customer/addresses`, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // });
-    // return response.data;
+    const response = await fetch('http://localhost:4000/api/customer/addresses', {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
 
-    // Mock response
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return {
-      success: true,
-      data: MOCK_ADDRESSES,
-    };
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: data.error || 'Failed to load addresses'
+      };
+    }
+
+    return data;
   } catch (error) {
     console.error("Error fetching addresses:", error);
     return {
@@ -289,27 +319,27 @@ export const createAddress = async (
   }
 
   try {
-    // TODO: Replace with real API call
-    // const response = await axios.post<AddressResponse>(`${API_BASE_URL}/customer/addresses`, data, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // });
-    // return response.data;
+    const response = await fetch('http://localhost:4000/api/customer/addresses', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    });
 
-    // Mock response
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    const newAddress: Address = {
-      id: `addr-${Date.now()}`,
-      customerId: "user-123",
-      ...data,
-      fullAddress: `${data.street}, ${data.ward}, ${data.district}, ${data.province}`,
-      createdAt: new Date().toISOString(),
-    };
+    const result = await response.json();
 
-    MOCK_ADDRESSES.push(newAddress);
+    if (!response.ok) {
+      return {
+        success: false,
+        error: result.error || 'Failed to create address'
+      };
+    }
 
     return {
       success: true,
-      data: newAddress,
+      data: result.data,
       message: "Địa chỉ đã được thêm thành công",
     };
   } catch (error) {
@@ -338,31 +368,28 @@ export const updateAddress = async (
   }
 
   try {
-    // TODO: Replace with real API call
-    // const response = await axios.put<AddressResponse>(`${API_BASE_URL}/customer/addresses/${id}`, data, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // });
-    // return response.data;
+    const response = await fetch(`http://localhost:4000/api/customer/addresses/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    });
 
-    // Mock response
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    const index = MOCK_ADDRESSES.findIndex((addr) => addr.id === id);
-    if (index !== -1) {
-      MOCK_ADDRESSES[index] = {
-        ...MOCK_ADDRESSES[index],
-        ...data,
-        fullAddress: `${data.street}, ${data.ward}, ${data.district}, ${data.province}`,
-      };
+    const result = await response.json();
+
+    if (!response.ok) {
       return {
-        success: true,
-        data: MOCK_ADDRESSES[index],
-        message: "Địa chỉ đã được cập nhật",
+        success: false,
+        error: result.error || 'Failed to update address'
       };
     }
 
     return {
-      success: false,
-      error: "Address not found",
+      success: true,
+      data: result.data,
+      message: "Địa chỉ đã được cập nhật",
     };
   } catch (error) {
     console.error("Error updating address:", error);
@@ -387,26 +414,26 @@ export const deleteAddress = async (id: string): Promise<AddressResponse> => {
   }
 
   try {
-    // TODO: Replace with real API call
-    // const response = await axios.delete<AddressResponse>(`${API_BASE_URL}/customer/addresses/${id}`, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // });
-    // return response.data;
+    const response = await fetch(`http://localhost:4000/api/customer/addresses/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
 
-    // Mock response
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const index = MOCK_ADDRESSES.findIndex((addr) => addr.id === id);
-    if (index !== -1) {
-      MOCK_ADDRESSES.splice(index, 1);
+    const result = await response.json();
+
+    if (!response.ok) {
       return {
-        success: true,
-        message: "Địa chỉ đã được xóa",
+        success: false,
+        error: result.error || 'Failed to delete address'
       };
     }
 
     return {
-      success: false,
-      error: "Address not found",
+      success: true,
+      message: "Địa chỉ đã được xóa",
     };
   } catch (error) {
     console.error("Error deleting address:", error);
@@ -433,32 +460,27 @@ export const setDefaultAddress = async (
   }
 
   try {
-    // TODO: Replace with real API call
-    // const response = await axios.put<AddressResponse>(`${API_BASE_URL}/customer/addresses/${id}/default`, {}, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // });
-    // return response.data;
-
-    // Mock response
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Remove default from all addresses
-    MOCK_ADDRESSES.forEach((addr) => {
-      addr.isDefault = addr.id === id;
+    const response = await fetch(`http://localhost:4000/api/customer/addresses/${id}/set-default`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
     });
 
-    const address = MOCK_ADDRESSES.find((addr) => addr.id === id);
-    if (address) {
+    const result = await response.json();
+
+    if (!response.ok) {
       return {
-        success: true,
-        data: address,
-        message: "Đã đặt làm địa chỉ mặc định",
+        success: false,
+        error: result.error || 'Failed to set default address'
       };
     }
 
     return {
-      success: false,
-      error: "Address not found",
+      success: true,
+      data: result.data,
+      message: "Đã đặt làm địa chỉ mặc định",
     };
   } catch (error) {
     console.error("Error setting default address:", error);
