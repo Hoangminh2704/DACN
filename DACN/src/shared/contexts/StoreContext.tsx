@@ -23,6 +23,11 @@ interface HorizontalBannerItem {
   description: string;
 }
 
+interface CoverFeature {
+  icon: string;
+  text: string;
+}
+
 interface Store {
   id: string;
   name: string;
@@ -37,9 +42,21 @@ interface Store {
   introCoverUrl?: string | null;
   introHeadline?: string | null;
   introContent?: string | null;
+  introCoverFeatures?: CoverFeature[];
+  introShopImage?: string | null;
+  introShopTitle?: string | null;
+  introShopDescription?: string | null;
+  introFieldDescription?: string | null;
+  introFieldItems?: Array<{ icon: string; text: string }>;
+  introProcessDescription?: string | null;
+  introSlidesDescription?: string | null;
+  introSlides?: Array<{ image: string; title: string; subtitle: string }>;
   categoryBanners?: CategoryBanner[];
   verticalBanner?: VerticalBanner;
+  discountBanner?: string | null;
   horizontalBanner?: HorizontalBannerItem[];
+  phone?: string | null;
+  address?: string | null;
 }
 
 interface StoreContextType {

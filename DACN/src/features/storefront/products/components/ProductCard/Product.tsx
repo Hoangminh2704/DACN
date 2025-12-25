@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import "./Product.scss";
 import Card from "@shared/components/ui/Card/Card";
-import { useStore } from "@shared/contexts/StoreContext"; // Import hook
+import { useStore } from "@shared/contexts/StoreContext";
 import banner_product from "@assets/image/banner_product.png";
-import { RightIcon } from "@assets/svg/svg";
 
 interface ProductData {
   id: number;
@@ -28,12 +27,14 @@ interface ProductData {
 }
 
 const Product: React.FC = () => {
-  const { store } = useStore(); // Lấy store từ Context
+  const { store } = useStore();
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Lấy vertical banner từ store config
+  const verticalBannerUrl = store?.verticalBanner?.imageUrl || "";
+
   useEffect(() => {
-    // Kiểm tra store đã load chưa
     if (!store || !store.id) {
       console.log("⏳ Waiting for store to load...");
       return;
@@ -54,7 +55,6 @@ const Product: React.FC = () => {
           data = body.products;
         }
 
-        // Map API data to ProductData format
         const mappedProducts = data.slice(0, 6).map((p: any) => ({
           id: p.id,
           productType: p.productType || p.category || "",
@@ -83,7 +83,7 @@ const Product: React.FC = () => {
     };
 
     fetchProducts();
-  }, [store]); // Thêm store vào dependency
+  }, [store]);
 
   return (
     <div className="product">
@@ -98,29 +98,16 @@ const Product: React.FC = () => {
             ))
           )}
         </div>
-        <div className="product__content-banner">
-          <div className="product__content-banner-info">
-            <div className="product__content-banner-header">
-              <span className="product__content-banner-name">
-                Huawei matebook d15
-              </span>
-              <span className="product__content-banner-discount">
-                Giảm 15% khi mua online
-              </span>
-            </div>
-            <div className="product__content-banner-button">
-              <span className="product__content-banner-button-text">
-                Shop now{" "}
-              </span>
-              <RightIcon className="product__content-banner-button-icon" />
-            </div>
-          </div>
-          <div className="product__content-banner-image">
-            <img src={banner_product} alt="Banner Product" />
-          </div>
-          <div className="product__content-banner-circle-1"></div>
-          <div className="product__content-banner-circle-2"></div>
-        </div>
+        {/* Vertical Sidebar Banner - ảnh chiếm toàn bộ banner */}
+        <div
+          className="product__content-banner"
+          style={{
+            backgroundImage: `url(${verticalBannerUrl || banner_product})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
       </div>
     </div>
   );

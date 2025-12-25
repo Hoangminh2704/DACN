@@ -67,9 +67,11 @@
           scale: 1.38;
         }
         &-image {
+          object-fit: cover;
           width: 100%;
           aspect-ratio: 1/1;
           img {
+            object-fit: cover;
             width: 100%;
             aspect-ratio: 1/1;
           }

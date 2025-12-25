@@ -79,8 +79,13 @@ router.patch(
     { name: "featuredBanner1", maxCount: 1 },
     { name: "featuredBanner2", maxCount: 1 },
     { name: "introCover", maxCount: 1 },
+    { name: "introShopImage", maxCount: 1 }, // NEW: Shop image for About System
+    { name: "introSlideImage1", maxCount: 1 }, // NEW: Slide image 1 for MainProductImage
+    { name: "introSlideImage2", maxCount: 1 }, // NEW: Slide image 2 for MainProductImage
+    { name: "introSlideImage3", maxCount: 1 }, // NEW: Slide image 3 for MainProductImage
     { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
     { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
+    { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
   ]),
   StoreController.updateAppearance
 );

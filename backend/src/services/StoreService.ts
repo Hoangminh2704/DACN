@@ -29,10 +29,20 @@ export class StoreService {
         featuredBanner2: true,
         categoryBanners: true,
         verticalBanner: true,
+        discountBanner: true,
         horizontalBanner: true,
         introCoverUrl: true,
         introHeadline: true,
         introContent: true,
+        introCoverFeatures: true,
+        introShopImage: true,
+        introShopTitle: true,
+        introShopDescription: true,
+        introFieldDescription: true,
+        introFieldItems: true,
+        introProcessDescription: true,
+        introSlidesDescription: true,
+        introSlides: true,
       },
     });
 
@@ -66,10 +76,20 @@ export class StoreService {
         featuredBanner2: true,
         categoryBanners: true,
         verticalBanner: true,
+        discountBanner: true,
         horizontalBanner: true,
         introCoverUrl: true,
         introHeadline: true,
         introContent: true,
+        introCoverFeatures: true,
+        introShopImage: true,
+        introShopTitle: true,
+        introShopDescription: true,
+        introFieldDescription: true,
+        introFieldItems: true,
+        introProcessDescription: true,
+        introSlidesDescription: true,
+        introSlides: true,
       },
     });
 
@@ -104,10 +124,20 @@ export class StoreService {
       featuredBanner2?: string;
       categoryBanners?: any;
       verticalBanner?: any;
+      discountBanner?: string;
       horizontalBanner?: any;
       introCoverUrl?: string;
       introHeadline?: string;
       introContent?: string;
+      introCoverFeatures?: any;
+      introShopImage?: string;
+      introShopTitle?: string;
+      introShopDescription?: string;
+      introFieldDescription?: string;
+      introFieldItems?: any;
+      introProcessDescription?: string;
+      introSlidesDescription?: string;
+      introSlides?: any;
     }
   ) {
     console.log("📝 Service: Updating store:", idOrSlug);
@@ -158,6 +188,8 @@ export class StoreService {
       updateData.categoryBanners = data.categoryBanners;
     if (data.verticalBanner !== undefined)
       updateData.verticalBanner = data.verticalBanner;
+    if (data.discountBanner !== undefined)
+      updateData.discountBanner = data.discountBanner;
     if (data.horizontalBanner !== undefined)
       updateData.horizontalBanner = data.horizontalBanner;
     if (data.introCoverUrl !== undefined)
@@ -166,6 +198,24 @@ export class StoreService {
       updateData.introHeadline = data.introHeadline;
     if (data.introContent !== undefined)
       updateData.introContent = data.introContent;
+    if (data.introCoverFeatures !== undefined)
+      updateData.introCoverFeatures = data.introCoverFeatures;
+    if (data.introShopImage !== undefined)
+      updateData.introShopImage = data.introShopImage;
+    if (data.introShopTitle !== undefined)
+      updateData.introShopTitle = data.introShopTitle;
+    if (data.introShopDescription !== undefined)
+      updateData.introShopDescription = data.introShopDescription;
+    if (data.introFieldDescription !== undefined)
+      updateData.introFieldDescription = data.introFieldDescription;
+    if (data.introFieldItems !== undefined)
+      updateData.introFieldItems = data.introFieldItems;
+    if (data.introProcessDescription !== undefined)
+      updateData.introProcessDescription = data.introProcessDescription;
+    if (data.introSlidesDescription !== undefined)
+      updateData.introSlidesDescription = data.introSlidesDescription;
+    if (data.introSlides !== undefined)
+      updateData.introSlides = data.introSlides;
 
     // Update store
     const updatedStore = await prisma.store.update({
@@ -189,10 +239,20 @@ export class StoreService {
         featuredBanner2: true,
         categoryBanners: true,
         verticalBanner: true,
+        discountBanner: true,
         horizontalBanner: true,
         introCoverUrl: true,
         introHeadline: true,
         introContent: true,
+        introCoverFeatures: true,
+        introShopImage: true,
+        introShopTitle: true,
+        introShopDescription: true,
+        introFieldDescription: true,
+        introFieldItems: true,
+        introProcessDescription: true,
+        introSlidesDescription: true,
+        introSlides: true,
       },
     });
 

@@ -9,17 +9,25 @@ import {
   VectorIcon,
   VectorNoArrowIcon,
 } from "@assets/svg/svg";
+import { useStore } from "@shared/contexts/StoreContext";
 
 const AboutProcess: React.FC = () => {
+  const { store } = useStore();
+
+  // Default description if not set
+  const defaultDescription =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquet magna nibh nunc neque aliquam ullamcorper. Ut consequat pellentesque feugiat fringilla libero diam natoque.";
+
+  const processDescription =
+    store?.introProcessDescription || defaultDescription;
+
   return (
     <div className="aboutProcess__background">
       <div className="aboutProcess">
         <div className="aboutProcess__intro">
           <div className="aboutProcess__intro-header">Quy trình làm việc</div>
           <div className="aboutProcess__intro-content">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquet
-            magna nibh nunc neque aliquam ullamcorper. Ut consequat pellentesque
-            feugiat fringilla libero diam natoque.
+            {processDescription}
           </div>
         </div>
         <div className="aboutProcess__steps">

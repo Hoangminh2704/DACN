@@ -1,14 +1,39 @@
 import React from "react";
 import "./Role.scss";
-import { Transit, Guarantee, HoursIcon, Headset } from "@assets/svg/svg";
+import {
+  Transit,
+  Guarantee,
+  HoursIcon,
+  Headset,
+  ShieldIcon,
+  GiftIcon,
+  CreditCardIcon,
+  RefreshIcon,
+  TruckIcon,
+  ClockIcon,
+  SupportIcon,
+  StarIcon,
+  AwardIcon,
+  PackageIcon,
+} from "@assets/svg/svg";
 import { useStore } from "@shared/contexts/StoreContext";
 
-// Icon mapping
+// Icon mapping - includes both original and new icons
 const iconMap: Record<string, React.FC<{ className?: string }>> = {
   transit: Transit,
   guarantee: Guarantee,
   hours: HoursIcon,
   headset: Headset,
+  shield: ShieldIcon,
+  gift: GiftIcon,
+  creditcard: CreditCardIcon,
+  refresh: RefreshIcon,
+  truck: TruckIcon,
+  clock: ClockIcon,
+  support: SupportIcon,
+  star: StarIcon,
+  award: AwardIcon,
+  package: PackageIcon,
 };
 
 const Role: React.FC = () => {

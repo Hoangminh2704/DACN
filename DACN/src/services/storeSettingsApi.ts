@@ -33,6 +33,25 @@ export interface StoreSettings {
   introCoverUrl?: string | null;
   introHeadline?: string | null;
   introContent?: string | null;
+  introCoverFeatures?: Array<{
+    icon: string;
+    text: string;
+  }>;
+  introShopImage?: string | null;
+  introShopTitle?: string | null;
+  introShopDescription?: string | null;
+  introFieldDescription?: string | null;
+  introFieldItems?: Array<{
+    icon: string;
+    text: string;
+  }>;
+  introProcessDescription?: string | null;
+  introSlidesDescription?: string | null;
+  introSlides?: Array<{
+    image: string;
+    title: string;
+    subtitle: string;
+  }>;
   // New banner fields
   categoryBanners?: Array<{
     id: string;
@@ -46,6 +65,7 @@ export interface StoreSettings {
     discount: string;
     ctaText: string;
   };
+  discountBanner?: string; // URL for discount banner background
   horizontalBanner?: Array<{
     id: string;
     icon: string;
@@ -157,11 +177,34 @@ export interface UpdateAppearanceData {
     discount: string;
     ctaText: string;
   }; // Text data for vertical banner
+  discountBanner?: File; // Horizontal discount banner background
   horizontalBannerData?: Array<{
     icon: string;
     title: string;
     description: string;
   }>; // Horizontal banner items
+  introCoverFeatures?: Array<{
+    icon: string;
+    text: string;
+  }>; // Cover features (3 items with icon + text)
+  introShopImage?: File; // Shop image for About System section
+  introShopTitle?: string;
+  introShopDescription?: string;
+  introFieldDescription?: string; // Description for Field section
+  introFieldItems?: Array<{
+    icon: string;
+    text: string;
+  }>; // Field items (8 items with icon + text)
+  introProcessDescription?: string; // Description for Process section
+  introSlidesDescription?: string; // Description for Slides section
+  introSlides?: Array<{
+    image: string;
+    title: string;
+    subtitle: string;
+  }>; // Slide items (3 items with image + title + subtitle)
+  introSlideImage1?: File; // Slide image 1 file upload
+  introSlideImage2?: File; // Slide image 2 file upload
+  introSlideImage3?: File; // Slide image 3 file upload
 }
 
 export const updateStoreAppearance = async (
@@ -197,6 +240,11 @@ export const updateStoreAppearance = async (
       "horizontalBannerData",
       JSON.stringify(data.horizontalBannerData)
     );
+  if (data.introCoverFeatures)
+    formData.append(
+      "introCoverFeatures",
+      JSON.stringify(data.introCoverFeatures)
+    );
 
   // Add single files
   if (data.logo) formData.append("logo", data.logo);
@@ -206,8 +254,35 @@ export const updateStoreAppearance = async (
   if (data.featuredBanner2)
     formData.append("featuredBanner2", data.featuredBanner2);
   if (data.introCover) formData.append("introCover", data.introCover);
+  if (data.introShopImage)
+    formData.append("introShopImage", data.introShopImage);
+  if (data.introShopTitle !== undefined)
+    formData.append("introShopTitle", data.introShopTitle);
+  if (data.introShopDescription !== undefined)
+    formData.append("introShopDescription", data.introShopDescription);
+  if (data.introFieldDescription !== undefined)
+    formData.append("introFieldDescription", data.introFieldDescription);
+  if (data.introFieldItems !== undefined)
+    formData.append("introFieldItems", JSON.stringify(data.introFieldItems));
+  if (data.introProcessDescription !== undefined)
+    formData.append("introProcessDescription", data.introProcessDescription);
+  if (data.introSlidesDescription !== undefined)
+    formData.append("introSlidesDescription", data.introSlidesDescription);
+  if (data.introSlides !== undefined)
+    formData.append("introSlides", JSON.stringify(data.introSlides));
+
+  // Add slide image files
+  if (data.introSlideImage1)
+    formData.append("introSlideImage1", data.introSlideImage1);
+  if (data.introSlideImage2)
+    formData.append("introSlideImage2", data.introSlideImage2);
+  if (data.introSlideImage3)
+    formData.append("introSlideImage3", data.introSlideImage3);
+
   if (data.verticalBanner)
     formData.append("verticalBanner", data.verticalBanner);
+  if (data.discountBanner)
+    formData.append("discountBanner", data.discountBanner);
 
   // Add multiple files for hero banners
   if (data.heroBanners && data.heroBanners.length > 0) {

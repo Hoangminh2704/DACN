@@ -32,10 +32,20 @@ model Store {
   heroBanners     String[]     @default([])
   categoryBanners Json?        @default("[]")
   verticalBanner  Json?
+  discountBanner  String?
   horizontalBanner Json?
   introContent    String?
   introCoverUrl   String?
   introHeadline   String?
+  introCoverFeatures Json?    // Array of {icon, text, bgColor} for cover features
+  introShopImage  String?     // Shop image for About System section
+  introShopTitle  String?     // Title for About System section
+  introShopDescription String? // Description for About System section
+  introFieldDescription String? // Description for Field section
+  introFieldItems Json?       // Array of {icon, text} for 8 field items
+  introProcessDescription String? // Description for Process section
+  introSlidesDescription String? // Description for Slides section
+  introSlides Json?           // Array of {image, title, subtitle} for 3 slide items
   Category        Category[]
   orders          Order[]
   products        Product[]
@@ -153,7 +163,7 @@ model CartItem {
 }
 
 model Category {
-  id          String   @id
+  id          String   @id @default(uuid())
   storeId     String
   name        String
   slug        String
@@ -162,7 +172,7 @@ model Category {
   isActive    Boolean  @default(true)
   order       Int      @default(0)
   createdAt   DateTime @default(now())
-  updatedAt   DateTime
+  updatedAt   DateTime @updatedAt
   Store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@unique([storeId, slug])
@@ -170,7 +180,7 @@ model Category {
 }
 
 model ShopPolicy {
-  id          String   @id
+  id          String   @id @default(uuid())
   storeId     String
   policyType  String
   title       String
@@ -179,7 +189,7 @@ model ShopPolicy {
   description String?
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
-  updatedAt   DateTime
+  updatedAt   DateTime @updatedAt
   Store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@index([storeId, isActive])
@@ -187,7 +197,7 @@ model ShopPolicy {
 }
 
 model Address {
-  id          String   @id
+  id          String   @id @default(uuid())
   userId      String   @db.Uuid
   name        String
   phone       String
@@ -199,7 +209,7 @@ model Address {
   type        String   @default("home")
   isDefault   Boolean  @default(false)
   createdAt   DateTime @default(now())
-  updatedAt   DateTime
+  updatedAt   DateTime @updatedAt
   User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])

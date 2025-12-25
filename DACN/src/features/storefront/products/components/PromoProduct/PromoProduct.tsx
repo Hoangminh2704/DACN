@@ -4,10 +4,7 @@ import Card from "@shared/components/ui/Card/Card";
 import { useStore } from "@shared/contexts/StoreContext"; // Import hook
 import banner_product from "@assets/image/banner_product.png";
 import { RightIcon } from "@assets/svg/svg";
-import {
-  ArrowLeftPagination,
-  ArrowRightPagination,
-} from "@assets/svg/svg";
+import { ArrowLeftPagination, ArrowRightPagination } from "@assets/svg/svg";
 
 interface ProductData {
   id: number;
@@ -148,7 +145,7 @@ const PromoProduct: React.FC = () => {
           <div className="promoProduct__content-banner-info">
             <div className="promoProduct__content-banner-header">
               <span className="promoProduct__content-banner-name">
-                Huawei matebook d15
+                Huawei ma
               </span>
               <span className="promoProduct__content-banner-discount">
                 Giảm 15% khi mua online

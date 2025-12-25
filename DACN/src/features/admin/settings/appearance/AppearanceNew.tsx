@@ -64,6 +64,10 @@ const Appearance: React.FC = () => {
     discount: "",
     ctaText: "",
   });
+  const [discountBanner, setDiscountBanner] = useState<string>("");
+  const [discountBannerFile, setDiscountBannerFile] = useState<File | null>(
+    null
+  );
   const [horizontalBanners, setHorizontalBanners] = useState<
     HorizontalBannerItem[]
   >([
@@ -98,6 +102,60 @@ const Appearance: React.FC = () => {
   const [introImageFile, setIntroImageFile] = useState<File | null>(null);
   const [introHeadline, setIntroHeadline] = useState("");
   const [introContent, setIntroContent] = useState("");
+  const [introCoverFeatures, setIntroCoverFeatures] = useState<
+    Array<{ icon: string; text: string }>
+  >([
+    { icon: "setting", text: "100% guaranteed high quality" },
+    { icon: "phone", text: "24/7 customer support" },
+    { icon: "rocket", text: "Fast and secure delivery" },
+  ]);
+  // State: About System (Shop Image)
+  const [shopImage, setShopImage] = useState<string>("");
+  const [shopImageFile, setShopImageFile] = useState<File | null>(null);
+  const [shopTitle, setShopTitle] = useState("");
+  const [shopDescription, setShopDescription] = useState("");
+
+  // State: Field Section (8 items with icon + text)
+  const [fieldDescription, setFieldDescription] = useState("");
+  const [fieldItems, setFieldItems] = useState<
+    Array<{ icon: string; text: string }>
+  >([
+    { icon: "FieldWifiIcon", text: "Tiện ích điều khiển từ xa" },
+    { icon: "FieldSunIcon", text: "Tiện ích điều khiển hệ thống chiếu sáng" },
+    {
+      icon: "FieldThermometerIcon",
+      text: "Tự động điều chỉnh nhiệt độ máy lạnh",
+    },
+    { icon: "FieldLayersIcon", text: "Tiện ích điều khiển rèm cửa tự động" },
+    { icon: "FieldLockIcon", text: "Kiểm soát cảnh báo hệ thống an ninh" },
+    { icon: "FieldBellIcon", text: "Cảnh báo cháy, khói kết hợp rò rỉ khí ga" },
+    { icon: "FieldDropletIcon", text: "Tiện ích tưới nước tự động" },
+    { icon: "FieldCpuIcon", text: "Quản lý thiết bị điện và tiết kiệm điện" },
+  ]);
+
+  // State: Process Section
+  const [processDescription, setProcessDescription] = useState("");
+
+  // State: Slides Section (3 items with image, title, subtitle)
+  const [slidesDescription, setSlidesDescription] = useState("");
+  const [slidesItems, setSlidesItems] = useState<
+    Array<{ image: string; title: string; subtitle: string }>
+  >([
+    { image: "", title: "VinHomes", subtitle: "Smart Home" },
+    { image: "", title: "VinHomes", subtitle: "Smart Home" },
+    { image: "", title: "VinHomes", subtitle: "Smart Home" },
+  ]);
+  // State: Slide image files for upload
+  const [slideImageFiles, setSlideImageFiles] = useState<(File | null)[]>([
+    null,
+    null,
+    null,
+  ]);
+  const [slideImagePreviews, setSlideImagePreviews] = useState<string[]>([
+    "",
+    "",
+    "",
+  ]);
 
   // --- 3. LOAD SETTINGS ---
   useEffect(() => {
@@ -110,17 +168,23 @@ const Appearance: React.FC = () => {
       try {
         const data = await getStoreSettings(storeId);
 
+        // Helper function to get correct URL
+        const getImageUrl = (url: string) => {
+          if (!url) return "";
+          return url.startsWith("http") ? url : `${API_BASE}${url}`;
+        };
+
         // 1. Branding
         setShopName(data.name || "");
-        if (data.logoUrl) setLogoPreview(`${API_BASE}${data.logoUrl}`);
-        // if (data.faviconUrl) setFaviconPreview(`${API_BASE}${data.faviconUrl}`); // Future feature
+        if (data.logoUrl) setLogoPreview(getImageUrl(data.logoUrl));
+        // if (data.faviconUrl) setFaviconPreview(getImageUrl(data.faviconUrl)); // Future feature
 
         // 2. Homepage - Hero Banners
         if (data.heroBanners && Array.isArray(data.heroBanners)) {
           setHeroSlides(
             data.heroBanners.map((url: string, index: number) => ({
               id: `server-slide-${index}`,
-              url: `${API_BASE}${url}`,
+              url: getImageUrl(url),
             }))
           );
         }
@@ -162,11 +226,51 @@ const Appearance: React.FC = () => {
           setHorizontalBanners(data.horizontalBanner);
         }
 
+        // 5.5. Homepage - Discount Banner (horizontal background)
+        if (data.discountBanner) {
+          setDiscountBanner(getImageUrl(data.discountBanner));
+        }
+
         // 6. Intro Page
-        if (data.introCoverUrl)
-          setIntroImage(`${API_BASE}${data.introCoverUrl}`);
+        if (data.introCoverUrl) {
+          setIntroImage(getImageUrl(data.introCoverUrl));
+        }
         if (data.introHeadline) setIntroHeadline(data.introHeadline);
         if (data.introContent) setIntroContent(data.introContent);
+        if (data.introCoverFeatures && Array.isArray(data.introCoverFeatures)) {
+          setIntroCoverFeatures(data.introCoverFeatures);
+        }
+
+        // 7. About System (Shop Image)
+        if (data.introShopImage) {
+          setShopImage(getImageUrl(data.introShopImage));
+        }
+        if (data.introShopTitle) setShopTitle(data.introShopTitle);
+        if (data.introShopDescription)
+          setShopDescription(data.introShopDescription);
+
+        // 8. Field Section
+        if (data.introFieldDescription)
+          setFieldDescription(data.introFieldDescription);
+        if (data.introFieldItems && Array.isArray(data.introFieldItems)) {
+          setFieldItems(data.introFieldItems);
+        }
+
+        // 9. Process Section
+        if (data.introProcessDescription)
+          setProcessDescription(data.introProcessDescription);
+
+        // 10. Slides Section
+        if (data.introSlidesDescription)
+          setSlidesDescription(data.introSlidesDescription);
+        if (data.introSlides && Array.isArray(data.introSlides)) {
+          setSlidesItems(data.introSlides);
+          // Set previews from existing images
+          const previews = data.introSlides.map((item: { image: string }) =>
+            item.image ? getImageUrl(item.image) : ""
+          );
+          setSlideImagePreviews(previews);
+        }
       } catch (error) {
         console.error("Failed to load settings:", error);
       } finally {
@@ -293,11 +397,14 @@ const Appearance: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const updateVerticalBannerField = (
-    field: keyof VerticalBannerData,
-    value: string
-  ) => {
-    setVerticalBanner({ ...verticalBanner, [field]: value });
+  // Discount Banner Handler
+  const handleDiscountBannerImage = (file: File) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setDiscountBanner(reader.result as string);
+      setDiscountBannerFile(file);
+    };
+    reader.readAsDataURL(file);
   };
 
   // Horizontal Banner Handlers
@@ -322,13 +429,22 @@ const Appearance: React.FC = () => {
 
     setSaving(true);
     try {
-      // 1. Prepare Files
+      // 1. Prepare Files - only new slides with file property
       const heroBannerFiles = heroSlides
         .filter((s) => s.file)
         .map((s) => s.file!);
       const categoryBannerFiles = categoryBanners
         .filter((b) => b.file)
         .map((b) => b.file!);
+
+      // Check if there are existing slides (without file property = from database)
+      const existingSlides = heroSlides.filter((s) => !s.file);
+      const hasExistingSlides = existingSlides.length > 0;
+      const hasNewSlides = heroBannerFiles.length > 0;
+
+      // Use append mode if we have both existing and new slides
+      // Use replace mode only if we're uploading completely new slides (no existing)
+      const shouldAppend = hasExistingSlides && hasNewSlides;
 
       // 2. Update Appearance (Multipart/Form-data logic handled in API service)
       await updateStoreAppearance(storeId, {
@@ -350,12 +466,26 @@ const Appearance: React.FC = () => {
           ctaText: verticalBanner.ctaText,
         },
 
+        discountBanner: discountBannerFile || undefined,
+
         horizontalBannerData: horizontalBanners,
 
         introCover: introImageFile || undefined,
         introHeadline: introHeadline,
         introContent: introContent,
-        appendHeroBanners: false, // Replace mode
+        introCoverFeatures: introCoverFeatures,
+        introShopImage: shopImageFile || undefined,
+        introShopTitle: shopTitle,
+        introShopDescription: shopDescription,
+        introFieldDescription: fieldDescription,
+        introFieldItems: fieldItems,
+        introProcessDescription: processDescription,
+        introSlidesDescription: slidesDescription,
+        introSlides: slidesItems,
+        introSlideImage1: slideImageFiles[0] || undefined,
+        introSlideImage2: slideImageFiles[1] || undefined,
+        introSlideImage3: slideImageFiles[2] || undefined,
+        appendHeroBanners: shouldAppend, // Append if has existing slides, replace if all new
       });
 
       // 3. Update Basic Settings
@@ -543,23 +673,79 @@ const Appearance: React.FC = () => {
                 </div>
               </div>
 
-              {/* Vertical Banner */}
+              {/* Vertical Banner - Simple Image Upload */}
               <div className="section-card">
                 <h3>Vertical Sidebar Banner</h3>
-                <div className="vertical-banner-form">
+                <p className="section-description">
+                  Banner dọc hiển thị bên cạnh danh sách sản phẩm mới nhất. Kích
+                  thước khuyến nghị: 300x650px
+                </p>
+                <div className="vertical-banner-upload">
                   {verticalBanner.imageUrl ? (
-                    <div className="banner-preview vertical">
+                    <div
+                      style={{
+                        position: "relative",
+                        width: "150px",
+                        maxWidth: "150px",
+                      }}
+                    >
                       <img
                         src={verticalBanner.imageUrl}
                         alt="Vertical Banner"
+                        style={{
+                          width: "150px",
+                          maxWidth: "150px",
+                          height: "325px",
+                          maxHeight: "325px",
+                          objectFit: "cover",
+                          borderRadius: "12px",
+                          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                        }}
                       />
-                      <label htmlFor="vb-input" className="btn-change-banner">
-                        Change
-                      </label>
+                      <div className="banner-actions">
+                        <label htmlFor="vb-input" className="btn-change">
+                          Thay đổi ảnh
+                        </label>
+                        <button
+                          type="button"
+                          className="btn-remove"
+                          onClick={() =>
+                            setVerticalBanner({
+                              imageUrl: "",
+                              productName: "",
+                              discount: "",
+                              ctaText: "",
+                            })
+                          }
+                        >
+                          Xóa
+                        </button>
+                      </div>
                     </div>
                   ) : (
-                    <label htmlFor="vb-input" className="banner-placeholder">
-                      Upload Banner
+                    <label
+                      htmlFor="vb-input"
+                      style={{
+                        width: "150px",
+                        maxWidth: "150px",
+                        height: "325px",
+                        maxHeight: "325px",
+                        border: "2px dashed #cbd5e0",
+                        borderRadius: "12px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        background: "#f7fafc",
+                      }}
+                    >
+                      <span style={{ fontSize: "2rem", color: "#a0aec0" }}>
+                        +
+                      </span>
+                      <span style={{ color: "#718096", fontWeight: 500 }}>
+                        Upload Banner
+                      </span>
                     </label>
                   )}
                   <input
@@ -573,45 +759,133 @@ const Appearance: React.FC = () => {
                       if (file) handleVerticalBannerImage(file);
                     }}
                   />
+                </div>
+              </div>
 
-                  <div className="form-fields">
-                    <input
-                      type="text"
-                      placeholder="Product Name"
-                      value={verticalBanner.productName}
-                      onChange={(e) =>
-                        updateVerticalBannerField("productName", e.target.value)
-                      }
-                      className="banner-input"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Discount"
-                      value={verticalBanner.discount}
-                      onChange={(e) =>
-                        updateVerticalBannerField("discount", e.target.value)
-                      }
-                      className="banner-input"
-                    />
-                    <input
-                      type="text"
-                      placeholder="CTA Text"
-                      value={verticalBanner.ctaText}
-                      onChange={(e) =>
-                        updateVerticalBannerField("ctaText", e.target.value)
-                      }
-                      className="banner-input"
-                    />
-                  </div>
+              {/* Discount Banner - Horizontal Background */}
+              <div className="section-card">
+                <h3>Discount Banner (Horizontal)</h3>
+                <p className="section-description">
+                  Banner ngang hiển thị trong phần đăng ký nhận ưu đãi. Kích
+                  thước khuyến nghị: 1920x186px
+                </p>
+                <div className="discount-banner-upload">
+                  {discountBanner ? (
+                    <div
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                        maxWidth: "500px",
+                      }}
+                    >
+                      <img
+                        src={discountBanner}
+                        alt="Discount Banner"
+                        style={{
+                          width: "100%",
+                          maxWidth: "500px",
+                          height: "80px",
+                          maxHeight: "80px",
+                          objectFit: "cover",
+                          borderRadius: "12px",
+                          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                        }}
+                      />
+                      <div
+                        className="banner-actions"
+                        style={{
+                          display: "flex",
+                          gap: "0.5rem",
+                          justifyContent: "center",
+                          marginTop: "1rem",
+                        }}
+                      >
+                        <label
+                          htmlFor="db-input"
+                          className="btn-change"
+                          style={{
+                            padding: "0.5rem 1rem",
+                            background: "#667eea",
+                            color: "white",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Thay đổi ảnh
+                        </label>
+                        <button
+                          type="button"
+                          className="btn-remove"
+                          style={{
+                            padding: "0.5rem 1rem",
+                            background: "white",
+                            color: "#e53e3e",
+                            border: "1px solid #e53e3e",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                          }}
+                          onClick={() => {
+                            setDiscountBanner("");
+                            setDiscountBannerFile(null);
+                          }}
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <label
+                      htmlFor="db-input"
+                      style={{
+                        width: "100%",
+                        maxWidth: "500px",
+                        height: "80px",
+                        maxHeight: "80px",
+                        border: "2px dashed #cbd5e0",
+                        borderRadius: "12px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        background: "#f7fafc",
+                      }}
+                    >
+                      <span style={{ fontSize: "2rem", color: "#a0aec0" }}>
+                        +
+                      </span>
+                      <span style={{ color: "#718096", fontWeight: 500 }}>
+                        Upload Discount Banner
+                      </span>
+                    </label>
+                  )}
+                  <input
+                    id="db-input"
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    aria-label="Upload discount banner"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleDiscountBannerImage(file);
+                    }}
+                  />
                 </div>
               </div>
 
               {/* Horizontal Banners (Fixed Syntax Error Here) */}
-              <div className="section-card">
-                <h3>Horizontal Service Items</h3>
+              <div className="section-card horizontal-service-section">
+                <h3 className="section-title">
+                  <span className="material-symbols-outlined">view_list</span>
+                  Horizontal Service Items
+                </h3>
+                <p className="section-description">
+                  Thiết lập 4 dịch vụ nổi bật hiển thị trên trang chủ
+                </p>
                 <div className="horizontal-banner-list">
-                  {horizontalBanners.map((item) => (
+                  {horizontalBanners.map((item, index) => (
                     <div key={item.id} className="horizontal-banner-item">
+                      <div className="service-number">{index + 1}</div>
                       <select
                         value={item.icon}
                         onChange={(e) =>
@@ -624,14 +898,32 @@ const Appearance: React.FC = () => {
                         className="icon-select"
                         aria-label="Select service icon"
                       >
-                        <option value="transit">🚚 Transit</option>
-                        <option value="guarantee">✓ Guarantee</option>
-                        <option value="hours">⏰ Hours</option>
-                        <option value="headset">🎧 Headset</option>
+                        <optgroup label="Dịch vụ cơ bản">
+                          <option value="transit">🚚 Giao hàng</option>
+                          <option value="truck">🚛 Vận chuyển</option>
+                          <option value="guarantee">✓ Cam kết</option>
+                          <option value="hours">⏰ Thời gian</option>
+                          <option value="headset">🎧 Hỗ trợ</option>
+                        </optgroup>
+                        <optgroup label="Thanh toán & Bảo hành">
+                          <option value="shield">🛡️ Bảo vệ</option>
+                          <option value="creditcard">💳 Thanh toán</option>
+                          <option value="refresh">🔄 Đổi trả</option>
+                        </optgroup>
+                        <optgroup label="Khuyến mãi & Đánh giá">
+                          <option value="gift">🎁 Quà tặng</option>
+                          <option value="star">⭐ Đánh giá</option>
+                          <option value="award">🏆 Giải thưởng</option>
+                        </optgroup>
+                        <optgroup label="Khác">
+                          <option value="clock">🕐 Đồng hồ</option>
+                          <option value="support">🔔 Thông báo</option>
+                          <option value="package">📦 Gói hàng</option>
+                        </optgroup>
                       </select>
                       <input
                         type="text"
-                        placeholder="Title"
+                        placeholder="Tiêu đề dịch vụ..."
                         value={item.title}
                         onChange={(e) =>
                           updateHorizontalBannerItem(
@@ -640,11 +932,11 @@ const Appearance: React.FC = () => {
                             e.target.value
                           )
                         }
-                        className="banner-input"
+                        className="service-input"
                       />
                       <input
                         type="text"
-                        placeholder="Description"
+                        placeholder="Mô tả chi tiết..."
                         value={item.description}
                         onChange={(e) =>
                           updateHorizontalBannerItem(
@@ -653,7 +945,7 @@ const Appearance: React.FC = () => {
                             e.target.value
                           )
                         }
-                        className="banner-input"
+                        className="service-input"
                       />
                     </div>
                   ))}
@@ -664,20 +956,55 @@ const Appearance: React.FC = () => {
 
           {/* TAB 3: INTRODUCTION */}
           {activeTab === "introduction" && (
-            <div className="tab-panel">
-              <div className="form-group full-width">
-                <label>Cover Image</label>
+            <div className="tab-panel introduction-tab">
+              {/* Cover Image Section */}
+              <div className="section-card">
+                <h3 className="section-title">
+                  <span className="material-symbols-outlined">image</span>
+                  Cover Image
+                </h3>
+                <p className="section-description">
+                  Hình ảnh banner cho trang Giới thiệu. Kích thước khuyến nghị:
+                  1920x600px
+                </p>
                 <div className="cover-upload">
                   {introImage ? (
                     <div className="cover-preview">
                       <img src={introImage} alt="Cover" />
-                      <label htmlFor="intro-file" className="btn-change-cover">
-                        Change
-                      </label>
+                      <div className="cover-overlay">
+                        <label
+                          htmlFor="intro-file"
+                          className="btn-change-cover"
+                        >
+                          <span className="material-symbols-outlined">
+                            edit
+                          </span>
+                          Thay đổi ảnh
+                        </label>
+                        <button
+                          type="button"
+                          className="btn-remove-cover"
+                          onClick={() => {
+                            setIntroImage("");
+                            setIntroImageFile(null);
+                          }}
+                        >
+                          <span className="material-symbols-outlined">
+                            delete
+                          </span>
+                          Xóa
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <label htmlFor="intro-file" className="cover-placeholder">
-                      Upload Cover
+                      <div className="upload-icon">
+                        <span className="material-symbols-outlined">
+                          add_photo_alternate
+                        </span>
+                      </div>
+                      <p>Upload Cover Image</p>
+                      <span>Kéo thả hoặc click để chọn ảnh</span>
                     </label>
                   )}
                   <input
@@ -690,27 +1017,522 @@ const Appearance: React.FC = () => {
                   />
                 </div>
               </div>
-              <div className="form-group full-width">
-                <label>Headline</label>
-                <input
-                  type="text"
-                  value={introHeadline}
-                  onChange={(e) => setIntroHeadline(e.target.value)}
-                  className="input-field"
-                  placeholder="Enter headline"
-                  aria-label="Introduction headline"
-                />
+
+              {/* Content Section */}
+              {/* <div className="section-card">
+                <h3 className="section-title">
+                  <span className="material-symbols-outlined">article</span>
+                  Nội dung giới thiệu
+                </h3>
+                <p className="section-description">
+                  Tiêu đề và nội dung hiển thị trên trang Giới thiệu
+                </p>
+
+                <div className="intro-form-fields">
+                  <div className="form-group">
+                    <label>
+                      <span className="material-symbols-outlined">title</span>
+                      Tiêu đề chính (Headline)
+                    </label>
+                    <input
+                      type="text"
+                      value={introHeadline}
+                      onChange={(e) => setIntroHeadline(e.target.value)}
+                      className="input-field"
+                      placeholder="Ví dụ: Chào mừng đến với cửa hàng của chúng tôi"
+                      aria-label="Introduction headline"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>
+                      <span className="material-symbols-outlined">
+                        description
+                      </span>
+                      Nội dung chi tiết
+                    </label>
+                    <textarea
+                      value={introContent}
+                      onChange={(e) => setIntroContent(e.target.value)}
+                      className="textarea-field"
+                      rows={8}
+                      placeholder="Mô tả về cửa hàng, lịch sử, sứ mệnh, giá trị cốt lõi..."
+                      aria-label="Introduction content"
+                    />
+                  </div>
+                </div>
+              </div> */}
+
+              {/* Cover Features Section */}
+              <div className="section-card cover-features-section">
+                <h3 className="section-title">
+                  <span className="material-symbols-outlined">stars</span>
+                  Điểm nổi bật (Cover Features)
+                </h3>
+                <p className="section-description">
+                  Hiển thị 3 điểm nổi bật trên banner giới thiệu
+                </p>
+
+                <div className="cover-features-list">
+                  {introCoverFeatures.map((feature, index) => (
+                    <div key={index} className="cover-feature-item">
+                      <div className="feature-number">{index + 1}</div>
+                      <select
+                        value={feature.icon}
+                        onChange={(e) => {
+                          const updated = [...introCoverFeatures];
+                          updated[index].icon = e.target.value;
+                          setIntroCoverFeatures(updated);
+                        }}
+                        className="icon-select"
+                        aria-label={`Feature ${index + 1} icon`}
+                      >
+                        <optgroup label="Chất lượng">
+                          <option value="setting">⚙️ Cài đặt</option>
+                          <option value="guarantee">✓ Cam kết</option>
+                          <option value="shield">🛡️ Bảo vệ</option>
+                          <option value="award">🏆 Giải thưởng</option>
+                          <option value="star">⭐ Đánh giá</option>
+                        </optgroup>
+                        <optgroup label="Hỗ trợ">
+                          <option value="phone">📞 Điện thoại</option>
+                          <option value="headset">🎧 Hỗ trợ</option>
+                          <option value="support">🔔 Thông báo</option>
+                          <option value="hours">⏰ 24/7</option>
+                        </optgroup>
+                        <optgroup label="Giao hàng">
+                          <option value="rocket">🚀 Tốc độ</option>
+                          <option value="truck">🚛 Vận chuyển</option>
+                          <option value="transit">🚚 Giao hàng</option>
+                          <option value="package">📦 Gói hàng</option>
+                        </optgroup>
+                        <optgroup label="Khác">
+                          <option value="gift">🎁 Quà tặng</option>
+                          <option value="refresh">🔄 Đổi trả</option>
+                          <option value="creditcard">💳 Thanh toán</option>
+                          <option value="clock">🕐 Đồng hồ</option>
+                        </optgroup>
+                      </select>
+                      <input
+                        type="text"
+                        value={feature.text}
+                        onChange={(e) => {
+                          const updated = [...introCoverFeatures];
+                          updated[index].text = e.target.value;
+                          setIntroCoverFeatures(updated);
+                        }}
+                        placeholder="Nhập nội dung điểm nổi bật..."
+                        className="feature-text-input"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="form-group full-width">
-                <label>Content</label>
-                <textarea
-                  value={introContent}
-                  onChange={(e) => setIntroContent(e.target.value)}
-                  className="textarea-field"
-                  rows={10}
-                  placeholder="Enter content"
-                  aria-label="Introduction content"
-                />
+
+              {/* About System Section - Shop Image */}
+              <div className="section-card shop-system-section">
+                <h3 className="section-title">
+                  <span className="material-symbols-outlined">storefront</span>
+                  Thông tin cửa hàng (About System)
+                </h3>
+                <p className="section-description">
+                  Hiển thị ảnh và thông tin cửa hàng ở trang Giới thiệu
+                </p>
+
+                <div className="shop-system-content">
+                  {/* Shop Image Upload */}
+                  <div className="shop-image-upload">
+                    <label className="upload-label">Ảnh cửa hàng</label>
+                    {shopImage ? (
+                      <div className="image-preview-container">
+                        <img
+                          src={shopImage}
+                          alt="Shop"
+                          className="shop-image-preview"
+                        />
+                        <div className="image-actions">
+                          <label className="change-btn">
+                            <span className="material-symbols-outlined">
+                              edit
+                            </span>
+                            Đổi ảnh
+                            <input
+                              type="file"
+                              accept="image/*"
+                              hidden
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setShopImageFile(file);
+                                  setShopImage(URL.createObjectURL(file));
+                                }
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="remove-btn"
+                            onClick={() => {
+                              setShopImage("");
+                              setShopImageFile(null);
+                            }}
+                          >
+                            <span className="material-symbols-outlined">
+                              delete
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <label className="upload-placeholder">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              setShopImageFile(file);
+                              setShopImage(URL.createObjectURL(file));
+                            }
+                          }}
+                        />
+                        <span className="upload-icon material-symbols-outlined">
+                          add_photo_alternate
+                        </span>
+                        <span className="upload-text">Upload ảnh cửa hàng</span>
+                        <span className="upload-hint">
+                          Khuyến nghị: 600x400px
+                        </span>
+                      </label>
+                    )}
+                  </div>
+
+                  {/* Shop Title & Description */}
+                  <div className="shop-text-fields">
+                    <div className="form-group">
+                      <label>
+                        <span className="material-symbols-outlined">title</span>
+                        Tiêu đề
+                      </label>
+                      <input
+                        type="text"
+                        value={shopTitle}
+                        onChange={(e) => setShopTitle(e.target.value)}
+                        className="input-field"
+                        placeholder="Ví dụ: Welcome to V Smart Ideas"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>
+                        <span className="material-symbols-outlined">
+                          description
+                        </span>
+                        Mô tả
+                      </label>
+                      <textarea
+                        value={shopDescription}
+                        onChange={(e) => setShopDescription(e.target.value)}
+                        className="textarea-field"
+                        rows={4}
+                        placeholder="Mô tả ngắn về cửa hàng..."
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Field Section - Business Fields */}
+              <div className="section-card field-section">
+                <h3 className="section-title">
+                  <span className="material-symbols-outlined">category</span>
+                  Lĩnh vực kinh doanh (Field Section)
+                </h3>
+                <p className="section-description">
+                  Hiển thị 8 lĩnh vực kinh doanh với icon và mô tả
+                </p>
+
+                {/* Field Description */}
+                <div className="form-group field-description-group">
+                  <label>
+                    <span className="material-symbols-outlined">
+                      description
+                    </span>
+                    Mô tả chung
+                  </label>
+                  <textarea
+                    value={fieldDescription}
+                    onChange={(e) => setFieldDescription(e.target.value)}
+                    className="textarea-field"
+                    rows={3}
+                    placeholder="V SMART IDEARS cung cấp cho hệ thống nhà thông minh những sản phẩm đa dạng..."
+                  />
+                </div>
+
+                {/* Field Items Grid */}
+                <div className="field-items-grid">
+                  {fieldItems.map((item, index) => (
+                    <div key={index} className="field-item">
+                      <div className="field-item-number">{index + 1}</div>
+                      <select
+                        value={item.icon}
+                        onChange={(e) => {
+                          const updated = [...fieldItems];
+                          updated[index].icon = e.target.value;
+                          setFieldItems(updated);
+                        }}
+                        className="icon-select"
+                        aria-label={`Field ${index + 1} icon`}
+                      >
+                        <optgroup label="Điều khiển & Kết nối">
+                          <option value="FieldWifiIcon">📶 Wifi/Kết nối</option>
+                          <option value="FieldBluetoothIcon">
+                            🔵 Bluetooth
+                          </option>
+                          <option value="FieldSmartphoneIcon">
+                            📱 Điện thoại
+                          </option>
+                          <option value="FieldSettingsIcon">⚙️ Cài đặt</option>
+                        </optgroup>
+                        <optgroup label="Chiếu sáng & Năng lượng">
+                          <option value="FieldSunIcon">☀️ Ánh sáng</option>
+                          <option value="FieldMoonIcon">🌙 Chế độ tối</option>
+                          <option value="FieldZapIcon">⚡ Năng lượng</option>
+                          <option value="FieldBatteryIcon">🔋 Pin</option>
+                        </optgroup>
+                        <optgroup label="Nhiệt độ & Môi trường">
+                          <option value="FieldThermometerIcon">
+                            🌡️ Nhiệt độ
+                          </option>
+                          <option value="FieldDropletIcon">💧 Nước</option>
+                          <option value="FieldCloudIcon">☁️ Thời tiết</option>
+                        </optgroup>
+                        <optgroup label="An ninh & Giám sát">
+                          <option value="FieldLockIcon">🔒 Khóa</option>
+                          <option value="FieldUnlockIcon">🔓 Mở khóa</option>
+                          <option value="FieldCameraIcon">📷 Camera</option>
+                          <option value="FieldEyeIcon">👁️ Giám sát</option>
+                          <option value="FieldBellIcon">🔔 Cảnh báo</option>
+                        </optgroup>
+                        <optgroup label="Giải trí & Âm thanh">
+                          <option value="FieldTvIcon">📺 TV</option>
+                          <option value="FieldSpeakerIcon">🔊 Loa</option>
+                          <option value="FieldMusicIcon">🎵 Nhạc</option>
+                          <option value="FieldMicIcon">🎤 Mic</option>
+                          <option value="FieldVolumeIcon">🔉 Âm lượng</option>
+                        </optgroup>
+                        <optgroup label="Thiết bị & Công nghệ">
+                          <option value="FieldCpuIcon">💻 CPU</option>
+                          <option value="FieldServerIcon">🖥️ Server</option>
+                          <option value="FieldDatabaseIcon">📊 Database</option>
+                          <option value="FieldLayersIcon">📚 Layers</option>
+                          <option value="FieldToolIcon">🔧 Công cụ</option>
+                        </optgroup>
+                        <optgroup label="Thời gian & Lịch">
+                          <option value="FieldClockIcon">🕐 Đồng hồ</option>
+                          <option value="FieldCalendarIcon">📅 Lịch</option>
+                          <option value="FieldWatchIcon">⌚ Đồng hồ đeo</option>
+                        </optgroup>
+                        <optgroup label="Vị trí & Di chuyển">
+                          <option value="FieldGlobeIcon">🌍 Toàn cầu</option>
+                          <option value="FieldMapPinIcon">📍 Vị trí</option>
+                          <option value="FieldNavigationIcon">
+                            🧭 Điều hướng
+                          </option>
+                          <option value="FieldTruckIcon">🚚 Vận chuyển</option>
+                        </optgroup>
+                        <optgroup label="Mua sắm & Tài chính">
+                          <option value="FieldCartIcon">🛒 Giỏ hàng</option>
+                          <option value="FieldCreditCardIcon">💳 Thẻ</option>
+                          <option value="FieldDollarIcon">💵 Tiền</option>
+                          <option value="FieldGiftIcon">🎁 Quà tặng</option>
+                        </optgroup>
+                        <optgroup label="Người dùng & Cộng đồng">
+                          <option value="FieldUserIcon">👤 Người dùng</option>
+                          <option value="FieldUsersIcon">👥 Nhóm</option>
+                          <option value="FieldHeartIcon">❤️ Yêu thích</option>
+                          <option value="FieldStarIcon">⭐ Đánh giá</option>
+                        </optgroup>
+                        <optgroup label="Kinh doanh & Phân tích">
+                          <option value="FieldBriefcaseIcon">
+                            💼 Công việc
+                          </option>
+                          <option value="FieldTargetIcon">🎯 Mục tiêu</option>
+                          <option value="FieldTrendingUpIcon">
+                            📈 Tăng trưởng
+                          </option>
+                          <option value="FieldBarChartIcon">
+                            📊 Biểu đồ cột
+                          </option>
+                          <option value="FieldPieChartIcon">
+                            🥧 Biểu đồ tròn
+                          </option>
+                          <option value="FieldAwardIcon">🏆 Giải thưởng</option>
+                        </optgroup>
+                        <optgroup label="Khác">
+                          <option value="FieldBoxIcon">📦 Hộp</option>
+                          <option value="FieldBookmarkIcon">🔖 Bookmark</option>
+                          <option value="FieldFlagIcon">🚩 Cờ</option>
+                        </optgroup>
+                      </select>
+                      <input
+                        type="text"
+                        value={item.text}
+                        onChange={(e) => {
+                          const updated = [...fieldItems];
+                          updated[index].text = e.target.value;
+                          setFieldItems(updated);
+                        }}
+                        placeholder="Nhập mô tả lĩnh vực..."
+                        className="field-text-input"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Process Section - Workflow Description */}
+              <div className="field-section">
+                <h4 className="field-section-title">
+                  📋 Quy trình làm việc (Process Section)
+                </h4>
+                <p className="field-section-description">
+                  Thiết lập mô tả cho phần quy trình làm việc
+                </p>
+
+                <div className="input-group">
+                  <label>Mô tả quy trình</label>
+                  <textarea
+                    value={processDescription}
+                    onChange={(e) => setProcessDescription(e.target.value)}
+                    placeholder="Nhập mô tả quy trình làm việc..."
+                    rows={3}
+                    className="textarea-input"
+                  />
+                </div>
+              </div>
+
+              {/* Slides Section - Product Slides */}
+              <div className="field-section">
+                <h4 className="field-section-title">
+                  🖼️ Sản phẩm nổi bật (Slides Section)
+                </h4>
+                <p className="field-section-description">
+                  Thiết lập mô tả và 3 sản phẩm hiển thị trong phần slides
+                </p>
+
+                <div className="input-group">
+                  <label>Mô tả phần sản phẩm</label>
+                  <textarea
+                    value={slidesDescription}
+                    onChange={(e) => setSlidesDescription(e.target.value)}
+                    placeholder="Nhập mô tả cho phần sản phẩm nổi bật..."
+                    rows={3}
+                    className="textarea-input"
+                  />
+                </div>
+
+                <div className="slides-items-grid">
+                  {slidesItems.map((item, index) => (
+                    <div key={index} className="slide-item">
+                      <div className="slide-item-header">
+                        <span className="slide-item-number">{index + 1}</span>
+                        <span className="slide-item-label">
+                          Sản phẩm {index + 1}
+                        </span>
+                      </div>
+
+                      <div
+                        className="slide-item-image"
+                        onClick={() =>
+                          document
+                            .getElementById(`slide-file-input-${index}`)
+                            ?.click()
+                        }
+                        style={{ cursor: "pointer" }}
+                      >
+                        {slideImagePreviews[index] || item.image ? (
+                          <img
+                            src={slideImagePreviews[index] || item.image}
+                            alt={`Slide ${index + 1}`}
+                          />
+                        ) : (
+                          <div className="slide-image-placeholder">
+                            <span>📷</span>
+                            <span>Click để chọn ảnh</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="slide-item-inputs">
+                        <div className="input-group">
+                          <label
+                            htmlFor={`slide-file-input-${index}`}
+                            style={{ cursor: "pointer" }}
+                          >
+                            📤 Upload hình ảnh
+                          </label>
+                          <input
+                            id={`slide-file-input-${index}`}
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                // Update file state
+                                const updatedFiles = [...slideImageFiles];
+                                updatedFiles[index] = file;
+                                setSlideImageFiles(updatedFiles);
+
+                                // Update preview
+                                const reader = new FileReader();
+                                reader.onload = (event) => {
+                                  const updatedPreviews = [
+                                    ...slideImagePreviews,
+                                  ];
+                                  updatedPreviews[index] = event.target
+                                    ?.result as string;
+                                  setSlideImagePreviews(updatedPreviews);
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                            className="file-input"
+                            style={{ display: "none" }}
+                          />
+                        </div>
+                        <div className="input-group">
+                          <label>Tiêu đề</label>
+                          <input
+                            type="text"
+                            value={item.title}
+                            onChange={(e) => {
+                              const updated = [...slidesItems];
+                              updated[index].title = e.target.value;
+                              setSlidesItems(updated);
+                            }}
+                            placeholder="VD: VinHomes"
+                            className="text-input"
+                          />
+                        </div>
+                        <div className="input-group">
+                          <label>Phụ đề</label>
+                          <input
+                            type="text"
+                            value={item.subtitle}
+                            onChange={(e) => {
+                              const updated = [...slidesItems];
+                              updated[index].subtitle = e.target.value;
+                              setSlidesItems(updated);
+                            }}
+                            placeholder="VD: Smart Home"
+                            className="text-input"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}

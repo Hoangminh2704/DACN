@@ -95,11 +95,21 @@ export class StoreController {
         // NEW: 3 Banner Types (parse JSON if needed)
         categoryBanners: parseJsonField(store.categoryBanners),
         verticalBanner: parseJsonField(store.verticalBanner),
+        discountBanner: store.discountBanner,
         horizontalBanner: parseJsonField(store.horizontalBanner),
         // Introduction
         introCoverUrl: store.introCoverUrl,
         introHeadline: store.introHeadline,
         introContent: store.introContent,
+        introCoverFeatures: parseJsonField(store.introCoverFeatures),
+        introShopImage: store.introShopImage,
+        introShopTitle: store.introShopTitle,
+        introShopDescription: store.introShopDescription,
+        introFieldDescription: store.introFieldDescription,
+        introFieldItems: parseJsonField(store.introFieldItems),
+        introProcessDescription: store.introProcessDescription,
+        introSlidesDescription: store.introSlidesDescription,
+        introSlides: parseJsonField(store.introSlides),
         // Contact
         description: store.description,
         phone: store.phone,
@@ -382,6 +392,17 @@ export class StoreController {
         console.log("✅ Vertical banner uploaded:", verticalBannerUrl);
       }
 
+      // 5b-2. Upload Discount Banner (horizontal background for discount section)
+      if (files?.discountBanner && files.discountBanner[0]) {
+        console.log("📤 Uploading discount banner to Supabase...");
+        const discountBannerUrl = await StorageService.uploadFile(
+          files.discountBanner[0],
+          "banners/horizontal"
+        );
+        updateData.discountBanner = discountBannerUrl;
+        console.log("✅ Discount banner uploaded:", discountBannerUrl);
+      }
+
       // 5c. Update Horizontal Banner items (no file upload, just data)
       if (req.body.horizontalBannerData) {
         try {
@@ -398,15 +419,50 @@ export class StoreController {
         }
       }
 
-      // 6. Upload Intro Cover (single file)
+      // 6. Upload Intro Cover (single file) - to intro/CoverImage folder
       if (files?.introCover && files.introCover[0]) {
-        console.log("📤 Uploading intro cover to Supabase...");
+        console.log(
+          "📤 Uploading intro cover to Supabase (intro/CoverImage)..."
+        );
         const introCoverUrl = await StorageService.uploadFile(
           files.introCover[0],
-          "intro"
+          "intro/CoverImage"
         );
         updateData.introCoverUrl = introCoverUrl;
         console.log("✅ Intro cover uploaded:", introCoverUrl);
+      }
+
+      // 6b. Upload Intro Shop Image (single file) - to intro/ShopImage folder
+      if (files?.introShopImage && files.introShopImage[0]) {
+        console.log(
+          "📤 Uploading intro shop image to Supabase (intro/ShopImage)..."
+        );
+        const introShopImageUrl = await StorageService.uploadFile(
+          files.introShopImage[0],
+          "intro/ShopImage"
+        );
+        updateData.introShopImage = introShopImageUrl;
+        console.log("✅ Intro shop image uploaded:", introShopImageUrl);
+      }
+
+      // 6c. Upload Intro Slide Images (3 files) - to intro/MainProductImage folder
+      const slideImageUrls: string[] = [];
+      for (let i = 1; i <= 3; i++) {
+        const fieldName = `introSlideImage${i}` as keyof typeof files;
+        if (
+          files?.[fieldName] &&
+          (files[fieldName] as Express.Multer.File[])[0]
+        ) {
+          console.log(
+            `📤 Uploading intro slide image ${i} to Supabase (intro/MainProductImage)...`
+          );
+          const slideImageUrl = await StorageService.uploadFile(
+            (files[fieldName] as Express.Multer.File[])[0],
+            "intro/MainProductImage"
+          );
+          slideImageUrls[i - 1] = slideImageUrl;
+          console.log(`✅ Intro slide image ${i} uploaded:`, slideImageUrl);
+        }
       }
 
       // 7. Update text fields (intro headline & content)
@@ -418,6 +474,98 @@ export class StoreController {
       if (req.body.introContent !== undefined) {
         updateData.introContent = req.body.introContent || null;
         console.log("📝 Intro content updated");
+      }
+
+      // 7b. Handle introCoverFeatures (JSON array of {icon, text})
+      if (req.body.introCoverFeatures !== undefined) {
+        try {
+          const features =
+            typeof req.body.introCoverFeatures === "string"
+              ? JSON.parse(req.body.introCoverFeatures)
+              : req.body.introCoverFeatures;
+          updateData.introCoverFeatures = features;
+          console.log("📝 Intro cover features updated:", features);
+        } catch (e) {
+          console.warn("⚠️ Failed to parse introCoverFeatures:", e);
+        }
+      }
+
+      // 7c. Handle intro shop title & description
+      if (req.body.introShopTitle !== undefined) {
+        updateData.introShopTitle = req.body.introShopTitle || null;
+        console.log("📝 Intro shop title updated");
+      }
+
+      if (req.body.introShopDescription !== undefined) {
+        updateData.introShopDescription = req.body.introShopDescription || null;
+        console.log("📝 Intro shop description updated");
+      }
+
+      // 7d. Handle intro field description & items
+      if (req.body.introFieldDescription !== undefined) {
+        updateData.introFieldDescription =
+          req.body.introFieldDescription || null;
+        console.log("📝 Intro field description updated");
+      }
+
+      if (req.body.introFieldItems !== undefined) {
+        try {
+          const items =
+            typeof req.body.introFieldItems === "string"
+              ? JSON.parse(req.body.introFieldItems)
+              : req.body.introFieldItems;
+          updateData.introFieldItems = items;
+          console.log("📝 Intro field items updated:", items.length, "items");
+        } catch (e) {
+          console.warn("⚠️ Failed to parse introFieldItems:", e);
+        }
+      }
+
+      // 7e. Handle intro process description
+      if (req.body.introProcessDescription !== undefined) {
+        updateData.introProcessDescription =
+          req.body.introProcessDescription || null;
+        console.log("📝 Intro process description updated");
+      }
+
+      // 7f. Handle intro slides description
+      if (req.body.introSlidesDescription !== undefined) {
+        updateData.introSlidesDescription =
+          req.body.introSlidesDescription || null;
+        console.log("📝 Intro slides description updated");
+      }
+
+      // 7g. Handle intro slides (JSON array with image URLs, title, subtitle)
+      if (req.body.introSlides !== undefined || slideImageUrls.length > 0) {
+        try {
+          // Parse existing slides data from request body
+          let slides =
+            req.body.introSlides !== undefined
+              ? typeof req.body.introSlides === "string"
+                ? JSON.parse(req.body.introSlides)
+                : req.body.introSlides
+              : [];
+
+          // Ensure slides array has 3 items
+          while (slides.length < 3) {
+            slides.push({ image: "", title: "", subtitle: "" });
+          }
+
+          // Merge uploaded image URLs into slides
+          for (let i = 0; i < slideImageUrls.length; i++) {
+            if (slideImageUrls[i]) {
+              slides[i] = {
+                ...slides[i],
+                image: slideImageUrls[i],
+              };
+            }
+          }
+
+          updateData.introSlides = slides;
+          console.log("📝 Intro slides updated:", slides.length, "slides");
+        } catch (e) {
+          console.warn("⚠️ Failed to parse introSlides:", e);
+        }
       }
 
       // 8. Handle theme color if provided
@@ -451,6 +599,15 @@ export class StoreController {
           introCoverUrl: updatedStore.introCoverUrl,
           introHeadline: updatedStore.introHeadline,
           introContent: updatedStore.introContent,
+          introCoverFeatures: updatedStore.introCoverFeatures,
+          introShopImage: updatedStore.introShopImage,
+          introShopTitle: updatedStore.introShopTitle,
+          introShopDescription: updatedStore.introShopDescription,
+          introFieldDescription: updatedStore.introFieldDescription,
+          introFieldItems: updatedStore.introFieldItems,
+          introProcessDescription: updatedStore.introProcessDescription,
+          introSlidesDescription: updatedStore.introSlidesDescription,
+          introSlides: updatedStore.introSlides,
         },
       });
     } catch (error) {
