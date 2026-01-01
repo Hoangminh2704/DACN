@@ -13,26 +13,26 @@ const Slides: React.FC = () => {
       ? store.heroBanners.map((url, index) => ({
           id: index + 1,
           imageUrl: url,
-          title: "Smart home makes everyday life easier",
+          title: "",
           discount: 40,
         }))
       : [
           {
             id: 1,
             imageUrl: null,
-            title: "Smart home makes everyday life easier",
+            title: "",
             discount: 40,
           },
           {
             id: 2,
             imageUrl: null,
-            title: "Smart home makes everyday life easier",
+            title: "",
             discount: 40,
           },
           {
             id: 3,
             imageUrl: null,
-            title: "Smart home makes everyday life easier",
+            title: "",
             discount: 40,
           },
         ];

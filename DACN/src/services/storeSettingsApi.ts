@@ -173,8 +173,14 @@ export interface UpdateAppearanceData {
   themeColor?: string;
 
   // New banner types
-  categoryBanners?: File[]; // Multiple category banners
-  categoryBannersData?: Array<{ header: string; content: string }>; // Text data for category banners
+  categoryBanners?: File[]; // Multiple NEW category banner files
+  categoryBannersMetadata?: Array<{
+    index: number;
+    type: "new" | "existing";
+    imageUrl: string | null;
+    header: string;
+    content: string;
+  }>; // Metadata for mixed state (includes text data)
   verticalBanner?: File; // Single vertical banner for Product
   verticalBannerData?: {
     productName: string;
@@ -230,12 +236,14 @@ export const updateStoreAppearance = async (
   if (data.slidesMetadata !== undefined)
     formData.append("slidesMetadata", JSON.stringify(data.slidesMetadata));
 
-  // Add new banner text data
-  if (data.categoryBannersData)
+  // NEW: Send category banners metadata (order + type + text data)
+  if (data.categoryBannersMetadata !== undefined)
     formData.append(
-      "categoryBannersData",
-      JSON.stringify(data.categoryBannersData)
+      "categoryBannersMetadata",
+      JSON.stringify(data.categoryBannersMetadata)
     );
+
+  // Add vertical banner text data
   if (data.verticalBannerData)
     formData.append(
       "verticalBannerData",

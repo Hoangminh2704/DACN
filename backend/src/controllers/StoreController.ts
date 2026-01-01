@@ -373,17 +373,133 @@ export class StoreController {
         console.log("✅ Featured banner 2 uploaded:", bannerUrl);
       }
 
-      // 5a. Upload Category Banners (multiple files with metadata)
-      if (files?.categoryBanners && files.categoryBanners.length > 0) {
+      // 5a. Handle Category Banners - REFACTORED FOR MIXED STATE
+      const categoryBannersMetadataJson = req.body.categoryBannersMetadata;
+
+      if (categoryBannersMetadataJson) {
+        try {
+          const categoryBannersMetadata = JSON.parse(
+            categoryBannersMetadataJson
+          );
+          console.log(
+            "📋 Received category banners metadata:",
+            categoryBannersMetadata.length,
+            "items"
+          );
+          console.log(
+            "📋 Full metadata:",
+            JSON.stringify(categoryBannersMetadata, null, 2)
+          );
+
+          // Get current store data
+          const currentStore = (await StoreService.getStoreById(
+            storeId
+          )) as any;
+          const oldCategoryBanners = Array.isArray(currentStore.categoryBanners)
+            ? currentStore.categoryBanners
+            : [];
+
+          // Prepare array to hold new file uploads
+          const uploadedFiles = files?.categoryBanners || [];
+          let fileIndex = 0;
+
+          // Reconstruct the final array preserving order
+          const reconstructedBanners: Array<{
+            id: string;
+            imageUrl: string;
+            header: string;
+            content: string;
+          }> = [];
+
+          for (const item of categoryBannersMetadata) {
+            if (item.type === "new") {
+              // This position needs a NEW file
+              if (fileIndex < uploadedFiles.length) {
+                const file = uploadedFiles[fileIndex];
+                const uploadedUrl = await StorageService.uploadFile(
+                  file,
+                  "banners/categories"
+                );
+                reconstructedBanners.push({
+                  id: `category-${Date.now()}-${item.index}`,
+                  imageUrl: uploadedUrl,
+                  header: item.header || "",
+                  content: item.content || "",
+                });
+                console.log(
+                  `✅ Uploaded new category banner at index ${item.index}: ${uploadedUrl}`
+                );
+                fileIndex++;
+              } else {
+                console.error(
+                  `❌ Missing file for category banner index ${item.index}`
+                );
+              }
+            } else if (item.type === "existing") {
+              // This position keeps an EXISTING banner
+              if (item.imageUrl) {
+                reconstructedBanners.push({
+                  id: `category-existing-${item.index}`,
+                  imageUrl: item.imageUrl,
+                  header: item.header || "",
+                  content: item.content || "",
+                });
+                console.log(
+                  `♻️  Kept existing category banner at index ${item.index}: ${item.imageUrl}`
+                );
+              }
+            }
+          }
+
+          // Delete old files that are no longer in the new array
+          const oldImageUrls = oldCategoryBanners.map((b: any) => b.imageUrl);
+          const newImageUrls = reconstructedBanners.map((b) => b.imageUrl);
+          const urlsToDelete = oldImageUrls.filter(
+            (url: string) => !newImageUrls.includes(url)
+          );
+
+          if (urlsToDelete.length > 0) {
+            console.log(
+              `🗑️  Deleting ${urlsToDelete.length} removed category banner(s)...`
+            );
+            for (const oldUrl of urlsToDelete) {
+              try {
+                const exists = await StorageService.fileExists(oldUrl);
+                if (exists) {
+                  await StorageService.deleteFileByUrl(oldUrl);
+                  console.log("✅ Deleted category banner:", oldUrl);
+                }
+              } catch (error) {
+                console.error(
+                  "⚠️ Failed to delete category banner:",
+                  oldUrl,
+                  error
+                );
+              }
+            }
+          }
+
+          updateData.categoryBanners = reconstructedBanners as any;
+          console.log(
+            "✅ Final categoryBanners array:",
+            reconstructedBanners.length,
+            "banners"
+          );
+        } catch (e) {
+          console.error("⚠️ Failed to process category banners metadata:", e);
+          throw new Error("Invalid category banners metadata format");
+        }
+      } else if (files?.categoryBanners && files.categoryBanners.length > 0) {
+        // Fallback: No metadata sent, upload all files as new (APPEND mode for backward compatibility)
         console.log(
-          `📤 Uploading ${files.categoryBanners.length} category banners to Supabase...`
+          `📤 No metadata - uploading ${files.categoryBanners.length} category banners as append...`
         );
         const categoryBannerUrls = await StorageService.uploadMultipleFiles(
           files.categoryBanners,
           "banners/categories"
         );
 
-        // Parse metadata from body (sent as JSON string)
+        // Parse metadata from body (old approach)
         let categoryBannersMetadata: Array<{
           header: string;
           content: string;
@@ -419,7 +535,7 @@ export class StoreController {
         ] as any;
 
         console.log(
-          "✅ Category banners uploaded:",
+          "✅ Category banners uploaded (append mode):",
           newCategoryBanners.length,
           "| Total now:",
           updateData.categoryBanners.length

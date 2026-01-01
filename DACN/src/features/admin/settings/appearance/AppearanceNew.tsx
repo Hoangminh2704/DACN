@@ -19,7 +19,8 @@ interface SlideImage {
 
 interface CategoryBanner {
   id: string;
-  imageUrl: string;
+  imageUrl: string; // Display URL (with API_BASE prefix if needed)
+  rawImageUrl?: string; // Original URL from database (for deletion handling)
   header: string;
   content: string;
   file?: File;
@@ -201,7 +202,8 @@ const Appearance: React.FC = () => {
             data.categoryBanners.map((banner, index: number) => ({
               id: banner.id || `server-cat-${index}`,
               // imageUrl is already full Supabase URL, don't add API_BASE prefix
-              imageUrl: banner.imageUrl,
+              imageUrl: banner.imageUrl, // Display URL
+              rawImageUrl: banner.imageUrl, // Store raw URL for metadata/deletion
               header: banner.header || "",
               content: banner.content || "",
             }))
@@ -435,7 +437,7 @@ const Appearance: React.FC = () => {
       // Build slide metadata array preserving order
       const slidesMetadata = heroSlides.map((slide, index) => ({
         index,
-        type: slide.file ? "new" : "existing",
+        type: (slide.file ? "new" : "existing") as "new" | "existing",
         url: slide.file ? null : slide.rawUrl || slide.url,
       }));
 
@@ -444,14 +446,34 @@ const Appearance: React.FC = () => {
         .filter((s) => s.file)
         .map((s) => s.file!);
 
-      // Category banners (same logic)
+      // ===== Category Banners - Mixed State =====
+      const categoryBannersMetadata = categoryBanners.map((banner, index) => ({
+        index,
+        type: (banner.file ? "new" : "existing") as "new" | "existing",
+        imageUrl: banner.file ? null : banner.rawImageUrl || banner.imageUrl, // Use raw URL for deletion matching
+        header: banner.header,
+        content: banner.content,
+      }));
+
       const categoryBannerFiles = categoryBanners
         .filter((b) => b.file)
         .map((b) => b.file!);
 
       console.log("📦 Sending slides metadata:", slidesMetadata);
-      console.log("📤 Uploading new files:", heroBannerFiles.length);
+      console.log(
+        "📦 Sending category banners metadata:",
+        categoryBannersMetadata
+      );
+      console.log("📤 Uploading new slides:", heroBannerFiles.length);
+      console.log(
+        "📤 Uploading new category banners:",
+        categoryBannerFiles.length
+      );
       console.log("🎯 Total slides in state:", heroSlides.length);
+      console.log(
+        "🎯 Total category banners in state:",
+        categoryBanners.length
+      );
 
       // 2. Update Appearance (Multipart/Form-data logic handled in API service)
       await updateStoreAppearance(storeId, {
@@ -460,13 +482,11 @@ const Appearance: React.FC = () => {
         // Only send metadata if there are slides (new or existing)
         slidesMetadata: heroSlides.length > 0 ? slidesMetadata : undefined,
 
-        // Complex JSON data maps
+        // Category Banners - Mixed State
         categoryBanners:
           categoryBannerFiles.length > 0 ? categoryBannerFiles : undefined,
-        categoryBannersData: categoryBanners.map((b) => ({
-          header: b.header,
-          content: b.content,
-        })),
+        categoryBannersMetadata:
+          categoryBanners.length > 0 ? categoryBannersMetadata : undefined,
 
         verticalBanner: verticalBanner.file || undefined,
         verticalBannerData: {
