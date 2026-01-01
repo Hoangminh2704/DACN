@@ -17,6 +17,11 @@ const orders_1 = __importDefault(require("./routes/orders"));
 const cart_routes_1 = __importDefault(require("./routes/cart.routes"));
 const customers_1 = __importDefault(require("./routes/customers"));
 const stats_1 = __importDefault(require("./routes/stats"));
+const policyRoutes_1 = __importDefault(require("./routes/policyRoutes"));
+const categoryRoutes_1 = __importDefault(require("./routes/categoryRoutes"));
+const uploadRoutes_1 = __importDefault(require("./routes/uploadRoutes"));
+const addressRoutes_1 = __importDefault(require("./routes/addressRoutes"));
+const profileRoutes_1 = __importDefault(require("./routes/profileRoutes"));
 /**
  * Create and configure Express application
  */
@@ -37,6 +42,12 @@ function createApp() {
     app.use("/api/auth", auth_1.default);
     // Store routes
     app.use("/api/store", storeRoutes_1.default);
+    // Shop Policy routes
+    app.use("/api/stores", policyRoutes_1.default);
+    // Category routes
+    app.use("/api/stores", categoryRoutes_1.default);
+    // Upload routes
+    app.use("/api/upload", uploadRoutes_1.default);
     // Product routes
     app.use("/api/products", products_1.default);
     // Order routes
@@ -45,6 +56,10 @@ function createApp() {
     app.use("/api/cart", cart_routes_1.default);
     // Customer routes (Admin)
     app.use("/api/customers", customers_1.default);
+    // Customer Profile routes
+    app.use("/api/customer/profile", profileRoutes_1.default);
+    // Address routes (Customer addresses)
+    app.use("/api/customer/addresses", addressRoutes_1.default);
     // Stats routes (Analytics Dashboard)
     app.use("/api/stats", stats_1.default);
     // ===== ERROR HANDLERS (MUST BE LAST) =====

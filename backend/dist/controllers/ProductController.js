@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductController = void 0;
 const catchAsync_1 = require("../utils/catchAsync");
 const ProductService_1 = __importDefault(require("../services/ProductService"));
+const ChatbotSyncService_1 = require("../services/ChatbotSyncService");
 class ProductController {
     constructor() {
         /**
@@ -81,6 +82,8 @@ class ProductController {
                 attributes: req.body.attributes,
                 variants: req.body.variants,
             });
+            // 🔄 Trigger chatbot sync (async, không chờ)
+            ChatbotSyncService_1.ChatbotSyncService.syncProducts(String(storeId), 'create').catch(err => console.error('Chatbot sync error:', err));
             res.status(201).json(newProduct);
         });
         /**
@@ -104,6 +107,10 @@ class ProductController {
                 attributes: req.body.attributes,
                 variants: req.body.variants,
             });
+            // 🔄 Trigger chatbot sync if storeId available
+            if (updatedProduct.storeId) {
+                ChatbotSyncService_1.ChatbotSyncService.syncProducts(updatedProduct.storeId, 'update').catch(err => console.error('Chatbot sync error:', err));
+            }
             res.json(updatedProduct);
         });
         /**
@@ -123,17 +130,24 @@ class ProductController {
         this.syncProducts = (0, catchAsync_1.catchAsync)(async (req, res) => {
             console.log("🔄 Controller: Syncing product stock status");
             const products = await ProductService_1.default.getProducts({ storeId: "" });
+            // Update stock status based on quantity using service layer
             const updates = products.map(async (product) => {
                 const newStatus = product.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
                 // Only update if stock status changed
                 if (product.stockStatus !== newStatus) {
-                    return ProductService_1.default.updateProduct(product.id, {
+                    await ProductService_1.default.updateProduct(product.id, {
                         stockStatus: newStatus,
                     });
+                    return true;
                 }
+                return false;
             });
-            await Promise.all(updates);
-            res.json({ message: "Stock status synchronized", count: updates.length });
+            const results = await Promise.all(updates);
+            const updatedCount = results.filter(Boolean).length;
+            res.json({
+                message: "Stock status synchronized",
+                count: updatedCount
+            });
         });
         /**
          * GET /api/products/by-ids

@@ -12,7 +12,8 @@ type TabType = "branding" | "homepage" | "introduction";
 
 interface SlideImage {
   id: string;
-  url: string;
+  url: string; // Display URL (with API_BASE prefix if needed)
+  rawUrl?: string; // Original URL from database (for deletion handling)
   file?: File;
 }
 
@@ -185,6 +186,7 @@ const Appearance: React.FC = () => {
             data.heroBanners.map((url: string, index: number) => ({
               id: `server-slide-${index}`,
               url: getImageUrl(url),
+              rawUrl: url, // Store original URL for deletion handling
             }))
           );
         }
@@ -429,27 +431,34 @@ const Appearance: React.FC = () => {
 
     setSaving(true);
     try {
-      // 1. Prepare Files - only new slides with file property
+      // ===== REFACTORED: Mixed State Array Handling =====
+      // Build slide metadata array preserving order
+      const slidesMetadata = heroSlides.map((slide, index) => ({
+        index,
+        type: slide.file ? "new" : "existing",
+        url: slide.file ? null : slide.rawUrl || slide.url,
+      }));
+
+      // Extract only NEW files in order
       const heroBannerFiles = heroSlides
         .filter((s) => s.file)
         .map((s) => s.file!);
+
+      // Category banners (same logic)
       const categoryBannerFiles = categoryBanners
         .filter((b) => b.file)
         .map((b) => b.file!);
 
-      // Check if there are existing slides (without file property = from database)
-      const existingSlides = heroSlides.filter((s) => !s.file);
-      const hasExistingSlides = existingSlides.length > 0;
-      const hasNewSlides = heroBannerFiles.length > 0;
-
-      // Use append mode if we have both existing and new slides
-      // Use replace mode only if we're uploading completely new slides (no existing)
-      const shouldAppend = hasExistingSlides && hasNewSlides;
+      console.log("📦 Sending slides metadata:", slidesMetadata);
+      console.log("📤 Uploading new files:", heroBannerFiles.length);
+      console.log("🎯 Total slides in state:", heroSlides.length);
 
       // 2. Update Appearance (Multipart/Form-data logic handled in API service)
       await updateStoreAppearance(storeId, {
         logo: logoFile || undefined,
         heroBanners: heroBannerFiles.length > 0 ? heroBannerFiles : undefined,
+        // Only send metadata if there are slides (new or existing)
+        slidesMetadata: heroSlides.length > 0 ? slidesMetadata : undefined,
 
         // Complex JSON data maps
         categoryBanners:
@@ -485,11 +494,14 @@ const Appearance: React.FC = () => {
         introSlideImage1: slideImageFiles[0] || undefined,
         introSlideImage2: slideImageFiles[1] || undefined,
         introSlideImage3: slideImageFiles[2] || undefined,
-        appendHeroBanners: shouldAppend, // Append if has existing slides, replace if all new
+        // REMOVED: appendHeroBanners - no longer needed with metadata approach
       });
 
       // 3. Update Basic Settings
       await updateStoreSettings(storeId, { name: shopName });
+
+      // REMOVED: Cleanup call - backend already handles deletion during upload
+      // No need to cleanup after every save since upload logic deletes old files
 
       alert("✅ Changes saved successfully! Reloading page...");
 

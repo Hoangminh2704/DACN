@@ -33,6 +33,78 @@
     color: #6b7280;
   }
 
+  // Quick Links Section
+  .quick-links-section {
+    margin-bottom: 2rem;
+
+    h2 {
+      font-size: 1.25rem;
+      color: #1f2937;
+      margin-bottom: 1rem;
+    }
+
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .quick-link-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+
+      &:hover {
+        border-color: #5b3cc4;
+        box-shadow: 0 4px 12px rgba(91, 60, 196, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .card-icon {
+        font-size: 2rem;
+        color: #5b3cc4;
+        background: #f3f0ff;
+        padding: 0.75rem;
+        border-radius: 12px;
+      }
+
+      .card-content {
+        flex: 1;
+
+        h3 {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #1f2937;
+          margin-bottom: 0.25rem;
+        }
+
+        p {
+          font-size: 0.875rem;
+          color: #6b7280;
+          margin: 0;
+        }
+      }
+
+      .arrow-icon {
+        font-size: 1.25rem;
+        color: #9ca3af;
+        transition: transform 0.2s ease;
+      }
+
+      &:hover .arrow-icon {
+        color: #5b3cc4;
+        transform: translateX(4px);
+      }
+    }
+  }
+
   .settings-form {
     background: white;
     border-radius: 12px;

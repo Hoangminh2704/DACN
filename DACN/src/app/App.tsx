@@ -39,6 +39,7 @@ import AdminOrderDetail from "@features/admin/orders/OrderDetail/OrderDetail";
 import Customer from "@features/admin/customers/customer/Customer";
 import Appearance from "@features/admin/settings/appearance/AppearanceNew";
 import Settings from "@features/admin/settings/general/Settings";
+import LayoutManager from "@features/admin/settings/layout/LayoutManager";
 import SelectShop from "@features/admin/pages/SelectShop/SelectShop";
 
 // Chatbot
@@ -115,6 +116,7 @@ function App() {
             <Route path="appearance" element={<Appearance />} />
             <Route path="analytics" element={<div>Analytics Page</div>} />
             <Route path="settings" element={<Settings />} />
+            <Route path="settings/layout" element={<LayoutManager />} />
           </Route>
           {/* 5. Redirect unknown routes */}
           <Route

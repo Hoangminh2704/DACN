@@ -54,6 +54,20 @@ class StoreController {
         this.getStoreSettings = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const { storeId } = req.params;
             const store = (await StoreService_1.default.getStoreById(storeId));
+            // Helper function to parse JSON fields
+            const parseJsonField = (field) => {
+                if (!field)
+                    return field;
+                if (typeof field === "string") {
+                    try {
+                        return JSON.parse(field);
+                    }
+                    catch {
+                        return field;
+                    }
+                }
+                return field;
+            };
             res.json({
                 success: true,
                 data: {
@@ -69,16 +83,30 @@ class StoreController {
                     heroBanners: store.heroBanners,
                     featuredBanner1: store.featuredBanner1,
                     featuredBanner2: store.featuredBanner2,
+                    // NEW: 3 Banner Types (parse JSON if needed)
+                    categoryBanners: parseJsonField(store.categoryBanners),
+                    verticalBanner: parseJsonField(store.verticalBanner),
+                    discountBanner: store.discountBanner,
+                    horizontalBanner: parseJsonField(store.horizontalBanner),
                     // Introduction
                     introCoverUrl: store.introCoverUrl,
                     introHeadline: store.introHeadline,
                     introContent: store.introContent,
+                    introCoverFeatures: parseJsonField(store.introCoverFeatures),
+                    introShopImage: store.introShopImage,
+                    introShopTitle: store.introShopTitle,
+                    introShopDescription: store.introShopDescription,
+                    introFieldDescription: store.introFieldDescription,
+                    introFieldItems: parseJsonField(store.introFieldItems),
+                    introProcessDescription: store.introProcessDescription,
+                    introSlidesDescription: store.introSlidesDescription,
+                    introSlides: parseJsonField(store.introSlides),
                     // Contact
                     description: store.description,
                     phone: store.phone,
                     email: store.email,
                     address: store.address,
-                    socialLinks: store.socialLinks,
+                    socialLinks: parseJsonField(store.socialLinks),
                 },
             });
         });
@@ -179,15 +207,34 @@ class StoreController {
                     updateData.faviconUrl = faviconUrl;
                     console.log("✅ Favicon uploaded:", faviconUrl);
                 }
-                // 3. Upload Hero Banners (multiple files - slider)
+                // 3. Handle Hero Banners (slides)
+                // Check if user sent currentHeroBanners (remaining URLs after deletion)
+                const currentHeroBannersJson = req.body.currentHeroBanners;
+                let currentHeroBanners = null;
+                if (currentHeroBannersJson) {
+                    try {
+                        currentHeroBanners = JSON.parse(currentHeroBannersJson);
+                        console.log("📋 Received currentHeroBanners:", currentHeroBanners?.length, "URLs");
+                    }
+                    catch (e) {
+                        console.error("⚠️ Failed to parse currentHeroBanners:", e);
+                    }
+                }
+                // Get current store data for comparison
+                const currentStore = (await StoreService_1.default.getStoreById(storeId));
+                // 3a. Upload new Hero Banners if any
                 if (files?.heroBanners && files.heroBanners.length > 0) {
                     console.log(`📤 Uploading ${files.heroBanners.length} hero banners to Supabase...`);
                     const heroBannerUrls = await StorageService_1.default.uploadMultipleFiles(files.heroBanners, "slides");
                     // Check if we should append or replace
                     const appendBanners = req.body.appendHeroBanners === "true";
-                    if (appendBanners) {
-                        // Append to existing banners
-                        const currentStore = (await StoreService_1.default.getStoreById(storeId));
+                    if (appendBanners && currentHeroBanners) {
+                        // Append new banners to the remaining ones (after user deletion)
+                        updateData.heroBanners = [...currentHeroBanners, ...heroBannerUrls];
+                        console.log("➕ Appending hero banners to remaining ones");
+                    }
+                    else if (appendBanners) {
+                        // Append to all existing banners (no deletion)
                         updateData.heroBanners = [
                             ...(currentStore.heroBanners || []),
                             ...heroBannerUrls,
@@ -196,7 +243,6 @@ class StoreController {
                     }
                     else {
                         // Replace all banners - DELETE OLD FILES FROM SUPABASE
-                        const currentStore = (await StoreService_1.default.getStoreById(storeId));
                         if (currentStore.heroBanners && currentStore.heroBanners.length > 0) {
                             console.log(`🗑️  Deleting ${currentStore.heroBanners.length} old slide images...`);
                             // Extract file paths from URLs and delete from Supabase
@@ -214,6 +260,35 @@ class StoreController {
                         console.log("🔄 Replacing all hero banners");
                     }
                     console.log("✅ Hero banners uploaded:", heroBannerUrls.length);
+                }
+                else if (currentHeroBanners !== null) {
+                    // No new files uploaded, but user may have deleted some slides
+                    // Update database with remaining URLs
+                    const deletedUrls = (currentStore.heroBanners || []).filter((url) => !currentHeroBanners.includes(url));
+                    if (deletedUrls.length > 0) {
+                        console.log(`🗑️  User deleted ${deletedUrls.length} slide(s), checking and removing from storage...`);
+                        let actuallyDeleted = 0;
+                        for (const oldUrl of deletedUrls) {
+                            try {
+                                // Check if file exists before attempting deletion
+                                const exists = await StorageService_1.default.fileExists(oldUrl);
+                                if (exists) {
+                                    await StorageService_1.default.deleteFileByUrl(oldUrl);
+                                    console.log("✅ Deleted slide:", oldUrl);
+                                    actuallyDeleted++;
+                                }
+                                else {
+                                    console.log("⚠️ Slide already deleted or doesn't exist:", oldUrl);
+                                }
+                            }
+                            catch (error) {
+                                console.error("⚠️ Failed to delete slide:", oldUrl, error);
+                            }
+                        }
+                        console.log(`✅ Deleted ${actuallyDeleted} out of ${deletedUrls.length} slides`);
+                    }
+                    updateData.heroBanners = currentHeroBanners;
+                    console.log("📝 Updated heroBanners to:", currentHeroBanners.length, "slides");
                 }
                 // 4. Upload Featured Banner 1 (single file)
                 if (files?.featuredBanner1 && files.featuredBanner1[0]) {
@@ -243,14 +318,22 @@ class StoreController {
                             console.warn("Failed to parse categoryBannersData, using empty array");
                         }
                     }
-                    const categoryBannersData = categoryBannerUrls.map((imageUrl, index) => ({
+                    const newCategoryBanners = categoryBannerUrls.map((imageUrl, index) => ({
                         id: `category-${Date.now()}-${index}`,
                         imageUrl,
                         header: categoryBannersMetadata[index]?.header || "",
                         content: categoryBannersMetadata[index]?.content || "",
                     }));
-                    updateData.categoryBanners = categoryBannersData;
-                    console.log("✅ Category banners uploaded:", categoryBannersData.length);
+                    // ALWAYS APPEND category banners (user can add multiple)
+                    const currentStore = (await StoreService_1.default.getStoreById(storeId));
+                    const existingBanners = Array.isArray(currentStore.categoryBanners)
+                        ? currentStore.categoryBanners
+                        : [];
+                    updateData.categoryBanners = [
+                        ...existingBanners,
+                        ...newCategoryBanners,
+                    ];
+                    console.log("✅ Category banners uploaded:", newCategoryBanners.length, "| Total now:", updateData.categoryBanners.length);
                 }
                 // 5b. Upload Vertical Banner (single file with metadata)
                 if (files?.verticalBanner && files.verticalBanner[0]) {
@@ -275,6 +358,13 @@ class StoreController {
                     updateData.verticalBanner = verticalBannerData;
                     console.log("✅ Vertical banner uploaded:", verticalBannerUrl);
                 }
+                // 5b-2. Upload Discount Banner (horizontal background for discount section)
+                if (files?.discountBanner && files.discountBanner[0]) {
+                    console.log("📤 Uploading discount banner to Supabase...");
+                    const discountBannerUrl = await StorageService_1.default.uploadFile(files.discountBanner[0], "banners/horizontal");
+                    updateData.discountBanner = discountBannerUrl;
+                    console.log("✅ Discount banner uploaded:", discountBannerUrl);
+                }
                 // 5c. Update Horizontal Banner items (no file upload, just data)
                 if (req.body.horizontalBannerData) {
                     try {
@@ -286,12 +376,31 @@ class StoreController {
                         console.warn("Failed to parse horizontalBannerData");
                     }
                 }
-                // 6. Upload Intro Cover (single file)
+                // 6. Upload Intro Cover (single file) - to intro/CoverImage folder
                 if (files?.introCover && files.introCover[0]) {
-                    console.log("📤 Uploading intro cover to Supabase...");
-                    const introCoverUrl = await StorageService_1.default.uploadFile(files.introCover[0], "intro");
+                    console.log("📤 Uploading intro cover to Supabase (intro/CoverImage)...");
+                    const introCoverUrl = await StorageService_1.default.uploadFile(files.introCover[0], "intro/CoverImage");
                     updateData.introCoverUrl = introCoverUrl;
                     console.log("✅ Intro cover uploaded:", introCoverUrl);
+                }
+                // 6b. Upload Intro Shop Image (single file) - to intro/ShopImage folder
+                if (files?.introShopImage && files.introShopImage[0]) {
+                    console.log("📤 Uploading intro shop image to Supabase (intro/ShopImage)...");
+                    const introShopImageUrl = await StorageService_1.default.uploadFile(files.introShopImage[0], "intro/ShopImage");
+                    updateData.introShopImage = introShopImageUrl;
+                    console.log("✅ Intro shop image uploaded:", introShopImageUrl);
+                }
+                // 6c. Upload Intro Slide Images (3 files) - to intro/MainProductImage folder
+                const slideImageUrls = [];
+                for (let i = 1; i <= 3; i++) {
+                    const fieldName = `introSlideImage${i}`;
+                    if (files?.[fieldName] &&
+                        files[fieldName][0]) {
+                        console.log(`📤 Uploading intro slide image ${i} to Supabase (intro/MainProductImage)...`);
+                        const slideImageUrl = await StorageService_1.default.uploadFile(files[fieldName][0], "intro/MainProductImage");
+                        slideImageUrls[i - 1] = slideImageUrl;
+                        console.log(`✅ Intro slide image ${i} uploaded:`, slideImageUrl);
+                    }
                 }
                 // 7. Update text fields (intro headline & content)
                 if (req.body.introHeadline !== undefined) {
@@ -301,6 +410,87 @@ class StoreController {
                 if (req.body.introContent !== undefined) {
                     updateData.introContent = req.body.introContent || null;
                     console.log("📝 Intro content updated");
+                }
+                // 7b. Handle introCoverFeatures (JSON array of {icon, text})
+                if (req.body.introCoverFeatures !== undefined) {
+                    try {
+                        const features = typeof req.body.introCoverFeatures === "string"
+                            ? JSON.parse(req.body.introCoverFeatures)
+                            : req.body.introCoverFeatures;
+                        updateData.introCoverFeatures = features;
+                        console.log("📝 Intro cover features updated:", features);
+                    }
+                    catch (e) {
+                        console.warn("⚠️ Failed to parse introCoverFeatures:", e);
+                    }
+                }
+                // 7c. Handle intro shop title & description
+                if (req.body.introShopTitle !== undefined) {
+                    updateData.introShopTitle = req.body.introShopTitle || null;
+                    console.log("📝 Intro shop title updated");
+                }
+                if (req.body.introShopDescription !== undefined) {
+                    updateData.introShopDescription = req.body.introShopDescription || null;
+                    console.log("📝 Intro shop description updated");
+                }
+                // 7d. Handle intro field description & items
+                if (req.body.introFieldDescription !== undefined) {
+                    updateData.introFieldDescription =
+                        req.body.introFieldDescription || null;
+                    console.log("📝 Intro field description updated");
+                }
+                if (req.body.introFieldItems !== undefined) {
+                    try {
+                        const items = typeof req.body.introFieldItems === "string"
+                            ? JSON.parse(req.body.introFieldItems)
+                            : req.body.introFieldItems;
+                        updateData.introFieldItems = items;
+                        console.log("📝 Intro field items updated:", items.length, "items");
+                    }
+                    catch (e) {
+                        console.warn("⚠️ Failed to parse introFieldItems:", e);
+                    }
+                }
+                // 7e. Handle intro process description
+                if (req.body.introProcessDescription !== undefined) {
+                    updateData.introProcessDescription =
+                        req.body.introProcessDescription || null;
+                    console.log("📝 Intro process description updated");
+                }
+                // 7f. Handle intro slides description
+                if (req.body.introSlidesDescription !== undefined) {
+                    updateData.introSlidesDescription =
+                        req.body.introSlidesDescription || null;
+                    console.log("📝 Intro slides description updated");
+                }
+                // 7g. Handle intro slides (JSON array with image URLs, title, subtitle)
+                if (req.body.introSlides !== undefined || slideImageUrls.length > 0) {
+                    try {
+                        // Parse existing slides data from request body
+                        let slides = req.body.introSlides !== undefined
+                            ? typeof req.body.introSlides === "string"
+                                ? JSON.parse(req.body.introSlides)
+                                : req.body.introSlides
+                            : [];
+                        // Ensure slides array has 3 items
+                        while (slides.length < 3) {
+                            slides.push({ image: "", title: "", subtitle: "" });
+                        }
+                        // Merge uploaded image URLs into slides
+                        for (let i = 0; i < slideImageUrls.length; i++) {
+                            if (slideImageUrls[i]) {
+                                slides[i] = {
+                                    ...slides[i],
+                                    image: slideImageUrls[i],
+                                };
+                            }
+                        }
+                        updateData.introSlides = slides;
+                        console.log("📝 Intro slides updated:", slides.length, "slides");
+                    }
+                    catch (e) {
+                        console.warn("⚠️ Failed to parse introSlides:", e);
+                    }
                 }
                 // 8. Handle theme color if provided
                 if (req.body.themeColor !== undefined) {
@@ -327,6 +517,15 @@ class StoreController {
                         introCoverUrl: updatedStore.introCoverUrl,
                         introHeadline: updatedStore.introHeadline,
                         introContent: updatedStore.introContent,
+                        introCoverFeatures: updatedStore.introCoverFeatures,
+                        introShopImage: updatedStore.introShopImage,
+                        introShopTitle: updatedStore.introShopTitle,
+                        introShopDescription: updatedStore.introShopDescription,
+                        introFieldDescription: updatedStore.introFieldDescription,
+                        introFieldItems: updatedStore.introFieldItems,
+                        introProcessDescription: updatedStore.introProcessDescription,
+                        introSlidesDescription: updatedStore.introSlidesDescription,
+                        introSlides: updatedStore.introSlides,
                     },
                 });
             }
@@ -334,6 +533,182 @@ class StoreController {
                 console.error("❌ Appearance update error:", error);
                 throw error;
             }
+        });
+        /**
+         * GET /api/stores/:storeId/layout?page=home|about
+         * Get store layout configuration for specific page
+         */
+        this.getLayoutConfig = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { storeId } = req.params;
+            const { page } = req.query; // 'home' or 'about'
+            // Get store with layout config
+            const store = await StoreService_1.default.getStoreById(storeId);
+            if (!store) {
+                return res.status(404).json({ message: "Store not found" });
+            }
+            // Default configurations for each page
+            const defaultHomeConfig = [
+                { id: "slides", name: "Slides (Hero Slider)", visible: true, order: 1 },
+                { id: "banner", name: "Banner", visible: true, order: 2 },
+                { id: "product", name: "Product Showcase", visible: true, order: 3 },
+                {
+                    id: "horizontalBanner",
+                    name: "Horizontal Banner",
+                    visible: true,
+                    order: 4,
+                },
+                {
+                    id: "bestSelling",
+                    name: "Best Selling Products",
+                    visible: true,
+                    order: 5,
+                },
+                { id: "discount", name: "Discount Section", visible: true, order: 6 },
+                { id: "role", name: "Role/Team Section", visible: true, order: 7 },
+            ];
+            const defaultAboutConfig = [
+                { id: "aboutBanner", name: "About Banner", visible: true, order: 1 },
+                { id: "aboutSystem", name: "About System", visible: true, order: 2 },
+                { id: "aboutField", name: "Field Section", visible: true, order: 3 },
+                { id: "aboutProcess", name: "Process Section", visible: true, order: 4 },
+                { id: "aboutSlides", name: "About Slides", visible: true, order: 5 },
+                { id: "discount", name: "Discount Section", visible: true, order: 6 },
+                { id: "role", name: "Role/Team Section", visible: true, order: 7 },
+            ];
+            let layoutConfig;
+            if (page === "about") {
+                layoutConfig =
+                    store.aboutLayoutConfig &&
+                        Array.isArray(store.aboutLayoutConfig) &&
+                        store.aboutLayoutConfig.length > 0
+                        ? store.aboutLayoutConfig
+                        : defaultAboutConfig;
+            }
+            else {
+                // Default to home if page not specified or invalid
+                layoutConfig =
+                    store.homeLayoutConfig &&
+                        Array.isArray(store.homeLayoutConfig) &&
+                        store.homeLayoutConfig.length > 0
+                        ? store.homeLayoutConfig
+                        : defaultHomeConfig;
+            }
+            res.json({
+                success: true,
+                layoutConfig,
+            });
+        });
+        /**
+         * PUT /api/stores/:storeId/layout?page=home|about
+         * Update store layout configuration for specific page
+         */
+        this.updateLayoutConfig = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { storeId } = req.params;
+            const { page } = req.query; // 'home' or 'about'
+            const { layoutConfig } = req.body;
+            // Validate: Check if user owns this store
+            const userId = req.userId;
+            if (!userId) {
+                return res.status(401).json({ message: "Unauthorized" });
+            }
+            const store = await StoreService_1.default.getStoreById(storeId);
+            if (!store) {
+                return res.status(404).json({ message: "Store not found" });
+            }
+            if (store.ownerId !== userId) {
+                return res
+                    .status(403)
+                    .json({ message: "You do not have permission to update this store" });
+            }
+            // Validate: layoutConfig must be an array
+            if (!Array.isArray(layoutConfig)) {
+                return res
+                    .status(400)
+                    .json({ message: "Layout config must be an array" });
+            }
+            // Validate: each item must have id, name, visible, order
+            for (const item of layoutConfig) {
+                if (!item.id ||
+                    !item.name ||
+                    typeof item.visible !== "boolean" ||
+                    typeof item.order !== "number") {
+                    return res.status(400).json({
+                        message: "Each layout item must have: id (string), name (string), visible (boolean), order (number)",
+                    });
+                }
+            }
+            // Update layout config based on page
+            const updatedStore = await StoreService_1.default.updateLayoutConfig(storeId, layoutConfig, page);
+            const configField = page === "about" ? "aboutLayoutConfig" : "homeLayoutConfig";
+            res.json({
+                success: true,
+                message: `Layout configuration updated successfully for ${page || "home"} page`,
+                layoutConfig: updatedStore[configField],
+            });
+        });
+        /**
+         * POST /api/store/:storeId/cleanup-storage
+         * Clean unused files from storage by comparing with current URLs in database
+         */
+        this.cleanupStorage = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { storeId } = req.params;
+            const { folder } = req.body; // Optional: specific folder to clean
+            // Validate: Check if user owns this store
+            const userId = req.userId;
+            if (!userId) {
+                return res.status(401).json({ message: "Unauthorized" });
+            }
+            const store = await StoreService_1.default.getStoreById(storeId);
+            if (!store) {
+                return res.status(404).json({ message: "Store not found" });
+            }
+            if (store.ownerId !== userId) {
+                return res.status(403).json({
+                    message: "You do not have permission to manage this store's storage",
+                });
+            }
+            console.log(`🧹 Starting storage cleanup for store: ${storeId}`);
+            const results = {};
+            // Define folders and their current URLs from database
+            const folderMappings = {
+                logos: store.logoUrl ? [store.logoUrl] : [],
+                banners: [
+                    store.bannerUrl,
+                    store.featuredBanner1,
+                    store.featuredBanner2,
+                    store.discountBanner,
+                    ...(store.heroBanners || []),
+                ].filter(Boolean),
+                intro: [
+                    store.introCoverUrl,
+                    store.introShopImage,
+                    ...(store.introSlides || [])
+                        .map((s) => s?.image)
+                        .filter(Boolean),
+                ].filter(Boolean),
+                slides: (store.introSlides || [])
+                    .map((s) => s?.image)
+                    .filter(Boolean),
+            };
+            // If specific folder requested, only clean that folder
+            if (folder && folderMappings[folder]) {
+                const deleted = await StorageService_1.default.cleanUnusedFiles(folder, folderMappings[folder]);
+                results[folder] = deleted;
+            }
+            else {
+                // Clean all folders
+                for (const [folderName, currentUrls] of Object.entries(folderMappings)) {
+                    const deleted = await StorageService_1.default.cleanUnusedFiles(folderName, currentUrls);
+                    results[folderName] = deleted;
+                }
+            }
+            const totalDeleted = Object.values(results).reduce((a, b) => a + b, 0);
+            console.log(`✅ Storage cleanup complete. Total deleted: ${totalDeleted}`);
+            res.json({
+                success: true,
+                message: `Cleaned up ${totalDeleted} unused files`,
+                details: results,
+            });
         });
     }
 }

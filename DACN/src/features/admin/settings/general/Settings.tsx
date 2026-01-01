@@ -1,5 +1,6 @@
 // src/features/admin/settings/general/Settings.tsx
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   type StoreSettings,
   getStoreSettings,
@@ -9,6 +10,7 @@ import "./Settings.scss";
 
 const Settings: React.FC = () => {
   const storeId = localStorage.getItem("storeId") || "";
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -150,6 +152,56 @@ const Settings: React.FC = () => {
         <p className="subtitle">
           Manage your store information and contact details
         </p>
+      </div>
+
+      {/* Quick Links Section */}
+      <div className="quick-links-section">
+        <h2>Cài Đặt Khác</h2>
+        <div className="quick-links-grid">
+          <button
+            className="quick-link-card"
+            onClick={() => navigate("/admin/settings/layout")}
+          >
+            <span className="material-symbols-outlined card-icon">
+              dashboard_customize
+            </span>
+            <div className="card-content">
+              <h3>Quản Lý Giao Diện</h3>
+              <p>Chỉnh sửa thứ tự và hiển thị các phần trên trang web</p>
+            </div>
+            <span className="material-symbols-outlined arrow-icon">
+              arrow_forward
+            </span>
+          </button>
+
+          <button
+            className="quick-link-card"
+            onClick={() => navigate("/admin/appearance")}
+          >
+            <span className="material-symbols-outlined card-icon">palette</span>
+            <div className="card-content">
+              <h3>Giao Diện Cửa Hàng</h3>
+              <p>Tùy chỉnh banner, logo và hình ảnh</p>
+            </div>
+            <span className="material-symbols-outlined arrow-icon">
+              arrow_forward
+            </span>
+          </button>
+
+          <button
+            className="quick-link-card"
+            onClick={() => navigate("/admin/policies")}
+          >
+            <span className="material-symbols-outlined card-icon">policy</span>
+            <div className="card-content">
+              <h3>Chính Sách</h3>
+              <p>Quản lý chính sách vận chuyển, đổi trả</p>
+            </div>
+            <span className="material-symbols-outlined arrow-icon">
+              arrow_forward
+            </span>
+          </button>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="settings-form">

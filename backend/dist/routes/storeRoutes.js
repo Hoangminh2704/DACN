@@ -9,6 +9,7 @@ const multer_1 = __importDefault(require("multer"));
 const path_1 = __importDefault(require("path"));
 const fs_1 = __importDefault(require("fs"));
 const StoreController_1 = __importDefault(require("../controllers/StoreController"));
+const authMiddleware_1 = require("../middlewares/authMiddleware");
 const router = express_1.default.Router();
 // Multer configuration for file upload
 const storage = multer_1.default.diskStorage({
@@ -69,8 +70,13 @@ router.patch("/appearance/:storeId", uploadMemory.fields([
     { name: "featuredBanner1", maxCount: 1 },
     { name: "featuredBanner2", maxCount: 1 },
     { name: "introCover", maxCount: 1 },
+    { name: "introShopImage", maxCount: 1 }, // NEW: Shop image for About System
+    { name: "introSlideImage1", maxCount: 1 }, // NEW: Slide image 1 for MainProductImage
+    { name: "introSlideImage2", maxCount: 1 }, // NEW: Slide image 2 for MainProductImage
+    { name: "introSlideImage3", maxCount: 1 }, // NEW: Slide image 3 for MainProductImage
     { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
     { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
+    { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
 ]), StoreController_1.default.updateAppearance);
 // Generic routes (these should come last)
 router.get("/:slug", StoreController_1.default.getStoreBySlug);
@@ -79,4 +85,11 @@ router.put("/:idOrSlug", uploadMemory.fields([
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
 ]), StoreController_1.default.updateStore);
+// Layout configuration routes
+// GET /api/stores/:storeId/layout - Get layout configuration
+router.get("/:storeId/layout", StoreController_1.default.getLayoutConfig);
+// PUT /api/stores/:storeId/layout - Update layout configuration (protected)
+router.put("/:storeId/layout", authMiddleware_1.authenticate, StoreController_1.default.updateLayoutConfig);
+// POST /api/store/:storeId/cleanup-storage - Cleanup unused storage files (protected)
+router.post("/:storeId/cleanup-storage", authMiddleware_1.authenticate, StoreController_1.default.cleanupStorage);
 exports.default = router;

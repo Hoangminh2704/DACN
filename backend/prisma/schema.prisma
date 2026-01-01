@@ -46,6 +46,8 @@ model Store {
   introProcessDescription String? // Description for Process section
   introSlidesDescription String? // Description for Slides section
   introSlides Json?           // Array of {image, title, subtitle} for 3 slide items
+  homeLayoutConfig    Json?   // Layout config for homepage
+  aboutLayoutConfig   Json?   // Layout config for about page
   Category        Category[]
   orders          Order[]
   products        Product[]

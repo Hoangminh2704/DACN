@@ -4,6 +4,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import StoreController from "../controllers/StoreController";
+import { authenticate } from "../middlewares/authMiddleware";
 
 const router = express.Router();
 
@@ -101,6 +102,24 @@ router.put(
     { name: "banner", maxCount: 1 },
   ]),
   StoreController.updateStore
+);
+
+// Layout configuration routes
+// GET /api/stores/:storeId/layout - Get layout configuration
+router.get("/:storeId/layout", StoreController.getLayoutConfig);
+
+// PUT /api/stores/:storeId/layout - Update layout configuration (protected)
+router.put(
+  "/:storeId/layout",
+  authenticate,
+  StoreController.updateLayoutConfig
+);
+
+// POST /api/store/:storeId/cleanup-storage - Cleanup unused storage files (protected)
+router.post(
+  "/:storeId/cleanup-storage",
+  authenticate,
+  StoreController.cleanupStorage
 );
 
 export default router;

@@ -15,6 +15,7 @@ export class StoreService {
         id: true,
         name: true,
         slug: true,
+        ownerId: true,
         logoUrl: true,
         faviconUrl: true,
         bannerUrl: true,
@@ -43,6 +44,8 @@ export class StoreService {
         introProcessDescription: true,
         introSlidesDescription: true,
         introSlides: true,
+        homeLayoutConfig: true,
+        aboutLayoutConfig: true,
       },
     });
 
@@ -90,6 +93,8 @@ export class StoreService {
         introProcessDescription: true,
         introSlidesDescription: true,
         introSlides: true,
+        homeLayoutConfig: true,
+        aboutLayoutConfig: true,
       },
     });
 
@@ -253,10 +258,38 @@ export class StoreService {
         introProcessDescription: true,
         introSlidesDescription: true,
         introSlides: true,
+        homeLayoutConfig: true,
+        aboutLayoutConfig: true,
       },
     });
 
     console.log("✅ Store updated successfully:", updatedStore.name);
+    return updatedStore;
+  }
+
+  /**
+   * Update layout configuration
+   */
+  async updateLayoutConfig(storeId: string, layoutConfig: any, page?: string) {
+    console.log(
+      `📝 Service: Updating ${page || "home"} layout config for store:`,
+      storeId
+    );
+
+    const configField =
+      page === "about" ? "aboutLayoutConfig" : "homeLayoutConfig";
+
+    const updatedStore = await prisma.store.update({
+      where: { id: storeId },
+      data: { [configField]: layoutConfig },
+      select: {
+        id: true,
+        homeLayoutConfig: true,
+        aboutLayoutConfig: true,
+      },
+    });
+
+    console.log(`✅ ${page || "home"} layout config updated successfully`);
     return updatedStore;
   }
 }

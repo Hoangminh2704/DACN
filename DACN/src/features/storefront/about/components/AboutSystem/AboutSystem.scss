@@ -48,11 +48,16 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    max-width: 40%;
     &-header {
       font-weight: 400;
       font-size: 42px;
       line-height: 56px;
       color: rgba(71, 87, 101, 1);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+      max-width: 100%;
       @include m {
         font-weight: 400;
         font-size: 32px;

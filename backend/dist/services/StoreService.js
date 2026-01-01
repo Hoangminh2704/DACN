@@ -19,6 +19,7 @@ class StoreService {
                 id: true,
                 name: true,
                 slug: true,
+                ownerId: true,
                 logoUrl: true,
                 faviconUrl: true,
                 bannerUrl: true,
@@ -33,10 +34,22 @@ class StoreService {
                 featuredBanner2: true,
                 categoryBanners: true,
                 verticalBanner: true,
+                discountBanner: true,
                 horizontalBanner: true,
                 introCoverUrl: true,
                 introHeadline: true,
                 introContent: true,
+                introCoverFeatures: true,
+                introShopImage: true,
+                introShopTitle: true,
+                introShopDescription: true,
+                introFieldDescription: true,
+                introFieldItems: true,
+                introProcessDescription: true,
+                introSlidesDescription: true,
+                introSlides: true,
+                homeLayoutConfig: true,
+                aboutLayoutConfig: true,
             },
         });
         if (!store) {
@@ -66,10 +79,22 @@ class StoreService {
                 featuredBanner2: true,
                 categoryBanners: true,
                 verticalBanner: true,
+                discountBanner: true,
                 horizontalBanner: true,
                 introCoverUrl: true,
                 introHeadline: true,
                 introContent: true,
+                introCoverFeatures: true,
+                introShopImage: true,
+                introShopTitle: true,
+                introShopDescription: true,
+                introFieldDescription: true,
+                introFieldItems: true,
+                introProcessDescription: true,
+                introSlidesDescription: true,
+                introSlides: true,
+                homeLayoutConfig: true,
+                aboutLayoutConfig: true,
             },
         });
         if (!store) {
@@ -125,12 +150,39 @@ class StoreService {
             updateData.featuredBanner1 = data.featuredBanner1;
         if (data.featuredBanner2 !== undefined)
             updateData.featuredBanner2 = data.featuredBanner2;
+        // NEW: 3 Banner Types
+        if (data.categoryBanners !== undefined)
+            updateData.categoryBanners = data.categoryBanners;
+        if (data.verticalBanner !== undefined)
+            updateData.verticalBanner = data.verticalBanner;
+        if (data.discountBanner !== undefined)
+            updateData.discountBanner = data.discountBanner;
+        if (data.horizontalBanner !== undefined)
+            updateData.horizontalBanner = data.horizontalBanner;
         if (data.introCoverUrl !== undefined)
             updateData.introCoverUrl = data.introCoverUrl;
         if (data.introHeadline !== undefined)
             updateData.introHeadline = data.introHeadline;
         if (data.introContent !== undefined)
             updateData.introContent = data.introContent;
+        if (data.introCoverFeatures !== undefined)
+            updateData.introCoverFeatures = data.introCoverFeatures;
+        if (data.introShopImage !== undefined)
+            updateData.introShopImage = data.introShopImage;
+        if (data.introShopTitle !== undefined)
+            updateData.introShopTitle = data.introShopTitle;
+        if (data.introShopDescription !== undefined)
+            updateData.introShopDescription = data.introShopDescription;
+        if (data.introFieldDescription !== undefined)
+            updateData.introFieldDescription = data.introFieldDescription;
+        if (data.introFieldItems !== undefined)
+            updateData.introFieldItems = data.introFieldItems;
+        if (data.introProcessDescription !== undefined)
+            updateData.introProcessDescription = data.introProcessDescription;
+        if (data.introSlidesDescription !== undefined)
+            updateData.introSlidesDescription = data.introSlidesDescription;
+        if (data.introSlides !== undefined)
+            updateData.introSlides = data.introSlides;
         // Update store
         const updatedStore = await prisma_1.default.store.update({
             where: { id: existingStore.id },
@@ -153,13 +205,43 @@ class StoreService {
                 featuredBanner2: true,
                 categoryBanners: true,
                 verticalBanner: true,
+                discountBanner: true,
                 horizontalBanner: true,
                 introCoverUrl: true,
                 introHeadline: true,
                 introContent: true,
+                introCoverFeatures: true,
+                introShopImage: true,
+                introShopTitle: true,
+                introShopDescription: true,
+                introFieldDescription: true,
+                introFieldItems: true,
+                introProcessDescription: true,
+                introSlidesDescription: true,
+                introSlides: true,
+                homeLayoutConfig: true,
+                aboutLayoutConfig: true,
             },
         });
         console.log("✅ Store updated successfully:", updatedStore.name);
+        return updatedStore;
+    }
+    /**
+     * Update layout configuration
+     */
+    async updateLayoutConfig(storeId, layoutConfig, page) {
+        console.log(`📝 Service: Updating ${page || "home"} layout config for store:`, storeId);
+        const configField = page === "about" ? "aboutLayoutConfig" : "homeLayoutConfig";
+        const updatedStore = await prisma_1.default.store.update({
+            where: { id: storeId },
+            data: { [configField]: layoutConfig },
+            select: {
+                id: true,
+                homeLayoutConfig: true,
+                aboutLayoutConfig: true,
+            },
+        });
+        console.log(`✅ ${page || "home"} layout config updated successfully`);
         return updatedStore;
     }
 }

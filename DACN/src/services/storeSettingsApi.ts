@@ -159,14 +159,18 @@ export const updateStoreSettings = async (
 export interface UpdateAppearanceData {
   logo?: File;
   favicon?: File;
-  heroBanners?: File[]; // Multiple files for slider
+  heroBanners?: File[]; // Multiple NEW files for slider
+  slidesMetadata?: Array<{
+    index: number;
+    type: "new" | "existing";
+    url: string | null;
+  }>; // Metadata for mixed state
   featuredBanner1?: File;
   featuredBanner2?: File;
   introCover?: File;
   introHeadline?: string;
   introContent?: string;
   themeColor?: string;
-  appendHeroBanners?: boolean; // If true, append to existing banners; if false, replace
 
   // New banner types
   categoryBanners?: File[]; // Multiple category banners
@@ -221,8 +225,10 @@ export const updateStoreAppearance = async (
     formData.append("introContent", data.introContent);
   if (data.themeColor !== undefined)
     formData.append("themeColor", data.themeColor);
-  if (data.appendHeroBanners !== undefined)
-    formData.append("appendHeroBanners", String(data.appendHeroBanners));
+
+  // NEW: Send slides metadata (order + type)
+  if (data.slidesMetadata !== undefined)
+    formData.append("slidesMetadata", JSON.stringify(data.slidesMetadata));
 
   // Add new banner text data
   if (data.categoryBannersData)
