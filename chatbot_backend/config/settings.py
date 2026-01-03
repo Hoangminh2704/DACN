@@ -1,8 +1,11 @@
 import os
 from dotenv import load_dotenv
 from typing import Optional
+from pathlib import Path
 
-load_dotenv()
+# Load .env from chatbot_backend directory
+env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=env_path)
 
 class Settings:
     """Cấu hình tập trung cho ứng dụng chatbot"""
@@ -11,7 +14,7 @@ class Settings:
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
     OPENAI_MODEL: str = "gpt-4o-mini"  # 🔥 Hoặc "gpt-4" nếu cần accuracy cao hơn
     OPENAI_TEMPERATURE: float = 0.0
-    OPENAI_MAX_TOKENS: int = 512
+    OPENAI_MAX_TOKENS: int = 300  # Giảm từ 512 xuống 300 để tránh rate limit
     
     # PostgreSQL (for direct sync)
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")
@@ -23,7 +26,7 @@ class Settings:
     
     # Vector Store
     VECTOR_STORE_DIR: str = "vector_store"
-    RETRIEVER_K: int = 4
+    RETRIEVER_K: int = 2  # Giảm từ 4 xuống 2 để giảm token usage
     POLICY_COLLECTION_NAME: str = "policy_returns"
     
     # Qdrant Vector Database

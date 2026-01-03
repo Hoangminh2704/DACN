@@ -1,6 +1,7 @@
 // src/services/ProductService.ts
 import prisma from "../utils/prisma";
 import { AppError } from "../middlewares/errorHandler";
+import VectorSyncService from "./VectorSyncService"; // ← NEW: Import Vector Sync
 
 interface ProductFilters {
   storeId: string;
@@ -157,6 +158,14 @@ export class ProductService {
     });
 
     console.log("✅ Product created:", product.id);
+
+    // 🔥 NEW: Real-time Vector DB Sync
+    // Sync to chatbot vector database immediately after creation
+    // This runs in background - doesn't block the response
+    VectorSyncService.syncProductToVectorDB(product).catch((error) => {
+      console.error('Vector sync failed but product was created:', error);
+    });
+
     return product;
   }
 
@@ -206,6 +215,13 @@ export class ProductService {
     });
 
     console.log("✅ Product updated:", product.id);
+
+    // 🔥 NEW: Real-time Vector DB Sync
+    // Sync updated product to chatbot vector database
+    VectorSyncService.syncProductToVectorDB(product).catch((error) => {
+      console.error('Vector sync failed but product was updated:', error);
+    });
+
     return product;
   }
 
@@ -220,6 +236,15 @@ export class ProductService {
     if (!existing) {
       throw new AppError("Product not found", 404);
     }
+
+    // 🔥 NEW: Remove from Vector DB before deleting from database
+    // Delete from chatbot vector database first (fire and forget)
+    VectorSyncService.deleteProductFromVectorDB(
+      existing.storeId, 
+      existing.id
+    ).catch((error) => {
+      console.error('Vector deletion failed but proceeding with DB deletion:', error);
+    });
 
     await prisma.product.delete({ where: { id } });
 

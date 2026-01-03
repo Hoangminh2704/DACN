@@ -3,7 +3,7 @@ import random
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Dict
 import re
 
 from config.settings import settings
@@ -240,6 +240,73 @@ async def webhook_sync(data: WebhookData):
             "status": "error",
             "message": str(e)
         }
+
+
+# ========================================
+# Real-time Product Sync Endpoint (v2)
+# ========================================
+from services.sync_service import SyncService
+from models.schemas import SyncRequest, SyncResponse, SourceType
+
+sync_service = SyncService()
+
+
+@app.post("/api/v2/sync", response_model=SyncResponse)
+async def sync_product_realtime(request: SyncRequest):
+    """
+    🔥 Real-time Product Sync Endpoint
+    
+    Called by Node.js backend when product is created/updated/deleted.
+    Immediately syncs to ChromaDB vector store for chatbot.
+    
+    Example payload:
+    {
+      "merchant_id": "55f1c67b-4c56-44d0-9e2b-ed90954d3553",
+      "source_type": "PRODUCT",
+      "source_id": "123",
+      "action": "add",
+      "data": {
+        "productId": 123,
+        "productName": "Gấu Bông Mini",
+        "price": 20000,
+        ...
+      }
+    }
+    """
+    print(f"\n🔔 Real-time sync: {request.action} {request.source_type} {request.source_id} for merchant {request.merchant_id}")
+    
+    try:
+        if request.source_type != SourceType.PRODUCT:
+            return SyncResponse(
+                success=False,
+                message=f"Unsupported source type: {request.source_type}"
+            )
+        
+        # Call sync service
+        job_id = await sync_service.sync_product(
+            merchant_id=request.merchant_id,
+            product_id=request.source_id,
+            action=request.action,
+            product_data=request.data
+        )
+        
+        print(f"✅ Sync job created: {job_id}")
+        
+        return SyncResponse(
+            success=True,
+            message=f"Product {request.action} sync initiated",
+            job_id=job_id
+        )
+        
+    except Exception as e:
+        print(f"❌ Sync error: {e}")
+        import traceback
+        traceback.print_exc()
+        return SyncResponse(
+            success=False,
+            message=str(e)
+        )
+
 
 print("✅ Chatbot Backend khởi động thành công!")
 print(f"📍 API: http://localhost:8000")

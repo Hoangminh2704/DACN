@@ -36,7 +36,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         vector_results = vector_service.similarity_search_by_store(
             query=query,
             store_id=merchant_id,
-            k=5
+            k=3  # Giảm từ 5 xuống 3 để giảm tokens
         )
         
         if not vector_results:
@@ -65,19 +65,23 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                 continue
             
             # Combine static (from vector) and dynamic (from DB)
+            # Truncate description to reduce token usage
+            description = doc.page_content[:200] + "..." if len(doc.page_content) > 200 else doc.page_content
+            
             product = {
                 "id": product_id,
                 "name": dynamic_data.get("productName", metadata.get("product_name", "")),
                 "category": metadata.get("category", ""),
-                "description": doc.page_content,  # Static content from vector
+                "description": description,  # Truncated to max 200 chars
                 # DYNAMIC data (REALTIME from DB):
                 "price": dynamic_data.get("price"),
                 "oldPrice": dynamic_data.get("oldPrice"),
                 "discount": dynamic_data.get("discount"),
                 "quantity": dynamic_data.get("quantity"),
                 "stockStatus": dynamic_data.get("stockStatus"),
-                "variants": dynamic_data.get("variants", []),
-                "imageUrl": dynamic_data.get("imageUrl"),
+                # NOTE: imageUrl removed to reduce token usage (base64 images are huge!)
+                # variants truncated to first 3 to reduce size
+                "variants": dynamic_data.get("variants", [])[:3] if dynamic_data.get("variants") else [],
                 "updatedAt": dynamic_data.get("updatedAt")
             }
             products.append(product)
