@@ -24,9 +24,9 @@
  * to trigger vector database updates in real-time.
  */
 
-import axios from 'axios';
+import axios from "axios";
 
-const CHATBOT_API_URL = process.env.CHATBOT_API_URL || 'http://localhost:8000';
+const CHATBOT_API_URL = process.env.CHATBOT_API_URL || "http://localhost:8000";
 
 interface ProductSyncData {
   storeId: string;
@@ -63,8 +63,8 @@ class VectorSyncService {
       const response = await axios.post(
         `${CHATBOT_API_URL}/api/v2/sync`,
         {
-          action: 'create',
-          entityType: 'product',
+          action: "create",
+          entityType: "product",
           storeId: product.storeId,
           entityId: product.id.toString(),
           data: syncData,
@@ -72,7 +72,7 @@ class VectorSyncService {
         {
           timeout: 5000, // 5 second timeout
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
         }
       );
@@ -96,7 +96,10 @@ class VectorSyncService {
   /**
    * Delete product from Vector DB
    */
-  async deleteProductFromVectorDB(storeId: string, productId: number): Promise<void> {
+  async deleteProductFromVectorDB(
+    storeId: string,
+    productId: number
+  ): Promise<void> {
     try {
       console.log(`🗑️ Deleting product ${productId} from Vector DB...`);
 
@@ -104,14 +107,14 @@ class VectorSyncService {
         `${CHATBOT_API_URL}/api/v2/sync`,
         {
           merchant_id: storeId,
-          source_type: 'PRODUCT',
+          source_type: "PRODUCT",
           source_id: productId.toString(),
-          action: 'delete',
+          action: "delete",
         },
         {
           timeout: 5000,
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
         }
       );
@@ -130,13 +133,15 @@ class VectorSyncService {
    */
   async bulkSyncProducts(storeId: string, products: any[]): Promise<void> {
     try {
-      console.log(`🔄 Bulk syncing ${products.length} products for store ${storeId}...`);
+      console.log(
+        `🔄 Bulk syncing ${products.length} products for store ${storeId}...`
+      );
 
       await axios.post(
         `${CHATBOT_API_URL}/api/v2/sync/bulk`,
         {
           storeId: storeId,
-          products: products.map(p => ({
+          products: products.map((p) => ({
             productId: p.id,
             productName: p.productName,
             description: p.description,
@@ -149,7 +154,7 @@ class VectorSyncService {
         {
           timeout: 30000, // 30 seconds for bulk operations
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
         }
       );
