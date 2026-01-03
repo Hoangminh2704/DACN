@@ -235,6 +235,135 @@
     }
   }
 
+  // ============================================
+  // GENERAL BRANDING TAB STYLES - SIMPLIFIED
+  // ============================================
+  
+  .form-group {
+    margin-bottom: 2rem;
+
+    &.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+
+      .required {
+        color: #e53e3e;
+        margin-left: 0.25rem;
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+
+      &:focus {
+        outline: none;
+        border-color: #5b3cc4;
+        box-shadow: 0 0 0 3px rgba(91, 60, 196, 0.1);
+      }
+
+      &::placeholder {
+        color: #a0aec0;
+      }
+    }
+  }
+
+  // Logo Upload Wrapper
+  .logo-upload-wrapper {
+    max-width: 400px;
+  }
+
+  .logo-upload-box {
+    display: block;
+    border: 2px dashed #cbd5e0;
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #f8fafc;
+
+    &:hover {
+      border-color: #5b3cc4;
+      background: #faf5ff;
+    }
+
+    .upload-content {
+      .upload-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      .upload-text {
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0 0 0.5rem 0;
+        font-size: 1rem;
+      }
+
+      .upload-hint {
+        font-size: 0.875rem;
+        color: #718096;
+        margin: 0;
+      }
+    }
+  }
+
+  .logo-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+
+    .logo-image {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border-radius: 8px;
+      overflow: hidden;
+
+      img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .btn-remove {
+      padding: 0.75rem 1.5rem;
+      background: #fed7d7;
+      color: #c53030;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background: #fc8181;
+        color: white;
+      }
+    }
+  }
+
   // Color Picker
   .color-picker-group {
     display: flex;

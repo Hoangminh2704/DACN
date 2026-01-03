@@ -42,27 +42,23 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
   onChange,
 }) => {
   const [optionGroups, setOptionGroups] = useState<OptionGroup[]>([]);
-  const [variants, setVariants] = useState<ProductVariant[]>(value);
-  const [showVariantTable, setShowVariantTable] = useState(false);
+
+  // Initialize variants ONCE from prop on mount
+  const initialVariants = React.useMemo(() => {
+    if (value && value.length > 0) {
+      return value;
+    }
+    return [];
+  }, []); // Empty deps - only run once on mount
+
+  const [variants, setVariants] = useState<ProductVariant[]>(initialVariants);
+  const [showVariantTable, setShowVariantTable] = useState(
+    initialVariants.length > 0
+  );
 
   // State for bulk edit inputs
   const [bulkPrice, setBulkPrice] = useState<string>("");
   const [bulkStock, setBulkStock] = useState<string>("");
-
-  // 🔥 FIX: Sync variants state when value prop changes (for edit mode)
-  useEffect(() => {
-    console.log("🎯 ProductVariants received value prop:", value);
-
-    if (value && value.length > 0) {
-      console.log("✅ Setting variants from prop:", value);
-      setVariants(value);
-      setShowVariantTable(true);
-    } else {
-      console.log("⚠️ value prop is empty, clearing variants");
-      setVariants([]);
-      setShowVariantTable(false);
-    }
-  }, [value]);
 
   // Generate variants when option groups change
   useEffect(() => {

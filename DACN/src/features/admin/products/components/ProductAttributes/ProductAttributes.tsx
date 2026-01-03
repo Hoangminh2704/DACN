@@ -21,36 +21,51 @@ const ProductAttributes: React.FC<ProductAttributesProps> = ({
   value = {},
   onChange,
 }) => {
-  // Convert initial value (object) to array of rows
-  const initialRows: AttributeRow[] = Object.entries(value).map(
-    ([key, val], index) => ({
-      id: `attr-${Date.now()}-${index}`,
-      name: key,
-      value: String(val),
-    })
-  );
-
-  const [attributes, setAttributes] = useState<AttributeRow[]>(
-    initialRows.length > 0 ? initialRows : []
-  );
-
-  // 🔥 FIX: Sync attributes state when value prop changes (for edit mode)
-  useEffect(() => {
-    console.log("🎯 ProductAttributes received value prop:", value);
-
-    if (value && Object.keys(value).length > 0) {
-      const rows = Object.entries(value).map(([key, val], index) => ({
+  // Convert initial value (object) to array of rows ONCE on mount
+  const initialRows: AttributeRow[] = React.useMemo(() => {
+    if (Object.keys(value).length > 0) {
+      return Object.entries(value).map(([key, val], index) => ({
         id: `attr-${Date.now()}-${index}`,
         name: key,
         value: String(val),
       }));
-      console.log("✅ Setting attributes rows:", rows);
-      setAttributes(rows);
-    } else {
-      console.log("⚠️ value prop is empty, clearing attributes");
-      setAttributes([]);
     }
-  }, [value]);
+    return [];
+  }, []); // Empty deps - only run once on mount
+
+  const [attributes, setAttributes] = useState<AttributeRow[]>(initialRows);
+
+  // Notify parent component when attributes change
+  const notifyChange = (rows: AttributeRow[]) => {
+    if (!onChange) return;
+
+    // Filter out empty rows
+    const validRows = rows.filter(
+      (row) => row.name.trim() !== "" && row.value.trim() !== ""
+    );
+
+    // Convert to object: { "Screen": "6.7 inch", "RAM": "8GB" }
+    const attributesObject = validRows.reduce((acc, row) => {
+      // Try to parse as number or boolean
+      let parsedValue: string | number | boolean = row.value;
+
+      // Check if it's a number
+      if (!isNaN(Number(row.value)) && row.value.trim() !== "") {
+        parsedValue = Number(row.value);
+      }
+      // Check if it's a boolean
+      else if (row.value.toLowerCase() === "true") {
+        parsedValue = true;
+      } else if (row.value.toLowerCase() === "false") {
+        parsedValue = false;
+      }
+
+      acc[row.name] = parsedValue;
+      return acc;
+    }, {} as Record<string, string | number | boolean>);
+
+    onChange(attributesObject);
+  };
 
   // Add new attribute row
   const handleAddAttribute = () => {
@@ -87,38 +102,6 @@ const ProductAttributes: React.FC<ProductAttributesProps> = ({
     const updated = attributes.filter((attr) => attr.id !== id);
     setAttributes(updated);
     notifyChange(updated);
-  };
-
-  // Convert array to object and notify parent
-  const notifyChange = (rows: AttributeRow[]) => {
-    if (!onChange) return;
-
-    // Filter out empty rows
-    const validRows = rows.filter(
-      (row) => row.name.trim() !== "" && row.value.trim() !== ""
-    );
-
-    // Convert to object: { "Screen": "6.7 inch", "RAM": "8GB" }
-    const attributesObject = validRows.reduce((acc, row) => {
-      // Try to parse as number or boolean
-      let parsedValue: string | number | boolean = row.value;
-
-      // Check if it's a number
-      if (!isNaN(Number(row.value)) && row.value.trim() !== "") {
-        parsedValue = Number(row.value);
-      }
-      // Check if it's a boolean
-      else if (row.value.toLowerCase() === "true") {
-        parsedValue = true;
-      } else if (row.value.toLowerCase() === "false") {
-        parsedValue = false;
-      }
-
-      acc[row.name] = parsedValue;
-      return acc;
-    }, {} as Record<string, string | number | boolean>);
-
-    onChange(attributesObject);
   };
 
   return (

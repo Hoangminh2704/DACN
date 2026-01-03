@@ -587,25 +587,32 @@ const Appearance: React.FC = () => {
           {/* TAB 1: BRANDING */}
           {activeTab === "branding" && (
             <div className="tab-panel">
+              {/* Shop Name */}
               <div className="form-group full-width">
-                <label>Shop Name *</label>
+                <label>
+                  Shop Name <span className="required">*</span>
+                </label>
                 <input
                   type="text"
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
                   className="input-field"
-                  placeholder="Enter shop name"
+                  placeholder="Enter your shop name"
                   aria-label="Shop name"
                 />
               </div>
 
+              {/* Store Logo */}
               <div className="form-group">
                 <label>Store Logo</label>
-                <div className="image-upload-card">
+                <div className="logo-upload-wrapper">
                   {logoPreview ? (
-                    <div className="image-preview">
-                      <img src={logoPreview} alt="Logo" />
+                    <div className="logo-preview">
+                      <div className="logo-image">
+                        <img src={logoPreview} alt="Store Logo" />
+                      </div>
                       <button
+                        type="button"
                         onClick={() => {
                           setLogoPreview("");
                           setLogoFile(null);
@@ -616,15 +623,20 @@ const Appearance: React.FC = () => {
                       </button>
                     </div>
                   ) : (
-                    <div className="upload-placeholder">
+                    <label className="logo-upload-box">
                       <input
                         type="file"
                         onChange={handleLogoChange}
                         accept="image/*"
+                        style={{ display: "none" }}
                         aria-label="Upload logo"
                       />
-                      <p>Upload Logo</p>
-                    </div>
+                      <div className="upload-content">
+                        <div className="upload-icon">📷</div>
+                        <p className="upload-text">Click to upload</p>
+                        <p className="upload-hint">PNG, JPG (max 5MB)</p>
+                      </div>
+                    </label>
                   )}
                 </div>
               </div>
