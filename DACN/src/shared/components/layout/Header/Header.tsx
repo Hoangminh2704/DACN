@@ -4,6 +4,7 @@ import "./Header.scss";
 import logo from "@assets/image/logo.png";
 import { SearchIcon, CartIcon, DownIcon, RightIcon } from "@assets/svg/svg";
 import { getCartItemCount } from "@shared/utils/cartUtils";
+import { getCartCount } from "../../../../services/cartApi";
 import PopupHoverCart from "@shared/components/feedback/PopupHoverCart/PopupHoverCart";
 import { useStore } from "@shared/contexts/StoreContext"; // 1. Import hook
 
@@ -53,17 +54,36 @@ const Header: React.FC = () => {
   }, [store?.id]);
 
   useEffect(() => {
-    const updateCartCount = () => {
-      setCartCount(getCartItemCount());
+    const updateCartCount = async () => {
+      const token = localStorage.getItem("auth_token");
+
+      if (token && store?.id) {
+        // User đã đăng nhập - fetch từ API
+        try {
+          const count = await getCartCount(store.id);
+          setCartCount(count);
+        } catch (error) {
+          console.error("Failed to fetch cart count from API:", error);
+          // Fallback to localStorage
+          setCartCount(getCartItemCount());
+        }
+      } else {
+        // Guest user - dùng localStorage
+        setCartCount(getCartItemCount());
+      }
     };
+
     updateCartCount();
+
+    // Listen for cart updates
     window.addEventListener("storage", updateCartCount);
     window.addEventListener("cartUpdated", updateCartCount);
+
     return () => {
       window.removeEventListener("storage", updateCartCount);
       window.removeEventListener("cartUpdated", updateCartCount);
     };
-  }, []);
+  }, [store?.id]);
 
   const handleItemHover = (itemId: number) => {
     setActiveItem(itemId);

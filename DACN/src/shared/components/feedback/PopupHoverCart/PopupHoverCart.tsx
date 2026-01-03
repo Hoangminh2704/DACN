@@ -7,11 +7,14 @@ import {
   getCartItemCount,
   type CartItem,
 } from "@shared/utils/cartUtils";
+import { getCart } from "../../../../services/cartApi";
+import { useStore } from "@shared/contexts/StoreContext";
 import cartEmpty from "@assets/image/CartEmpty.png";
 import { useNavigate } from "react-router-dom";
 
 const PopupHoverCart: React.FC = () => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const { store } = useStore();
   const navigate = useNavigate();
 
   const handleProductClick = (id: number) => {
@@ -30,9 +33,51 @@ const PopupHoverCart: React.FC = () => {
       navigate(`/product/${id}`);
     }
   };
+
   useEffect(() => {
-    setCartItems(getCartFromStorage());
-  }, []);
+    const loadCart = async () => {
+      const token = localStorage.getItem("auth_token");
+
+      if (token && store?.id) {
+        // User đã đăng nhập - fetch từ API
+        try {
+          const response = await getCart(store.id);
+          if (response.success && response.data.cart) {
+            // Convert API cart items to CartItem format
+            const apiItems: CartItem[] = response.data.cart.items.map(
+              (item) => ({
+                id: item.product.id,
+                productName: item.product.productName || "",
+                productType: "",
+                imageUrl: item.product.imageUrl || "",
+                price: item.product.price,
+                oldPrice: item.product.price,
+                color: item.product.color || [],
+                selectedColor: item.selectedColor || undefined,
+                size: item.product.size || [],
+                selectedSize: item.selectedSize || undefined,
+                quantity: item.quantity,
+                totalQuantityLeft: item.product.quantity,
+                state: "",
+                isChecked: false,
+              })
+            );
+            setCartItems(apiItems);
+          }
+        } catch (error) {
+          console.error("Failed to fetch cart from API:", error);
+          // Fallback to localStorage
+          setCartItems(getCartFromStorage());
+        }
+      } else {
+        // Guest user - dùng localStorage
+        setCartItems(getCartFromStorage());
+      }
+    };
+
+    loadCart();
+  }, [store?.id]);
+
   const handlePageChange = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
