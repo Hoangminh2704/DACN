@@ -1,19 +1,21 @@
 """
-Hybrid search tool - Combines vector store (static data) with realtime DB (dynamic data)
+Hybrid search tool - Combines Qdrant vector store with realtime DB data
+Uses Qdrant (synced by Node.js backend) for semantic search
 """
 from langchain.tools import tool
 from typing import Optional, List, Dict, Any
 import json
 
-from services.vector_service import vector_service
+from services.qdrant_service import qdrant_service
 from services.realtime_service import realtime_service
+from services.vector_service import vector_service  # For policy search (ChromaDB)
 
 
 @tool
 def hybrid_product_search(query: str, merchant_id: str) -> str:
     """
     Tìm kiếm sản phẩm với HYBRID approach:
-    1. Dùng vector store để tìm sản phẩm liên quan (semantic search trên static data)
+    1. Dùng Qdrant vector store để tìm sản phẩm liên quan (semantic search)
     2. Query DB để lấy dynamic data (giá, stock, variants) REALTIME
     3. Combine cả hai trong response
     
@@ -30,16 +32,16 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         JSON string containing products with both static and dynamic data
     """
     try:
-        print(f"🔍 Hybrid search: '{query}' for merchant {merchant_id}")
+        print(f"🔍 Hybrid search (Qdrant): '{query}' for merchant {merchant_id}")
         
-        # Step 1: Vector search để tìm products liên quan (based on STATIC data)
-        vector_results = vector_service.similarity_search_by_store(
+        # Step 1: Qdrant semantic search
+        qdrant_results = qdrant_service.similarity_search_by_store(
             query=query,
             store_id=merchant_id,
-            k=3  # Giảm từ 5 xuống 3 để giảm tokens
+            k=5
         )
         
-        if not vector_results:
+        if not qdrant_results:
             return json.dumps({
                 "found": False,
                 "message": "Không tìm thấy sản phẩm phù hợp.",
@@ -48,9 +50,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         
         # Step 2: Lấy dynamic data từ DB cho mỗi product
         products = []
-        for doc in vector_results:
-            metadata = doc.metadata
-            product_id = metadata.get("source_id")
+        for result in qdrant_results:
+            product_id = result.get("id")
             
             if not product_id:
                 continue
@@ -62,28 +63,32 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
             )
             
             if not dynamic_data:
-                continue
-            
-            # Combine static (from vector) and dynamic (from DB)
-            # Truncate description to reduce token usage
-            description = doc.page_content[:200] + "..." if len(doc.page_content) > 200 else doc.page_content
-            
-            product = {
-                "id": product_id,
-                "name": dynamic_data.get("productName", metadata.get("product_name", "")),
-                "category": metadata.get("category", ""),
-                "description": description,  # Truncated to max 200 chars
-                # DYNAMIC data (REALTIME from DB):
-                "price": dynamic_data.get("price"),
-                "oldPrice": dynamic_data.get("oldPrice"),
-                "discount": dynamic_data.get("discount"),
-                "quantity": dynamic_data.get("quantity"),
-                "stockStatus": dynamic_data.get("stockStatus"),
-                # NOTE: imageUrl removed to reduce token usage (base64 images are huge!)
-                # variants truncated to first 3 to reduce size
-                "variants": dynamic_data.get("variants", [])[:3] if dynamic_data.get("variants") else [],
-                "updatedAt": dynamic_data.get("updatedAt")
-            }
+                # Fallback to Qdrant data if DB query fails
+                product = {
+                    "id": product_id,
+                    "name": result.get("name", ""),
+                    "category": result.get("category", ""),
+                    "description": result.get("description", "")[:200],
+                    "price": result.get("price"),
+                    "stockStatus": result.get("stock_status", "IN_STOCK"),
+                    "variants": [],
+                    "source": "qdrant_only"
+                }
+            else:
+                # Combine Qdrant + DB data
+                product = {
+                    "id": product_id,
+                    "name": dynamic_data.get("productName", result.get("name", "")),
+                    "category": result.get("category", ""),
+                    "description": result.get("description", "")[:200],
+                    "price": dynamic_data.get("price"),
+                    "oldPrice": dynamic_data.get("oldPrice"),
+                    "discount": dynamic_data.get("discount"),
+                    "quantity": dynamic_data.get("quantity"),
+                    "stockStatus": dynamic_data.get("stockStatus"),
+                    "variants": dynamic_data.get("variants", [])[:3] if dynamic_data.get("variants") else [],
+                    "updatedAt": dynamic_data.get("updatedAt")
+                }
             products.append(product)
         
         return json.dumps({
