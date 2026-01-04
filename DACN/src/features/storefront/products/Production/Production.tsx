@@ -5,7 +5,7 @@ import Footer from "@shared/components/layout/Footer/Footer";
 import Discount from "@shared/components/ui/Discount/Discount";
 import Role from "@shared/components/ui/Role/Role";
 import Direction from "@shared/components/layout/Direction/Direction";
-import BrandSort from "../components/BrandSort/BrandSort";
+// import BrandSort from "../components/BrandSort/BrandSort";
 import ProductGrid from "../components/ProductGrid/ProductGrid";
 import "./Production.scss";
 
@@ -63,10 +63,10 @@ function Production() {
       <Header />
       <Direction directions="Sản phẩm" />
 
-      <BrandSort
+      {/* <BrandSort
         onBrandClick={handleBrandFilter}
         selectedBrand={currentFilter.brand}
-      />
+      /> */}
 
       {searchKeyword && (
         <div className="search-results-banner">

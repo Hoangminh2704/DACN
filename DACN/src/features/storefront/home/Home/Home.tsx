@@ -3,7 +3,7 @@ import Header from "@shared/components/layout/Header/Header";
 import Slides from "@shared/components/ui/Slides/Slides";
 import Banner from "@shared/components/ui/Banner/Banner";
 import Product from "@shared/components/ui/Product/Product";
-import HorizontalBanner from "../components/Horizontal_banner/Horizontal_banner";
+// import HorizontalBanner from "../components/Horizontal_banner/Horizontal_banner";
 import BestSellingProduct from "../components/BestSellingProduct/BestSellingProduct";
 // import Brand from "@shared/components/ui/Brand/Brand";
 import Discount from "@shared/components/ui/Discount/Discount";
@@ -24,7 +24,7 @@ const SECTION_COMPONENTS: Record<string, React.FC> = {
   slides: Slides,
   banner: Banner,
   product: Product,
-  horizontalBanner: HorizontalBanner,
+  // horizontalBanner: HorizontalBanner,
   bestSelling: BestSellingProduct,
   discount: Discount,
   role: Role,

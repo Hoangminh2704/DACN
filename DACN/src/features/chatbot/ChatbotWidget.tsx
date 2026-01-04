@@ -1,20 +1,27 @@
-import React, { useState, type FormEvent, useRef, useEffect } from "react";
+import React, {
+  useState,
+  type FormEvent,
+  useRef,
+  useEffect,
+  useCallback,
+} from "react";
 import "./ChatbotWidget.css";
 import ChatMessageBubble from "./components/ChatMessageBubble";
 import ImagePreviewBubble from "./components/ImagePreviewBubble";
 import ProductResultBubble from "./components/ProductResultBubble";
+import VoiceInput from "./components/VoiceInput/VoiceInput";
 import type { Product } from "./components/ProductResultBubble";
 import { useStore } from "@shared/contexts/StoreContext";
 
 type ChatItem =
   | { id: number; sender: "user" | "bot"; type: "text"; text: string }
   | {
-    id: number;
-    sender: "user" | "bot";
-    type: "image";
-    src: string;
-    pending?: boolean;
-  }
+      id: number;
+      sender: "user" | "bot";
+      type: "image";
+      src: string;
+      pending?: boolean;
+    }
   | { id: number; sender: "bot"; type: "products"; products: Product[] };
 
 const API_BASE = "";
@@ -29,6 +36,11 @@ export const ChatbotWidget: React.FC = () => {
   const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  // Voice input handler - moved outside of JSX
+  const handleVoiceTranscript = useCallback((text: string) => {
+    setInputValue(text);
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -122,7 +134,7 @@ export const ChatbotWidget: React.FC = () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             query: text,
-            storeId: store?.id // Pass store ID to chatbot
+            storeId: store?.id, // Pass store ID to chatbot
           }),
         });
         if (!resp.ok) throw new Error("Chat backend error");
@@ -258,6 +270,11 @@ export const ChatbotWidget: React.FC = () => {
               disabled={isLoading}
             />
             <div className="chat-input-controls">
+              {/* Voice Input Button */}
+              <VoiceInput
+                onTranscript={handleVoiceTranscript}
+                disabled={isLoading}
+              />
               <input
                 id="chat-image-input"
                 type="file"

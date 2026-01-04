@@ -711,7 +711,7 @@ function ProductDetailModern({ product }: ProductDetailProps) {
 
       {/* Sticky Mobile Add to Cart Bar */}
       <div className="mobile-sticky-bar">
-        <div className="mobile-price">
+        {/* <div className="mobile-price">
           ₫{formatPrice(currentPrice || product.price)}
         </div>
         <button
@@ -720,7 +720,7 @@ function ProductDetailModern({ product }: ProductDetailProps) {
           disabled={!canAddToCart()}
         >
           Thêm vào giỏ
-        </button>
+        </button> */}
       </div>
     </>
   );

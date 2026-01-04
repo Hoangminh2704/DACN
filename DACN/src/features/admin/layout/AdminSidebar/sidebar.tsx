@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthService } from "@shared/services/authService";
 import { useAdmin } from "@shared/contexts/AdminContext";
+import axios from "axios";
 import "./Sidebar.scss";
 
 interface SidebarProps {
@@ -12,14 +13,36 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
   const navigate = useNavigate();
   const { shop } = useAdmin();
+  const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(0);
+
+  // Fetch pending orders count
+  useEffect(() => {
+    const fetchPendingCount = async () => {
+      if (!shop?.id) return;
+
+      try {
+        const response = await axios.get(
+          `http://localhost:4000/api/orders/pending-count?storeId=${shop.id}`
+        );
+        if (response.data.success) {
+          setPendingOrdersCount(response.data.count);
+        }
+      } catch (error) {
+        console.error("Error fetching pending orders count:", error);
+      }
+    };
+
+    fetchPendingCount();
+
+    // Refresh every 30 seconds
+    const interval = setInterval(fetchPendingCount, 30000);
+    return () => clearInterval(interval);
+  }, [shop?.id]);
 
   const handleLogout = () => {
     AuthService.logout();
     navigate("/login");
   };
-
-  // Pending orders count (mock data - replace with real data)
-  const pendingOrdersCount = 5;
 
   return (
     <aside className={`admin-sidebar ${collapsed ? "collapsed" : ""}`}>
@@ -135,11 +158,6 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             <span className="material-symbols-outlined nav-icon">settings</span>
             {!collapsed && <span className="nav-label">Settings</span>}
           </NavLink>
-
-          <button onClick={handleLogout} className="nav-item logout-btn">
-            <span className="material-symbols-outlined nav-icon">logout</span>
-            {!collapsed && <span className="nav-label">Logout</span>}
-          </button>
         </div>
       </nav>
 
@@ -159,6 +177,12 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
           </div>
         </div>
       )}
+
+      {/* Logout Button - Bottom */}
+      <button onClick={handleLogout} className="sidebar-logout-btn">
+        <span className="material-symbols-outlined nav-icon">logout</span>
+        {!collapsed && <span className="nav-label">Logout</span>}
+      </button>
     </aside>
   );
 };

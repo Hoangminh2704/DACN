@@ -30,6 +30,9 @@ router.put(
 // POST /api/orders - Create new order (optional auth - supports both logged-in and guest)
 router.post("/", optionalAuthenticate, OrderController.createOrder);
 
+// GET /api/orders/pending-count - Get pending orders count for a store
+router.get("/pending-count", OrderController.getPendingCount);
+
 // GET /api/orders - Get orders by storeId
 router.get("/", OrderController.getOrders);
 

@@ -422,6 +422,19 @@ export class OrderService {
   }
 
   /**
+   * Get count of pending orders for a store
+   */
+  async getPendingOrdersCount(storeId: string): Promise<number> {
+    const count = await prisma.order.count({
+      where: {
+        storeId,
+        status: "PENDING",
+      },
+    });
+    return count;
+  }
+
+  /**
    * Get order by ID
    */
   async getOrderById(orderId: string) {

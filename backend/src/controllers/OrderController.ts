@@ -187,6 +187,27 @@ export class OrderController {
       order: cancelledOrder,
     });
   });
+
+  /**
+   * GET /api/orders/pending-count
+   * Get count of pending orders for a store
+   */
+  getPendingCount = catchAsync(async (req: Request, res: Response) => {
+    const { storeId } = req.query;
+
+    if (!storeId) {
+      return res.status(400).json({
+        error: "Missing required parameter: storeId",
+      });
+    }
+
+    const count = await OrderService.getPendingOrdersCount(String(storeId));
+
+    res.json({
+      success: true,
+      count: count,
+    });
+  });
 }
 
 export default new OrderController();
