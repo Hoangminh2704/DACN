@@ -56,6 +56,7 @@ interface Store {
   discountBanner?: string | null;
   horizontalBanner?: HorizontalBannerItem[];
   phone?: string | null;
+  email?: string | null;
   address?: string | null;
 }
 

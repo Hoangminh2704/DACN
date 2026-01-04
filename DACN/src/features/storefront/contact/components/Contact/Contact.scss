@@ -27,6 +27,15 @@
     width: 92.27%;
   }
 
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    font-size: 16px;
+    color: #6b7280;
+  }
+
   &__header {
     display: flex;
     flex-direction: column;
@@ -119,6 +128,10 @@
           object-fit: cover;
           object-position: center;
         }
+      }
+      &-map {
+        width: 100%;
+        margin-top: 16px;
       }
     }
     &-personal {

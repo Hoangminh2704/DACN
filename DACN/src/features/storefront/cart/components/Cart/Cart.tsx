@@ -145,10 +145,17 @@ const CartComponent: React.FC = () => {
             if (defaultAddr) {
               setSelectedAddressId(defaultAddr.id);
               setSelectedAddress(defaultAddr);
+              // ✅ Auto-fill customerName và customerPhone từ địa chỉ đã chọn
+              if (defaultAddr.name) setCustomerName(defaultAddr.name);
+              if (defaultAddr.phone) setCustomerPhone(defaultAddr.phone);
             } else if (addressResponse.data.length > 0) {
               // Nếu không có địa chỉ mặc định, chọn địa chỉ đầu tiên
-              setSelectedAddressId(addressResponse.data[0].id);
-              setSelectedAddress(addressResponse.data[0]);
+              const firstAddr = addressResponse.data[0];
+              setSelectedAddressId(firstAddr.id);
+              setSelectedAddress(firstAddr);
+              // ✅ Auto-fill customerName và customerPhone từ địa chỉ đầu tiên
+              if (firstAddr.name) setCustomerName(firstAddr.name);
+              if (firstAddr.phone) setCustomerPhone(firstAddr.phone);
             }
           }
         } catch (error) {
@@ -316,6 +323,12 @@ const CartComponent: React.FC = () => {
     setSelectedAddressId(addressId);
     const addr = addresses.find((a) => a.id === addressId);
     setSelectedAddress(addr || null);
+
+    // ✅ Auto-fill customerName và customerPhone từ địa chỉ đã chọn
+    if (addr) {
+      if (addr.name) setCustomerName(addr.name);
+      if (addr.phone) setCustomerPhone(addr.phone);
+    }
   };
 
   const updateCartDisplay = (): void => {

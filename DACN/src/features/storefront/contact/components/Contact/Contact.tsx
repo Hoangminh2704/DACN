@@ -5,15 +5,34 @@ import {
   ContactMailIcon,
   ContactLocationIcon,
 } from "@assets/svg/svg";
+import { useStore } from "@shared/contexts/StoreContext";
+import MapWidget from "../MapWidget/MapWidget";
+
 const ContactComponent: React.FC = () => {
+  const { store, loading } = useStore();
+
+  // Fallback values nếu store chưa load
+  const phone = store?.phone || "Chưa cập nhật";
+  const email = store?.email || "Chưa cập nhật";
+  const address = store?.address || "Chưa cập nhật địa chỉ";
+  const storeName = store?.name || "Cửa hàng";
+
+  if (loading) {
+    return (
+      <div className="contact">
+        <div className="contact__loading">Đang tải thông tin...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="contact">
       <div className="contact__header">
         <div className="contact__header-title">Thông tin liên hệ</div>
         <div className="contact__header-info">
-          Lorem ipsum dolor sit amet, consec adipisl elit, sed do eiusmod tempor
+          Liên hệ với {storeName} để được hỗ trợ nhanh nhất.
           <br />
-          incidio ut labore et dolore magna.
+          Chúng tôi luôn sẵn sàng lắng nghe bạn.
         </div>
       </div>
       <div className="contact__content">
@@ -29,9 +48,7 @@ const ContactComponent: React.FC = () => {
                 </div>
                 <div className="contact__phone-content">
                   <div className="contact__phone-content-label">Hotline</div>
-                  <div className="contact__phone-content-value">
-                    + 84986 442 181
-                  </div>
+                  <div className="contact__phone-content-value">{phone}</div>
                 </div>
               </div>
               <div className="contact__email">
@@ -40,7 +57,7 @@ const ContactComponent: React.FC = () => {
                 </div>
                 <div className="contact__email-content">
                   <div className="contact__email-content-label">Email</div>
-                  <div className="contact__email-content-value">info@gmail</div>
+                  <div className="contact__email-content-value">{email}</div>
                 </div>
               </div>
               <div className="contact__address">
@@ -50,14 +67,14 @@ const ContactComponent: React.FC = () => {
                 <div className="contact__address-content">
                   <div className="contact__address-content-label">Địa chỉ</div>
                   <div className="contact__address-content-value">
-                    22/55 Nguyễn Huy Tự, phường Ngọc Trạo, Thanh Hóa
+                    {address}
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          <div className="contact__content-business-address">
-            <img src="../../src/assets/image/address.png" alt="" />
+          <div className="contact__content-business-map">
+            <MapWidget address={address} height={300} />
           </div>
         </div>
         <div className="contact__content-personal">
