@@ -115,6 +115,13 @@ router.put(
   StoreController.updateLayoutConfig
 );
 
+// AI Chatbot configuration routes
+// GET /api/store/:storeId/ai-config - Get AI config
+router.get("/:storeId/ai-config", StoreController.getAiConfig);
+
+// PUT /api/store/:storeId/ai-config - Update AI config (protected)
+router.put("/:storeId/ai-config", authenticate, StoreController.updateAiConfig);
+
 // POST /api/store/:storeId/cleanup-storage - Cleanup unused storage files (protected)
 router.post(
   "/:storeId/cleanup-storage",

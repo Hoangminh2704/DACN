@@ -46,6 +46,7 @@ export class StoreService {
         introSlides: true,
         homeLayoutConfig: true,
         aboutLayoutConfig: true,
+        aiConfig: true,
       },
     });
 
@@ -143,6 +144,7 @@ export class StoreService {
       introProcessDescription?: string;
       introSlidesDescription?: string;
       introSlides?: any;
+      aiConfig?: any;
     }
   ) {
     console.log("📝 Service: Updating store:", idOrSlug);
@@ -221,6 +223,7 @@ export class StoreService {
       updateData.introSlidesDescription = data.introSlidesDescription;
     if (data.introSlides !== undefined)
       updateData.introSlides = data.introSlides;
+    if (data.aiConfig !== undefined) updateData.aiConfig = data.aiConfig;
 
     // Update store
     const updatedStore = await prisma.store.update({
@@ -260,6 +263,7 @@ export class StoreService {
         introSlides: true,
         homeLayoutConfig: true,
         aboutLayoutConfig: true,
+        aiConfig: true,
       },
     });
 

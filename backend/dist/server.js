@@ -4,8 +4,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 // src/server.ts - Server Entry Point
+require("dotenv/config"); // Load .env first
 const app_1 = __importDefault(require("./app"));
 const prisma_1 = __importDefault(require("./utils/prisma"));
+const QdrantVectorService_1 = __importDefault(require("./services/QdrantVectorService"));
 const PORT = Number(process.env.PORT || 4000);
 /**
  * Start server
@@ -15,6 +17,15 @@ async function startServer() {
         // Test database connection
         await prisma_1.default.$connect();
         console.log("✅ Database connected successfully");
+        // Initialize Qdrant Vector Database collection
+        try {
+            await QdrantVectorService_1.default.initializeCollection();
+            console.log("✅ Qdrant Vector DB initialized successfully");
+        }
+        catch (error) {
+            console.error("⚠️ Qdrant initialization failed:", error);
+            console.log("⚠️ Real-time product sync will not work until Qdrant is configured");
+        }
         // Create Express app
         const app = (0, app_1.default)();
         // Start listening

@@ -48,6 +48,7 @@ model Store {
   introSlides Json?           // Array of {image, title, subtitle} for 3 slide items
   homeLayoutConfig    Json?   // Layout config for homepage
   aboutLayoutConfig   Json?   // Layout config for about page
+  aiConfig            Json?   @default("{}") // AI chatbot configuration {persona, welcomeMessage, etc.}
   Category        Category[]
   orders          Order[]
   products        Product[]

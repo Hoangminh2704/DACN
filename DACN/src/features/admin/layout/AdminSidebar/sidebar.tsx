@@ -100,7 +100,9 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             to="/admin/policies"
             className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
           >
-            <span className="material-symbols-outlined nav-icon">description</span>
+            <span className="material-symbols-outlined nav-icon">
+              description
+            </span>
             {!collapsed && <span className="nav-label">Policies</span>}
           </NavLink>
 
@@ -111,12 +113,23 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             <span className="material-symbols-outlined nav-icon">palette</span>
             {!collapsed && <span className="nav-label">Appearance</span>}
           </NavLink>
+
+          <NavLink
+            to="/admin/settings/chatbot"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="material-symbols-outlined nav-icon">
+              smart_toy
+            </span>
+            {!collapsed && <span className="nav-label">AI Chatbot</span>}
+          </NavLink>
         </div>
 
         {/* Footer Navigation */}
         <div className="nav-section nav-footer">
           <NavLink
             to="/admin/settings"
+            end
             className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
           >
             <span className="material-symbols-outlined nav-icon">settings</span>

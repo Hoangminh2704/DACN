@@ -90,6 +90,11 @@ router.put("/:idOrSlug", uploadMemory.fields([
 router.get("/:storeId/layout", StoreController_1.default.getLayoutConfig);
 // PUT /api/stores/:storeId/layout - Update layout configuration (protected)
 router.put("/:storeId/layout", authMiddleware_1.authenticate, StoreController_1.default.updateLayoutConfig);
+// AI Chatbot configuration routes
+// GET /api/store/:storeId/ai-config - Get AI config
+router.get("/:storeId/ai-config", StoreController_1.default.getAiConfig);
+// PUT /api/store/:storeId/ai-config - Update AI config (protected)
+router.put("/:storeId/ai-config", authMiddleware_1.authenticate, StoreController_1.default.updateAiConfig);
 // POST /api/store/:storeId/cleanup-storage - Cleanup unused storage files (protected)
 router.post("/:storeId/cleanup-storage", authMiddleware_1.authenticate, StoreController_1.default.cleanupStorage);
 exports.default = router;

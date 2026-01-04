@@ -1,13 +1,14 @@
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_openai_tools_agent, AgentExecutor
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from typing import Optional
+from typing import Optional, Dict, Any
 import sys
 import os
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from config.settings import settings
 from tools.hybrid_search import hybrid_tools
+from services.store_config_service import build_custom_system_prompt
 
 # LLM
 llm = ChatOpenAI(
@@ -119,12 +120,13 @@ prompt = ChatPromptTemplate.from_messages([
     MessagesPlaceholder(variable_name="agent_scratchpad"),
 ])
 
-def create_sales_agent_for_store(store_id: Optional[str] = None) -> AgentExecutor:
+def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Optional[Dict[str, Any]] = None) -> AgentExecutor:
     """
     Tạo agent cho 1 shop cụ thể với HYBRID RAG approach
     
     Args:
         store_id: ID của shop (REQUIRED cho multi-merchant)
+        ai_config: Cấu hình AI từ store {persona, welcomeMessage, additionalInstructions}
     
     Returns:
         AgentExecutor đã được config cho shop
@@ -134,6 +136,20 @@ def create_sales_agent_for_store(store_id: Optional[str] = None) -> AgentExecuto
         store_id = "default"
     else:
         print(f"🏪 Agent configured for merchant: {store_id}")
+    
+    # Build custom system prompt from ai_config
+    custom_prompt = build_custom_system_prompt(system_prompt, ai_config or {})
+    
+    if ai_config:
+        print(f"🎭 Using custom AI config: persona='{ai_config.get('persona', '')[:50]}...'")
+    
+    # Create dynamic prompt with custom system prompt
+    dynamic_prompt = ChatPromptTemplate.from_messages([
+        ("system", custom_prompt),
+        MessagesPlaceholder(variable_name="chat_history"),
+        ("human", "{input}"),
+        MessagesPlaceholder(variable_name="agent_scratchpad"),
+    ])
     
     # Bind merchant_id to tools using partial and closure
     from functools import partial
@@ -186,8 +202,8 @@ def create_sales_agent_for_store(store_id: Optional[str] = None) -> AgentExecuto
         Tool này search ĐỒNG THỜI cả policies (manual text) và documents (PDFs) trong cùng 1 query."""
     ))
     
-    # Create agent
-    agent = create_openai_tools_agent(llm, bound_tools, prompt)
+    # Create agent with dynamic prompt
+    agent = create_openai_tools_agent(llm, bound_tools, dynamic_prompt)
     
     # Create executor
     agent_executor = AgentExecutor(

@@ -29,7 +29,8 @@ function createApp() {
     const app = (0, express_1.default)();
     // ===== MIDDLEWARE =====
     app.use((0, cors_1.default)());
-    app.use(express_1.default.json());
+    app.use(express_1.default.json({ limit: "50mb" })); // Increase limit for large product data with images
+    app.use(express_1.default.urlencoded({ limit: "50mb", extended: true }));
     // Serve static files (uploads)
     app.use("/uploads", express_1.default.static(path_1.default.join(__dirname, "../uploads")));
     console.log("📁 Static files served from:", path_1.default.join(__dirname, "../uploads"));

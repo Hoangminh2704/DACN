@@ -7,6 +7,7 @@ exports.StoreController = void 0;
 const catchAsync_1 = require("../utils/catchAsync");
 const StoreService_1 = __importDefault(require("../services/StoreService"));
 const StorageService_1 = __importDefault(require("../services/StorageService"));
+const axios_1 = __importDefault(require("axios"));
 class StoreController {
     constructor() {
         /**
@@ -207,88 +208,85 @@ class StoreController {
                     updateData.faviconUrl = faviconUrl;
                     console.log("✅ Favicon uploaded:", faviconUrl);
                 }
-                // 3. Handle Hero Banners (slides)
-                // Check if user sent currentHeroBanners (remaining URLs after deletion)
-                const currentHeroBannersJson = req.body.currentHeroBanners;
-                let currentHeroBanners = null;
-                if (currentHeroBannersJson) {
+                // 3. Handle Hero Banners (slides) - REFACTORED FOR MIXED STATE
+                const slidesMetadataJson = req.body.slidesMetadata;
+                if (slidesMetadataJson) {
                     try {
-                        currentHeroBanners = JSON.parse(currentHeroBannersJson);
-                        console.log("📋 Received currentHeroBanners:", currentHeroBanners?.length, "URLs");
-                    }
-                    catch (e) {
-                        console.error("⚠️ Failed to parse currentHeroBanners:", e);
-                    }
-                }
-                // Get current store data for comparison
-                const currentStore = (await StoreService_1.default.getStoreById(storeId));
-                // 3a. Upload new Hero Banners if any
-                if (files?.heroBanners && files.heroBanners.length > 0) {
-                    console.log(`📤 Uploading ${files.heroBanners.length} hero banners to Supabase...`);
-                    const heroBannerUrls = await StorageService_1.default.uploadMultipleFiles(files.heroBanners, "slides");
-                    // Check if we should append or replace
-                    const appendBanners = req.body.appendHeroBanners === "true";
-                    if (appendBanners && currentHeroBanners) {
-                        // Append new banners to the remaining ones (after user deletion)
-                        updateData.heroBanners = [...currentHeroBanners, ...heroBannerUrls];
-                        console.log("➕ Appending hero banners to remaining ones");
-                    }
-                    else if (appendBanners) {
-                        // Append to all existing banners (no deletion)
-                        updateData.heroBanners = [
-                            ...(currentStore.heroBanners || []),
-                            ...heroBannerUrls,
-                        ];
-                        console.log("➕ Appending hero banners to existing ones");
-                    }
-                    else {
-                        // Replace all banners - DELETE OLD FILES FROM SUPABASE
-                        if (currentStore.heroBanners && currentStore.heroBanners.length > 0) {
-                            console.log(`🗑️  Deleting ${currentStore.heroBanners.length} old slide images...`);
-                            // Extract file paths from URLs and delete from Supabase
-                            for (const oldUrl of currentStore.heroBanners) {
-                                try {
-                                    await StorageService_1.default.deleteFileByUrl(oldUrl);
-                                }
-                                catch (error) {
-                                    console.error("⚠️ Failed to delete old slide:", oldUrl, error);
-                                }
-                            }
-                            console.log("✅ Old slides deleted successfully");
-                        }
-                        updateData.heroBanners = heroBannerUrls;
-                        console.log("🔄 Replacing all hero banners");
-                    }
-                    console.log("✅ Hero banners uploaded:", heroBannerUrls.length);
-                }
-                else if (currentHeroBanners !== null) {
-                    // No new files uploaded, but user may have deleted some slides
-                    // Update database with remaining URLs
-                    const deletedUrls = (currentStore.heroBanners || []).filter((url) => !currentHeroBanners.includes(url));
-                    if (deletedUrls.length > 0) {
-                        console.log(`🗑️  User deleted ${deletedUrls.length} slide(s), checking and removing from storage...`);
-                        let actuallyDeleted = 0;
-                        for (const oldUrl of deletedUrls) {
-                            try {
-                                // Check if file exists before attempting deletion
-                                const exists = await StorageService_1.default.fileExists(oldUrl);
-                                if (exists) {
-                                    await StorageService_1.default.deleteFileByUrl(oldUrl);
-                                    console.log("✅ Deleted slide:", oldUrl);
-                                    actuallyDeleted++;
+                        const slidesMetadata = JSON.parse(slidesMetadataJson);
+                        console.log("📋 Received slides metadata:", slidesMetadata.length, "items");
+                        // Get current store data
+                        const currentStore = (await StoreService_1.default.getStoreById(storeId));
+                        const oldHeroBanners = currentStore.heroBanners || [];
+                        // Prepare array to hold new file uploads
+                        const uploadedFiles = files?.heroBanners || [];
+                        let fileIndex = 0;
+                        // Reconstruct the final array preserving order
+                        const reconstructedBanners = [];
+                        for (const item of slidesMetadata) {
+                            if (item.type === "new") {
+                                // This position needs a NEW file
+                                if (fileIndex < uploadedFiles.length) {
+                                    const file = uploadedFiles[fileIndex];
+                                    const uploadedUrl = await StorageService_1.default.uploadFile(file, "slides");
+                                    reconstructedBanners.push(uploadedUrl);
+                                    console.log(`✅ Uploaded new slide at index ${item.index}: ${uploadedUrl}`);
+                                    fileIndex++;
                                 }
                                 else {
-                                    console.log("⚠️ Slide already deleted or doesn't exist:", oldUrl);
+                                    console.error(`❌ Missing file for index ${item.index}`);
                                 }
                             }
-                            catch (error) {
-                                console.error("⚠️ Failed to delete slide:", oldUrl, error);
+                            else if (item.type === "existing") {
+                                // This position keeps an EXISTING URL
+                                if (item.url) {
+                                    reconstructedBanners.push(item.url);
+                                    console.log(`♻️  Kept existing slide at index ${item.index}: ${item.url}`);
+                                }
                             }
                         }
-                        console.log(`✅ Deleted ${actuallyDeleted} out of ${deletedUrls.length} slides`);
+                        // Delete old files that are no longer in the new array
+                        const urlsToDelete = oldHeroBanners.filter((url) => !reconstructedBanners.includes(url));
+                        if (urlsToDelete.length > 0) {
+                            console.log(`🗑️  Deleting ${urlsToDelete.length} removed slide(s)...`);
+                            for (const oldUrl of urlsToDelete) {
+                                try {
+                                    const exists = await StorageService_1.default.fileExists(oldUrl);
+                                    if (exists) {
+                                        await StorageService_1.default.deleteFileByUrl(oldUrl);
+                                        console.log("✅ Deleted slide:", oldUrl);
+                                    }
+                                }
+                                catch (error) {
+                                    console.error("⚠️ Failed to delete slide:", oldUrl, error);
+                                }
+                            }
+                        }
+                        updateData.heroBanners = reconstructedBanners;
+                        console.log("✅ Final heroBanners array:", reconstructedBanners.length, "slides");
                     }
-                    updateData.heroBanners = currentHeroBanners;
-                    console.log("📝 Updated heroBanners to:", currentHeroBanners.length, "slides");
+                    catch (e) {
+                        console.error("⚠️ Failed to process slides metadata:", e);
+                        throw new Error("Invalid slides metadata format");
+                    }
+                }
+                else if (files?.heroBanners && files.heroBanners.length > 0) {
+                    // Fallback: No metadata sent, upload all files as new (replace mode)
+                    console.log(`� No metadata - uploading ${files.heroBanners.length} slides as full replace...`);
+                    // Delete old slides
+                    const currentStore = (await StoreService_1.default.getStoreById(storeId));
+                    if (currentStore.heroBanners && currentStore.heroBanners.length > 0) {
+                        for (const oldUrl of currentStore.heroBanners) {
+                            try {
+                                await StorageService_1.default.deleteFileByUrl(oldUrl);
+                            }
+                            catch (error) {
+                                console.error("⚠️ Failed to delete old slide:", oldUrl, error);
+                            }
+                        }
+                    }
+                    const heroBannerUrls = await StorageService_1.default.uploadMultipleFiles(files.heroBanners, "slides");
+                    updateData.heroBanners = heroBannerUrls;
+                    console.log("✅ Uploaded slides (replace mode):", heroBannerUrls.length);
                 }
                 // 4. Upload Featured Banner 1 (single file)
                 if (files?.featuredBanner1 && files.featuredBanner1[0]) {
@@ -304,11 +302,87 @@ class StoreController {
                     updateData.featuredBanner2 = bannerUrl;
                     console.log("✅ Featured banner 2 uploaded:", bannerUrl);
                 }
-                // 5a. Upload Category Banners (multiple files with metadata)
-                if (files?.categoryBanners && files.categoryBanners.length > 0) {
-                    console.log(`📤 Uploading ${files.categoryBanners.length} category banners to Supabase...`);
+                // 5a. Handle Category Banners - REFACTORED FOR MIXED STATE
+                const categoryBannersMetadataJson = req.body.categoryBannersMetadata;
+                if (categoryBannersMetadataJson) {
+                    try {
+                        const categoryBannersMetadata = JSON.parse(categoryBannersMetadataJson);
+                        console.log("📋 Received category banners metadata:", categoryBannersMetadata.length, "items");
+                        console.log("📋 Full metadata:", JSON.stringify(categoryBannersMetadata, null, 2));
+                        // Get current store data
+                        const currentStore = (await StoreService_1.default.getStoreById(storeId));
+                        const oldCategoryBanners = Array.isArray(currentStore.categoryBanners)
+                            ? currentStore.categoryBanners
+                            : [];
+                        // Prepare array to hold new file uploads
+                        const uploadedFiles = files?.categoryBanners || [];
+                        let fileIndex = 0;
+                        // Reconstruct the final array preserving order
+                        const reconstructedBanners = [];
+                        for (const item of categoryBannersMetadata) {
+                            if (item.type === "new") {
+                                // This position needs a NEW file
+                                if (fileIndex < uploadedFiles.length) {
+                                    const file = uploadedFiles[fileIndex];
+                                    const uploadedUrl = await StorageService_1.default.uploadFile(file, "banners/categories");
+                                    reconstructedBanners.push({
+                                        id: `category-${Date.now()}-${item.index}`,
+                                        imageUrl: uploadedUrl,
+                                        header: item.header || "",
+                                        content: item.content || "",
+                                    });
+                                    console.log(`✅ Uploaded new category banner at index ${item.index}: ${uploadedUrl}`);
+                                    fileIndex++;
+                                }
+                                else {
+                                    console.error(`❌ Missing file for category banner index ${item.index}`);
+                                }
+                            }
+                            else if (item.type === "existing") {
+                                // This position keeps an EXISTING banner
+                                if (item.imageUrl) {
+                                    reconstructedBanners.push({
+                                        id: `category-existing-${item.index}`,
+                                        imageUrl: item.imageUrl,
+                                        header: item.header || "",
+                                        content: item.content || "",
+                                    });
+                                    console.log(`♻️  Kept existing category banner at index ${item.index}: ${item.imageUrl}`);
+                                }
+                            }
+                        }
+                        // Delete old files that are no longer in the new array
+                        const oldImageUrls = oldCategoryBanners.map((b) => b.imageUrl);
+                        const newImageUrls = reconstructedBanners.map((b) => b.imageUrl);
+                        const urlsToDelete = oldImageUrls.filter((url) => !newImageUrls.includes(url));
+                        if (urlsToDelete.length > 0) {
+                            console.log(`🗑️  Deleting ${urlsToDelete.length} removed category banner(s)...`);
+                            for (const oldUrl of urlsToDelete) {
+                                try {
+                                    const exists = await StorageService_1.default.fileExists(oldUrl);
+                                    if (exists) {
+                                        await StorageService_1.default.deleteFileByUrl(oldUrl);
+                                        console.log("✅ Deleted category banner:", oldUrl);
+                                    }
+                                }
+                                catch (error) {
+                                    console.error("⚠️ Failed to delete category banner:", oldUrl, error);
+                                }
+                            }
+                        }
+                        updateData.categoryBanners = reconstructedBanners;
+                        console.log("✅ Final categoryBanners array:", reconstructedBanners.length, "banners");
+                    }
+                    catch (e) {
+                        console.error("⚠️ Failed to process category banners metadata:", e);
+                        throw new Error("Invalid category banners metadata format");
+                    }
+                }
+                else if (files?.categoryBanners && files.categoryBanners.length > 0) {
+                    // Fallback: No metadata sent, upload all files as new (APPEND mode for backward compatibility)
+                    console.log(`📤 No metadata - uploading ${files.categoryBanners.length} category banners as append...`);
                     const categoryBannerUrls = await StorageService_1.default.uploadMultipleFiles(files.categoryBanners, "banners/categories");
-                    // Parse metadata from body (sent as JSON string)
+                    // Parse metadata from body (old approach)
                     let categoryBannersMetadata = [];
                     if (req.body.categoryBannersData) {
                         try {
@@ -333,7 +407,7 @@ class StoreController {
                         ...existingBanners,
                         ...newCategoryBanners,
                     ];
-                    console.log("✅ Category banners uploaded:", newCategoryBanners.length, "| Total now:", updateData.categoryBanners.length);
+                    console.log("✅ Category banners uploaded (append mode):", newCategoryBanners.length, "| Total now:", updateData.categoryBanners.length);
                 }
                 // 5b. Upload Vertical Banner (single file with metadata)
                 if (files?.verticalBanner && files.verticalBanner[0]) {
@@ -708,6 +782,64 @@ class StoreController {
                 success: true,
                 message: `Cleaned up ${totalDeleted} unused files`,
                 details: results,
+            });
+        });
+        /**
+         * GET /api/store/:storeId/ai-config
+         * Get AI chatbot configuration for a store
+         */
+        this.getAiConfig = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { storeId } = req.params;
+            const store = await StoreService_1.default.getStoreById(storeId);
+            if (!store) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Store not found",
+                });
+            }
+            res.json({
+                success: true,
+                data: store.aiConfig || {},
+            });
+        });
+        /**
+         * PUT /api/store/:storeId/ai-config
+         * Update AI chatbot configuration for a store
+         *
+         * Body: {
+         *   persona: string - AI personality/role description
+         *   welcomeMessage: string - Greeting message when customer starts chat
+         *   additionalInstructions: string - Extra instructions for the AI
+         * }
+         */
+        this.updateAiConfig = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { storeId } = req.params;
+            const { persona, welcomeMessage, additionalInstructions } = req.body;
+            console.log(`🤖 Updating AI config for store: ${storeId}`);
+            // Build aiConfig object
+            const aiConfig = {};
+            if (persona !== undefined)
+                aiConfig.persona = persona;
+            if (welcomeMessage !== undefined)
+                aiConfig.welcomeMessage = welcomeMessage;
+            if (additionalInstructions !== undefined) {
+                aiConfig.additionalInstructions = additionalInstructions;
+            }
+            // Update store with new aiConfig
+            const updatedStore = await StoreService_1.default.updateStore(storeId, { aiConfig });
+            // Clear chatbot cache (call chatbot backend)
+            try {
+                const chatbotUrl = process.env.CHATBOT_API_URL || "http://localhost:8000";
+                await axios_1.default.post(`${chatbotUrl}/api/ai-config/clear-cache`, { storeId });
+                console.log("✅ Cleared chatbot AI config cache for store:", storeId);
+            }
+            catch (error) {
+                console.warn("⚠️ Could not clear chatbot cache:", error);
+            }
+            res.json({
+                success: true,
+                message: "AI configuration updated successfully",
+                data: updatedStore.aiConfig,
             });
         });
     }

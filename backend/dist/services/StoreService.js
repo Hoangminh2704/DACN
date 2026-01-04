@@ -50,6 +50,7 @@ class StoreService {
                 introSlides: true,
                 homeLayoutConfig: true,
                 aboutLayoutConfig: true,
+                aiConfig: true,
             },
         });
         if (!store) {
@@ -183,6 +184,8 @@ class StoreService {
             updateData.introSlidesDescription = data.introSlidesDescription;
         if (data.introSlides !== undefined)
             updateData.introSlides = data.introSlides;
+        if (data.aiConfig !== undefined)
+            updateData.aiConfig = data.aiConfig;
         // Update store
         const updatedStore = await prisma_1.default.store.update({
             where: { id: existingStore.id },
@@ -221,6 +224,7 @@ class StoreService {
                 introSlides: true,
                 homeLayoutConfig: true,
                 aboutLayoutConfig: true,
+                aiConfig: true,
             },
         });
         console.log("✅ Store updated successfully:", updatedStore.name);

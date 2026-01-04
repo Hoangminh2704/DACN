@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import StoreService from "../services/StoreService";
 import StorageService from "../services/StorageService";
+import axios from "axios";
 
 export class StoreController {
   /**
@@ -1007,6 +1008,70 @@ export class StoreController {
       success: true,
       message: `Cleaned up ${totalDeleted} unused files`,
       details: results,
+    });
+  });
+
+  /**
+   * GET /api/store/:storeId/ai-config
+   * Get AI chatbot configuration for a store
+   */
+  getAiConfig = catchAsync(async (req: Request, res: Response) => {
+    const { storeId } = req.params;
+
+    const store = await StoreService.getStoreById(storeId);
+    if (!store) {
+      return res.status(404).json({
+        success: false,
+        message: "Store not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      data: store.aiConfig || {},
+    });
+  });
+
+  /**
+   * PUT /api/store/:storeId/ai-config
+   * Update AI chatbot configuration for a store
+   *
+   * Body: {
+   *   persona: string - AI personality/role description
+   *   welcomeMessage: string - Greeting message when customer starts chat
+   *   additionalInstructions: string - Extra instructions for the AI
+   * }
+   */
+  updateAiConfig = catchAsync(async (req: Request, res: Response) => {
+    const { storeId } = req.params;
+    const { persona, welcomeMessage, additionalInstructions } = req.body;
+
+    console.log(`🤖 Updating AI config for store: ${storeId}`);
+
+    // Build aiConfig object
+    const aiConfig: Record<string, string> = {};
+    if (persona !== undefined) aiConfig.persona = persona;
+    if (welcomeMessage !== undefined) aiConfig.welcomeMessage = welcomeMessage;
+    if (additionalInstructions !== undefined) {
+      aiConfig.additionalInstructions = additionalInstructions;
+    }
+
+    // Update store with new aiConfig
+    const updatedStore = await StoreService.updateStore(storeId, { aiConfig });
+
+    // Clear chatbot cache (call chatbot backend)
+    try {
+      const chatbotUrl = process.env.CHATBOT_API_URL || "http://localhost:8000";
+      await axios.post(`${chatbotUrl}/api/ai-config/clear-cache`, { storeId });
+      console.log("✅ Cleared chatbot AI config cache for store:", storeId);
+    } catch (error) {
+      console.warn("⚠️ Could not clear chatbot cache:", error);
+    }
+
+    res.json({
+      success: true,
+      message: "AI configuration updated successfully",
+      data: updatedStore.aiConfig,
     });
   });
 }

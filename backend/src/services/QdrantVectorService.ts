@@ -149,6 +149,34 @@ class QdrantVectorService {
     }
   }
 
+  /**
+   * Sync ALL products from a store to Qdrant
+   * Use this to sync existing products that were created before real-time sync
+   */
+  async syncAllProductsForStore(
+    products: Product[]
+  ): Promise<{ success: number; failed: number }> {
+    console.log(`🔄 Bulk syncing ${products.length} products to Qdrant...`);
+
+    let success = 0;
+    let failed = 0;
+
+    for (const product of products) {
+      try {
+        await this.syncProductToVectorDB(product);
+        success++;
+        // Small delay to avoid rate limiting
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      } catch (error) {
+        failed++;
+        console.error(`Failed to sync product ${product.id}`);
+      }
+    }
+
+    console.log(`✅ Bulk sync complete: ${success} success, ${failed} failed`);
+    return { success, failed };
+  }
+
   async deleteProductFromVectorDB(productId: number): Promise<void> {
     try {
       console.log("🗑️ Deleting product " + productId + " from Qdrant...");

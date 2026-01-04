@@ -7,6 +7,7 @@ exports.ProductService = void 0;
 // src/services/ProductService.ts
 const prisma_1 = __importDefault(require("../utils/prisma"));
 const errorHandler_1 = require("../middlewares/errorHandler");
+const QdrantVectorService_1 = __importDefault(require("./QdrantVectorService")); // Qdrant Vector Sync
 class ProductService {
     /**
      * Get products with filters
@@ -109,6 +110,11 @@ class ProductService {
             },
         });
         console.log("✅ Product created:", product.id);
+        // 🔥 Real-time Vector DB Sync to Qdrant
+        // Sync to Qdrant immediately after creation (non-blocking)
+        QdrantVectorService_1.default.syncProductToVectorDB(product).catch((error) => {
+            console.error("Vector sync failed but product was created:", error);
+        });
         return product;
     }
     /**
@@ -165,6 +171,10 @@ class ProductService {
             data: updateData,
         });
         console.log("✅ Product updated:", product.id);
+        // 🔥 Real-time Vector DB Sync to Qdrant
+        QdrantVectorService_1.default.syncProductToVectorDB(product).catch((error) => {
+            console.error("Vector sync failed but product was updated:", error);
+        });
         return product;
     }
     /**
@@ -177,6 +187,10 @@ class ProductService {
         if (!existing) {
             throw new errorHandler_1.AppError("Product not found", 404);
         }
+        // 🔥 Remove from Qdrant before deleting from database
+        QdrantVectorService_1.default.deleteProductFromVectorDB(existing.id).catch((error) => {
+            console.error("Vector deletion failed but proceeding with DB deletion:", error);
+        });
         await prisma_1.default.product.delete({ where: { id } });
         console.log("✅ Product deleted:", id);
         return { message: "Product deleted successfully" };

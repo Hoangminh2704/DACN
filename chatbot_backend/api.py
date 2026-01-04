@@ -8,6 +8,7 @@ import re
 
 from config.settings import settings
 from services.product_service import product_service
+from services.store_config_service import get_store_ai_config, clear_config_cache
 from agents.sales_agent import sales_agent, create_sales_agent_for_store
 from langchain_core.messages import HumanMessage, AIMessage
 import asyncio
@@ -90,8 +91,13 @@ async def ask_question(question: Question):
         print(f"🏪 Store: {store_id}")
     
     try:
-        # Tạo agent cho shop cụ thể (hoặc dùng default nếu không có storeId)
-        agent = create_sales_agent_for_store(store_id) if store_id else sales_agent
+        # Lấy AI config từ store (nếu có storeId)
+        ai_config = None
+        if store_id:
+            ai_config = await get_store_ai_config(store_id)
+        
+        # Tạo agent cho shop cụ thể với AI config
+        agent = create_sales_agent_for_store(store_id, ai_config) if store_id else sales_agent
         
         # Lấy chat history của shop này
         if store_id:
@@ -163,6 +169,27 @@ def health_check():
         "status": "healthy",
         "vector_store": "loaded",
         "agent": "ready"
+    }
+
+# ========================================
+# AI CONFIG ENDPOINTS
+# ========================================
+
+class ClearCacheRequest(BaseModel):
+    storeId: Optional[str] = None
+
+@app.post("/api/ai-config/clear-cache")
+async def clear_ai_config_cache(request: ClearCacheRequest):
+    """
+    Clear AI config cache khi admin cập nhật cấu hình
+    
+    Body:
+        storeId: (Optional) Clear cache cho 1 store cụ thể. Nếu không có, clear tất cả.
+    """
+    clear_config_cache(request.storeId)
+    return {
+        "success": True,
+        "message": f"Cleared AI config cache for {request.storeId or 'all stores'}"
     }
 
 # ========================================
