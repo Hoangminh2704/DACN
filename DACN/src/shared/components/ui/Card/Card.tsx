@@ -346,39 +346,47 @@ const Card: React.FC<CardProps> = ({ product }) => {
                   </div>
                 </div>
                 <div className="product__selected-info-act">
-                  <div className="product__selected-info-act-color">
-                    <div className="product__selected-info-act-color-label">
-                      Màu sắc
-                    </div>
-                    <div className="product__selected-info-act-color-box">
-                      {product.color.map((color, index) => (
-                        <div
-                          key={index}
-                          className={`product__selected-info-act-color-box-item  ${selectedColor === color ? "selected" : ""
+                  {/* Màu sắc - chỉ hiển thị nếu có */}
+                  {product.color && product.color.length > 0 && (
+                    <div className="product__selected-info-act-color">
+                      <div className="product__selected-info-act-color-label">
+                        Màu sắc
+                      </div>
+                      <div className="product__selected-info-act-color-box">
+                        {product.color.map((color, index) => (
+                          <div
+                            key={index}
+                            className={`product__selected-info-act-color-box-item  ${
+                              selectedColor === color ? "selected" : ""
                             }`}
-                          onClick={() => handleColorSelect(color)}
-                          style={{ backgroundColor: color }}
-                        ></div>
-                      ))}
+                            onClick={() => handleColorSelect(color)}
+                            style={{ backgroundColor: color }}
+                          ></div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  <div className="product__selected-info-act-size">
-                    <div className="product__selected-info-act-size-label">
-                      Kích thước
-                    </div>
-                    <div className="product__selected-info-act-size-box">
-                      {product.size.map((size, index) => (
-                        <div
-                          key={index}
-                          className={`product__selected-info-act-size-box-item ${size.toLowerCase()} ${selectedSize === size ? "selected" : ""
+                  )}
+                  {/* Kích thước - chỉ hiển thị nếu có */}
+                  {product.size && product.size.length > 0 && (
+                    <div className="product__selected-info-act-size">
+                      <div className="product__selected-info-act-size-label">
+                        Kích thước
+                      </div>
+                      <div className="product__selected-info-act-size-box">
+                        {product.size.map((size, index) => (
+                          <div
+                            key={index}
+                            className={`product__selected-info-act-size-box-item ${size.toLowerCase()} ${
+                              selectedSize === size ? "selected" : ""
                             }`}
-                          onClick={() => handleSizeSelect(size)}
-                        >
-                          {size}
-                        </div>
-                      ))}
+                            onClick={() => handleSizeSelect(size)}
+                          >
+                            {size}
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
