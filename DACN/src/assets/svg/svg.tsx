@@ -2375,3 +2375,43 @@ export const FieldBriefcaseIcon: React.FC<IconProps> = ({ className = "" }) => (
     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
   </svg>
 );
+
+// 51. Spinner Icon (Loading)
+export const SpinnerIcon: React.FC<IconProps> = ({
+  width = 20,
+  height = 20,
+  className = "",
+}) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={width}
+    height={height}
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    style={{ animation: "spin 1s linear infinite" }}
+  >
+    <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeDasharray="31.416"
+      strokeDashoffset="10"
+      opacity="0.25"
+    />
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeDasharray="31.416"
+      strokeDashoffset="75"
+    />
+  </svg>
+);

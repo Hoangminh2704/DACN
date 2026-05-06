@@ -1,16 +1,30 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom"; // Thêm useParams
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import "./Header.scss";
 import logo from "@assets/image/logo.png";
-import { SearchIcon, CartIcon, DownIcon, RightIcon } from "@assets/svg/svg";
+import { SearchIcon, CartIcon, DownIcon, RightIcon, SpinnerIcon } from "@assets/svg/svg";
 import { getCartItemCount } from "@shared/utils/cartUtils";
 import { getCartCount } from "../../../../services/cartApi";
 import PopupHoverCart from "@shared/components/feedback/PopupHoverCart/PopupHoverCart";
-import { useStore } from "@shared/contexts/StoreContext"; // 1. Import hook
+import { useStore } from "@shared/contexts/StoreContext";
+
+interface SearchProduct {
+  id: number;
+  productName?: string;
+  name?: string;
+  imageUrl?: string;
+  image?: string;
+  price?: number;
+}
+
+interface User {
+  username?: string;
+  email?: string;
+}
 
 const Header: React.FC = () => {
   const { store, loading: storeLoading } = useStore();
-  const { slug } = useParams(); // Lấy slug từ URL
+  const { slug } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -18,10 +32,28 @@ const Header: React.FC = () => {
   const [showCartPopup, setShowCartPopup] = useState<boolean>(false);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [cartCount, setCartCount] = useState<number>(getCartItemCount());
-  const [searchKeyword, setSearchKeyword] = useState<string>("");
   const [menuItems, setMenuItems] = useState<
     Array<{ id: number; name: string; hasIcon: boolean }>
   >([]);
+
+  // Search state
+  const [searchKeyword, setSearchKeyword] = useState<string>("");
+  const [searchResults, setSearchResults] = useState<SearchProduct[]>([]);
+  const [isSearching, setIsSearching] = useState<boolean>(false);
+  const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // Fetch categories from database
   useEffect(() => {
@@ -36,7 +68,7 @@ const Header: React.FC = () => {
         const data = await response.json();
 
         // Map categories to menu items format
-        const categoryItems = data.map((cat: any, index: number) => ({
+        const categoryItems = data.map((cat: { name: string }, index: number) => ({
           id: index,
           name: cat.name,
           hasIcon: true,
@@ -125,30 +157,74 @@ const Header: React.FC = () => {
     return path; // Fallback nếu không có slug (ví dụ: landing page)
   };
 
+  // Format price
+  const formatPrice = (price: number) => {
+    return price.toLocaleString("vi-VN") + "đ";
+  };
+
+  // AJAX Search
+  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchKeyword(value);
+
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    if (value.trim().length < 2) {
+      setSearchResults([]);
+      setShowDropdown(false);
+      setIsSearching(false);
+      return;
+    }
+
+    setIsSearching(true);
+    searchTimeoutRef.current = setTimeout(async () => {
+      try {
+        const storeId = store?.id;
+        const res = await fetch(
+          `/api/products?storeId=${storeId}&search=${encodeURIComponent(value)}&limit=8`
+        );
+        const data = await res.json();
+        const products = Array.isArray(data) ? data : data.products || [];
+        setSearchResults(products.slice(0, 8));
+        setShowDropdown(products.length > 0);
+      } catch (err) {
+        console.error("Search error:", err);
+        setSearchResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 300);
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const keyword = searchKeyword.trim();
+    setShowDropdown(false);
     if (keyword) {
-      // Navigate với slug prefix
       navigate(getShopLink(`/products?search=${encodeURIComponent(keyword)}`));
       setSearchKeyword("");
       handlePageChange();
     }
   };
 
-  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchKeyword(e.target.value);
+  const handleResultClick = (productId: number) => {
+    setShowDropdown(false);
+    setSearchKeyword("");
+    navigate(getShopLink(`/product/${productId}`));
+    handlePageChange();
   };
 
   // Auth state
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem("user");
       if (raw) setCurrentUser(JSON.parse(raw));
-    } catch (err) {
+    } catch {
       setCurrentUser(null);
     }
   }, [location.pathname]);
@@ -198,23 +274,64 @@ const Header: React.FC = () => {
               </Link>
             </div>
             <div className="header__right">
-              <form className="header__right-search" onSubmit={handleSearch}>
-                <input
-                  className="header__right-search-input"
-                  type="text"
-                  placeholder="Tìm kiếm sản phẩm..."
-                  value={searchKeyword}
-                  onChange={handleSearchInputChange}
-                />
-                <button
-                  type="submit"
-                  className="header__right-search-button"
-                  title="Tìm kiếm"
-                  aria-label="Tìm kiếm"
-                >
-                  <SearchIcon className="header__search-icon" />
-                </button>
-              </form>
+              <div className="header__right-search" ref={searchRef}>
+                <form className="header__right-search-form" onSubmit={handleSearch}>
+                  <input
+                    className="header__right-search-input"
+                    type="text"
+                    placeholder="Tìm kiếm sản phẩm..."
+                    value={searchKeyword}
+                    onChange={handleSearchInputChange}
+                    onFocus={() => searchResults.length > 0 && setShowDropdown(true)}
+                  />
+                  {isSearching && (
+                    <div className="header__right-search-spinner">
+                      <SpinnerIcon />
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    className="header__right-search-button"
+                    title="Tìm kiếm"
+                    aria-label="Tìm kiếm"
+                  >
+                    <SearchIcon className="header__search-icon" />
+                  </button>
+                </form>
+
+                {/* Search Dropdown */}
+                {showDropdown && searchResults.length > 0 && (
+                  <div className="header__right-search-dropdown">
+                    {searchResults.map((product) => (
+                      <div
+                        key={product.id}
+                        className="search-dropdown__item"
+                        onClick={() => handleResultClick(product.id)}
+                      >
+                        <img
+                          src={product.imageUrl || product.image || "/placeholder.png"}
+                          alt={product.productName || product.name}
+                          className="search-dropdown__item-image"
+                        />
+                        <div className="search-dropdown__item-info">
+                          <div className="search-dropdown__item-name">
+                            {product.productName || product.name}
+                          </div>
+                          <div className="search-dropdown__item-price">
+                            {formatPrice(product.price || 0)}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    <div
+                      className="search-dropdown__footer"
+                      onClick={handleSearch}
+                    >
+                      Xem tất cả kết quả cho "{searchKeyword}"
+                    </div>
+                  </div>
+                )}
+              </div>
               <div className="header__right-actions">
                 <div className="header__right-login">
                   {!currentUser ? (
