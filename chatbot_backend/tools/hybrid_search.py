@@ -2,7 +2,7 @@
 Hybrid search tool - Combines Qdrant vector store with realtime DB data
 Uses Qdrant (synced by Node.js backend) for semantic search
 """
-from langchain.tools import tool
+from langchain_core.tools import tool
 from typing import Optional, List, Dict, Any
 import json
 

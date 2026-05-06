@@ -1,7 +1,8 @@
 from langchain_openai import OpenAIEmbeddings
-from langchain_community.vectorstores import Chroma
+# from langchain_community.vectorstores import Chroma
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
+from langchain_chroma import Chroma
 from typing import Optional, List, Dict, Any
 import sys
 import os

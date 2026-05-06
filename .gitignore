@@ -35,3 +35,46 @@ Thumbs.db
 *.backup
 *.bak
 *.old
+
+# ==========================================
+# Build outputs & caches
+# ==========================================
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.cache/
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+*.egg-info/
+.eggs/
+*.egg
+
+# ==========================================
+# Qdrant Vector DB storage (very large)
+# ==========================================
+**/qdrant_storage/
+**/qdrant_data/
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+logs/
+
+# ==========================================
+# Cursor/Cline agent files
+# ==========================================
+.agent/
+agent-transcripts/
+cursor-projects/

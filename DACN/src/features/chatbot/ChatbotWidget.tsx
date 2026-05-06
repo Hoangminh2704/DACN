@@ -72,7 +72,11 @@ export const ChatbotWidget: React.FC = () => {
         const resp = await fetch(imgUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: pendingImageSrc, query: text }),
+          body: JSON.stringify({
+            image: pendingImageSrc,
+            query: text,
+            storeId: store?.id  // Pass store ID for filtering products
+          }),
         });
 
         if (!resp.ok) {

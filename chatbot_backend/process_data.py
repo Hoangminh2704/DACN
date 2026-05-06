@@ -6,7 +6,7 @@ from typing import List
 from dotenv import load_dotenv
 from langchain_community.vectorstores import Chroma
 from langchain_openai import OpenAIEmbeddings
-from langchain.schema import Document
+from langchain_core.schema import Document
 
 # Xử lý import pypdf an toàn
 try:
@@ -179,7 +179,7 @@ def rebuild_product_vector_store():
 # 2. XỬ LÝ PDF CHÍNH SÁCH
 # ========================================
 
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters.base import CharacterTextSplitter
 
 def process_policy_pdf():
     if not os.path.exists(pdf_policy_path):
@@ -195,10 +195,11 @@ def process_policy_pdf():
         text += page.extract_text() + "\n"
     
     # Cắt nhỏ
-    splitter = RecursiveCharacterTextSplitter(
+    splitter = CharacterTextSplitter(
+        separator="\n\n",
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP,
-        separators=["\n\n", "\n", ".", " "]
+        length_function=len,
     )
     
     docs = splitter.create_documents(
