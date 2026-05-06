@@ -18,6 +18,7 @@ class Settings:
     
     # PostgreSQL (for direct sync)
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    DIRECT_URL: Optional[str] = os.getenv("DIRECT_URL")
     
     # Supabase
     SUPABASE_URL: Optional[str] = os.getenv("SUPABASE_URL")
@@ -59,6 +60,9 @@ class Settings:
         
         if not cls.SUPABASE_URL or not cls.SUPABASE_KEY:
             print("⚠ Warning: Supabase credentials không đầy đủ")
+
+        if not cls.DIRECT_URL:
+            print("⚠ Warning: DIRECT_URL chưa được set, sẽ fallback DATABASE_URL")
         
         return cls
 
