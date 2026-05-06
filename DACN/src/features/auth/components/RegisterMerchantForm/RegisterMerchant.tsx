@@ -1,6 +1,6 @@
-// src/Pages/Auth/RegisterMerchant.tsx
 import React, { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom"; // Dùng Link và useNavigate
+import { Helmet } from "react-helmet-async";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./RegisterMerchant.scss";
 
@@ -77,9 +77,14 @@ const RegisterMerchant: React.FC = () => {
   };
 
   return (
-    <div className="register-page">
-      <div className="register-container">
-        <div className="content-wrapper">
+    <>
+      <Helmet>
+        <title>Đăng Ký Cửa Hàng | ShopSphere - Tạo shop trong 30 giây</title>
+        <meta name="description" content="Đăng ký tài khoản ShopSphere để tạo cửa hàng trực tuyến miễn phí. Không cần viết code, khởi đầu bán hàng trong 30 giây." />
+      </Helmet>
+      <div className="register-page">
+        <div className="register-container">
+          <div className="content-wrapper">
           {/* Header Section */}
           <div className="header">
             <h1 className="title">Launch your store in 30 seconds</h1>
@@ -196,9 +201,10 @@ const RegisterMerchant: React.FC = () => {
               Already have an account? <Link to="/auth/login">Log In</Link>
             </p>
           </div>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

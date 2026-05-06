@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import Header from "@shared/components/layout/Header/Header";
 import Slides from "@shared/components/ui/Slides/Slides";
 import Banner from "@shared/components/ui/Banner/Banner";
@@ -80,6 +81,10 @@ function Home() {
 
   return (
     <>
+      <Helmet>
+        <title>Trang Chủ | ShopSphere - Cửa hàng trực tuyến</title>
+        <meta name="description" content="Khám phá các sản phẩm chất lượng, khuyến mãi hấp dẫn và nhiều ưu đãi đặc biệt tại cửa hàng trực tuyến ShopSphere." />
+      </Helmet>
       <Header />
       {visibleSections.map((section) => {
         const Component = SECTION_COMPONENTS[section.id];
@@ -89,5 +94,4 @@ function Home() {
     </>
   );
 }
-
 export default Home;

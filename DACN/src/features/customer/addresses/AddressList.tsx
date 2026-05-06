@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import {
   getAddresses,
   deleteAddress,
@@ -115,7 +116,12 @@ const AddressList: React.FC = () => {
   }
 
   return (
-    <div className="address-list">
+    <>
+      <Helmet>
+        <title>Địa Chỉ Giao Hàng | ShopSphere - Quản lý địa chỉ</title>
+        <meta name="description" content="Thêm, chỉnh sửa và xóa địa chỉ giao hàng trên ShopSphere. Quản lý danh sách địa chỉ nhận hàng của bạn." />
+      </Helmet>
+      <div className="address-list">
       <div className="address-list__header">
         <div>
           <h1>Địa chỉ của tôi</h1>
@@ -226,6 +232,7 @@ const AddressList: React.FC = () => {
         />
       )}
     </div>
+    </>
   );
 };
 

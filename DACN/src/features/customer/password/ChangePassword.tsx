@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { changePassword } from "../../../services/customerApi";
 import type { PasswordChangeData } from "../../../types/customer";
 import "./ChangePassword.scss";
@@ -109,7 +110,12 @@ const ChangePassword: React.FC = () => {
   const passwordStrength = getPasswordStrength(formData.newPassword);
 
   return (
-    <div className="change-password">
+    <>
+      <Helmet>
+        <title>Đổi Mật Khẩu | ShopSphere - Bảo mật tài khoản</title>
+        <meta name="description" content="Thay đổi mật khẩu tài khoản ShopSphere của bạn để tăng cường bảo mật." />
+      </Helmet>
+      <div className="change-password">
       <div className="change-password__header">
         <h1>Đổi mật khẩu</h1>
         <p>
@@ -247,6 +253,7 @@ const ChangePassword: React.FC = () => {
         </div>
       </form>
     </div>
+    </>
   );
 };
 

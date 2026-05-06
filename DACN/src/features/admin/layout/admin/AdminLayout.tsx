@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../AdminSidebar/sidebar";
 import Header from "../AdminHeader/header";
@@ -15,18 +16,23 @@ const AdminLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className={`admin-layout ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggle={setSidebarCollapsed}
-      />
-      <div className="admin-main">
-        <Header />
-        <main className="admin-content">
-          <Outlet />
-        </main>
+    <>
+      <Helmet>
+        <title>Quản Trị | ShopSphere - Dashboard</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <div
+        className={`admin-layout ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}
+      >
+        <Sidebar collapsed={sidebarCollapsed} onToggle={setSidebarCollapsed} />
+        <div className="admin-main">
+          <Header />
+          <main className="admin-content">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

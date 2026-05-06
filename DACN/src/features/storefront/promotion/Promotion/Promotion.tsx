@@ -6,9 +6,14 @@ import Role from "@shared/components/ui/Role/Role";
 import PromoSpecial from "@shared/components/ui/PromoSpecial/PromoSpecial";
 import Slides from "@shared/components/ui/Slides/Slides";
 import PromoProduct from "../components/PromoProduct/PromoProduct";
+import { Helmet } from "react-helmet-async";
 function Promotion() {
   return (
     <>
+      <Helmet>
+        <title>Khuyến Mãi | ShopSphere - Ưu đãi hấp dẫn</title>
+        <meta name="description" content="Khám phá các chương trình khuyến mãi và ưu đãi đặc biệt tại ShopSphere. Giảm giá sốc, freeship và nhiều phần quà hấp dẫn." />
+      </Helmet>
       <Header />
       <Slides />
       <Direction directions="Khuyến mãi" />
@@ -20,5 +25,4 @@ function Promotion() {
     </>
   );
 }
-
 export default Promotion;

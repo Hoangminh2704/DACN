@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { getProfile } from "../../../services/customerApi";
 import type { CustomerProfile } from "../../../types/customer";
@@ -26,7 +27,7 @@ const CustomerLayout: React.FC = () => {
   useEffect(() => {
     // Try to get shop slug from URL first (if navigating from /shop/:slug/...)
     const currentPath = window.location.pathname;
-    const shopMatch = currentPath.match(/\/shop\/([^\/]+)/);
+    const shopMatch = currentPath.match(new RegExp("/\\/shop\\/([^\\/]+)"));
 
     if (shopMatch && shopMatch[1]) {
       // User just came from a shop page, save it
@@ -129,7 +130,12 @@ const CustomerLayout: React.FC = () => {
   }
 
   return (
-    <div className="customer-layout">
+    <>
+      <Helmet>
+        <title>Tài Khoản Của Tôi | ShopSphere</title>
+        <meta name="description" content="Quản lý tài khoản cá nhân, thông tin cá nhân, địa chỉ giao hàng và lịch sử đơn hàng tại ShopSphere." />
+      </Helmet>
+      <div className="customer-layout">
       <div className="customer-layout__container">
         {/* Mobile Menu Toggle */}
         <button
@@ -264,6 +270,7 @@ const CustomerLayout: React.FC = () => {
         />
       )}
     </div>
+    </>
   );
 };
 

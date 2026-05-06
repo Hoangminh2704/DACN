@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { useParams, useNavigate } from "react-router-dom";
 import { getOrderDetail, cancelOrder } from "../../../services/orderApi";
 import type { Order, OrderStatus } from "../../../types/order";
@@ -22,7 +23,7 @@ const OrderDetail: React.FC = () => {
 
     // Try to extract shop slug from referrer URL
     if (referrer) {
-      const shopMatch = referrer.match(/\/shop\/([^\/]+)/);
+      const shopMatch = referrer.match(new RegExp("/\\/shop\\/([^\\/]+)"));
       if (shopMatch && shopMatch[1]) {
         localStorage.setItem("last_visited_shop_slug", shopMatch[1]);
       }
@@ -162,7 +163,12 @@ const OrderDetail: React.FC = () => {
   }
 
   return (
-    <div className="order-detail-container">
+    <>
+      <Helmet>
+        <title>Chi Tiết Đơn Hàng | ShopSphere - #{id}</title>
+        <meta name="description" content={`Xem chi tiết đơn hàng #${id} tại ShopSphere. Thông tin sản phẩm, địa chỉ giao hàng và trạng thái đơn hàng.`} />
+      </Helmet>
+      <div className="order-detail-container">
       <div className="order-detail-header">
         <button className="back-btn" onClick={() => navigate("/my-orders")}>
           ← Quay lại
@@ -297,7 +303,8 @@ const OrderDetail: React.FC = () => {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

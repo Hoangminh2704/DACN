@@ -55,7 +55,6 @@ export const ShopPolicyPage: React.FC = () => {
     const [editingPolicy, setEditingPolicy] = useState<ShopPolicy | null>(null);
     const [error, setError] = useState('');
     const [uploadingAI, setUploadingAI] = useState(false);
-    const [selectedDocType, setSelectedDocType] = useState('policy');
 
     // Form state
     const [formData, setFormData] = useState({

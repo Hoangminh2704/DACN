@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "react-router-dom";
 import { getMyOrders } from "../../../services/orderApi";
 import type { Order, OrderStatus } from "../../../types/order";
@@ -20,12 +21,11 @@ const MyOrders: React.FC<MyOrdersProps> = ({ showBackButton = true }) => {
     document.body.classList.add("no-header-padding");
 
     // Save shop context from URL if coming from shop page
-    const currentPath = window.location.pathname;
     const referrer = document.referrer;
 
     // Try to extract shop slug from referrer URL
     if (referrer) {
-      const shopMatch = referrer.match(/\/shop\/([^\/]+)/);
+      const shopMatch = referrer.match(new RegExp("/\\/shop\\/([^\\/]+)"));
       if (shopMatch && shopMatch[1]) {
         localStorage.setItem("last_visited_shop_slug", shopMatch[1]);
       }
@@ -159,7 +159,12 @@ const MyOrders: React.FC<MyOrdersProps> = ({ showBackButton = true }) => {
   }
 
   return (
-    <div className="my-orders-container">
+    <>
+      <Helmet>
+        <title>Đơn Hàng Của Tôi | ShopSphere - Lịch sử mua hàng</title>
+        <meta name="description" content="Xem toàn bộ đơn hàng của bạn tại ShopSphere. Theo dõi trạng thái, chi tiết sản phẩm và lịch sử mua hàng." />
+      </Helmet>
+      <div className="my-orders-container">
       <div className="my-orders-header">
         {showBackButton && (
           <button className="back-btn" onClick={() => navigate("/customer/orders")}>
@@ -275,8 +280,9 @@ const MyOrders: React.FC<MyOrdersProps> = ({ showBackButton = true }) => {
             </div>
           ))}
         </div>
-      )}
+        )}
     </div>
+    </>
   );
 };
 

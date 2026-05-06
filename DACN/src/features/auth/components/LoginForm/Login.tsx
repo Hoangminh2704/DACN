@@ -1,6 +1,6 @@
-// src/Pages/Auth/Login.tsx
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom"; // Dùng Link thay cho thẻ a để không load lại trang
+import { Helmet } from "react-helmet-async";
+import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import "./Login.scss";
 
@@ -133,7 +133,12 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="login-page">
+    <>
+      <Helmet>
+        <title>Đăng Nhập | ShopSphere - Quản lý cửa hàng của bạn</title>
+        <meta name="description" content="Đăng nhập vào ShopSphere để quản lý cửa hàng trực tuyến, theo dõi đơn hàng và tương tác với khách hàng." />
+      </Helmet>
+      <div className="login-page">
       <div className="login-layout">
         {/* Left Side: Hero Image Section */}
         <div className="hero-panel">
@@ -230,10 +235,11 @@ const Login: React.FC = () => {
                 <Link to="/auth/register-merchant">Tạo cửa hàng ngay</Link>
               </p>
             </div>
-          </div>
         </div>
       </div>
+      </div>
     </div>
+    </>
   );
 };
 

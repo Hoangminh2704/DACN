@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import "./Auth.scss";
 
@@ -153,7 +154,12 @@ const Auth: React.FC = () => {
   };
 
   return (
-    <div className="auth-page">
+    <>
+      <Helmet>
+        <title>{isLogin ? "Đăng Nhập" : "Đăng Ký"} | ShopSphere</title>
+        <meta name="description" content="Đăng nhập hoặc đăng ký tài khoản ShopSphere để mua sắm và quản lý đơn hàng." />
+      </Helmet>
+      <div className="auth-page">
       <div className="auth-card">
         <div className="auth-tabs">
           <button className={isLogin ? "active" : ""} onClick={switchToLogin}>
@@ -253,6 +259,7 @@ const Auth: React.FC = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
 

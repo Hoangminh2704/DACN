@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import Header from "@shared/components/layout/Header/Header";
 import Direction from "@shared/components/layout/Direction/Direction";
 // import Brand from "@shared/components/ui/Brand/Brand";
@@ -76,6 +77,10 @@ function About() {
 
   return (
     <>
+      <Helmet>
+        <title>Về Chúng Tôi | ShopSphere - Cửa hàng trực tuyến</title>
+        <meta name="description" content="Tìm hiểu về ShopSphere - nền tảng tạo website bán hàng trực tuyến. Câu chuyện, sứ mệnh và đội ngũ phát triển." />
+      </Helmet>
       <Header />
       <Direction directions="Giới thiệu" />
       {visibleSections.map((section) => {
@@ -85,6 +90,6 @@ function About() {
       <Footer />
     </>
   );
-}
+};
 
 export default About;

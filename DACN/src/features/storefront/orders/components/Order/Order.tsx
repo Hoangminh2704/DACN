@@ -78,9 +78,9 @@ const Order: React.FC = () => {
           </div>
           <div className="order__content-img">
             <img src={delivery} alt="Delivery" />
-          </div>
         </div>
       </div>
+    </div>
     </>
   );
 };

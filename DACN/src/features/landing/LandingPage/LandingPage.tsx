@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "react-router-dom";
 import "./LandingPage.scss";
 
@@ -64,7 +65,16 @@ const LandingPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="landing-page">
+    <>
+      <Helmet>
+        <title>Tạo Website Bán Hàng Trong 30 Giây | ShopSphere</title>
+        <meta name="description" content="ShopSphere - Nền tảng tạo website bán hàng trực tuyến nhanh chóng, dễ dàng. Hỗ trợ đa cửa hàng, quản lý sản phẩm, đơn hàng và chatbot AI thông minh." />
+        <meta property="og:title" content="ShopSphere - Tạo Website Bán Hàng Trong 30 Giây" />
+        <meta property="og:description" content="Nền tảng tạo website bán hàng trực tuyến nhanh chóng với chatbot AI thông minh. Không cần viết code." />
+        <meta property="og:type" content="website" />
+        <link rel="canonical" href="https://shopsphere.vn/" />
+      </Helmet>
+      <div className="landing-page">
       {/* Header / Navbar */}
       <header className="landing-page__header">
         <div className="landing-page__container">
@@ -681,6 +691,7 @@ const LandingPage: React.FC = () => {
         </div>
       </footer>
     </div>
+    </>
   );
 };
 

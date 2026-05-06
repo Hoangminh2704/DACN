@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
 import ProductDetailModern from "@features/storefront/products/components/ProductDetail/ProductDetailModern";
 import Header from "@shared/components/layout/Header/Header";
@@ -96,6 +97,9 @@ function ProductDetailPage() {
   if (loading) {
     return (
       <>
+        <Helmet>
+          <title>Đang tải sản phẩm... | ShopSphere</title>
+        </Helmet>
         <Header />
         <Direction directions="Chi tiết sản phẩm" />
         <div style={{ textAlign: "center", padding: "50px" }}>
@@ -109,6 +113,9 @@ function ProductDetailPage() {
   if (!currentProduct) {
     return (
       <>
+        <Helmet>
+          <title>Không tìm thấy sản phẩm | ShopSphere</title>
+        </Helmet>
         <Header />
         <Direction directions="Chi tiết sản phẩm" />
         <div style={{ textAlign: "center", padding: "50px" }}>
@@ -121,6 +128,13 @@ function ProductDetailPage() {
 
   return (
     <>
+      <Helmet>
+        <title>{currentProduct.productName} | ShopSphere</title>
+        <meta name="description" content={`Xem chi tiết sản phẩm ${currentProduct.productName}. Giá: ${currentProduct.price?.toLocaleString("vi-VN")} VNĐ. ${currentProduct.description?.slice(0, 120) || ""}`} />
+        <meta property="og:title" content={`${currentProduct.productName} | ShopSphere`} />
+        {currentProduct.imageUrl && <meta property="og:image" content={currentProduct.imageUrl} />}
+        <meta property="og:type" content="product" />
+      </Helmet>
       <Header />
       <Direction directions="Chi tiết sản phẩm" />
       <ProductDetailModern product={currentProduct} />

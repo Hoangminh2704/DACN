@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { useOutletContext } from "react-router-dom";
 import { updateProfile, uploadAvatar } from "../../../services/customerApi";
 import type { CustomerProfile } from "../../../types/customer";
@@ -138,7 +139,12 @@ const Profile: React.FC = () => {
   };
 
   return (
-    <div className="profile">
+    <>
+      <Helmet>
+        <title>Hồ Sơ Cá Nhân | ShopSphere - Quản lý thông tin</title>
+        <meta name="description" content="Cập nhật và quản lý thông tin cá nhân của bạn trên ShopSphere. Bảo mật tài khoản và thông tin liên lạc." />
+      </Helmet>
+      <div className="profile">
       <div className="profile__header">
         <h1>Hồ sơ của tôi</h1>
         <p>Quản lý thông tin cá nhân để bảo mật tài khoản</p>
@@ -301,6 +307,7 @@ const Profile: React.FC = () => {
         </div>
       </form>
     </div>
+    </>
   );
 };
 

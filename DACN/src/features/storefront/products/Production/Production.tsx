@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "react-router-dom";
 import Header from "@shared/components/layout/Header/Header";
 import Footer from "@shared/components/layout/Footer/Footer";
@@ -60,6 +61,10 @@ function Production() {
 
   return (
     <>
+      <Helmet>
+        <title>Sản Phẩm | ShopSphere - Khám phá sản phẩm</title>
+        <meta name="description" content="Xem toàn bộ sản phẩm, tìm kiếm theo danh mục và thương hiệu. Nhiều ưu đãi và khuyến mãi hấp dẫn tại ShopSphere." />
+      </Helmet>
       <Header />
       <Direction directions="Sản phẩm" />
 
@@ -92,7 +97,7 @@ function Production() {
       <Role />
       <Footer />
     </>
-  );
+);
 }
 
 export default Production;

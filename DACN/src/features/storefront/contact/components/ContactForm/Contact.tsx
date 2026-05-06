@@ -57,7 +57,10 @@ const ContactComponent: React.FC = () => {
             </div>
           </div>
           <div className="contact__content-business-address">
-            <img src="../../src/assets/image/address.png" alt="" />
+            <div className="contact__map-placeholder">
+              <ContactLocationIcon className="contact__map-icon" />
+              <span>Bản đồ cửa hàng</span>
+            </div>
           </div>
         </div>
         <div className="contact__content-personal">
