@@ -1,30 +1,24 @@
 import os
-import random
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional, Dict
-import re
+from typing import Optional
+import subprocess
 
 from config.settings import settings
 from services.product_service import product_service
 from services.store_config_service import get_store_ai_config, clear_config_cache
 from agents.sales_agent import sales_agent, create_sales_agent_for_store
 from langchain_core.messages import HumanMessage, AIMessage
-import asyncio
-import subprocess
 
-# Import new multi-merchant routes
+# Routers
 from routes.merchant_routes import router as merchant_router
 from routes.documents import router as documents_router
 from routes.policy_sync import router as policy_sync_router
+# from routes.ai_config import router as ai_config_router
+# from routes.legacy import router as legacy_router
+# from routes.webhook import router as webhook_router
 
-print("🚀 Đang khởi động Chatbot Backend...")
-
-# Validate settings
-settings.validate()
-
-# Initialize FastAPI
 app = FastAPI(title="Chatbot RAG API", version="3.0.0 (Multi-Store)")
 
 app.add_middleware(
@@ -35,132 +29,104 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include multi-merchant routes
 app.include_router(merchant_router)
 app.include_router(documents_router, prefix="/api", tags=["documents"])
 app.include_router(policy_sync_router, prefix="/api", tags=["policy-sync"])
-
-# Chat history per store (dict of store_id -> history)
-chat_histories = {}
+# app.include_router(ai_config_router)
+# app.include_router(legacy_router)
+# app.include_router(webhook_router)
 
 # ========================================
-# API ENDPOINTS (Legacy - v1)
+# MODELS
 # ========================================
 
 class Question(BaseModel):
     query: str
-    storeId: Optional[str] = None  # ◄─── MỚI: Store ID (optional for backward compat)
+    storeId: Optional[str] = None
 
 class SemanticSearchRequest(BaseModel):
     query: str
     limit: int = 10
 
 class WebhookData(BaseModel):
-    """Webhook payload từ backend"""
-    action: str  # "create", "update", "delete"
-    entityType: str  # "product", "policy"
+    action: str
+    entityType: str
     storeId: str
     entityId: Optional[str] = None
+
+class ClearCacheRequest(BaseModel):
+    storeId: Optional[str] = None
+
+# ========================================
+# STATE
+# ========================================
+
+chat_histories = {}
+
+# ========================================
+# ROUTES
+# ========================================
 
 @app.get("/")
 def read_root():
     return {
-        "message": "Chatbot RAG API v3.0 (Multi-Store Support)",
-        "status": "ready",
-        "features": ["semantic_search", "price_filtering", "agent_chat", "multi_store", "auto_sync"],
-        "api_versions": {
-            "v1": "Legacy endpoints (/ask, /search, /webhook)",
-            "v2": "Multi-merchant endpoints (/api/v2/chat, /api/v2/sync, ...)"
-        }
+        "v1": "Legacy endpoints (/ask, /search, /webhook)",
+        "v2": "Multi-merchant endpoints (/api/v2/chat, /api/v2/sync, ...)"
     }
 
 @app.post("/ask")
 async def ask_question(question: Question):
-    """
-    Endpoint chat với AI agent
-    
-    Body:
-        query: Câu hỏi
-        storeId: (Optional) ID của shop. Nếu có, chatbot chỉ trả lời về shop đó.
-    """
     global chat_histories
-    
+
     store_id = question.storeId
-    print(f"\n💬 Question: {question.query}")
-    if store_id:
-        print(f"🏪 Store: {store_id}")
-    
+
     try:
-        # Lấy AI config từ store (nếu có storeId)
-        ai_config = None
-        if store_id:
-            ai_config = await get_store_ai_config(store_id)
-        
-        # Tạo agent cho shop cụ thể với AI config
+        ai_config = await get_store_ai_config(store_id) if store_id else None
         agent = create_sales_agent_for_store(store_id, ai_config) if store_id else sales_agent
-        
-        # Lấy chat history của shop này
-        if store_id:
-            if store_id not in chat_histories:
-                chat_histories[store_id] = []
-            history = chat_histories[store_id]
-        else:
-            if "default" not in chat_histories:
-                chat_histories["default"] = []
-            history = chat_histories["default"]
-        
+
+        # history
+        key = store_id or "default"
+        if key not in chat_histories:
+            chat_histories[key] = []
+        history = chat_histories[key]
+
         result = await agent.ainvoke({
             "input": question.query,
             "chat_history": history
         })
-        
+
         answer = result.get('output', 'Không tìm thấy câu trả lời.')
-        
-        # Update history
+
         history.append(HumanMessage(content=question.query))
         history.append(AIMessage(content=answer))
-        
-        # Giữ tối đa 6 messages (3 turns)
-        if len(history) > 6:
-            if store_id:
-                chat_histories[store_id] = history[-6:]
-            else:
-                chat_histories["default"] = history[-6:]
-        
-        print(f"🤖 Answer: {answer[:100]}...")
-        
+
+        chat_histories[key] = history[-6:]
+
         return {"answer": answer, "storeId": store_id}
-    
+
     except Exception as e:
-        print(f"❌ Error: {e}")
         import traceback
         traceback.print_exc()
         return {"error": str(e)}
 
 @app.post("/semantic-search")
 async def semantic_search(request: SemanticSearchRequest):
-    """Endpoint semantic search với price filtering"""
     try:
         query = request.query.strip()
         limit = min(request.limit, settings.SEMANTIC_SEARCH_LIMIT)
-        
+
         if not query:
             return {"products": [], "total": 0, "query": query}
-        
-        print(f"\n🔍 Semantic Search: '{query}' (limit: {limit})")
-        
+
         result = product_service.search_products(query, limit)
-        
-        print(f"✅ Found {result['total']} products")
-        
+
         return {
             **result,
             "query": query,
             "search_type": "semantic"
         }
-    
+
     except Exception as e:
-        print(f"❌ Semantic Search Error: {e}")
         return {"error": str(e), "products": [], "total": 0}
 
 @app.get("/health")
@@ -171,170 +137,62 @@ def health_check():
         "agent": "ready"
     }
 
-# ========================================
-# AI CONFIG ENDPOINTS
-# ========================================
-
-class ClearCacheRequest(BaseModel):
-    storeId: Optional[str] = None
-
 @app.post("/api/ai-config/clear-cache")
 async def clear_ai_config_cache(request: ClearCacheRequest):
-    """
-    Clear AI config cache khi admin cập nhật cấu hình
-    
-    Body:
-        storeId: (Optional) Clear cache cho 1 store cụ thể. Nếu không có, clear tất cả.
-    """
     clear_config_cache(request.storeId)
     return {
         "success": True,
         "message": f"Cleared AI config cache for {request.storeId or 'all stores'}"
     }
 
-# ========================================
-# WEBHOOK ENDPOINTS - AUTO SYNC
-# ========================================
-
 @app.post("/webhook/sync")
 async def webhook_sync(data: WebhookData):
-    """
-    Webhook nhận trigger từ backend để auto-sync data
-    
-    Khi backend có thay đổi (thêm/sửa/xóa product hoặc policy),
-    gọi endpoint này để chatbot tự động sync lại.
-    """
-    print(f"\n🔔 Webhook received: {data.action} {data.entityType} for store {data.storeId}")
-    
     try:
-        if data.entityType == "product":
-            # Sync lại products của shop này
-            print(f"🔄 Syncing products for store: {data.storeId}")
-            result = subprocess.run(
-                ["python", "scripts/sync_products.py", "--store-id", data.storeId],
-                capture_output=True,
-                text=True,
-                cwd=os.path.dirname(__file__)
-            )
-            
-            if result.returncode == 0:
-                print(f"✅ Product sync completed: {result.stdout}")
-                return {
-                    "status": "success",
-                    "message": f"Synced products for store {data.storeId}",
-                    "output": result.stdout
-                }
-            else:
-                print(f"❌ Product sync failed: {result.stderr}")
-                return {
-                    "status": "error",
-                    "message": f"Failed to sync products: {result.stderr}"
-                }
-        
-        elif data.entityType == "policy":
-            # Sync lại policies của shop này
-            print(f"🔄 Syncing policies for store: {data.storeId}")
-            result = subprocess.run(
-                ["python", "scripts/sync_policies.py", "--store-id", data.storeId],
-                capture_output=True,
-                text=True,
-                cwd=os.path.dirname(__file__)
-            )
-            
-            if result.returncode == 0:
-                print(f"✅ Policy sync completed: {result.stdout}")
-                return {
-                    "status": "success",
-                    "message": f"Synced policies for store {data.storeId}",
-                    "output": result.stdout
-                }
-            else:
-                print(f"❌ Policy sync failed: {result.stderr}")
-                return {
-                    "status": "error",
-                    "message": f"Failed to sync policies: {result.stderr}"
-                }
-        
+        script = "sync_products.py" if data.entityType == "product" else "sync_policies.py"
+
+        result = subprocess.run(
+            ["python", f"scripts/{script}", "--store-id", data.storeId],
+            capture_output=True,
+            text=True,
+            cwd=os.path.dirname(__file__)
+        )
+
+        if result.returncode == 0:
+            return {"status": "success", "output": result.stdout}
         else:
-            return {
-                "status": "error",
-                "message": f"Unknown entity type: {data.entityType}"
-            }
-    
+            return {"status": "error", "message": result.stderr}
+
     except Exception as e:
-        print(f"❌ Webhook error: {e}")
-        return {
-            "status": "error",
-            "message": str(e)
-        }
-
+        return {"status": "error", "message": str(e)}
 
 # ========================================
-# Real-time Product Sync Endpoint (v2)
+# REALTIME SYNC
 # ========================================
+
 from services.sync_service import SyncService
 from models.schemas import SyncRequest, SyncResponse, SourceType
 
 sync_service = SyncService()
 
-
 @app.post("/api/v2/sync", response_model=SyncResponse)
 async def sync_product_realtime(request: SyncRequest):
-    """
-    🔥 Real-time Product Sync Endpoint
-    
-    Called by Node.js backend when product is created/updated/deleted.
-    Immediately syncs to ChromaDB vector store for chatbot.
-    
-    Example payload:
-    {
-      "merchant_id": "55f1c67b-4c56-44d0-9e2b-ed90954d3553",
-      "source_type": "PRODUCT",
-      "source_id": "123",
-      "action": "add",
-      "data": {
-        "productId": 123,
-        "productName": "Gấu Bông Mini",
-        "price": 20000,
-        ...
-      }
-    }
-    """
-    print(f"\n🔔 Real-time sync: {request.action} {request.source_type} {request.source_id} for merchant {request.merchant_id}")
-    
     try:
         if request.source_type != SourceType.PRODUCT:
-            return SyncResponse(
-                success=False,
-                message=f"Unsupported source type: {request.source_type}"
-            )
-        
-        # Call sync service
+            return SyncResponse(success=False, message="Unsupported source type")
+
         job_id = await sync_service.sync_product(
             merchant_id=request.merchant_id,
             product_id=request.source_id,
             action=request.action,
             product_data=request.data
         )
-        
-        print(f"✅ Sync job created: {job_id}")
-        
+
         return SyncResponse(
             success=True,
-            message=f"Product {request.action} sync initiated",
+            message="Sync initiated",
             job_id=job_id
         )
-        
+
     except Exception as e:
-        print(f"❌ Sync error: {e}")
-        import traceback
-        traceback.print_exc()
-        return SyncResponse(
-            success=False,
-            message=str(e)
-        )
+        return SyncResponse(success=False, message=str(e))
 
-
-print("✅ Chatbot Backend khởi động thành công!")
-print(f"📍 API: http://localhost:8000")
-print(f"📖 Docs: http://localhost:8000/docs")

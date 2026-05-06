@@ -30,8 +30,6 @@ export class AuthService {
   async registerCustomer(data: RegisterUserData) {
     const { username, email, password, phoneNumber, address } = data;
 
-    console.log("📝 Service: Registering customer:", email);
-
     // Check if email already exists
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -53,8 +51,6 @@ export class AuthService {
       },
     });
 
-    console.log("✅ Customer registered:", user.email);
-
     return {
       id: user.id,
       username: user.username,
@@ -71,9 +67,6 @@ export class AuthService {
    */
   async registerMerchant(data: RegisterMerchantData) {
     const { username, email, password, shopName } = data;
-
-    console.log("📝 Service: Registering merchant:", { email, shopName });
-
     // Check if email already exists
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -116,8 +109,6 @@ export class AuthService {
       include: { stores: true },
     });
 
-    console.log("✅ Merchant registered:", newUser.email);
-
     return {
       user: {
         id: newUser.id,
@@ -135,8 +126,6 @@ export class AuthService {
   async login(data: LoginData) {
     const { email, password } = data;
 
-    console.log("🔐 Service: Login attempt for:", email);
-
     // Find user with stores
     const user = await prisma.user.findUnique({
       where: { email },
@@ -152,12 +141,6 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new AppError("Invalid email or password", 401);
     }
-
-    console.log(
-      "✅ User logged in:",
-      user.email,
-      `(${user.stores.length} shops)`
-    );
 
     // Generate JWT token (simple mock - you should use a proper JWT library in production)
     const token = Buffer.from(
@@ -175,7 +158,7 @@ export class AuthService {
         createdAt: user.createdAt,
       },
       shop: user.stores.length > 0 ? user.stores[0] : null,
-      token: token, // ✅ Add token to response
+      token: token, // Add token to response
     };
   }
 
@@ -183,7 +166,6 @@ export class AuthService {
    * Migrate local users (bulk import)
    */
   async migrateUsers(users: RegisterUserData[]) {
-    console.log(`📦 Service: Migrating ${users.length} users`);
 
     const results: any[] = [];
 
@@ -223,7 +205,6 @@ export class AuthService {
       }
     }
 
-    console.log("✅ Migration completed:", results.length);
     return results;
   }
 }

@@ -10,7 +10,6 @@ from pathlib import Path
 try:
     from PyPDF2 import PdfReader
 except ImportError:
-    print("⚠️  PyPDF2 not installed. Install: pip install PyPDF2")
     PdfReader = None
 
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -162,6 +161,4 @@ pdf_processor = PDFProcessor()
 
 if __name__ == "__main__":
     # Test
-    print("PDF Processor ready")
-    print(f"Chunk size: {pdf_processor.chunk_size}")
-    print(f"Chunk overlap: {pdf_processor.chunk_overlap}")
+    pass

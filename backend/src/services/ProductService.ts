@@ -43,8 +43,6 @@ export class ProductService {
   async getProducts(filters: ProductFilters) {
     const { storeId, search, type, brand } = filters;
 
-    console.log("🔍 Service: Fetching products with filters:", filters);
-
     // Build where clause
     const andConditions: any[] = [{ storeId }];
 
@@ -67,30 +65,12 @@ export class ProductService {
       });
     }
 
-    // Brand filter - note: brand is now stored in attributes JSONB field
-    // This is a placeholder for future JSONB query implementation
-    if (brand && brand.trim()) {
-      console.log(
-        "⚠️ Brand filter needs JSONB query support - feature pending"
-      );
-    }
-
     const where = andConditions.length > 0 ? { AND: andConditions } : {};
-
-    console.log("📋 Prisma WHERE:", JSON.stringify(where, null, 2));
 
     const products = await prisma.product.findMany({
       where,
       orderBy: { createdAt: "desc" },
     });
-
-    console.log(`✅ Found ${products.length} products for storeId: ${storeId}`);
-
-    // Debug: Check if attributes and variants are returned
-    if (products.length > 0) {
-      console.log("🔍 Sample product attributes:", products[0].attributes);
-      console.log("🔍 Sample product variants:", products[0].variants);
-    }
 
     return products;
   }
@@ -99,18 +79,15 @@ export class ProductService {
    * Get product by ID
    */
   async getProductById(id: number) {
-    console.log("📥 Service: Fetching product with ID:", id);
 
     const product = await prisma.product.findUnique({
       where: { id },
     });
 
     if (!product) {
-      console.warn("⚠️ Product not found for ID:", id);
       throw new AppError("Product not found", 404);
     }
 
-    console.log("✅ Product found:", product.productName);
     return product;
   }
 
@@ -118,7 +95,6 @@ export class ProductService {
    * Create new product
    */
   async createProduct(data: CreateProductData) {
-    console.log("📝 Service: Creating product:", data.productName);
 
     // Validate storeId exists
     const store = await prisma.store.findUnique({
@@ -159,13 +135,9 @@ export class ProductService {
       },
     });
 
-    console.log("✅ Product created:", product.id);
 
-    // 🔥 Real-time Vector DB Sync to Qdrant
     // Sync to Qdrant immediately after creation (non-blocking)
-    QdrantVectorService.syncProductToVectorDB(product).catch((error: any) => {
-      console.error("Vector sync failed but product was created:", error);
-    });
+    void QdrantVectorService.syncProductToVectorDB(product);
 
     return product;
   }
@@ -174,7 +146,6 @@ export class ProductService {
    * Update product
    */
   async updateProduct(id: number, data: Partial<CreateProductData>) {
-    console.log("📝 Service: Updating product:", id);
 
     // Check if product exists
     const existing = await prisma.product.findUnique({ where: { id } });
@@ -219,12 +190,8 @@ export class ProductService {
       data: updateData,
     });
 
-    console.log("✅ Product updated:", product.id);
 
-    // 🔥 Real-time Vector DB Sync to Qdrant
-    QdrantVectorService.syncProductToVectorDB(product).catch((error: any) => {
-      console.error("Vector sync failed but product was updated:", error);
-    });
+    void QdrantVectorService.syncProductToVectorDB(product);
 
     return product;
   }
@@ -233,7 +200,6 @@ export class ProductService {
    * Delete product
    */
   async deleteProduct(id: number) {
-    console.log("🗑️ Service: Deleting product:", id);
 
     // Check if product exists
     const existing = await prisma.product.findUnique({ where: { id } });
@@ -241,19 +207,10 @@ export class ProductService {
       throw new AppError("Product not found", 404);
     }
 
-    // 🔥 Remove from Qdrant before deleting from database
-    QdrantVectorService.deleteProductFromVectorDB(existing.id).catch(
-      (error: any) => {
-        console.error(
-          "Vector deletion failed but proceeding with DB deletion:",
-          error
-        );
-      }
-    );
+    void QdrantVectorService.deleteProductFromVectorDB(existing.id);
 
     await prisma.product.delete({ where: { id } });
 
-    console.log("✅ Product deleted:", id);
     return { message: "Product deleted successfully" };
   }
 }

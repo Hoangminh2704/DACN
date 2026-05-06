@@ -77,22 +77,18 @@ class ProductService:
         """
         # 1. Phân tích giá
         price_filters = price_service.extract_price_from_query(query)
-        print(f"[Product Service] Price filters: {price_filters}")
         
         # 2. Mở rộng query
         expanded_query = ProductService.expand_query(query)
-        print(f"[Product Service] Expanded query: '{expanded_query}'")
         
         # 3. Vector search (với hoặc không filter theo shop)
         if store_id:
-            print(f"[Product Service] Searching in store: {store_id}")
             results = vector_service.similarity_search_by_store(
                 expanded_query, 
                 store_id=store_id,  # ◄─── Filter theo shop
                 k=limit * 2
             )
         else:
-            print("[Product Service] Searching in all stores")
             results = vector_service.similarity_search(expanded_query, k=limit * 2)
         
         # 4. Filter & Score

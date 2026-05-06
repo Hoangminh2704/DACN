@@ -14,7 +14,6 @@ try:
     if settings.SUPABASE_URL and settings.SUPABASE_KEY:
         supabase_client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
 except Exception as e:
-    print(f"⚠ Supabase client init failed: {e}")
     supabase_client = None
 
 @tool
@@ -26,8 +25,6 @@ def inventory_check_tool(product_name: str) -> str:
     Returns:
         JSON string với thông tin tồn kho
     """
-    print(f"[Inventory Check] Product: '{product_name}'")
-    
     if supabase_client:
         try:
             response = supabase_client.table(settings.SUPABASE_PRODUCTS_TABLE).select("*").ilike("productName", f"%{product_name}%").limit(1).execute()
@@ -42,7 +39,7 @@ def inventory_check_tool(product_name: str) -> str:
             return f'{{"product": "{product_name}", "status": "không tìm thấy"}}'
         
         except Exception as e:
-            print(f"[Inventory Check] Error: {e}")
+            pass
     
     # Fallback mock data
     import random

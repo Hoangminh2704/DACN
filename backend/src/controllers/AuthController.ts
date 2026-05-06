@@ -1,4 +1,5 @@
 // src/controllers/AuthController.ts
+
 import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import AuthService from "../services/AuthService";
@@ -11,7 +12,6 @@ export class AuthController {
   registerCustomer = catchAsync(async (req: Request, res: Response) => {
     const { username, email, password, phoneNumber, address } = req.body;
 
-    // Validation
     if (!email || !password) {
       return res.status(400).json({
         error: "Missing required fields: email, password",
@@ -26,7 +26,7 @@ export class AuthController {
       address,
     });
 
-    res.status(201).json({ user });
+    return res.status(201).json({ user });
   });
 
   /**
@@ -36,12 +36,8 @@ export class AuthController {
   registerMerchant = catchAsync(async (req: Request, res: Response) => {
     const { username, email, password, shopName } = req.body;
 
-    console.log("📝 Controller: Register merchant request:", {
-      email,
-      shopName,
-    });
+    console.log("Register merchant:", { email, shopName });
 
-    // Validation
     if (!email || !password || !shopName) {
       return res.status(400).json({
         error: "Missing required fields: email, password, shopName",
@@ -55,7 +51,7 @@ export class AuthController {
       shopName,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Merchant registered successfully",
       ...result,
     });
@@ -68,7 +64,6 @@ export class AuthController {
   login = catchAsync(async (req: Request, res: Response) => {
     const { email, password } = req.body;
 
-    // Validation
     if (!email || !password) {
       return res.status(400).json({
         error: "Missing required fields: email, password",
@@ -77,7 +72,7 @@ export class AuthController {
 
     const result = await AuthService.login({ email, password });
 
-    res.json(result);
+    return res.json(result);
   });
 
   /**
@@ -85,17 +80,17 @@ export class AuthController {
    * Migrate local users
    */
   migrateUsers = catchAsync(async (req: Request, res: Response) => {
-    const payload = req.body;
+    const { users } = req.body;
 
-    if (!payload || !Array.isArray(payload.users)) {
+    if (!Array.isArray(users)) {
       return res.status(400).json({
         error: "Invalid payload. Expected { users: [...] }",
       });
     }
 
-    const results = await AuthService.migrateUsers(payload.users);
+    const results = await AuthService.migrateUsers(users);
 
-    res.json({
+    return res.json({
       message: "Migration completed",
       results,
     });

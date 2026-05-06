@@ -31,7 +31,6 @@ class RealtimeService:
         # Remove ?pgbouncer=true và các params tương tự
         # Giữ lại schema, auth, host, port, database
         cleaned = re.sub(r'\?.*$', '', url)
-        print(f"🔗 Database URL cleaned: {cleaned[:50]}...")
         return cleaned
     
     def _get_connection(self):
@@ -105,7 +104,6 @@ class RealtimeService:
             return result
             
         except Exception as e:
-            print(f"❌ Error fetching dynamic data: {e}")
             return None
     
     def search_products_by_name(

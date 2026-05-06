@@ -15,16 +15,10 @@ export class ProductController {
 
     // Fix duplicate storeId issue (if Frontend sends array)
     if (Array.isArray(storeId)) {
-      console.warn("⚠️ Duplicate storeId detected, using first value");
+      console.warn("Duplicate storeId detected, using first value");
       storeId = storeId[0];
     }
 
-    console.log("🔍 Controller: Fetching products", {
-      storeId,
-      search,
-      type,
-      brand,
-    });
 
     // Validation: storeId is required
     if (!storeId) {
@@ -75,8 +69,6 @@ export class ProductController {
       oldPrice,
       discount,
     } = req.body;
-
-    console.log("📝 Controller: Creating product", { storeId, name, price });
 
     // Validation
     if (!storeId) {
@@ -133,7 +125,6 @@ export class ProductController {
       discount,
     } = req.body;
 
-    console.log("📝 Controller: Updating product", id);
 
     const updatedProduct = await ProductService.updateProduct(Number(id), {
       productName: name,
@@ -166,8 +157,6 @@ export class ProductController {
   deleteProduct = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params;
 
-    console.log("🗑️ Controller: Deleting product", id);
-
     const result = await ProductService.deleteProduct(Number(id));
 
     res.json(result);
@@ -178,7 +167,6 @@ export class ProductController {
    * Sync product stock status
    */
   syncProducts = catchAsync(async (req: Request, res: Response) => {
-    console.log("🔄 Controller: Syncing product stock status");
 
     const products = await ProductService.getProducts({ storeId: "" });
 
@@ -222,9 +210,7 @@ export class ProductController {
         .split(",")
         .map((id) => Number(id.trim()));
 
-    console.log("📥 Controller: Fetching products by IDs", idArray);
-
-    // For now, fetch one by one (can be optimized later)
+    // fetch one by one to handle not found case gracefully
     const products = await Promise.all(
       idArray.map((id) => ProductService.getProductById(id).catch(() => null))
     );

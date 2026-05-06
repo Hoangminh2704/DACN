@@ -132,16 +132,10 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
         AgentExecutor đã được config cho shop
     """
     if not store_id:
-        print("⚠️  WARNING: No store_id provided. Agent may access all merchants data!")
         store_id = "default"
-    else:
-        print(f"🏪 Agent configured for merchant: {store_id}")
     
     # Build custom system prompt from ai_config
     custom_prompt = build_custom_system_prompt(system_prompt, ai_config or {})
-    
-    if ai_config:
-        print(f"🎭 Using custom AI config: persona='{ai_config.get('persona', '')[:50]}...'")
     
     # Create dynamic prompt with custom system prompt
     dynamic_prompt = ChatPromptTemplate.from_messages([
@@ -219,4 +213,4 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
 # Default agent (backward compatibility)
 sales_agent = create_sales_agent_for_store(store_id=None)
 
-print("✓ Sales Agent đã sẵn sàng (Hybrid RAG - Multi-Store Support)")
+

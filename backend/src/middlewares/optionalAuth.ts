@@ -25,19 +25,16 @@ export const optionalAuthenticate = (
           (req as any).userId = decoded.userId;
           (req as any).userRole = decoded.role;
 
-          console.log("✅ Optional auth: User authenticated:", decoded.userId);
         } catch (error) {
-          console.log("⚠️ Optional auth: Invalid token, proceeding as guest");
+          console.error("ERROR: Optional auth: Invalid token"); 
         }
       }
     } else {
-      console.log("ℹ️ Optional auth: No token provided, proceeding as guest");
-    }
+      console.log("No token provided, proceeding without authentication");}
 
     // Always proceed to next middleware
     next();
   } catch (error) {
-    // Don't fail, just proceed
     next();
   }
 };

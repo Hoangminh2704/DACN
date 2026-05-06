@@ -19,6 +19,7 @@ function getQdrantClient(): QdrantClient {
     qdrantClient = new QdrantClient({
       url: process.env.QDRANT_URL || "http://localhost:6333",
       apiKey: process.env.QDRANT_API_KEY || undefined,
+      checkCompatibility: false,
     });
   }
   return qdrantClient;
@@ -52,15 +53,13 @@ interface Product {
 class QdrantVectorService {
   async initializeCollection(): Promise<void> {
     try {
-      console.log("🔍 Checking Qdrant collection...");
       const qdrant = getQdrantClient();
       const collections = await qdrant.getCollections();
       const exists = collections.collections.some(
-        (c) => c.name === COLLECTION_NAME
+        (c) => c.name === COLLECTION_NAME,
       );
 
       if (!exists) {
-        console.log("📦 Creating collection: " + COLLECTION_NAME);
         await qdrant.createCollection(COLLECTION_NAME, {
           vectors: { size: VECTOR_SIZE, distance: "Cosine" },
         });
@@ -68,27 +67,18 @@ class QdrantVectorService {
           field_name: "store_id",
           field_schema: "keyword",
         });
-        console.log("✅ Qdrant collection created with store_id index");
-      } else {
-        console.log("✅ Qdrant collection already exists");
       }
     } catch (error) {
-      console.error("❌ Qdrant initialization error:", error);
+      console.error("Qdrant initialization error:", error);
     }
   }
 
   private async generateEmbedding(text: string): Promise<number[]> {
-    console.log("🤖 Generating embedding (" + text.length + " chars)...");
     const openai = getOpenAIClient();
     const response = await openai.embeddings.create({
       model: EMBEDDING_MODEL,
       input: text,
     });
-    console.log(
-      "✅ Embedding generated (" +
-        response.data[0].embedding.length +
-        " dimensions)"
-    );
     return response.data[0].embedding;
   }
 
@@ -110,10 +100,7 @@ class QdrantVectorService {
 
   async syncProductToVectorDB(product: Product): Promise<void> {
     try {
-      console.log("🚀 Starting Qdrant sync for product: " + product.id);
       const productText = this.constructProductText(product);
-      console.log("📝 Product text: " + productText.slice(0, 100) + "...");
-
       const embedding = await this.generateEmbedding(productText);
 
       const qdrant = getQdrantClient();
@@ -137,27 +124,17 @@ class QdrantVectorService {
           },
         ],
       });
-
-      console.log(
-        "✅ Product " + product.id + " synced to Qdrant successfully"
-      );
     } catch (error: any) {
-      console.error("❌ Vector sync failed for product " + product.id + ":", {
+      console.error("Vector sync failed for product " + product.id + ":", {
         message: error.message,
         stack: error.stack?.split("\n").slice(0, 3).join("\n"),
       });
     }
   }
 
-  /**
-   * Sync ALL products from a store to Qdrant
-   * Use this to sync existing products that were created before real-time sync
-   */
   async syncAllProductsForStore(
-    products: Product[]
+    products: Product[],
   ): Promise<{ success: number; failed: number }> {
-    console.log(`🔄 Bulk syncing ${products.length} products to Qdrant...`);
-
     let success = 0;
     let failed = 0;
 
@@ -165,44 +142,35 @@ class QdrantVectorService {
       try {
         await this.syncProductToVectorDB(product);
         success++;
-        // Small delay to avoid rate limiting
         await new Promise((resolve) => setTimeout(resolve, 200));
       } catch (error) {
         failed++;
-        console.error(`Failed to sync product ${product.id}`);
       }
     }
 
-    console.log(`✅ Bulk sync complete: ${success} success, ${failed} failed`);
     return { success, failed };
   }
 
   async deleteProductFromVectorDB(productId: number): Promise<void> {
     try {
-      console.log("🗑️ Deleting product " + productId + " from Qdrant...");
       const qdrant = getQdrantClient();
       await qdrant.delete(COLLECTION_NAME, {
         wait: true,
         points: [productId],
       });
-      console.log("✅ Product " + productId + " deleted from Qdrant");
     } catch (error: any) {
-      console.error(
-        "❌ Vector deletion failed for product " + productId + ":",
-        {
-          message: error.message,
-        }
-      );
+      console.error("Vector deletion failed for product " + productId + ":", {
+        message: error.message,
+      });
     }
   }
 
   async searchProducts(
     query: string,
     storeId: string,
-    limit: number = 5
+    limit: number = 5,
   ): Promise<any[]> {
     try {
-      console.log("🔍 Searching products: " + query + " for store " + storeId);
       const queryEmbedding = await this.generateEmbedding(query);
 
       const qdrant = getQdrantClient();
@@ -215,10 +183,9 @@ class QdrantVectorService {
         with_payload: true,
       });
 
-      console.log("✅ Found " + results.length + " products");
       return results.map((r) => ({ score: r.score, ...r.payload }));
     } catch (error: any) {
-      console.error("❌ Search failed:", error.message);
+      console.error("Search failed:", error.message);
       return [];
     }
   }

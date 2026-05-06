@@ -62,3 +62,10 @@ vector_store/
 */vector_store/
 qdrant_storage/
 */qdrant_storage/
+
+node_modules/
+.env
+dist/
+build/
+coverage/
+*.log

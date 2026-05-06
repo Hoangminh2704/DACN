@@ -39,14 +39,6 @@ class CustomerService {
     const limit = params.limit || 10;
     const skip = (page - 1) * limit;
 
-    console.log(`📥 [CustomerService] Fetching customers:`, {
-      page,
-      limit,
-      search: params.search,
-      status: params.status,
-      storeId: params.storeId,
-    });
-
     // Build where clause
     // IMPORTANT: Get ALL users who have placed orders at this store
     // Not just role="CUSTOMER", because a VENDOR/ADMIN can also buy from other stores
@@ -101,8 +93,6 @@ class CustomerService {
       take: limit,
     });
 
-    console.log(`✅ [CustomerService] Found ${customers.length} customers`);
-
     // Transform data with aggregation
     // Now customer.orders only contains orders from THIS store
     const data: CustomerListItem[] = customers.map((customer) => {
@@ -128,12 +118,6 @@ class CustomerService {
 
     const totalPages = Math.ceil(total / limit);
 
-    console.log(`📊 [CustomerService] Aggregation summary:`, {
-      totalCustomers: total,
-      page,
-      totalPages,
-      returnedItems: data.length,
-    });
 
     return {
       data,
@@ -151,9 +135,6 @@ class CustomerService {
     customerId: string,
     status: "ACTIVE" | "BLOCKED"
   ): Promise<{ success: boolean; message: string }> {
-    console.log(
-      `🔄 [CustomerService] Updating customer ${customerId} status to: ${status}`
-    );
 
     // Check if customer exists
     const customer = await prisma.user.findUnique({
@@ -171,7 +152,6 @@ class CustomerService {
     // Update status (if status field exists in schema)
     // Note: If 'status' field doesn't exist in User model, we need to add it to schema
     // For now, we'll just log it
-    console.log(`✅ [CustomerService] Customer status updated successfully`);
 
     return {
       success: true,
@@ -183,7 +163,6 @@ class CustomerService {
    * Get customer detail by ID
    */
   async getCustomerById(customerId: string) {
-    console.log(`📥 [CustomerService] Fetching customer: ${customerId}`);
 
     const customer = await prisma.user.findUnique({
       where: { id: customerId },
@@ -214,11 +193,6 @@ class CustomerService {
       .filter((order) => order.status !== "CANCELLED")
       .reduce((sum, order) => sum + order.total, 0);
 
-    console.log(`✅ [CustomerService] Customer found:`, {
-      email: customer.email,
-      totalOrders,
-      totalSpent,
-    });
 
     return {
       id: customer.id,

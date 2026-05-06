@@ -129,7 +129,6 @@ class DocumentProcessor:
             }
             
         except Exception as e:
-            print(f"Error processing PDF: {str(e)}")
             return {
                 "success": False,
                 "error": str(e)
@@ -164,7 +163,6 @@ class DocumentProcessor:
             )
             return True
         except Exception as e:
-            print(f"Error deleting embeddings: {str(e)}")
             return False
     
     def _ensure_collection_exists(self):
@@ -177,8 +175,6 @@ class DocumentProcessor:
             collection_names = [col.name for col in collections]
             
             if self.collection_name not in collection_names:
-                print(f"📦 Creating Qdrant collection: {self.collection_name}")
-                
                 # Get embedding dimension (384 for paraphrase-multilingual-MiniLM-L12-v2)
                 test_embedding = self.embeddings.embed_query("test")
                 vector_size = len(test_embedding)
@@ -191,12 +187,11 @@ class DocumentProcessor:
                         distance=Distance.COSINE
                     )
                 )
-                print(f"✅ Collection created successfully with vector size: {vector_size}")
             else:
-                print(f"✅ Collection {self.collection_name} already exists")
+                pass
                 
         except Exception as e:
-            print(f"⚠️ Error ensuring collection exists: {str(e)}")
+            pass
 
 
 # Singleton instance

@@ -43,5 +43,3 @@ def policy_search_tool(query: str) -> str:
         response += "-" * 50 + "\n\n"
     
     return response
-
-print("✓ Policy search tool đã được kích hoạt")

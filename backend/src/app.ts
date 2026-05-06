@@ -31,10 +31,6 @@ export function createApp(): Application {
 
   // Serve static files (uploads)
   app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
-  console.log(
-    "📁 Static files served from:",
-    path.join(__dirname, "../uploads")
-  );
 
   // ===== ROUTES =====
 

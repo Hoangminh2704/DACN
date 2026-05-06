@@ -32,8 +32,6 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         JSON string containing products with both static and dynamic data
     """
     try:
-        print(f"🔍 Hybrid search (Qdrant): '{query}' for merchant {merchant_id}")
-        
         # Step 1: Qdrant semantic search
         qdrant_results = qdrant_service.similarity_search_by_store(
             query=query,
@@ -98,7 +96,6 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         }, ensure_ascii=False)
         
     except Exception as e:
-        print(f"❌ Hybrid search error: {e}")
         return json.dumps({
             "found": False,
             "error": str(e),
@@ -121,8 +118,7 @@ def get_product_price_and_stock(product_id: str, merchant_id: str) -> str:
         JSON string with realtime price, stock, discount info
     """
     try:
-        print(f"💰 Getting realtime price/stock for product {product_id}")
-        
+
         dynamic_data = realtime_service.get_product_dynamic_data(
             merchant_id=merchant_id,
             product_id=product_id
@@ -150,7 +146,6 @@ def get_product_price_and_stock(product_id: str, merchant_id: str) -> str:
         }, ensure_ascii=False)
         
     except Exception as e:
-        print(f"❌ Error getting price/stock: {e}")
         return json.dumps({
             "found": False,
             "error": str(e)
@@ -171,8 +166,7 @@ def search_policy(query: str, merchant_id: str) -> str:
         JSON string with policy information
     """
     try:
-        print(f"📋 Policy search: '{query}' for merchant {merchant_id}")
-        
+
         results = vector_service.search_policies_by_store(
             query=query,
             store_id=merchant_id,
@@ -202,7 +196,6 @@ def search_policy(query: str, merchant_id: str) -> str:
         }, ensure_ascii=False)
         
     except Exception as e:
-        print(f"❌ Policy search error: {e}")
         return json.dumps({
             "found": False,
             "error": str(e)

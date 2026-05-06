@@ -83,8 +83,6 @@ class PolicySyncService:
                 points=[point]
             )
             
-            print(f"✅ Synced policy '{title}' to Qdrant (store: {store_id})")
-            
             return {
                 "success": True,
                 "policy_id": policy_id,
@@ -92,7 +90,6 @@ class PolicySyncService:
             }
             
         except Exception as e:
-            print(f"❌ Error syncing policy: {str(e)}")
             return {
                 "success": False,
                 "error": str(e)
@@ -116,10 +113,8 @@ class PolicySyncService:
                     ]
                 )
             )
-            print(f"✅ Deleted policy {policy_id} from Qdrant")
             return True
         except Exception as e:
-            print(f"❌ Error deleting policy: {str(e)}")
             return False
 
 

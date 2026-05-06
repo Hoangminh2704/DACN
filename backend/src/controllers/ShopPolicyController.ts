@@ -60,7 +60,7 @@ export class ShopPolicyController {
                 }
             });
 
-            // 🔄 Trigger chatbot sync
+            // Trigger chatbot sync
             ChatbotSyncService.syncPolicies(storeId, 'create').catch(err =>
                 console.error('Chatbot sync error:', err)
             );
@@ -93,7 +93,7 @@ export class ShopPolicyController {
                 }
             });
 
-            // 🔄 Trigger chatbot sync
+            // Trigger chatbot sync
             ChatbotSyncService.syncPolicies(storeId, 'update').catch(err =>
                 console.error('Chatbot sync error:', err)
             );
@@ -117,7 +117,7 @@ export class ShopPolicyController {
                 where: { id, storeId }
             });
 
-            // 🔄 Trigger chatbot sync
+            // Trigger chatbot sync
             ChatbotSyncService.syncPolicies(storeId, 'delete').catch(err =>
                 console.error('Chatbot sync error:', err)
             );

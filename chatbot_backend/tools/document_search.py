@@ -73,7 +73,7 @@ class DocumentSearchTool:
                     title = payload.get("title", "Unknown")
                     policy_type = payload.get("policy_type", "policy")
                     results.append(
-                        f"📋 [Shop Policy: {title}] - Type: {policy_type}\n"
+                        f"[Shop Policy: {title}] - Type: {policy_type}\n"
                         f"Nội dung: {text[:500]}{'...' if len(text) > 500 else ''}\n"
                     )
                 else:
