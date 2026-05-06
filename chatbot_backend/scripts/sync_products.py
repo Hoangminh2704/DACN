@@ -6,11 +6,12 @@ import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
+import json
+import re
 import psycopg2
 from langchain_openai import OpenAIEmbeddings
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from config.settings import settings
-import json
 
 def sync_products(store_id: str = None):
     """
@@ -22,7 +23,9 @@ def sync_products(store_id: str = None):
     print("🔄 Bắt đầu sync products...")
     
     # Kết nối PostgreSQL
-    conn = psycopg2.connect(settings.DATABASE_URL)
+    db_url = settings.DIRECT_URL or settings.DATABASE_URL
+    cleaned_url = re.sub(r'\?.*$', '', db_url)
+    conn = psycopg2.connect(cleaned_url)
     cursor = conn.cursor()
     
     # Query products
@@ -66,7 +69,7 @@ def sync_products(store_id: str = None):
         try:
             # ChromaDB delete by filter
             vector_db._collection.delete(
-                where={"storeId": store_id}
+                where={"merchant_id": store_id}
             )
             print(f"🗑️  Đã xóa products cũ của shop {store_id}")
         except Exception as e:
@@ -113,7 +116,7 @@ Mô tả: {desc or 'N/A'}
         documents.append(doc_text)
         metadatas.append({
             "id": str(product_id),
-            "storeId": store_id_val,  # ◄─── QUAN TRỌNG: Filter theo shop
+            "merchant_id": store_id_val,  # ◄─── QUAN TRỌNG: Filter theo shop
             "productName": name or "",
             "price": float(price) if price else 0.0,
             "category": cat or "",
@@ -122,13 +125,17 @@ Mô tả: {desc or 'N/A'}
         })
         ids.append(f"product_{product_id}")
     
-    # Add vào ChromaDB
-    print(f"📤 Đang upload {len(documents)} products vào vector store...")
-    vector_db.add_texts(
-        texts=documents,
-        metadatas=metadatas,
-        ids=ids
-    )
+    # Add vào ChromaDB theo batch để tránh giới hạn token
+    batch_size = 25
+    print(f"📤 Đang upload {len(documents)} products vào vector store (batch_size={batch_size})...")
+    for start in range(0, len(documents), batch_size):
+        end = start + batch_size
+        vector_db.add_texts(
+            texts=documents[start:end],
+            metadatas=metadatas[start:end],
+            ids=ids[start:end]
+        )
+        print(f"✅ Uploaded {min(end, len(documents))}/{len(documents)} products")
     
     print(f"✅ Sync thành công {len(documents)} products!")
     conn.close()

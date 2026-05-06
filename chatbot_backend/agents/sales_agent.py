@@ -120,7 +120,6 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
     Tạo agent cho 1 shop cụ thể với HYBRID RAG approach
     """
     if not store_id:
-        print("⚠️  WARNING: No store_id provided. Agent may access all merchants data!")
         store_id = "default"
     else:
         print(f"🏪 Agent configured for merchant: {store_id}")
@@ -144,13 +143,13 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
     def hybrid_product_search(query: str) -> str:
         """Search products for this specific store using hybrid search (vector + DB)."""
         from tools.hybrid_search import hybrid_product_search as _hybrid_search
-        return _hybrid_search(query=query, merchant_id=store_id)
+        return _hybrid_search.invoke({"query": query, "merchant_id": store_id})
 
     @tool
     def get_product_price_and_stock(product_name: str) -> str:
         """Get real-time price and stock for products in this store."""
         from tools.hybrid_search import get_product_price_and_stock as _price_check
-        return _price_check(product_name=product_name, merchant_id=store_id)
+        return _price_check.invoke({"product_name": product_name, "merchant_id": store_id})
 
     @tool
     def search_documents(query: str) -> str:
@@ -236,6 +235,6 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
 
 
 # Default agent (backward compatibility)
-sales_agent = create_sales_agent_for_store(store_id=None)
+sales_agent = create_sales_agent_for_store(store_id="default")
 
 print("✓ Sales Agent đã sẵn sàng (Hybrid RAG - Multi-Store Support)")

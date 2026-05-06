@@ -15,7 +15,8 @@ class RealtimeService:
     """Service để query dữ liệu động (realtime) từ database"""
     
     def __init__(self):
-        self.db_url = self._clean_database_url(settings.DATABASE_URL)
+        base_url = settings.DIRECT_URL or settings.DATABASE_URL
+        self.db_url = self._clean_database_url(base_url)
     
     def _clean_database_url(self, url: str) -> str:
         """
@@ -106,6 +107,59 @@ class RealtimeService:
             
         except Exception as e:
             print(f"❌ Error fetching dynamic data: {e}")
+            return None
+
+    def get_product_full_data(
+        self,
+        merchant_id: str,
+        product_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Lấy dữ liệu đầy đủ của product để indexing
+        Bao gồm static + dynamic fields cần cho vector store
+        """
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+
+            query = """
+                SELECT
+                    id,
+                    "productName",
+                    category,
+                    description,
+                    attributes,
+                    variants,
+                    "stockStatus",
+                    "createdAt",
+                    "updatedAt"
+                FROM "Product"
+                WHERE "storeId" = %s AND id = %s
+                LIMIT 1
+            """
+
+            cursor.execute(query, (merchant_id, int(product_id)))
+            product = cursor.fetchone()
+
+            cursor.close()
+            conn.close()
+
+            if not product:
+                return None
+
+            return {
+                "id": product["id"],
+                "productName": product["productName"],
+                "category": product.get("category"),
+                "description": product.get("description"),
+                "attributes": product.get("attributes"),
+                "variants": product.get("variants"),
+                "stockStatus": product.get("stockStatus"),
+                "updatedAt": product["updatedAt"].isoformat() if product.get("updatedAt") else None
+            }
+
+        except Exception as e:
+            print(f"❌ Error fetching full product data: {e}")
             return None
     
     def search_products_by_name(
@@ -241,6 +295,69 @@ class RealtimeService:
             
         except Exception as e:
             print(f"❌ Error fetching products by category: {e}")
+            return []
+
+    def get_latest_products(
+        self,
+        merchant_id: str,
+        limit: int = 5
+    ) -> List[Dict[str, Any]]:
+        """Lấy danh sách sản phẩm mới nhất cho store (realtime)."""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+
+            query = """
+                SELECT 
+                    id,
+                    "productName",
+                    category,
+                    price,
+                    "oldPrice",
+                    quantity,
+                    "stockStatus",
+                    variants,
+                    "imageUrl",
+                    "createdAt"
+                FROM "Product"
+                WHERE "storeId" = %s
+                ORDER BY "createdAt" DESC
+                LIMIT %s
+            """
+
+            cursor.execute(query, (merchant_id, limit))
+            products = cursor.fetchall()
+
+            cursor.close()
+            conn.close()
+
+            results = []
+            for p in products:
+                product = {
+                    "id": p["id"],
+                    "productName": p["productName"],
+                    "category": p.get("category"),
+                    "price": float(p["price"]) if p["price"] else 0,
+                    "oldPrice": float(p["oldPrice"]) if p.get("oldPrice") else None,
+                    "quantity": p.get("quantity"),
+                    "stockStatus": p.get("stockStatus"),
+                    "variants": p.get("variants", []),
+                    "imageUrl": p.get("imageUrl"),
+                    "createdAt": p.get("createdAt").isoformat() if p.get("createdAt") else None
+                }
+
+                if product["oldPrice"] and product["oldPrice"] > product["price"]:
+                    discount = ((product["oldPrice"] - product["price"]) / product["oldPrice"]) * 100
+                    product["discount"] = f"{int(discount)}%"
+                else:
+                    product["discount"] = None
+
+                results.append(product)
+
+            return results
+
+        except Exception as e:
+            print(f"❌ Error fetching latest products: {e}")
             return []
     
     def check_variant_availability(
