@@ -12,6 +12,7 @@ import ProductResultBubble from "./components/ProductResultBubble";
 import VoiceInput from "./components/VoiceInput/VoiceInput";
 import type { Product } from "./components/ProductResultBubble";
 import { useStore } from "@shared/contexts/StoreContext";
+import { AuthService } from "@shared/services/authService";
 
 type ChatItem =
   | { id: number; sender: "user" | "bot"; type: "text"; text: string }
@@ -50,8 +51,30 @@ export const ChatbotWidget: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [, setPendingImageId] = useState<number | null>(null);
   const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
+  const [userId, setUserId] = useState(() =>
+    AuthService.getCurrentUser()?.id ?? "guest"
+  );
+
+  const lastUserIdRef = useRef<string | null>(null);
+  const lastSessionKeyRef = useRef<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const getSessionKey = useCallback(
+    (storeId?: string | null, currentUserId?: string | null) =>
+      `chat_session:${currentUserId ?? "guest"}:${storeId ?? "unknown"}`,
+    []
+  );
+
+  const clearUserSessions = useCallback((targetUserId: string) => {
+    const prefix = `chat_session:${targetUserId}:`;
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(prefix)) {
+        localStorage.removeItem(key);
+      }
+    }
+  }, []);
 
   // Voice input handler - moved outside of JSX
   const handleVoiceTranscript = useCallback((text: string) => {
@@ -61,6 +84,69 @@ export const ChatbotWidget: React.FC = () => {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [items]);
+
+  useEffect(() => {
+    const syncUser = () => {
+      setUserId(AuthService.getCurrentUser()?.id ?? "guest");
+    };
+
+    syncUser();
+    window.addEventListener("auth:login", syncUser);
+    window.addEventListener("auth:logout", syncUser);
+
+    return () => {
+      window.removeEventListener("auth:login", syncUser);
+      window.removeEventListener("auth:logout", syncUser);
+    };
+  }, []);
+
+  useEffect(() => {
+    const previousUserId = lastUserIdRef.current;
+    if (previousUserId && previousUserId !== userId) {
+      clearUserSessions(previousUserId);
+    }
+    lastUserIdRef.current = userId;
+  }, [clearUserSessions, userId]);
+
+  useEffect(() => {
+    const sessionKey = getSessionKey(store?.id, userId);
+    lastSessionKeyRef.current = sessionKey;
+
+    const stored = localStorage.getItem(sessionKey);
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored) as { items?: ChatItem[] };
+        setItems(parsed.items ?? []);
+      } catch {
+        setItems([]);
+      }
+    } else {
+      setItems([]);
+    }
+
+    setPendingImageId(null);
+    setPendingImageSrc(null);
+  }, [getSessionKey, store?.id, userId]);
+
+  useEffect(() => {
+    const sessionKey = getSessionKey(store?.id, userId);
+    const sanitizedItems = items.filter(
+      (item) => !(item.type === "image" && item.pending)
+    );
+
+    if (sanitizedItems.length === 0) {
+      localStorage.removeItem(sessionKey);
+      return;
+    }
+
+    localStorage.setItem(
+      sessionKey,
+      JSON.stringify({
+        items: sanitizedItems,
+        updatedAt: Date.now(),
+      })
+    );
+  }, [getSessionKey, items, store?.id, userId]);
 
   const handleSendText = async (e: FormEvent) => {
     e.preventDefault();

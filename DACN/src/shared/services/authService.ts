@@ -51,6 +51,11 @@ export class AuthService {
         }
 
         console.log("✅ Login successful:", data.user.email);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("auth:login", { detail: { user: data.user } })
+          );
+        }
         return data;
       }
 
@@ -97,6 +102,9 @@ export class AuthService {
     console.log("After logout - user_info:", localStorage.getItem("user_info"));
     console.log("After logout - user_role:", localStorage.getItem("user_role"));
     console.log("✅ Logged out successfully");
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("auth:logout"));
+    }
   }
 
   // Check if user is authenticated
