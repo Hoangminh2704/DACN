@@ -37,6 +37,9 @@ class AgentState(TypedDict, total=False):
 
     answer : str | None
         Final synthesized answer written by the terminal node.
+
+    products : list[dict] | None
+        Optional product payloads returned by the sales node for UI rendering.
     """
 
     messages: Annotated[list[BaseMessage], add_messages]
@@ -52,3 +55,5 @@ class AgentState(TypedDict, total=False):
     intent: str | None
 
     answer: str | None
+
+    products: list[dict] | None

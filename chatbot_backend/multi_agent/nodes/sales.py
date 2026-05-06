@@ -6,6 +6,7 @@ Tools used:
   - get_product_price_and_stock: realtime price & stock for a specific product
   - search_documents           : PDF / policy documents (cross-use with Support)
 """
+import json
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from langchain_core.tools import tool as lc_tool
@@ -71,6 +72,47 @@ LUÔN NHỚ:
 - Trả lời tiếng Việt, thân thiện, chính xác
 - Ưu tiên 3-5 sản phẩm phù hợp nhất
 """
+
+
+def _parse_tool_products(tool_result: object) -> list[dict]:
+    if tool_result is None:
+        return []
+    if isinstance(tool_result, dict):
+        payload = tool_result
+    else:
+        try:
+            payload = json.loads(str(tool_result))
+        except json.JSONDecodeError:
+            return []
+
+    if "products" in payload and isinstance(payload["products"], list):
+        return payload["products"]
+    if "product" in payload and isinstance(payload["product"], dict):
+        return [payload["product"]]
+    return []
+
+
+def _format_price(value: object) -> str:
+    try:
+        price = float(value)
+    except (TypeError, ValueError):
+        return ""
+    return f"{price:,.0f}đ".replace(",", ".")
+
+
+def _format_products_fallback(products: list[dict]) -> str:
+    if not products:
+        return ""
+    lines = []
+    for product in products[:5]:
+        name = product.get("name") or "Sản phẩm"
+        price = _format_price(product.get("price"))
+        discount = product.get("discount")
+        discount_text = f" (giảm {discount}%)" if discount else ""
+        stock_status = product.get("stockStatus") or "IN_STOCK"
+        stock_text = "Còn hàng" if str(stock_status).upper() != "OUT_OF_STOCK" else "Hết hàng"
+        lines.append(f"• {name} - {price}{discount_text} [{stock_text}]")
+    return "\n".join(lines)
 
 
 def _build_sales_tools(merchant_id: str, ai_config: dict | None):
@@ -143,6 +185,7 @@ def sales_node(state: AgentState) -> AgentState:
     max_iterations = 5
     iteration      = 0
     messages       = list(chat_history) + [HumanMessage(content=last_message)]
+    latest_products: list[dict] = []
 
     while iteration < max_iterations:
         iteration += 1
@@ -150,14 +193,24 @@ def sales_node(state: AgentState) -> AgentState:
 
         if not ai_msg.tool_calls:
             # LLM returned a final text response
-            final_answer = ai_msg.content.strip() or (
-                "Xin lỗi, mình không thể xử lý yêu cầu này. "
-                "Bạn có thể diễn đạt lại được không ạ?"
-            )
+            final_answer = ai_msg.content.strip()
+            if not final_answer:
+                fallback_details = _format_products_fallback(latest_products)
+                if fallback_details:
+                    final_answer = (
+                        "Mình tìm được một vài sản phẩm phù hợp:\n"
+                        f"{fallback_details}"
+                    )
+                else:
+                    final_answer = (
+                        "Xin lỗi, mình không thể xử lý yêu cầu này. "
+                        "Bạn có thể diễn đạt lại được không ạ?"
+                    )
             return {
                 "messages":   [AIMessage(content=final_answer)],
                 "answer":      final_answer,
                 "next_agent":  "__end__",
+                "products":    latest_products or None,
             }
 
         for tool_call in ai_msg.tool_calls:
@@ -174,6 +227,11 @@ def sales_node(state: AgentState) -> AgentState:
             else:
                 tool_result = f"Tool '{tool_name}' không tìm thấy."
 
+            if tool_name in {"hybrid_product_search", "get_product_price_and_stock"}:
+                extracted = _parse_tool_products(tool_result)
+                if extracted:
+                    latest_products = extracted
+
             messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
             messages.append(ToolMessage(content=str(tool_result), tool_call_id=tool_id))
 
@@ -186,4 +244,5 @@ def sales_node(state: AgentState) -> AgentState:
         "messages":   [AIMessage(content=fallback)],
         "answer":      fallback,
         "next_agent":  "__end__",
+        "products":    latest_products or None,
     }

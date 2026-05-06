@@ -209,6 +209,7 @@ async def ask_multi_agent(req: MultiAgentRequest):
             "answer":   answer,
             "storeId":  store_id,
             "intent":   intent,
+            "products": result.get("products"),
         }
 
     except Exception as e:

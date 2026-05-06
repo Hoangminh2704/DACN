@@ -113,6 +113,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "description": result.get("description", "")[:200],
                     "price": result.get("price"),
                     "stockStatus": result.get("stock_status", "IN_STOCK"),
+                    "imageUrl": result.get("image_url"),
                     "variants": [],
                     "source": "qdrant_only"
                 }
@@ -128,6 +129,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "discount": dynamic_data.get("discount"),
                     "quantity": dynamic_data.get("quantity"),
                     "stockStatus": dynamic_data.get("stockStatus"),
+                    "imageUrl": dynamic_data.get("imageUrl") or result.get("image_url"),
                     "variants": dynamic_data.get("variants", [])[:3] if dynamic_data.get("variants") else [],
                     "updatedAt": dynamic_data.get("updatedAt")
                 }
