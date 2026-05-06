@@ -16,7 +16,6 @@
 # ==========================================
 .DS_Store
 Thumbs.db
-Desktop.ini
 
 # ==========================================
 # Editor files
@@ -38,27 +37,44 @@ Desktop.ini
 *.old
 
 # ==========================================
-# System files
+# Build outputs & caches
 # ==========================================
-*.dat
-*.log
-*.sqlite
-*.sqlite3
-*.db
-cursor-projects/
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.cache/
 
 # ==========================================
-# Python cache
+# Python
 # ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
-*.pyc
+*.so
+.Python
+.venv/
+venv/
+*.egg-info/
+.eggs/
+*.egg
 
 # ==========================================
-# Vector DB storage
+# Qdrant Vector DB storage (very large)
 # ==========================================
-vector_store/
-*/vector_store/
-qdrant_storage/
-*/qdrant_storage/
+**/qdrant_storage/
+**/qdrant_data/
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+logs/
+
+# ==========================================
+# Cursor/Cline agent files
+# ==========================================
+.agent/
+agent-transcripts/
+cursor-projects/

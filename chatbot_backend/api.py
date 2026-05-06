@@ -55,6 +55,13 @@ class SemanticSearchRequest(BaseModel):
     query: str
     limit: int = 10
 
+class ImageSearchRequest(BaseModel):
+    """Request model for image search endpoint"""
+    image: str  # Base64 encoded image (with or without data URL prefix)
+    query: Optional[str] = None  # Optional text query to refine search
+    storeId: Optional[str] = None  # Store/Merchant ID for filtering products
+    limit: int = 10  # Maximum number of results
+
 class WebhookData(BaseModel):
     """Webhook payload từ backend"""
     action: str  # "create", "update", "delete"
@@ -162,6 +169,68 @@ async def semantic_search(request: SemanticSearchRequest):
     except Exception as e:
         print(f"❌ Semantic Search Error: {e}")
         return {"error": str(e), "products": [], "total": 0}
+
+# ========================================
+# IMAGE SEARCH ENDPOINT
+# ========================================
+from services.vision_service import search_products_by_image
+
+@app.post("/image-search")
+async def image_search(request: ImageSearchRequest):
+    """
+    🔍 Image Search Endpoint - Tìm kiếm sản phẩm bằng hình ảnh
+
+    Sử dụng GPT-4o Vision để phân tích ảnh và tìm sản phẩm tương tự trong database.
+
+    Body:
+        image: Ảnh dạng base64 (có thể có hoặc không có prefix data:image/...)
+        query: (Optional) Câu hỏi text để refine kết quả tìm kiếm
+        storeId: (Optional) ID của shop để filter sản phẩm
+        limit: (Optional) Số lượng kết quả tối đa (mặc định: 10)
+
+    Returns:
+        {
+            "success": True/False,
+            "results": [...],
+            "analysis": {...},
+            "total": int,
+            "warning": "..." (nếu có)
+        }
+    """
+    print(f"\n🖼️ Image Search Request:")
+    print(f"   Store: {request.storeId or 'all'}")
+    print(f"   Query: {request.query or 'none'}")
+    print(f"   Image size: {len(request.image)} bytes")
+
+    try:
+        # Validate image data
+        if not request.image or len(request.image) < 100:
+            return {
+                "success": False,
+                "results": [],
+                "error": "Image data is too short or empty"
+            }
+
+        # Call vision service
+        result = search_products_by_image(
+            image_base64=request.image,
+            query=request.query,
+            merchant_id=request.storeId,
+            limit=request.limit
+        )
+
+        return result
+
+    except Exception as e:
+        print(f"❌ Image Search Error: {e}")
+        import traceback
+        traceback.print_exc()
+        return {
+            "success": False,
+            "results": [],
+            "error": str(e),
+            "total": 0
+        }
 
 @app.get("/health")
 def health_check():

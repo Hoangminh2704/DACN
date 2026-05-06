@@ -24,7 +24,7 @@ def sync_products(store_id: str = None):
     
     # Kết nối PostgreSQL
     db_url = settings.DIRECT_URL or settings.DATABASE_URL
-    cleaned_url = re.sub(r"\?.*$", "", db_url)
+    cleaned_url = re.sub(r'\?.*$', '', db_url)
     conn = psycopg2.connect(cleaned_url)
     cursor = conn.cursor()
     
