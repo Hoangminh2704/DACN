@@ -14,6 +14,9 @@ from langchain_core.messages import HumanMessage, AIMessage
 import asyncio
 import subprocess
 
+# Multi-agent LangGraph
+from multi_agent import shop_graph as _multi_agent_graph
+
 # Import new multi-merchant routes
 from routes.merchant_routes import router as merchant_router
 from routes.documents import router as documents_router
@@ -143,6 +146,77 @@ async def ask_question(question: Question):
         import traceback
         traceback.print_exc()
         return {"error": str(e)}
+
+
+# ========================================
+# MULTI-AGENT ENDPOINT (LangGraph)
+# ========================================
+
+class MultiAgentRequest(BaseModel):
+    """Request model for the multi-agent LangGraph endpoint."""
+    query:   str
+    storeId: str                      # REQUIRED — enforces tenant isolation
+
+
+@app.post("/ask-multi-agent")
+async def ask_multi_agent(req: MultiAgentRequest):
+    """
+    Multi-Agent chat endpoint using LangGraph.
+
+    Flow:
+      1. router_node  → classifies intent (support / sales / general)
+      2a. Support_Agent → Qdrant RAG (store_documents, filtered by store_id)
+      2b. Sales_Agent   → tool-calling loop (hybrid search, price/stock)
+      3. Returns final answer.
+
+    Body:
+        query:   Câu hỏi của khách
+        storeId: ID của shop (bắt buộc — đảm bảo data isolation)
+    """
+    store_id = req.storeId
+    query    = req.query.strip()
+
+    print(f"\n💬 [Multi-Agent] Store: {store_id} | Query: {query}")
+
+    if not store_id:
+        return {"error": "storeId is required for multi-agent endpoint"}
+
+    try:
+        # Load per-store AI config
+        ai_config = await get_store_ai_config(store_id)
+
+        # Initialise state
+        initial_state = {
+            "messages":   [HumanMessage(content=query)],
+            "store_id":   store_id,
+            "next_agent": None,
+            "intent":     None,
+            "answer":     None,
+        }
+
+        # Invoke the compiled LangGraph
+        result = await asyncio.to_thread(
+            _multi_agent_graph.invoke,
+            initial_state,
+        )
+
+        answer = result.get("answer", "Không tìm thấy câu trả lời.")
+        intent = result.get("intent", "unknown")
+
+        print(f"🤖 [Multi-Agent] Intent: {intent} | Answer: {answer[:80]}...")
+
+        return {
+            "answer":   answer,
+            "storeId":  store_id,
+            "intent":   intent,
+        }
+
+    except Exception as e:
+        print(f"❌ Multi-Agent Error: {e}")
+        import traceback
+        traceback.print_exc()
+        return {"error": str(e)}
+
 
 @app.post("/semantic-search")
 async def semantic_search(request: SemanticSearchRequest):
