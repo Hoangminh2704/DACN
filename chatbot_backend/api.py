@@ -202,14 +202,26 @@ async def ask_multi_agent(req: MultiAgentRequest):
 
         answer = result.get("answer", "Không tìm thấy câu trả lời.")
         intent = result.get("intent", "unknown")
+        products = result.get("products")
+
+        safe_products = []
+        for product in products or []:
+            if isinstance(product, dict):
+                trimmed = dict(product)
+                image_url = trimmed.get("imageUrl")
+                if isinstance(image_url, str) and len(image_url) > 120:
+                    trimmed["imageUrl"] = image_url[:120] + "..."
+                safe_products.append(trimmed)
 
         print(f"🤖 [Multi-Agent] Intent: {intent} | Answer: {answer[:80]}...")
+        if safe_products:
+            print(f"🧾 [Multi-Agent] Products sample: {safe_products[:2]}")
 
         return {
             "answer":   answer,
             "storeId":  store_id,
             "intent":   intent,
-            "products": result.get("products"),
+            "products": products,
         }
 
     except Exception as e:

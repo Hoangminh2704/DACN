@@ -12,6 +12,25 @@ from services.realtime_service import realtime_service
 from services.vector_service import vector_service  # For policy search (ChromaDB)
 
 
+def _normalize_text(value: str) -> str:
+    return re.sub(r"\s+", " ", value.lower()).strip()
+
+
+def _extract_query_tokens(query: str) -> list[str]:
+    cleaned = re.sub(r"[^\w\s]", " ", query.lower())
+    tokens = [token for token in cleaned.split() if len(token) > 1]
+    return tokens[:5]
+
+
+def _matches_query(name: str, tokens: list[str]) -> bool:
+    if not name or not tokens:
+        return False
+    haystack = _normalize_text(name)
+    if len(tokens) >= 2:
+        return all(token in haystack for token in tokens)
+    return tokens[0] in haystack
+
+
 @tool
 def hybrid_product_search(query: str, merchant_id: str) -> str:
     """
@@ -39,8 +58,13 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         qdrant_results = qdrant_service.similarity_search_by_store(
             query=query,
             store_id=merchant_id,
-            k=5
+            k=10
         )
+
+        generic_query = bool(
+            re.search(r"sản phẩm|product|có gì|có những|danh sách", query, re.IGNORECASE)
+        )
+        query_tokens = [] if generic_query else _extract_query_tokens(query)
         
         if not qdrant_results:
             print("⚠️  Qdrant returned no results. Falling back to DB search...")
@@ -50,14 +74,12 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                 limit=5
             )
 
-            if not db_results:
-                # Fallback for generic queries like "có những sản phẩm nào"
-                generic_query = bool(re.search(r"sản phẩm|product|có gì|có những|danh sách", query, re.IGNORECASE))
-                if generic_query:
-                    db_results = realtime_service.get_latest_products(
-                        merchant_id=merchant_id,
-                        limit=5
-                    )
+            # Fallback only for generic queries like "có những sản phẩm nào"
+            if not db_results and generic_query:
+                db_results = realtime_service.get_latest_products(
+                    merchant_id=merchant_id,
+                    limit=5
+                )
 
             if not db_results:
                 return json.dumps({
@@ -68,6 +90,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
 
             products = []
             for item in db_results:
+                if query_tokens and not _matches_query(item.get("productName", ""), query_tokens):
+                    continue
                 products.append({
                     "id": str(item.get("id", "")),
                     "name": item.get("productName", ""),
@@ -92,11 +116,46 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         
         # Step 2: Lấy dynamic data từ DB cho mỗi product
         products = []
+        seen_ids: set[str] = set()
+
+        # If query is specific, pull keyword matches from DB and prefer them
+        if not generic_query:
+            db_matches = realtime_service.search_products_by_name(
+                merchant_id=merchant_id,
+                search_term=query,
+                limit=5
+            )
+            for item in db_matches or []:
+                if query_tokens and not _matches_query(item.get("productName", ""), query_tokens):
+                    continue
+                product_id = str(item.get("id", ""))
+                if not product_id or product_id in seen_ids:
+                    continue
+                seen_ids.add(product_id)
+                products.append({
+                    "id": product_id,
+                    "name": item.get("productName", ""),
+                    "category": item.get("category", ""),
+                    "description": "",
+                    "price": item.get("price"),
+                    "oldPrice": item.get("oldPrice"),
+                    "discount": item.get("discount"),
+                    "quantity": item.get("quantity"),
+                    "stockStatus": item.get("stockStatus"),
+                    "variants": item.get("variants", [])[:3] if item.get("variants") else [],
+                    "imageUrl": item.get("imageUrl"),
+                    "source": "db_keyword"
+                })
+
         for result in qdrant_results:
             product_id = result.get("id")
             
             if not product_id:
                 continue
+
+            if str(product_id) in seen_ids:
+                continue
+            seen_ids.add(str(product_id))
             
             # Get REALTIME data from DB
             dynamic_data = realtime_service.get_product_dynamic_data(
@@ -133,6 +192,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "variants": dynamic_data.get("variants", [])[:3] if dynamic_data.get("variants") else [],
                     "updatedAt": dynamic_data.get("updatedAt")
                 }
+            if query_tokens and not _matches_query(product.get("name", ""), query_tokens):
+                continue
             products.append(product)
         
         return json.dumps({

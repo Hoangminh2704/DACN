@@ -24,6 +24,22 @@ type ChatItem =
     }
   | { id: number; sender: "bot"; type: "products"; products: Product[] };
 
+type ApiProduct = {
+  id: number | string;
+  name?: string | null;
+  price?: number | null;
+  imageUrl?: string | null;
+  score?: number | null;
+};
+
+const normalizeProduct = (p: ApiProduct): Product => ({
+  id: p.id,
+  name: p.name ?? "Sản phẩm",
+  price: typeof p.price === "number" ? p.price : 0,
+  imageUrl: p.imageUrl ?? undefined,
+  score: p.score ?? undefined,
+});
+
 const API_BASE = "";
 
 export const ChatbotWidget: React.FC = () => {
@@ -62,8 +78,8 @@ export const ChatbotWidget: React.FC = () => {
       if (pendingImageSrc) {
         setItems((prev) =>
           prev.map((it) =>
-            it.type === "image" && it.pending ? { ...it, pending: false } : it
-          )
+            it.type === "image" && it.pending ? { ...it, pending: false } : it,
+          ),
         );
 
         const imgUrl = API_BASE
@@ -72,7 +88,11 @@ export const ChatbotWidget: React.FC = () => {
         const resp = await fetch(imgUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: pendingImageSrc, query: text }),
+          body: JSON.stringify({
+            image: pendingImageSrc,
+            query: text,
+            storeId: store?.id,
+          }),
         });
 
         if (!resp.ok) {
@@ -90,13 +110,9 @@ export const ChatbotWidget: React.FC = () => {
           ]);
         } else {
           const j = await resp.json();
-          const results = (j.results || []).map((p: any) => ({
-            id: p.id,
-            name: p.name,
-            price: p.price,
-            imageUrl: p.imageUrl,
-            score: p.score,
-          }));
+          const results = ((j?.results ?? []) as ApiProduct[]).map(
+            normalizeProduct,
+          );
           if (!results || results.length === 0) {
             const message =
               j?.warning ||
@@ -127,8 +143,8 @@ export const ChatbotWidget: React.FC = () => {
         setPendingImageSrc(null);
       } else {
         const askUrl = API_BASE
-          ? `${API_BASE}/ask`
-          : "http://127.0.0.1:8000/ask";
+          ? `${API_BASE}/ask-multi-agent`
+          : "http://127.0.0.1:8000/ask-multi-agent";
         const resp = await fetch(askUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -143,10 +159,25 @@ export const ChatbotWidget: React.FC = () => {
           data.answer ||
           data?.message ||
           "Xin lỗi, tôi không thể trả lời câu hỏi này.";
-        setItems((prev) => [
-          ...prev,
-          { id: Date.now() + 1, sender: "bot", type: "text", text: answer },
-        ]);
+        const productResults = ((data?.products ?? []) as ApiProduct[]).map(
+          normalizeProduct,
+        );
+
+        setItems((prev) => {
+          const nextItems: ChatItem[] = [
+            ...prev,
+            { id: Date.now() + 1, sender: "bot", type: "text", text: answer },
+          ];
+          if (productResults.length > 0) {
+            nextItems.push({
+              id: Date.now() + 2,
+              sender: "bot",
+              type: "products",
+              products: productResults,
+            });
+          }
+          return nextItems;
+        });
       }
     } catch (err) {
       console.error("send error", err);
@@ -279,14 +310,14 @@ export const ChatbotWidget: React.FC = () => {
                 id="chat-image-input"
                 type="file"
                 accept="image/*"
-                style={{ display: "none" }}
+                className="chat-file-input"
                 onChange={handleFileInput}
+                aria-label="Upload image"
               />
               <label
                 htmlFor="chat-image-input"
                 className="image-upload-btn"
                 title="Upload image"
-                aria-hidden
               >
                 <svg
                   width="18"

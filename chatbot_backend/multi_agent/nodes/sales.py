@@ -115,6 +115,14 @@ def _format_products_fallback(products: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _build_product_answer(products: list[dict]) -> str:
+    if not products:
+        return "Xin lỗi, mình không tìm thấy sản phẩm phù hợp với yêu cầu của bạn."
+
+    intro = "Mình tìm được một vài sản phẩm phù hợp:"
+    return f"{intro}\n{_format_products_fallback(products)}"
+
+
 def _build_sales_tools(merchant_id: str, ai_config: dict | None):
     """
     Return tool-callable wrappers that inject `merchant_id` automatically.
@@ -231,6 +239,13 @@ def sales_node(state: AgentState) -> AgentState:
                 extracted = _parse_tool_products(tool_result)
                 if extracted:
                     latest_products = extracted
+                    final_answer = _build_product_answer(latest_products)
+                    return {
+                        "messages":   [AIMessage(content=final_answer)],
+                        "answer":      final_answer,
+                        "next_agent":  "__end__",
+                        "products":    latest_products or None,
+                    }
 
             messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
             messages.append(ToolMessage(content=str(tool_result), tool_call_id=tool_id))
