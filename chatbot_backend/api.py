@@ -55,8 +55,9 @@ class Question(BaseModel):
     storeId: Optional[str] = None  # ◄─── MỚI: Store ID (optional for backward compat)
 
 class SemanticSearchRequest(BaseModel):
-    query: str
-    limit: int = 10
+    query:   str
+    limit:   int = 10
+    storeId: Optional[str] = None   # ◄─── thêm: filter theo store
 
 class ImageSearchRequest(BaseModel):
     """Request model for image search endpoint"""
@@ -248,8 +249,8 @@ async def semantic_search(request: SemanticSearchRequest):
             return {"products": [], "total": 0, "query": query}
         
         print(f"\n🔍 Semantic Search: '{query}' (limit: {limit})")
-        
-        result = product_service.search_products(query, limit)
+
+        result = product_service.search_products(query, store_id=request.storeId, limit=limit)
         
         print(f"✅ Found {result['total']} products")
         

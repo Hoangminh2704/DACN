@@ -161,7 +161,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
                 {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ query: searchKeyword, limit: 20 }),
+                  body: JSON.stringify({ query: searchKeyword, limit: 20, storeId: store?.id }),
                   signal: controller.signal,
                 }
               );
