@@ -60,6 +60,37 @@ type ApiProduct = {
   link?: string | null;
 };
 
+// ─── Chat persistence ─────────────────────────────────────────────────────────
+
+const DEFAULT_WELCOME: ChatItem[] = [
+  {
+    id: 1,
+    sender: "bot",
+    type: "text",
+    text: "Chào bạn! Mình là trợ lý bán hàng của ShopSphere. Bạn cần tư vấn sản phẩm hoặc muốn đặt hàng?",
+  },
+];
+
+/**
+ * Multi-tenant safe localStorage key.
+ * Each store gets its own isolated history.
+ */
+const getStorageKey = (storeId: string | undefined): string =>
+  `chat_history_${storeId ?? "default"}`;
+
+/** Load parsed history from localStorage, or fall back to the welcome message. */
+const loadHistory = (key: string): ChatItem[] => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return DEFAULT_WELCOME;
+    const parsed = JSON.parse(raw) as ChatItem[];
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    return DEFAULT_WELCOME;
+  } catch {
+    return DEFAULT_WELCOME;
+  }
+};
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const normalizeProduct = (p: ApiProduct): Product => ({
@@ -193,13 +224,30 @@ const createOrder = async (payload: CreateOrderPayload): Promise<CreateOrderResp
 export const ChatbotWidget: React.FC = () => {
   const { store } = useStore();
 
+  // ── Lazy initial state — read from localStorage on first render ─────────────
+  const storageKey = getStorageKey(store?.id);
+  const [items, setItems] = useState<ChatItem[]>(() => loadHistory(storageKey));
   const [isOpen,          setIsOpen]          = useState(false);
-  const [items,           setItems]           = useState<ChatItem[]>([]);
   const [inputValue,      setInputValue]      = useState("");
   const [isLoading,        setIsLoading]       = useState(false);
   const [, setPendingImageId] = useState<number | null>(null);
   const [pendingImageSrc,  setPendingImageSrc] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  // ── Auto-save: persist to localStorage whenever history changes ─────────────
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(items));
+    } catch {
+      // Storage full or unavailable — fail silently
+    }
+  }, [items, storageKey]);
+
+  // ── Clear history: wipe localStorage and reset to welcome message ─────────────
+  const clearChatHistory = () => {
+    localStorage.removeItem(storageKey);
+    setItems(DEFAULT_WELCOME);
+  };
 
   // ── Auto-scroll ──────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -476,18 +524,9 @@ export const ChatbotWidget: React.FC = () => {
   };
 
   // ── Toggle chat ──────────────────────────────────────────────────────────────
+  // ── Toggle chat (open/close) — items are restored from localStorage automatically ──
   const toggleChat = () => {
     setIsOpen((v) => !v);
-    if (!isOpen) {
-      setItems([
-        {
-          id:      1,
-          sender:  "bot",
-          type:    "text",
-          text:    "Chào bạn! Mình là trợ lý bán hàng của ShopSphere. Bạn cần tư vấn sản phẩm hoặc muốn đặt hàng?",
-        },
-      ]);
-    }
   };
 
   // ── Image upload ─────────────────────────────────────────────────────────────
