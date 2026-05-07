@@ -47,7 +47,7 @@ class AgentState(TypedDict, total=False):
     store_id: str
 
     next_agent: (
-        Literal["Support_Agent", "Sales_Agent"]
+        Literal["Support_Agent", "Sales_Agent", "Policy_Agent"]
         | Literal["__end__"]
         | None
     )
