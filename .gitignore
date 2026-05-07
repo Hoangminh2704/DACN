@@ -77,3 +77,6 @@ dist/
 build/
 coverage/
 *.log
+# Ignore Vector Database
+chatbot_backend/vector_store/
+*.sqlite3

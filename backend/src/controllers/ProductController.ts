@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import ProductService from "../services/ProductService";
 import { ChatbotSyncService } from "../services/ChatbotSyncService";
+import QdrantVectorService from "../services/QdrantVectorService";
 import prisma from "../utils/prisma";
 
 export class ProductController {
@@ -37,6 +38,68 @@ export class ProductController {
     });
 
     res.json(products);
+  });
+
+  /**
+   * GET /api/products/recommend/:id?storeId=xxx
+   * Get similar products using Qdrant Recommend API.
+   * Multi-tenant: always filtered by storeId from query param.
+   */
+  getSimilarProducts = catchAsync(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { storeId } = req.query;
+
+    if (!storeId || typeof storeId !== "string") {
+      return res.status(400).json({ error: "Missing required query param: storeId" });
+    }
+
+    const productId = Number(id);
+    if (isNaN(productId)) {
+      return res.status(400).json({ error: "Invalid product id" });
+    }
+
+    // 1. Fetch similar products from Qdrant
+    const qdrantResults = await QdrantVectorService.getSimilarProducts(
+      productId,
+      storeId,
+      4,
+    );
+
+    // 2. If Qdrant returned results, enrich with fresh DB data
+    if (qdrantResults.length > 0) {
+      const productIds = qdrantResults.map((r: any) => r.id).filter(Boolean);
+      // Fetch fresh product data from DB (same pattern as getProductsByIds controller)
+      const dbProducts = await Promise.all(
+        productIds.map((pid: number) =>
+          ProductService.getProductById(pid).catch(() => null)
+        )
+      );
+      const ordered = productIds
+        .map((pid: number) => dbProducts.find((p: any) => p?.id === pid))
+        .filter(Boolean);
+
+      return res.json(ordered);
+    }
+
+    // 3. Fallback: same category products from DB
+    try {
+      const current = await ProductService.getProductById(productId);
+      if (current?.category) {
+        const allProducts = await ProductService.getProducts({
+          storeId,
+          type: current.category,
+          limit: 10,
+        });
+        const fallback = (allProducts as any[])
+          .filter((p: any) => p.id !== productId)
+          .slice(0, 4);
+        return res.json(fallback);
+      }
+    } catch (_) {
+      // ignore fallback errors
+    }
+
+    res.json([]);
   });
 
   /**

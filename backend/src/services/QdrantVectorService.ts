@@ -189,6 +189,88 @@ class QdrantVectorService {
       return [];
     }
   }
+
+  /**
+   * Get similar products using Qdrant's Recommend API.
+   * Uses the current product's vector as the positive example.
+   * Filters by store_id to enforce multi-tenant isolation.
+   */
+  // async getSimilarProducts(
+  //   productId: number,
+  //   storeId: string,
+  //   limit: number = 4,
+  // ): Promise<any[]> {
+  //   try {
+  //     const qdrant = getQdrantClient();
+
+  //     const results = await qdrant.queryPoints(COLLECTION_NAME, {
+  //       query: {
+  //         prefetch: [
+  //           {
+  //             prefetch: {
+  //               filter: {
+  //                 must: [{ key: "product_id", match: { value: productId } }],
+  //               },
+  //               limit: 1,
+  //             },
+  //           },
+  //         ],
+  //         method: "recommend",
+  //       },
+  //       limit,
+  //       filter: {
+  //         must: [
+  //           { key: "store_id", match: { value: storeId } },
+  //           // Exclude the product itself from recommendations
+  //           { key: "product_id", match: { value: productId }, should: "must_not" },
+  //         ],
+  //         must_not: [{ key: "product_id", match: { value: productId } }],
+  //       },
+  //       with_payload: true,
+  //     });
+
+  //     return results.points.map((p) => ({
+  //       id: p.payload?.product_id,
+  //       score: p.score,
+  //       ...p.payload,
+  //     }));
+  //   } catch (error: any) {
+  //     console.error("Recommend failed:", error.message);
+  //     return [];
+  //   }
+  // }
+  async getSimilarProducts(
+    productId: string | number,
+    storeId: string,
+    limit = 4,
+  ) {
+    try {
+      // Sử dụng API recommend chuẩn của Qdrant JS Client
+      const qdrant = getQdrantClient();
+      const results = await qdrant.recommend(COLLECTION_NAME, {
+        positive: [productId], // Lấy Vector của sản phẩm này làm gốc để tìm kiếm
+        limit: limit,
+        filter: {
+          must: [
+            {
+              key: "store_id",
+              match: { value: storeId }, // Bắt buộc phải cùng cửa hàng
+            },
+          ],
+        },
+      });
+
+      // Qdrant recommend trả về thẳng một mảng (array), ta thêm : any cho biến p để fix lỗi TypeScript
+      return results.map((p: any) => ({
+        id: p.id,
+        payload: p.payload,
+        score: p.score,
+      }));
+    } catch (error) {
+      console.error("Lỗi khi tìm sản phẩm tương tự trên Qdrant:", error);
+      return []; // Trả về mảng rỗng nếu lỗi để hệ thống tự động Fallback
+    }
+  }
 }
 
 export default new QdrantVectorService();
