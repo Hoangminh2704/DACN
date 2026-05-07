@@ -6,6 +6,7 @@ from langchain_core.tools import tool
 from typing import Optional, List, Dict, Any
 import json
 import re
+import unicodedata
 
 from services.qdrant_service import qdrant_service
 from services.realtime_service import realtime_service
@@ -29,6 +30,18 @@ def _matches_query(name: str, tokens: list[str]) -> bool:
     if len(tokens) >= 2:
         return all(token in haystack for token in tokens)
     return tokens[0] in haystack
+
+
+def _slugify_name(name: str) -> str:
+    normalized = unicodedata.normalize("NFKD", name)
+    ascii_text = "".join(char for char in normalized if not unicodedata.combining(char))
+    cleaned = re.sub(r"[^a-zA-Z0-9\s-]", "", ascii_text.lower())
+    return re.sub(r"\s+", "-", cleaned).strip("-")
+
+
+def _build_product_slug(name: str | None, product_id: str | int) -> str:
+    base = _slugify_name(name or "product")
+    return f"{base}-{product_id}" if base else str(product_id)
 
 
 @tool
@@ -92,6 +105,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
             for item in db_results:
                 if query_tokens and not _matches_query(item.get("productName", ""), query_tokens):
                     continue
+                product_id = str(item.get("id", ""))
                 products.append({
                     "id": str(item.get("id", "")),
                     "name": item.get("productName", ""),
@@ -104,6 +118,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "stockStatus": item.get("stockStatus"),
                     "variants": item.get("variants", [])[:3] if item.get("variants") else [],
                     "imageUrl": item.get("imageUrl"),
+                    "link": item.get("link"),
+                    "slug": _build_product_slug(item.get("productName"), product_id),
                     "source": "db_fallback"
                 })
 
@@ -144,6 +160,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "stockStatus": item.get("stockStatus"),
                     "variants": item.get("variants", [])[:3] if item.get("variants") else [],
                     "imageUrl": item.get("imageUrl"),
+                    "link": item.get("link"),
+                    "slug": _build_product_slug(item.get("productName"), product_id),
                     "source": "db_keyword"
                 })
 
@@ -173,6 +191,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "price": result.get("price"),
                     "stockStatus": result.get("stock_status", "IN_STOCK"),
                     "imageUrl": result.get("image_url"),
+                    "link": result.get("link"),
+                    "slug": _build_product_slug(result.get("name", ""), product_id),
                     "variants": [],
                     "source": "qdrant_only"
                 }
@@ -189,6 +209,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "quantity": dynamic_data.get("quantity"),
                     "stockStatus": dynamic_data.get("stockStatus"),
                     "imageUrl": dynamic_data.get("imageUrl") or result.get("image_url"),
+                    "link": dynamic_data.get("link") or result.get("link"),
+                    "slug": _build_product_slug(dynamic_data.get("productName"), product_id),
                     "variants": dynamic_data.get("variants", [])[:3] if dynamic_data.get("variants") else [],
                     "updatedAt": dynamic_data.get("updatedAt")
                 }

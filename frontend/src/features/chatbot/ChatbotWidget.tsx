@@ -30,6 +30,8 @@ type ApiProduct = {
   price?: number | null;
   imageUrl?: string | null;
   score?: number | null;
+  slug?: string | null;
+  link?: string | null;
 };
 
 const normalizeProduct = (p: ApiProduct): Product => ({
@@ -38,6 +40,8 @@ const normalizeProduct = (p: ApiProduct): Product => ({
   price: typeof p.price === "number" ? p.price : 0,
   imageUrl: p.imageUrl ?? undefined,
   score: p.score ?? undefined,
+  slug: p.slug ?? undefined,
+  link: p.link ?? undefined,
 });
 
 const API_BASE = "";

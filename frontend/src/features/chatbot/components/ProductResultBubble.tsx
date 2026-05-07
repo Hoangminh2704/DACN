@@ -8,6 +8,8 @@ export type Product = {
   price: number;
   imageUrl?: string;
   score?: number | null;
+  slug?: string;
+  link?: string;
 };
 
 const ProductResultBubble: React.FC<{ products: Product[] }> = ({
@@ -41,11 +43,17 @@ const ProductResultBubble: React.FC<{ products: Product[] }> = ({
               <div className="product-actions">
                 <a
                   className="btn"
-                  href={
-                    shopSlug
-                      ? `/shop/${shopSlug}/product/${p.id}`
-                      : `/product/${p.id}`
-                  }
+                  href={(() => {
+                    if (p.link) {
+                      return p.link.startsWith("http")
+                        ? p.link
+                        : `/${p.link.replace(/^\/+/, "")}`;
+                    }
+                    const productSlug = p.slug || p.id;
+                    return shopSlug
+                      ? `/shop/${shopSlug}/product/${productSlug}`
+                      : `/product/${productSlug}`;
+                  })()}
                 >
                   View product
                 </a>
