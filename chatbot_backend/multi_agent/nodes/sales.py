@@ -76,10 +76,50 @@ LUÔN NHỚ:
 - Trả lời tiếng Việt, thân thiện, chính xác
 - Ưu tiên 3-5 sản phẩm phù hợp nhất
 
-QUY TẮC TẠO ĐƠN NHÁP (Draft Order):
-- Nếu khách cung cấp đủ tên sản phẩm + số lượng → gọi `create_draft_order`
-- Nếu thiếu bất kỳ thông tin nào → hỏi lại để bổ sung
-- KHÔNG tự xác nhận mua hàng bằng text nếu chưa gọi tool
+⚠️ QUY TẮC NGHIÊM NGẶT KHI TẠO ĐƠN HÀNG:
+
+1) SEARCH RULE — Tìm kiếm sản phẩm:
+   Khi gọi `hybrid_product_search`, CHỈ dùng TÊN BASE sản phẩm từ DB.
+   ❌ SAI:  "Apple Watch Series 9 41mm black"
+   ❌ SAI:  "iPhone 15 Pro 256GB Natural Titanium"
+   ❌ SAI:  "Samsung Galaxy S24 Ultra 512GB"
+   ✅ ĐÚNG: "Đồng hồ Apple Watch Series 9"
+   ✅ ĐÚNG: "iPhone 15 Pro"
+   ✅ ĐÚNG: "Samsung Galaxy S24 Ultra"
+
+   Lý do: Nếu đưa thêm màu sắc / kích thước / dung lượng vào query,
+   LLM sẽ bị NHAÀM LẪN và không tìm được sản phẩm trong DB,
+   dẫn đến không trích xuất được giá.
+
+2) PRICING RULE — Trích xuất giá chính xác:
+   Sau khi nhận được kết quả từ `hybrid_product_search` hoặc
+   `get_product_price_and_stock`, làm theo đúng 3 bước:
+
+   a) Tìm variants array trong kết quả trả về.
+   b) SO KHỚP variant mà khách yêu cầu (ví dụ: "41mm, Nhôm Đen")
+      với dữ liệu trong variants array (tier1, tier2).
+   c) TRÍCH XUẤT giá chính xác của variant đó (trường `price`).
+      KHÔNG BAO GIỜ dùng giá base/general price.
+
+   Ví dụ:
+   Kết quả search trả về:
+   { variants: [
+       { tier1: "41mm", tier2: "Nhôm Đen", price: 22990000 },
+       { tier1: "45mm", tier2: "Titan Tự Nhiên", price: 24990000 }
+   ] }
+   Khách hỏi: "mình muốn mua Apple Watch 41mm màu đen"
+   → product_name: "Đồng hồ Apple Watch Series 9"
+   → price: 22990000   (từ variant "41mm / Nhôm Đen")
+   → variant_info: "Phân loại: 41mm, Nhôm Đen"
+
+3) GỌI TOOL create_draft_order với đầy đủ thông tin:
+   - product_name: tên base KHÔNG có variant modifiers
+   - price: số float, giá chính xác từ variant (KHÔNG phải base price)
+   - quantity: số nguyên >= 1
+   - variant_info: chuỗi mô tả variant, ví dụ: "Phân loại: 41mm, Nhôm Đen"
+
+   Nếu thiếu bất kỳ thông tin nào → hỏi lại khách.
+   KHÔNG tự đoán giá hoặc variant_info.
 """
 
 
@@ -164,32 +204,43 @@ def _build_sales_tools(merchant_id: str, ai_config: dict | None):
     @lc_tool
     def create_draft_order(
         product_name: str,
+        price: float,
         quantity: int,
-        size: str | None = None,
-        color: str | None = None,
+        variant_info: str,
     ) -> str:
         """
         Create a draft order payload for the frontend to render.
 
-        This tool is called when the user has provided enough info to place an order:
-        - product_name: required
-        - quantity: required (must be >= 1)
-        - size: optional
-        - color: optional
+        STRICT RULES — MUST follow these when calling this tool:
+        - product_name: MUST be the EXACT base product name from the database,
+          WITHOUT any variant modifiers (colors, sizes, capacities).
+          ✅ Correct: "Đồng hồ Apple Watch Series 9"
+          ❌ Wrong:  "Apple Watch Series 9 41mm black"
+        - price: MUST be extracted from the matching variant in the variants array
+          returned by the search tool. NEVER guess or use a hardcoded value.
+        - quantity: must be >= 1 (required)
+        - variant_info: a human-readable string describing the selected variant,
+          e.g. "Phân loại: 41mm, Nhôm Đen" or "Dung lượng: 256GB, Màu: Đen"
 
-        The frontend will use the returned payload to show an order confirmation card.
-        The actual order creation (with address validation) happens on the frontend side
-        via the Node.js backend API when the user clicks "Xác nhận đặt hàng".
+        WORKFLOW:
+          1. Use `hybrid_product_search` with the BASE product name to get variants.
+          2. Match the user's requested variant (e.g. "41mm Nhôm Đen") against the
+             variants array, extract the `price` of that specific variant.
+          3. Call this tool with the exact base name, extracted price, and
+             descriptive variant_info string.
+
+        The frontend renders the returned JSON as an order confirmation card.
+        Actual order creation (address validation) happens on the frontend via
+        the Node.js backend API when the user clicks "Xác nhận đặt hàng".
         """
-        # Enrich with store context — store_id is available in closure
         payload = {
             "action": "RENDER_ORDER_CARD",
             "details": {
-                "product_name": product_name,
-                "quantity": quantity,
-                "size": size,
-                "color": color,
-                "store_id": merchant_id,
+                "product_name":  product_name,
+                "price":         price,
+                "quantity":      quantity,
+                "variant_info":  variant_info,
+                "store_id":      merchant_id,
             },
         }
         return json.dumps(payload, ensure_ascii=False)
@@ -283,12 +334,28 @@ def sales_node(state: AgentState) -> AgentState:
                 if extracted:
                     latest_products = extracted
                     final_answer = _build_product_answer(latest_products)
-                    return {
-                        "messages":   [AIMessage(content=final_answer)],
-                        "answer":      final_answer,
-                        "next_agent":  "__end__",
-                        "products":    latest_products or None,
-                    }
+
+                    # ── BUY SIGNAL: keep looping so LLM can call create_draft_order ──
+                    buy_signals = (
+                        "mua", "đặt", "order", "mình sẽ", "tôi sẽ",
+                        "lấy", "ship", "giao", "thanh toán", "mang",
+                    )
+                    is_buy_intent = any(signal in last_message.lower() for signal in buy_signals)
+
+                    if is_buy_intent:
+                        # Append search results to history and continue loop
+                        messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
+                        messages.append(ToolMessage(content=str(tool_result), tool_call_id=tool_id))
+                        # LLM will now see search results + original buy request → call create_draft_order
+                        continue
+                    else:
+                        # Browsing intent — return product list immediately
+                        return {
+                            "messages":   [AIMessage(content=final_answer)],
+                            "answer":      final_answer,
+                            "next_agent":  "__end__",
+                            "products":    latest_products or None,
+                        }
 
             if tool_name == "create_draft_order":
                 draft_answer = str(tool_result)

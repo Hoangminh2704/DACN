@@ -37,12 +37,11 @@ type ChatItem =
 
 type DraftOrderDetails = {
   product_name: string;
+  price: number;
   quantity: number;
-  size?: string | null;
-  color?: string | null;
+  variant_info: string;
   store_id?: string;
   product_id?: number | string;
-  price?: number;
 };
 
 type DraftOrderPayload = {
@@ -138,6 +137,10 @@ const parseDraftOrder = (content: string): DraftOrderPayload | null => {
   return null;
 };
 
+/** Format a number as Vietnamese Dong currency */
+const formatVND = (amount: number): string =>
+  new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount);
+
 // ─── Order API ────────────────────────────────────────────────────────────────
 
 const NODE_API = "http://localhost:4000";
@@ -187,8 +190,7 @@ interface CreateOrderPayload {
     productName: string;
     price: number;
     quantity: number;
-    color?: string;
-    size?: string;
+    variant_info?: string;
   }>;
 }
 
@@ -424,7 +426,7 @@ export const ChatbotWidget: React.FC = () => {
       return;
     }
 
-    // 3) ── FETCH PRICE + PRODUCT ID ───────────────────────────────────────────
+    // 3) ── FETCH PRICE + PRODUCT ID (legacy fallback — price now comes from backend) ──
     let productId: number | string | undefined;
     let price = details.price ?? 0;
 
@@ -457,8 +459,10 @@ export const ChatbotWidget: React.FC = () => {
         }
       }
     } catch {
-      // Non-fatal — continue with price=0
+      // Non-fatal — continue with price from backend
     }
+
+    const total = price * details.quantity;
 
     // 4) ── FETCH DEFAULT ADDRESS ───────────────────────────────────────────────
     const address = await fetchDefaultAddress();
@@ -481,15 +485,14 @@ export const ChatbotWidget: React.FC = () => {
       customerName:  address.name,
       customerPhone: address.phone,
       address:       address.fullAddress,
-      total:         price * details.quantity + 20000,
+      total:         total + 20000,
       items: [
         {
           id:          productId ?? 0,
           productName: details.product_name,
           price,
           quantity:    details.quantity,
-          color:       details.color ?? undefined,
-          size:        details.size  ?? undefined,
+          variant_info: details.variant_info ?? undefined,
         },
       ],
     };
@@ -577,6 +580,7 @@ export const ChatbotWidget: React.FC = () => {
                 const { details, status, error } = it;
 
                 if (status === "success") {
+                  const total = details.price * details.quantity;
                   return (
                     <ChatMessageBubble key={it.id} sender="bot">
                       <div className="w-full max-w-sm rounded-2xl border border-green-200 bg-green-50 p-4 shadow-sm">
@@ -585,10 +589,18 @@ export const ChatbotWidget: React.FC = () => {
                           <span className="text-sm font-bold">Đặt hàng thành công!</span>
                         </div>
                         <div className="space-y-1 text-sm text-gray-700">
-                          <div><span className="font-semibold">Sản phẩm:</span> {details.product_name}</div>
-                          <div><span className="font-semibold">Số lượng:</span> {details.quantity}</div>
-                          {details.size    && <div><span className="font-semibold">Size:</span> {details.size}</div>}
-                          {details.color   && <div><span className="font-semibold">Màu:</span> {details.color}</div>}
+                          <div className="font-medium">{details.product_name}</div>
+                          {details.variant_info && (
+                            <div className="text-xs text-gray-500">{details.variant_info}</div>
+                          )}
+                          <div className="flex justify-between">
+                            <span>Đơn giá:</span>
+                            <span className="font-semibold text-red-600">{formatVND(details.price)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Số lượng: <b>{details.quantity}</b></span>
+                            <span className="font-semibold text-red-600">{formatVND(total)}</span>
+                          </div>
                         </div>
                         <div className="mt-3 text-xs text-green-600">
                           Cảm ơn bạn! Đơn hàng đang được xử lý.
@@ -599,31 +611,34 @@ export const ChatbotWidget: React.FC = () => {
                 }
 
                 if (status === "error") {
+                  const total = details.price * details.quantity;
                   return (
                     <ChatMessageBubble key={it.id} sender="bot">
                       <div className="w-full max-w-sm rounded-2xl border border-red-100 bg-white p-4 shadow-sm">
-                        {/* Title row */}
                         <div className="mb-3 flex items-center gap-2 text-orange-600">
                           <span className="text-lg">🛒</span>
                           <span className="text-sm font-semibold">Xác nhận đơn hàng</span>
                         </div>
 
-                        {/* Product details */}
                         <div className="mb-3 space-y-1 text-sm text-gray-700">
                           <div className="font-medium">{details.product_name}</div>
-                          <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                          {details.variant_info && (
+                            <div className="text-xs text-gray-500">{details.variant_info}</div>
+                          )}
+                          <div className="flex justify-between">
+                            <span>Đơn giá:</span>
+                            <span className="font-semibold text-red-600">{formatVND(details.price)}</span>
+                          </div>
+                          <div className="flex justify-between">
                             <span>Số lượng: <b>{details.quantity}</b></span>
-                            {details.size  && <span>Size: <b>{details.size}</b></span>}
-                            {details.color && <span>Màu: <b>{details.color}</b></span>}
+                            <span className="font-semibold text-red-600">{formatVND(total)}</span>
                           </div>
                         </div>
 
-                        {/* Error message */}
                         <div className="mb-3 rounded-lg bg-orange-50 p-3 text-sm text-orange-700 whitespace-pre-line">
                           {error}
                         </div>
 
-                        {/* Add address button */}
                         <button
                           type="button"
                           className="w-full rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
@@ -637,6 +652,7 @@ export const ChatbotWidget: React.FC = () => {
                 }
 
                 if (status === "confirming") {
+                  const total = details.price * details.quantity;
                   return (
                     <ChatMessageBubble key={it.id} sender="bot">
                       <div className="w-full max-w-sm rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
@@ -646,10 +662,16 @@ export const ChatbotWidget: React.FC = () => {
                         </div>
                         <div className="mb-3 space-y-1 text-sm text-gray-700">
                           <div className="font-medium">{details.product_name}</div>
-                          <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                          {details.variant_info && (
+                            <div className="text-xs text-gray-500">{details.variant_info}</div>
+                          )}
+                          <div className="flex justify-between">
+                            <span>Đơn giá:</span>
+                            <span className="font-semibold text-red-600">{formatVND(details.price)}</span>
+                          </div>
+                          <div className="flex justify-between">
                             <span>Số lượng: <b>{details.quantity}</b></span>
-                            {details.size  && <span>Size: <b>{details.size}</b></span>}
-                            {details.color && <span>Màu: <b>{details.color}</b></span>}
+                            <span className="font-semibold text-red-600">{formatVND(total)}</span>
                           </div>
                         </div>
                         <button
@@ -668,6 +690,7 @@ export const ChatbotWidget: React.FC = () => {
                 }
 
                 // status === "pending"
+                const total = details.price * details.quantity;
                 return (
                   <ChatMessageBubble key={it.id} sender="bot">
                     <div className="w-full max-w-sm rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
@@ -677,10 +700,16 @@ export const ChatbotWidget: React.FC = () => {
                       </div>
                       <div className="mb-3 space-y-1 text-sm text-gray-700">
                         <div className="font-medium">{details.product_name}</div>
-                        <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                        {details.variant_info && (
+                          <div className="text-xs text-gray-500">{details.variant_info}</div>
+                        )}
+                        <div className="flex justify-between">
+                          <span>Đơn giá:</span>
+                          <span className="font-semibold text-red-600">{formatVND(details.price)}</span>
+                        </div>
+                        <div className="flex justify-between">
                           <span>Số lượng: <b>{details.quantity}</b></span>
-                          {details.size  && <span>Size: <b>{details.size}</b></span>}
-                          {details.color && <span>Màu: <b>{details.color}</b></span>}
+                          <span className="font-semibold text-red-600">{formatVND(total)}</span>
                         </div>
                       </div>
                       <div className="rounded-lg bg-blue-50 p-2.5 text-xs text-blue-600">
@@ -702,9 +731,8 @@ export const ChatbotWidget: React.FC = () => {
               if (it.type === "text") {
                 const draftOrder = parseDraftOrder(it.text);
                 if (draftOrder) {
-                  // Shouldn't normally appear since we now use order_card type,
-                  // but keep fallback for raw JSON strings from older responses
                   const { details } = draftOrder;
+                  const total = details.price * details.quantity;
                   return (
                     <ChatMessageBubble key={it.id} sender={it.sender}>
                       <div className="w-full max-w-sm rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
@@ -712,11 +740,19 @@ export const ChatbotWidget: React.FC = () => {
                           <span className="text-lg">🛒</span>
                           <span className="text-sm font-semibold">Xác nhận đơn hàng</span>
                         </div>
-                        <div className="space-y-1 text-sm text-gray-700">
-                          <div><span className="font-semibold">Sản phẩm:</span> {details.product_name}</div>
-                          <div><span className="font-semibold">Số lượng:</span> {details.quantity}</div>
-                          {details.size  && <div><span className="font-semibold">Size:</span> {details.size}</div>}
-                          {details.color && <div><span className="font-semibold">Màu:</span> {details.color}</div>}
+                        <div className="mb-3 space-y-1 text-sm text-gray-700">
+                          <div className="font-medium">{details.product_name}</div>
+                          {details.variant_info && (
+                            <div className="text-xs text-gray-500">{details.variant_info}</div>
+                          )}
+                          <div className="flex justify-between">
+                            <span>Đơn giá:</span>
+                            <span className="font-semibold text-red-600">{formatVND(details.price)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Số lượng: <b>{details.quantity}</b></span>
+                            <span className="font-semibold text-red-600">{formatVND(total)}</span>
+                          </div>
                         </div>
                         <button
                           type="button"
