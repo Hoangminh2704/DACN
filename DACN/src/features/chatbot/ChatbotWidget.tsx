@@ -51,8 +51,8 @@ export const ChatbotWidget: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [, setPendingImageId] = useState<number | null>(null);
   const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
-  const [userId, setUserId] = useState(() =>
-    AuthService.getCurrentUser()?.id ?? "guest"
+  const [userId, setUserId] = useState(
+    () => AuthService.getCurrentUser()?.id ?? "guest",
   );
 
   const lastUserIdRef = useRef<string | null>(null);
@@ -63,7 +63,7 @@ export const ChatbotWidget: React.FC = () => {
   const getSessionKey = useCallback(
     (storeId?: string | null, currentUserId?: string | null) =>
       `chat_session:${currentUserId ?? "guest"}:${storeId ?? "unknown"}`,
-    []
+    [],
   );
 
   const clearUserSessions = useCallback((targetUserId: string) => {
@@ -131,7 +131,7 @@ export const ChatbotWidget: React.FC = () => {
   useEffect(() => {
     const sessionKey = getSessionKey(store?.id, userId);
     const sanitizedItems = items.filter(
-      (item) => !(item.type === "image" && item.pending)
+      (item) => !(item.type === "image" && item.pending),
     );
 
     if (sanitizedItems.length === 0) {
@@ -144,7 +144,7 @@ export const ChatbotWidget: React.FC = () => {
       JSON.stringify({
         items: sanitizedItems,
         updatedAt: Date.now(),
-      })
+      }),
     );
   }, [getSessionKey, items, store?.id, userId]);
 

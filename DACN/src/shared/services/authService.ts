@@ -42,7 +42,7 @@ export class AuthService {
         if (data.user.role !== "customer" && data.user.storeId) {
           // Fetch store slug from storeId
           const storeResponse = await fetch(
-            `/api/store/id/${data.user.storeId}`
+            `/api/store/id/${data.user.storeId}`,
           );
           const storeData = await storeResponse.json();
           if (storeData.slug) {
@@ -53,7 +53,7 @@ export class AuthService {
         console.log("✅ Login successful:", data.user.email);
         if (typeof window !== "undefined") {
           window.dispatchEvent(
-            new CustomEvent("auth:login", { detail: { user: data.user } })
+            new CustomEvent("auth:login", { detail: { user: data.user } }),
           );
         }
         return data;
@@ -76,7 +76,7 @@ export class AuthService {
     console.log("Before logout - User:", localStorage.getItem(this.USER_KEY));
     console.log(
       "Before logout - Shop:",
-      localStorage.getItem(this.ADMIN_SHOP_KEY)
+      localStorage.getItem(this.ADMIN_SHOP_KEY),
     );
 
     // Remove new keys
@@ -97,7 +97,7 @@ export class AuthService {
     console.log("After logout - User:", localStorage.getItem(this.USER_KEY));
     console.log(
       "After logout - Shop:",
-      localStorage.getItem(this.ADMIN_SHOP_KEY)
+      localStorage.getItem(this.ADMIN_SHOP_KEY),
     );
     console.log("After logout - user_info:", localStorage.getItem("user_info"));
     console.log("After logout - user_role:", localStorage.getItem("user_role"));
