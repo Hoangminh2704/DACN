@@ -53,6 +53,10 @@ QUY TẮC SỬ DỤNG TOOLS:
    → Dùng `get_product_price_and_stock` với merchant_id
 3) Câu hỏi về CHÍNH SÁCH hoặc TÀI LIỆU PDF:
    → Dùng `search_documents` hoặc `search_policy` với merchant_id
+4) Khi khách muốn MUA hàng và đã cung cấp đủ thông tin:
+   - BẮT BUỘC gọi `create_draft_order` để tạo đơn nháp
+5) Khi khách đã xem Draft Order và bấm "Xác nhận đặt hàng":
+   - KHÔNG cần làm gì thêm — frontend sẽ tự xử lý
 
 CÁCH TRẢ LỜI:
 Khi trả lời về sản phẩm, LUÔN bao gồm:
@@ -71,6 +75,11 @@ LUÔN NHỚ:
 - Tools TỰ ĐỘNG filter theo shop hiện tại (merchant_id)
 - Trả lời tiếng Việt, thân thiện, chính xác
 - Ưu tiên 3-5 sản phẩm phù hợp nhất
+
+QUY TẮC TẠO ĐƠN NHÁP (Draft Order):
+- Nếu khách cung cấp đủ tên sản phẩm + số lượng → gọi `create_draft_order`
+- Nếu thiếu bất kỳ thông tin nào → hỏi lại để bổ sung
+- KHÔNG tự xác nhận mua hàng bằng text nếu chưa gọi tool
 """
 
 
@@ -152,11 +161,45 @@ def _build_sales_tools(merchant_id: str, ai_config: dict | None):
         """Search shop policy documents for this store."""
         return _policy_search.invoke({"query": query, "merchant_id": merchant_id})
 
+    @lc_tool
+    def create_draft_order(
+        product_name: str,
+        quantity: int,
+        size: str | None = None,
+        color: str | None = None,
+    ) -> str:
+        """
+        Create a draft order payload for the frontend to render.
+
+        This tool is called when the user has provided enough info to place an order:
+        - product_name: required
+        - quantity: required (must be >= 1)
+        - size: optional
+        - color: optional
+
+        The frontend will use the returned payload to show an order confirmation card.
+        The actual order creation (with address validation) happens on the frontend side
+        via the Node.js backend API when the user clicks "Xác nhận đặt hàng".
+        """
+        # Enrich with store context — store_id is available in closure
+        payload = {
+            "action": "RENDER_ORDER_CARD",
+            "details": {
+                "product_name": product_name,
+                "quantity": quantity,
+                "size": size,
+                "color": color,
+                "store_id": merchant_id,
+            },
+        }
+        return json.dumps(payload, ensure_ascii=False)
+
     return [
         hybrid_product_search,
         get_product_price_and_stock,
         search_documents,
         search_policy,
+        create_draft_order,
     ]
 
 
@@ -246,6 +289,15 @@ def sales_node(state: AgentState) -> AgentState:
                         "next_agent":  "__end__",
                         "products":    latest_products or None,
                     }
+
+            if tool_name == "create_draft_order":
+                draft_answer = str(tool_result)
+                return {
+                    "messages":   [AIMessage(content=draft_answer)],
+                    "answer":      draft_answer,
+                    "next_agent":  "__end__",
+                    "products":    latest_products or None,
+                }
 
             messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
             messages.append(ToolMessage(content=str(tool_result), tool_call_id=tool_id))

@@ -13,6 +13,8 @@ import VoiceInput from "./components/VoiceInput/VoiceInput";
 import type { Product } from "./components/ProductResultBubble";
 import { useStore } from "@shared/contexts/StoreContext";
 
+// ─── Types ───────────────────────────────────────────────────────────────────
+
 type ChatItem =
   | { id: number; sender: "user" | "bot"; type: "text"; text: string }
   | {
@@ -22,7 +24,31 @@ type ChatItem =
       src: string;
       pending?: boolean;
     }
-  | { id: number; sender: "bot"; type: "products"; products: Product[] };
+  | { id: number; sender: "bot"; type: "products"; products: Product[] }
+  | {
+      id: number;
+      sender: "bot";
+      type: "order_card";
+      orderId: number;
+      details: DraftOrderDetails;
+      status: "pending" | "confirming" | "success" | "error";
+      error?: string;
+    };
+
+type DraftOrderDetails = {
+  product_name: string;
+  quantity: number;
+  size?: string | null;
+  color?: string | null;
+  store_id?: string;
+  product_id?: number | string;
+  price?: number;
+};
+
+type DraftOrderPayload = {
+  action: "RENDER_ORDER_CARD";
+  details: DraftOrderDetails;
+};
 
 type ApiProduct = {
   id: number | string;
@@ -34,6 +60,8 @@ type ApiProduct = {
   link?: string | null;
 };
 
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
 const normalizeProduct = (p: ApiProduct): Product => ({
   id: p.id,
   name: p.name ?? "Sản phẩm",
@@ -44,58 +72,187 @@ const normalizeProduct = (p: ApiProduct): Product => ({
   link: p.link ?? undefined,
 });
 
-const API_BASE = "";
+/**
+ * Extract RENDER_ORDER_CARD JSON from a string that may contain surrounding text.
+ * Tries direct JSON.parse first, then falls back to substring extraction.
+ */
+const parseDraftOrder = (content: string): DraftOrderPayload | null => {
+  const trimmed = content.trim();
+
+  // Fast path: clean JSON
+  try {
+    const parsed = JSON.parse(trimmed) as DraftOrderPayload;
+    if (parsed?.action === "RENDER_ORDER_CARD" && parsed.details) {
+      return parsed;
+    }
+  } catch {
+    // fall through
+  }
+
+  // Slow path: find JSON object anywhere in the string
+  const start = trimmed.indexOf("{");
+  const end   = trimmed.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    const candidate = trimmed.slice(start, end + 1);
+    try {
+      const parsed = JSON.parse(candidate) as DraftOrderPayload;
+      if (parsed?.action === "RENDER_ORDER_CARD" && parsed.details) {
+        return parsed;
+      }
+    } catch {
+      // not a valid JSON
+    }
+  }
+
+  return null;
+};
+
+// ─── Order API ────────────────────────────────────────────────────────────────
+
+const NODE_API = "http://localhost:4000";
+const CHATBOT_API = "http://127.0.0.1:8000";
+
+const getAuthHeaders = (): Record<string, string> => {
+  const token = localStorage.getItem("auth_token");
+  return token
+    ? { "Content-Type": "application/json", Authorization: `Bearer ${token}` }
+    : { "Content-Type": "application/json" };
+};
+
+interface AddressResponse {
+  success: boolean;
+  data?: Array<{ id: number; name: string; phone: string; fullAddress: string; isDefault: boolean }>;
+  error?: string;
+}
+
+/** Fetch the user's addresses to find the default one */
+const fetchDefaultAddress = async (): Promise<AddressResponse["data"][0] | null> => {
+  const token = localStorage.getItem("auth_token");
+  if (!token) return null;
+
+  try {
+    const resp = await fetch(`${NODE_API}/api/customer/addresses`, {
+      headers: getAuthHeaders(),
+    });
+    if (!resp.ok) return null;
+    const json: AddressResponse = await resp.json();
+    if (!json.success || !json.data) return null;
+    // Prefer default, fall back to first
+    return json.data.find((a) => a.isDefault) ?? json.data[0] ?? null;
+  } catch {
+    return null;
+  }
+};
+
+interface CreateOrderPayload {
+  storeId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  address: string;
+  total: number;
+  items: Array<{
+    id: number | string;
+    productName: string;
+    price: number;
+    quantity: number;
+    color?: string;
+    size?: string;
+  }>;
+}
+
+interface CreateOrderResponse {
+  id?: string;
+  error?: string;
+  address?: string;
+}
+
+/** Call the Node.js backend to create a real order */
+const createOrder = async (payload: CreateOrderPayload): Promise<CreateOrderResponse> => {
+  const resp = await fetch(`${NODE_API}/api/orders`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  if (resp.status === 400) {
+    const json = await resp.json().catch(() => ({}));
+    return { error: json.error ?? "Yêu cầu không hợp lệ." };
+  }
+
+  if (!resp.ok) {
+    return { error: "Không thể tạo đơn hàng. Vui lòng thử lại." };
+  }
+
+  const order = await resp.json();
+  return { id: order.id };
+};
+
+// ─── Component ────────────────────────────────────────────────────────────────
 
 export const ChatbotWidget: React.FC = () => {
-  const { store } = useStore(); // Get store context
-  const [isOpen, setIsOpen] = useState(false);
-  const [items, setItems] = useState<ChatItem[]>([]);
-  const [inputValue, setInputValue] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [, setPendingImageId] = useState<number | null>(null);
-  const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
+  const { store } = useStore();
 
+  const [isOpen,          setIsOpen]          = useState(false);
+  const [items,           setItems]           = useState<ChatItem[]>([]);
+  const [inputValue,      setInputValue]      = useState("");
+  const [isLoading,        setIsLoading]       = useState(false);
+  const [, setPendingImageId] = useState<number | null>(null);
+  const [pendingImageSrc,  setPendingImageSrc] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Voice input handler - moved outside of JSX
-  const handleVoiceTranscript = useCallback((text: string) => {
-    setInputValue(text);
-  }, []);
-
+  // ── Auto-scroll ──────────────────────────────────────────────────────────────
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [items]);
 
+  // ── Voice input ─────────────────────────────────────────────────────────────
+  const handleVoiceTranscript = useCallback((text: string) => {
+    setInputValue(text);
+  }, []);
+
+  // ── Replace a pending order_card with an updated one ─────────────────────────
+  const updateOrderCard = (orderId: number, patch: Partial<ChatItem>) => {
+    setItems((prev) =>
+      prev.map((it) =>
+        it.type === "order_card" && it.orderId === orderId
+          ? { ...it, ...patch } as ChatItem
+          : it
+      )
+    );
+  };
+
+  // ── Main send handler ───────────────────────────────────────────────────────
   const handleSendText = async (e: FormEvent) => {
     e.preventDefault();
     if (!inputValue.trim() && !pendingImageSrc) return;
     if (isLoading) return;
 
-    const id = Date.now();
+    const id   = Date.now();
     const text = inputValue.trim();
-    if (text)
-      setItems((prev) => [...prev, { id, sender: "user", type: "text", text }]);
-    setInputValue("");
 
+    if (text) {
+      setItems((prev) => [...prev, { id, sender: "user", type: "text", text }]);
+    }
+    setInputValue("");
     setIsLoading(true);
+
     try {
+      // ── Image search path ─────────────────────────────────────────────────
       if (pendingImageSrc) {
         setItems((prev) =>
           prev.map((it) =>
-            it.type === "image" && it.pending ? { ...it, pending: false } : it,
-          ),
+            it.type === "image" && it.pending ? { ...it, pending: false } : it
+          )
         );
 
-        const imgUrl = API_BASE
-          ? `${API_BASE}/image-search`
-          : "http://127.0.0.1:8000/image-search";
-        const resp = await fetch(imgUrl, {
+        const resp = await fetch(`${CHATBOT_API}/image-search`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            image: pendingImageSrc,
-            query: text,
-            storeId: store?.id,
+            image:    pendingImageSrc,
+            query:    text,
+            storeId:  store?.id,
           }),
         });
 
@@ -104,39 +261,32 @@ export const ChatbotWidget: React.FC = () => {
           setItems((prev) => [
             ...prev,
             {
-              id: Date.now() + 1,
-              sender: "bot",
-              type: "text",
-              text:
-                body?.error ||
-                "Sorry, I couldn't understand the image. Try another one!",
+              id:      Date.now() + 1,
+              sender:  "bot",
+              type:    "text",
+              text:    body?.error ?? "Không thể xử lý ảnh. Vui lòng thử ảnh khác.",
             },
           ]);
         } else {
-          const j = await resp.json();
-          const results = ((j?.results ?? []) as ApiProduct[]).map(
-            normalizeProduct,
-          );
-          if (!results || results.length === 0) {
-            const message =
-              j?.warning ||
-              "Không tìm thấy sản phẩm phù hợp từ ảnh. Hãy thử ảnh khác hoặc nhập mô tả rõ hơn.";
+          const json       = await resp.json();
+          const results    = ((json?.results ?? []) as ApiProduct[]).map(normalizeProduct);
+          if (!results.length) {
             setItems((prev) => [
               ...prev,
               {
-                id: Date.now() + 2,
-                sender: "bot",
-                type: "text",
-                text: message,
+                id:      Date.now() + 2,
+                sender:  "bot",
+                type:    "text",
+                text:    json?.warning ?? "Không tìm thấy sản phẩm phù hợp từ ảnh.",
               },
             ]);
           } else {
             setItems((prev) => [
               ...prev,
               {
-                id: Date.now() + 2,
-                sender: "bot",
-                type: "products",
+                id,
+                sender:  "bot",
+                type:    "products",
                 products: results,
               },
             ]);
@@ -145,53 +295,61 @@ export const ChatbotWidget: React.FC = () => {
 
         setPendingImageId(null);
         setPendingImageSrc(null);
-      } else {
-        const askUrl = API_BASE
-          ? `${API_BASE}/ask-multi-agent`
-          : "http://127.0.0.1:8000/ask-multi-agent";
-        const resp = await fetch(askUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: text,
-            storeId: store?.id, // Pass store ID to chatbot
-          }),
-        });
-        if (!resp.ok) throw new Error("Chat backend error");
-        const data = await resp.json();
-        const answer =
-          data.answer ||
-          data?.message ||
-          "Xin lỗi, tôi không thể trả lời câu hỏi này.";
-        const productResults = ((data?.products ?? []) as ApiProduct[]).map(
-          normalizeProduct,
-        );
+        setIsLoading(false);
+        return;
+      }
 
-        setItems((prev) => {
-          const nextItems: ChatItem[] = [
-            ...prev,
-            { id: Date.now() + 1, sender: "bot", type: "text", text: answer },
-          ];
+      // ── Text / multi-agent path ───────────────────────────────────────────
+      const resp = await fetch(`${CHATBOT_API}/ask-multi-agent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: text, storeId: store?.id }),
+      });
+
+      if (!resp.ok) throw new Error("Chat backend error");
+
+      const data           = await resp.json();
+      const answer         = data.answer ?? data?.message ?? "Xin lỗi, mình không thể trả lời câu hỏi này.";
+      const productResults = ((data?.products ?? []) as ApiProduct[]).map(normalizeProduct);
+      const draftOrder     = parseDraftOrder(answer);
+
+      setItems((prev) => {
+        const next: ChatItem[] = [...prev];
+
+        if (draftOrder) {
+          // Render an interactive Order Card instead of raw JSON
+          const orderId = Date.now() + 1;
+          next.push({
+            id,
+            sender:  "bot",
+            type:    "order_card",
+            orderId,
+            details: draftOrder.details,
+            status:  "pending",
+          });
+        } else {
+          next.push({ id, sender: "bot", type: "text", text: answer });
           if (productResults.length > 0) {
-            nextItems.push({
-              id: Date.now() + 2,
-              sender: "bot",
-              type: "products",
+            next.push({
+              id:       Date.now() + 2,
+              sender:   "bot",
+              type:     "products",
               products: productResults,
             });
           }
-          return nextItems;
-        });
-      }
+        }
+
+        return next;
+      });
     } catch (err) {
       console.error("send error", err);
       setItems((prev) => [
         ...prev,
         {
-          id: Date.now() + 10,
-          sender: "bot",
-          type: "text",
-          text: "Oops! Có lỗi xảy ra, vui lòng thử lại.",
+          id:      Date.now() + 10,
+          sender:  "bot",
+          type:    "text",
+          text:    "Oops! Có lỗi xảy ra, vui lòng thử lại.",
         },
       ]);
     } finally {
@@ -199,25 +357,146 @@ export const ChatbotWidget: React.FC = () => {
     }
   };
 
-  const toggleChat = () => {
-    setIsOpen((v) => !v);
-    if (!isOpen)
-      setItems([
+  // ── Confirm Order ───────────────────────────────────────────────────────────
+  const handleConfirmOrder = async (details: DraftOrderDetails, orderId: number) => {
+    // 1) Mark card as "confirming" (loading spinner)
+    updateOrderCard(orderId, { status: "confirming" });
+
+    const storeId = details.store_id ?? (store?.id as string | undefined);
+
+    // 2) ── CHECK AUTH ──────────────────────────────────────────────────────────
+    const authToken = localStorage.getItem("auth_token");
+    if (!authToken) {
+      updateOrderCard(orderId, {
+        status: "error",
+        error:
+          "⚠️ Bạn cần đăng nhập để đặt hàng qua chatbot.\n\n" +
+          "👉 Vui lòng đăng nhập / đăng ký tài khoản trước, sau đó quay lại đặt hàng nhé!",
+      });
+      return;
+    }
+
+    // 3) ── FETCH PRICE + PRODUCT ID ───────────────────────────────────────────
+    let productId: number | string | undefined;
+    let price = details.price ?? 0;
+
+    try {
+      const resp = await fetch(`${CHATBOT_API}/ask-multi-agent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query:   `Giá và thông tin của sản phẩm: ${details.product_name}`,
+          storeId: storeId,
+        }),
+      });
+
+      if (resp.ok) {
+        const data = await resp.json();
+
+        // Try JSON payload
+        const parsed = parseDraftOrder(data.answer ?? "");
+        if (parsed) {
+          price     = parsed.details.price ?? price;
+          productId = parsed.details.product_id ?? productId;
+        }
+
+        // Fallback: extract price from text "22.990.000đ"
+        if (!price) {
+          const match = (data.answer ?? "").match(/(\d[\d.,]*)\s*đ/);
+          if (match) {
+            price = parseFloat(match[1].replace(/\./g, ""));
+          }
+        }
+      }
+    } catch {
+      // Non-fatal — continue with price=0
+    }
+
+    // 4) ── FETCH DEFAULT ADDRESS ───────────────────────────────────────────────
+    const address = await fetchDefaultAddress();
+
+    if (!address) {
+      // No address registered yet
+      updateOrderCard(orderId, {
+        status: "error",
+        error:
+          "⚠️ Bạn chưa có địa chỉ giao hàng trong tài khoản.\n\n" +
+          "👉 Vui lòng thêm địa chỉ giao hàng trước khi đặt hàng.\n" +
+          "Nhấn nút bên dưới để thêm địa chỉ:",
+      });
+      return;
+    }
+
+    // 5) ── CREATE REAL ORDER ──────────────────────────────────────────────────
+    const payload: CreateOrderPayload = {
+      storeId:       storeId ?? "",
+      customerName:  address.name,
+      customerPhone: address.phone,
+      address:       address.fullAddress,
+      total:         price * details.quantity + 20000,
+      items: [
         {
-          id: 1,
-          sender: "bot",
-          type: "text",
-          text: "Chào bạn! Tôi có thể giúp gì cho bạn?",
+          id:          productId ?? 0,
+          productName: details.product_name,
+          price,
+          quantity:    details.quantity,
+          color:       details.color ?? undefined,
+          size:        details.size  ?? undefined,
         },
-      ]);
+      ],
+    };
+
+    const result = await createOrder(payload);
+
+    if (result.error) {
+      updateOrderCard(orderId, {
+        status: "error",
+        error:  `❌ ${result.error}`,
+      });
+      return;
+    }
+
+    // 6) ── SUCCESS ─────────────────────────────────────────────────────────────
+    updateOrderCard(orderId, { status: "success" });
+
+    setItems((prev) => [
+      ...prev,
+      {
+        id:      Date.now() + 1,
+        sender:  "bot",
+        type:    "text",
+        text:    `✅ Đơn hàng #${result.id} đã được đặt thành công! Cảm ơn bạn đã mua sắm tại ShopSphere.\n\n📦 Bạn có thể xem đơn hàng tại trang "Đơn hàng của tôi".`,
+      },
+    ]);
   };
 
+  // ── Open address page ───────────────────────────────────────────────────────
+  const handleAddAddress = () => {
+    window.location.href = "http://localhost:5173/customer/addresses";
+  };
+
+  // ── Toggle chat ──────────────────────────────────────────────────────────────
+  const toggleChat = () => {
+    setIsOpen((v) => !v);
+    if (!isOpen) {
+      setItems([
+        {
+          id:      1,
+          sender:  "bot",
+          type:    "text",
+          text:    "Chào bạn! Mình là trợ lý bán hàng của ShopSphere. Bạn cần tư vấn sản phẩm hoặc muốn đặt hàng?",
+        },
+      ]);
+    }
+  };
+
+  // ── Image upload ─────────────────────────────────────────────────────────────
   const handleFileChange = async (file?: File | null) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const dataUrl = String(reader.result || "");
-      const id = Date.now();
+      const dataUrl = String(reader.result ?? "");
+      const id      = Date.now();
       setPendingImageId(id);
       setPendingImageSrc(dataUrl);
       setItems((prev) => [
@@ -234,6 +513,7 @@ export const ChatbotWidget: React.FC = () => {
     if (e.target) (e.target as HTMLInputElement).value = "";
   };
 
+  // ─── Render ─────────────────────────────────────────────────────────────────
   return (
     <div className="chatbot-widget">
       {!isOpen && (
@@ -244,22 +524,181 @@ export const ChatbotWidget: React.FC = () => {
 
       {isOpen && (
         <div className="chat-window">
+          {/* Header */}
           <div className="chat-header">
             <span>CSKH AI</span>
-            <button className="close-btn" onClick={toggleChat}>
-              ×
-            </button>
+            <button className="close-btn" onClick={toggleChat}>×</button>
           </div>
 
+          {/* Messages */}
           <div className="chat-messages">
             {items.map((it) => {
-              if (it.type === "text")
+              // ── Order Card ────────────────────────────────────────────────
+              if (it.type === "order_card") {
+                const { details, status, error } = it;
+
+                if (status === "success") {
+                  return (
+                    <ChatMessageBubble key={it.id} sender="bot">
+                      <div className="w-full max-w-sm rounded-2xl border border-green-200 bg-green-50 p-4 shadow-sm">
+                        <div className="mb-2 flex items-center gap-2 text-green-700">
+                          <span className="text-lg">✅</span>
+                          <span className="text-sm font-bold">Đặt hàng thành công!</span>
+                        </div>
+                        <div className="space-y-1 text-sm text-gray-700">
+                          <div><span className="font-semibold">Sản phẩm:</span> {details.product_name}</div>
+                          <div><span className="font-semibold">Số lượng:</span> {details.quantity}</div>
+                          {details.size    && <div><span className="font-semibold">Size:</span> {details.size}</div>}
+                          {details.color   && <div><span className="font-semibold">Màu:</span> {details.color}</div>}
+                        </div>
+                        <div className="mt-3 text-xs text-green-600">
+                          Cảm ơn bạn! Đơn hàng đang được xử lý.
+                        </div>
+                      </div>
+                    </ChatMessageBubble>
+                  );
+                }
+
+                if (status === "error") {
+                  return (
+                    <ChatMessageBubble key={it.id} sender="bot">
+                      <div className="w-full max-w-sm rounded-2xl border border-red-100 bg-white p-4 shadow-sm">
+                        {/* Title row */}
+                        <div className="mb-3 flex items-center gap-2 text-orange-600">
+                          <span className="text-lg">🛒</span>
+                          <span className="text-sm font-semibold">Xác nhận đơn hàng</span>
+                        </div>
+
+                        {/* Product details */}
+                        <div className="mb-3 space-y-1 text-sm text-gray-700">
+                          <div className="font-medium">{details.product_name}</div>
+                          <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                            <span>Số lượng: <b>{details.quantity}</b></span>
+                            {details.size  && <span>Size: <b>{details.size}</b></span>}
+                            {details.color && <span>Màu: <b>{details.color}</b></span>}
+                          </div>
+                        </div>
+
+                        {/* Error message */}
+                        <div className="mb-3 rounded-lg bg-orange-50 p-3 text-sm text-orange-700 whitespace-pre-line">
+                          {error}
+                        </div>
+
+                        {/* Add address button */}
+                        <button
+                          type="button"
+                          className="w-full rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+                          onClick={handleAddAddress}
+                        >
+                          ➕ Thêm địa chỉ giao hàng
+                        </button>
+                      </div>
+                    </ChatMessageBubble>
+                  );
+                }
+
+                if (status === "confirming") {
+                  return (
+                    <ChatMessageBubble key={it.id} sender="bot">
+                      <div className="w-full max-w-sm rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+                        <div className="mb-3 flex items-center gap-2 text-blue-700">
+                          <span className="text-lg">🛒</span>
+                          <span className="text-sm font-semibold">Xác nhận đơn hàng</span>
+                        </div>
+                        <div className="mb-3 space-y-1 text-sm text-gray-700">
+                          <div className="font-medium">{details.product_name}</div>
+                          <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                            <span>Số lượng: <b>{details.quantity}</b></span>
+                            {details.size  && <span>Size: <b>{details.size}</b></span>}
+                            {details.color && <span>Màu: <b>{details.color}</b></span>}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled
+                          className="w-full cursor-not-allowed rounded-xl bg-blue-300 px-4 py-2.5 text-sm font-semibold text-white"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <span className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                            Đang xử lý…
+                          </span>
+                        </button>
+                      </div>
+                    </ChatMessageBubble>
+                  );
+                }
+
+                // status === "pending"
+                return (
+                  <ChatMessageBubble key={it.id} sender="bot">
+                    <div className="w-full max-w-sm rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+                      <div className="mb-3 flex items-center gap-2 text-blue-700">
+                        <span className="text-lg">🛒</span>
+                        <span className="text-sm font-semibold">Xác nhận đơn hàng</span>
+                      </div>
+                      <div className="mb-3 space-y-1 text-sm text-gray-700">
+                        <div className="font-medium">{details.product_name}</div>
+                        <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                          <span>Số lượng: <b>{details.quantity}</b></span>
+                          {details.size  && <span>Size: <b>{details.size}</b></span>}
+                          {details.color && <span>Màu: <b>{details.color}</b></span>}
+                        </div>
+                      </div>
+                      <div className="rounded-lg bg-blue-50 p-2.5 text-xs text-blue-600">
+                        💡 Nhấn xác nhận để đặt hàng ngay.
+                      </div>
+                      <button
+                        type="button"
+                        className="mt-3 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                        onClick={() => handleConfirmOrder(details, it.orderId)}
+                      >
+                        Xác nhận đặt hàng
+                      </button>
+                    </div>
+                  </ChatMessageBubble>
+                );
+              }
+
+              // ── Text ────────────────────────────────────────────────────────
+              if (it.type === "text") {
+                const draftOrder = parseDraftOrder(it.text);
+                if (draftOrder) {
+                  // Shouldn't normally appear since we now use order_card type,
+                  // but keep fallback for raw JSON strings from older responses
+                  const { details } = draftOrder;
+                  return (
+                    <ChatMessageBubble key={it.id} sender={it.sender}>
+                      <div className="w-full max-w-sm rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+                        <div className="mb-3 flex items-center gap-2 text-blue-700">
+                          <span className="text-lg">🛒</span>
+                          <span className="text-sm font-semibold">Xác nhận đơn hàng</span>
+                        </div>
+                        <div className="space-y-1 text-sm text-gray-700">
+                          <div><span className="font-semibold">Sản phẩm:</span> {details.product_name}</div>
+                          <div><span className="font-semibold">Số lượng:</span> {details.quantity}</div>
+                          {details.size  && <div><span className="font-semibold">Size:</span> {details.size}</div>}
+                          {details.color && <div><span className="font-semibold">Màu:</span> {details.color}</div>}
+                        </div>
+                        <button
+                          type="button"
+                          className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                          onClick={() => handleConfirmOrder(details, it.id)}
+                        >
+                          Xác nhận đặt hàng
+                        </button>
+                      </div>
+                    </ChatMessageBubble>
+                  );
+                }
                 return (
                   <ChatMessageBubble key={it.id} sender={it.sender}>
                     {it.text}
                   </ChatMessageBubble>
                 );
-              if (it.type === "image")
+              }
+
+              // ── Image ──────────────────────────────────────────────────────
+              if (it.type === "image") {
                 return (
                   <ImagePreviewBubble
                     key={it.id}
@@ -275,19 +714,23 @@ export const ChatbotWidget: React.FC = () => {
                     }}
                   />
                 );
-              if (it.type === "products")
+              }
+
+              // ── Product list ───────────────────────────────────────────────
+              if (it.type === "products") {
                 return (
                   <ProductResultBubble key={it.id} products={it.products} />
                 );
+              }
+
               return null;
             })}
 
+            {/* Typing indicator */}
             {isLoading && (
               <div className="message bot">
                 <div className="typing-indicator">
-                  <span></span>
-                  <span></span>
-                  <span></span>
+                  <span /><span /><span />
                 </div>
               </div>
             )}
@@ -295,17 +738,17 @@ export const ChatbotWidget: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Input */}
           <form className="chat-input-form" onSubmit={handleSendText}>
             <input
               className="chat-input-text"
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Nhập câu hỏi của bạn..."
+              placeholder="Nhập câu hỏi của bạn…"
               disabled={isLoading}
             />
             <div className="chat-input-controls">
-              {/* Voice Input Button */}
               <VoiceInput
                 onTranscript={handleVoiceTranscript}
                 disabled={isLoading}
@@ -318,40 +761,15 @@ export const ChatbotWidget: React.FC = () => {
                 onChange={handleFileInput}
                 aria-label="Upload image"
               />
-              <label
-                htmlFor="chat-image-input"
-                className="image-upload-btn"
-                title="Upload image"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden
-                >
-                  <path
-                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M7 10l5-5 5 5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12 5v10"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+              <label htmlFor="chat-image-input" className="image-upload-btn" title="Upload image">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor"
+                    strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M7 10l5-5 5 5" stroke="currentColor"
+                    strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M12 5v10" stroke="currentColor"
+                    strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </label>
               <button type="submit" className="send-btn" disabled={isLoading}>
