@@ -20,7 +20,7 @@ _INTENT_MAP: dict[str, str] = {
     "general": "__end__",
 }
 
-# Few-shot examples injected into the prompt to reduce ambiguity
+# Few-shot examples — include follow-up examples to teach contextual routing
 _EXAMPLES = """
 Examples:
   User: "chính sách đổi trả như thế nào?"  → intent: support
@@ -31,27 +31,61 @@ Examples:
   User: "sản phẩm nào dưới 5 triệu?"        → intent: sales
   User: "mua 10 cái thì có giảm giá không?"  → intent: sales
   User: "còn hàng không?"                    → intent: sales
-  User: "cảm ơn, tạm biệt"                  → intent: general
+  # ── Follow-up / contextual examples (requires conversation history) ──
+  Bot:  "iPhone 15 Pro Max có: 256GB/Đen, 512GB/Đen, 256GB/Tự nhiên"
+  User: "tôi chọn loại 1"                   → intent: sales   (continuing order flow)
+  Bot:  "iPhone 15 Pro Max 256GB Đen — 29.990.000đ [Còn hàng]"
+  User: "mình lấy 2 cái"                   → intent: sales   (purchase intent)
+  User: "cảm ơn, tạm biệt"                → intent: general
   User: "bạn là ai?"                         → intent: general
 """
 
 
+def _format_conversation_history(messages: list) -> str:
+    """
+    Return a readable string of the recent conversation.
+    Only includes HumanMessage and AIMessage (skips ToolMessage, SystemMessage).
+    Limits to the last 6 turns to keep the prompt short.
+    """
+    lines = []
+    shown = 0
+    for msg in reversed(messages[:-1]):  # skip the current (last) message
+        if isinstance(msg, (HumanMessage, AIMessage)):
+            role = "User" if isinstance(msg, HumanMessage) else "Bot"
+            # Truncate long contents
+            content = msg.content
+            if len(content) > 300:
+                content = content[:300] + "..."
+            lines.append(f"{role}: {content}")
+            shown += 1
+            if shown >= 6:
+                break
+    if lines:
+        lines.reverse()
+        return "Conversation history (most recent last):\n" + "\n".join(lines) + "\n"
+    return ""
+
+
 def _classify_intent(state: AgentState) -> str:
     """
-    Send the latest user message + few-shot examples to the LLM
+    Send the latest user message + conversation history + few-shot examples to the LLM
     and parse the `intent:` label from the response.
     """
-    last_message = state["messages"][-1].content
+    all_messages = state["messages"]
+    last_message = all_messages[-1].content
+    history_ctx  = _format_conversation_history(all_messages)
 
     classification_prompt = f"""You are an intent classifier for an e-commerce chatbot.
-Given the user's message below, classify its intent into ONE of:
+Given the conversation context and the latest user message below, classify the user's
+intent into ONE of:
   - support  : the user asks about shop policies, return/warranty/shipping/payment rules, or needs help with an existing order
-  - sales    : the user browses or inquires about products, prices, stock, discounts, or wants to place an order
+  - sales    : the user browses or inquires about products, prices, stock, discounts, or wants to place / confirm an order — INCLUDING follow-up replies in an ongoing sales conversation (e.g. "tôi chọn loại 1", "lấy 2 cái", "thêm size M")
   - general  : greeting, goodbye, off-topic, or anything not covered by support or sales
 
+{history_ctx}
 {_EXAMPLES}
 
-User message: "{last_message}"
+Latest user message: "{last_message}"
 
 Respond with ONLY one line: intent: <word>"""
 

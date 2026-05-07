@@ -227,8 +227,16 @@ export const ChatbotWidget: React.FC = () => {
   const { store } = useStore();
 
   // ── Lazy initial state — read from localStorage on first render ─────────────
-  const storageKey = getStorageKey(store?.id);
+  const storageKey    = getStorageKey(store?.id);
+  const sessionKey    = `chat_session_${store?.id ?? "default"}`;
   const [items, setItems] = useState<ChatItem[]>(() => loadHistory(storageKey));
+  const [sessionId, setSessionId] = useState<string>(() => {
+    const stored = localStorage.getItem(sessionKey);
+    if (stored) return stored;
+    const newId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(sessionKey, newId);
+    return newId;
+  });
   const [isOpen,          setIsOpen]          = useState(false);
   const [inputValue,      setInputValue]      = useState("");
   const [isLoading,        setIsLoading]       = useState(false);
@@ -245,9 +253,12 @@ export const ChatbotWidget: React.FC = () => {
     }
   }, [items, storageKey]);
 
-  // ── Clear history: wipe localStorage and reset to welcome message ─────────────
+  // ── Clear history + start new session ───────────────────────────────────────
   const clearChatHistory = () => {
     localStorage.removeItem(storageKey);
+    const newId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(sessionKey, newId);
+    setSessionId(newId);
     setItems(DEFAULT_WELCOME);
   };
 
@@ -353,7 +364,7 @@ export const ChatbotWidget: React.FC = () => {
       const resp = await fetch(`${CHATBOT_API}/ask-multi-agent`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: text, storeId: store?.id }),
+        body: JSON.stringify({ query: text, storeId: store?.id, sessionId }),
       });
 
       if (!resp.ok) throw new Error("Chat backend error");

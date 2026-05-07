@@ -154,8 +154,9 @@ async def ask_question(question: Question):
 
 class MultiAgentRequest(BaseModel):
     """Request model for the multi-agent LangGraph endpoint."""
-    query:   str
-    storeId: str                      # REQUIRED — enforces tenant isolation
+    query:     str
+    storeId:   str                      # REQUIRED — enforces tenant isolation
+    sessionId: Optional[str] = None     # Optional — enables conversation memory across turns
 
 
 @app.post("/ask-multi-agent")
@@ -173,8 +174,9 @@ async def ask_multi_agent(req: MultiAgentRequest):
         query:   Câu hỏi của khách
         storeId: ID của shop (bắt buộc — đảm bảo data isolation)
     """
-    store_id = req.storeId
-    query    = req.query.strip()
+    store_id   = req.storeId
+    query      = req.query.strip()
+    session_id = req.sessionId  # defaults to None if not provided by frontend
 
     print(f"\n💬 [Multi-Agent] Store: {store_id} | Query: {query}")
 
@@ -194,10 +196,14 @@ async def ask_multi_agent(req: MultiAgentRequest):
             "answer":     None,
         }
 
-        # Invoke the compiled LangGraph
+        # Build config: use session_id as thread_id for memory persistence
+        config = {"configurable": {"thread_id": session_id}} if session_id else {}
+
+        # Invoke the compiled LangGraph (checkpointer auto-saves/loads conversation history)
         result = await asyncio.to_thread(
             _multi_agent_graph.invoke,
             initial_state,
+            config,
         )
 
         answer = result.get("answer", "Không tìm thấy câu trả lời.")

@@ -27,6 +27,7 @@ Both support_node and sales_node write `next_agent = "__end__"`,
 so they route back through the conditional edges and terminate.
 """
 from langgraph.graph import StateGraph, END
+from langgraph.checkpoint.memory import MemorySaver
 
 from multi_agent.state import AgentState
 from multi_agent.nodes   import router_node, support_node, sales_node
@@ -78,7 +79,8 @@ _builder.add_conditional_edges(
     path_map={"__end__": END},
 )
 
-# Compile
-shop_graph = _builder.compile()
+# Compile with MemorySaver checkpointer for conversation persistence
+_memory = MemorySaver()
+shop_graph = _builder.compile(checkpointer=_memory)
 
 print("✅ ShopSphere Multi-Agent Graph compiled successfully.")
