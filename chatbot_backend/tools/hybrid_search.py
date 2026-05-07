@@ -2,9 +2,10 @@
 Hybrid search tool - Combines Qdrant vector store with realtime DB data
 Uses Qdrant (synced by Node.js backend) for semantic search
 """
-from langchain.tools import tool
+from langchain_core.tools import tool
 from typing import Optional, List, Dict, Any
 import json
+import re
 
 from services.qdrant_service import qdrant_service
 from services.realtime_service import realtime_service
@@ -32,6 +33,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         JSON string containing products with both static and dynamic data
     """
     try:
+        print(f"🔍 Hybrid search (Qdrant): '{query}' for merchant {merchant_id}")
+        
         # Step 1: Qdrant semantic search
         qdrant_results = qdrant_service.similarity_search_by_store(
             query=query,
@@ -40,10 +43,51 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         )
         
         if not qdrant_results:
+            print("⚠️  Qdrant returned no results. Falling back to DB search...")
+            db_results = realtime_service.search_products_by_name(
+                merchant_id=merchant_id,
+                search_term=query,
+                limit=5
+            )
+
+            if not db_results:
+                # Fallback for generic queries like "có những sản phẩm nào"
+                generic_query = bool(re.search(r"sản phẩm|product|có gì|có những|danh sách", query, re.IGNORECASE))
+                if generic_query:
+                    db_results = realtime_service.get_latest_products(
+                        merchant_id=merchant_id,
+                        limit=5
+                    )
+
+            if not db_results:
+                return json.dumps({
+                    "found": False,
+                    "message": "Không tìm thấy sản phẩm phù hợp.",
+                    "products": []
+                }, ensure_ascii=False)
+
+            products = []
+            for item in db_results:
+                products.append({
+                    "id": str(item.get("id", "")),
+                    "name": item.get("productName", ""),
+                    "category": item.get("category", ""),
+                    "description": "",
+                    "price": item.get("price"),
+                    "oldPrice": item.get("oldPrice"),
+                    "discount": item.get("discount"),
+                    "quantity": item.get("quantity"),
+                    "stockStatus": item.get("stockStatus"),
+                    "variants": item.get("variants", [])[:3] if item.get("variants") else [],
+                    "imageUrl": item.get("imageUrl"),
+                    "source": "db_fallback"
+                })
+
             return json.dumps({
-                "found": False,
-                "message": "Không tìm thấy sản phẩm phù hợp.",
-                "products": []
+                "found": True,
+                "count": len(products),
+                "products": products,
+                "warning": "Đang dùng dữ liệu realtime từ DB vì vector store chưa được sync."
             }, ensure_ascii=False)
         
         # Step 2: Lấy dynamic data từ DB cho mỗi product
@@ -69,6 +113,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "description": result.get("description", "")[:200],
                     "price": result.get("price"),
                     "stockStatus": result.get("stock_status", "IN_STOCK"),
+                    "imageUrl": result.get("image_url"),
                     "variants": [],
                     "source": "qdrant_only"
                 }
@@ -84,6 +129,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "discount": dynamic_data.get("discount"),
                     "quantity": dynamic_data.get("quantity"),
                     "stockStatus": dynamic_data.get("stockStatus"),
+                    "imageUrl": dynamic_data.get("imageUrl") or result.get("image_url"),
                     "variants": dynamic_data.get("variants", [])[:3] if dynamic_data.get("variants") else [],
                     "updatedAt": dynamic_data.get("updatedAt")
                 }
@@ -96,6 +142,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
         }, ensure_ascii=False)
         
     except Exception as e:
+        print(f"❌ Hybrid search error: {e}")
         return json.dumps({
             "found": False,
             "error": str(e),
@@ -104,7 +151,7 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
 
 
 @tool
-def get_product_price_and_stock(product_id: str, merchant_id: str) -> str:
+def get_product_price_and_stock(product_name: str, merchant_id: str) -> str:
     """
     Lấy giá và tồn kho REALTIME của một sản phẩm cụ thể.
     PHẢI dùng tool này khi user hỏi về giá hoặc còn hàng không.
@@ -118,11 +165,25 @@ def get_product_price_and_stock(product_id: str, merchant_id: str) -> str:
         JSON string with realtime price, stock, discount info
     """
     try:
+        print(f"💰 Getting realtime price/stock for product '{product_name}'")
 
-        dynamic_data = realtime_service.get_product_dynamic_data(
-            merchant_id=merchant_id,
-            product_id=product_id
-        )
+        dynamic_data = None
+        if isinstance(product_name, str) and product_name.isdigit():
+            dynamic_data = realtime_service.get_product_dynamic_data(
+                merchant_id=merchant_id,
+                product_id=product_name
+            )
+        else:
+            matches = realtime_service.search_products_by_name(
+                merchant_id=merchant_id,
+                search_term=product_name,
+                limit=1
+            )
+            if matches:
+                dynamic_data = realtime_service.get_product_dynamic_data(
+                    merchant_id=merchant_id,
+                    product_id=str(matches[0]["id"])
+                )
         
         if not dynamic_data:
             return json.dumps({
@@ -146,6 +207,7 @@ def get_product_price_and_stock(product_id: str, merchant_id: str) -> str:
         }, ensure_ascii=False)
         
     except Exception as e:
+        print(f"❌ Error getting price/stock: {e}")
         return json.dumps({
             "found": False,
             "error": str(e)
@@ -166,7 +228,8 @@ def search_policy(query: str, merchant_id: str) -> str:
         JSON string with policy information
     """
     try:
-
+        print(f"📋 Policy search: '{query}' for merchant {merchant_id}")
+        
         results = vector_service.search_policies_by_store(
             query=query,
             store_id=merchant_id,
@@ -196,6 +259,7 @@ def search_policy(query: str, merchant_id: str) -> str:
         }, ensure_ascii=False)
         
     except Exception as e:
+        print(f"❌ Policy search error: {e}")
         return json.dumps({
             "found": False,
             "error": str(e)

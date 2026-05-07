@@ -2,7 +2,7 @@
 Document Search Tool
 Search through uploaded PDF documents for a specific store
 """
-from langchain.tools import StructuredTool
+from langchain_core.tools import StructuredTool
 from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -73,7 +73,7 @@ class DocumentSearchTool:
                     title = payload.get("title", "Unknown")
                     policy_type = payload.get("policy_type", "policy")
                     results.append(
-                        f"[Shop Policy: {title}] - Type: {policy_type}\n"
+                        f"📋 [Shop Policy: {title}] - Type: {policy_type}\n"
                         f"Nội dung: {text[:500]}{'...' if len(text) > 500 else ''}\n"
                     )
                 else:

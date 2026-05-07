@@ -35,7 +35,8 @@ async def chat_with_merchant_bot(request: ChatRequest):
     merchant_id = request.merchant_id
     message = request.message
     
-
+    print(f"\n💬 [Merchant: {merchant_id}] User: {message}")
+    
     try:
         # Create agent for this merchant
         agent = create_sales_agent_for_store(merchant_id)
@@ -77,6 +78,7 @@ async def chat_with_merchant_bot(request: ChatRequest):
         )
         
     except Exception as e:
+        print(f"❌ Chat error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -107,7 +109,8 @@ async def sync_data(request: SyncRequest, background_tasks: BackgroundTasks):
     }
     ```
     """
-
+    print(f"\n🔄 Sync request: {request.action} {request.source_type} {request.source_id} (merchant: {request.merchant_id})")
+    
     try:
         if request.source_type == SourceType.PRODUCT:
             job_id = await sync_service.sync_product(
@@ -133,6 +136,7 @@ async def sync_data(request: SyncRequest, background_tasks: BackgroundTasks):
         )
         
     except Exception as e:
+        print(f"❌ Sync error: {e}")
         return SyncResponse(
             success=False,
             message=f"Sync failed: {str(e)}",
@@ -181,7 +185,10 @@ async def bulk_sync_merchant(
     - **products**: List of product data
     - **policies**: List of policy data
     """
-
+    print(f"\n🔄 Bulk sync for merchant {merchant_id}")
+    print(f"   Products: {len(products)}")
+    print(f"   Policies: {len(policies)}")
+    
     try:
         job_ids = await sync_service.bulk_sync_merchant(
             merchant_id=merchant_id,
@@ -196,6 +203,7 @@ async def bulk_sync_merchant(
         }
         
     except Exception as e:
+        print(f"❌ Bulk sync error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -206,6 +214,8 @@ async def delete_merchant_data(merchant_id: str):
     
     - **merchant_id**: Merchant ID
     """
+    print(f"\n🗑️  Deleting all data for merchant {merchant_id}")
+    
     try:
         success = vector_service.delete_all_merchant_data(merchant_id)
         
@@ -222,6 +232,7 @@ async def delete_merchant_data(merchant_id: str):
             raise Exception("Failed to delete merchant data")
         
     except Exception as e:
+        print(f"❌ Delete error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -240,6 +251,7 @@ async def search_merchant_data(
     - **source_type**: (Optional) Filter by PRODUCT or POLICY_PDF
     - **limit**: Số lượng kết quả
     """
+    print(f"\n🔍 Search merchant {merchant_id}: {query}")
     
     try:
         results = []
@@ -280,4 +292,5 @@ async def search_merchant_data(
         }
         
     except Exception as e:
+        print(f"❌ Search error: {e}")
         raise HTTPException(status_code=500, detail=str(e))

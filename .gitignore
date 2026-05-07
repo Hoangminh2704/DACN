@@ -51,9 +51,17 @@ cursor-projects/
 # Python cache
 # ==========================================
 __pycache__/
+**/__pycache__/
 *.py[cod]
+**/*.py[cod]
+*.cpython-*.pyc
 *$py.class
 *.pyc
+
+# Python virtual environments
+.venv/
+venv/
+env/
 
 # ==========================================
 # Vector DB storage

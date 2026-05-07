@@ -1,14 +1,15 @@
 from langchain_openai import ChatOpenAI
-from langchain.agents import create_openai_tools_agent, AgentExecutor
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from typing import Optional, Dict, Any
+from langchain_core.tools import tool
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.messages import HumanMessage, AIMessage, ToolMessage, BaseMessage
+import asyncio
+from typing import Optional, Dict, Any, List
 import sys
 import os
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from config.settings import settings
-from tools.hybrid_search import hybrid_tools
-from services.store_config_service import build_custom_system_prompt
 
 # LLM
 llm = ChatOpenAI(
@@ -113,104 +114,127 @@ LUÔN NHỚ:
 - Ưu tiên 3-5 sản phẩm phù hợp nhất
 """
 
-prompt = ChatPromptTemplate.from_messages([
-    ("system", system_prompt),
-    MessagesPlaceholder(variable_name="chat_history"),
-    ("human", "{input}"),
-    MessagesPlaceholder(variable_name="agent_scratchpad"),
-])
 
-def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Optional[Dict[str, Any]] = None) -> AgentExecutor:
+def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Optional[Dict[str, Any]] = None):
     """
     Tạo agent cho 1 shop cụ thể với HYBRID RAG approach
-    
-    Args:
-        store_id: ID của shop (REQUIRED cho multi-merchant)
-        ai_config: Cấu hình AI từ store {persona, welcomeMessage, additionalInstructions}
-    
-    Returns:
-        AgentExecutor đã được config cho shop
     """
     if not store_id:
         store_id = "default"
-    
+    else:
+        print(f"🏪 Agent configured for merchant: {store_id}")
+
     # Build custom system prompt from ai_config
+    from services.store_config_service import build_custom_system_prompt
     custom_prompt = build_custom_system_prompt(system_prompt, ai_config or {})
-    
-    # Create dynamic prompt with custom system prompt
-    dynamic_prompt = ChatPromptTemplate.from_messages([
+
+    if ai_config:
+        print(f"🎭 Using custom AI config: persona='{ai_config.get('persona', '')[:50]}...'")
+
+    # Create dynamic prompt
+    prompt = ChatPromptTemplate.from_messages([
         ("system", custom_prompt),
-        MessagesPlaceholder(variable_name="chat_history"),
+        MessagesPlaceholder(variable_name="chat_history", optional=True),
         ("human", "{input}"),
-        MessagesPlaceholder(variable_name="agent_scratchpad"),
     ])
-    
-    # Bind merchant_id to tools using partial and closure
-    from functools import partial
-    from langchain.tools import StructuredTool
-    
-    bound_tools = []
-    
-    # hybrid_product_search
-    def bound_hybrid_search(query: str, _store_id=store_id) -> str:
-        """Search products for this specific store"""
-        from tools.hybrid_search import hybrid_product_search
-        return hybrid_product_search.func(query=query, merchant_id=_store_id)
-    
-    bound_tools.append(StructuredTool.from_function(
-        func=bound_hybrid_search,
-        name="hybrid_product_search",
-        description=hybrid_tools[0].description
-    ))
-    
-    # get_product_price_and_stock
-    def bound_price_check(product_name: str, _store_id=store_id) -> str:
-        """Get price and stock for products in this store"""
-        from tools.hybrid_search import get_product_price_and_stock
-        return get_product_price_and_stock.func(product_name=product_name, merchant_id=_store_id)
-    
-    bound_tools.append(StructuredTool.from_function(
-        func=bound_price_check,
-        name="get_product_price_and_stock",
-        description=hybrid_tools[1].description
-    ))
-    
-    # search_documents (unified search for both policies and PDFs)
-    def bound_document_search(query: str, _store_id=store_id) -> str:
-        """Search policies and uploaded PDF documents for this store"""
+
+    # Create tools for this store
+    @tool
+    def hybrid_product_search(query: str) -> str:
+        """Search products for this specific store using hybrid search (vector + DB)."""
+        from tools.hybrid_search import hybrid_product_search as _hybrid_search
+        return _hybrid_search.invoke({"query": query, "merchant_id": store_id})
+
+    @tool
+    def get_product_price_and_stock(product_name: str) -> str:
+        """Get real-time price and stock for products in this store."""
+        from tools.hybrid_search import get_product_price_and_stock as _price_check
+        return _price_check.invoke({"product_name": product_name, "merchant_id": store_id})
+
+    @tool
+    def search_documents(query: str) -> str:
+        """Search policies and uploaded PDF documents for this store."""
         from tools.document_search import document_search_tool
-        return document_search_tool.search_documents(query=query, merchant_id=_store_id)
-    
-    bound_tools.append(StructuredTool.from_function(
-        func=bound_document_search,
-        name="search_documents",
-        description="""Tìm kiếm trong tài liệu và chính sách của shop (policies, PDFs, catalogs, manuals, guides).
-        Dùng khi khách hỏi về:
-        - Chính sách shop: đổi trả, bảo hành, vận chuyển, thanh toán, quyền riêng tư
-        - Kiến thức chuyên môn: machine learning, deep learning, computer vision, AI, etc.
-        - Hướng dẫn kỹ thuật, tutorial, how-to guides
-        - Nội dung trong file PDF đã upload
-        - Bất kỳ nội dung văn bản nào shop đã lưu trữ
-        Input: câu hỏi của khách (tiếng Việt hoặc tiếng Anh)
-        
-        Tool này search ĐỒNG THỜI cả policies (manual text) và documents (PDFs) trong cùng 1 query."""
-    ))
-    
-    # Create agent with dynamic prompt
-    agent = create_openai_tools_agent(llm, bound_tools, dynamic_prompt)
-    
-    # Create executor
-    agent_executor = AgentExecutor(
-        agent=agent,
-        tools=bound_tools,
-        verbose=True,
-        max_iterations=5,
-        handle_parsing_errors=True
-    )
-    
-    return agent_executor
+        return document_search_tool.search_documents(query=query, merchant_id=store_id)
+
+    tools = [hybrid_product_search, get_product_price_and_stock, search_documents]
+
+    # Bind tools to LLM
+    llm_with_tools = llm.bind_tools(tools)
+
+    def _normalize_history(chat_history: Optional[List[Any]]) -> List[BaseMessage]:
+        if not chat_history:
+            return []
+
+        normalized: List[BaseMessage] = []
+        for msg in chat_history:
+            if isinstance(msg, BaseMessage):
+                normalized.append(msg)
+                continue
+
+            if isinstance(msg, dict):
+                role = msg.get("role")
+                content = msg.get("content", "")
+                if role == "user":
+                    normalized.append(HumanMessage(content=content))
+                elif role == "assistant":
+                    normalized.append(AIMessage(content=content))
+        return normalized
+
+    def run_agent(input_text: str, chat_history: Optional[List[Any]] = None) -> str:
+        messages = _normalize_history(chat_history)
+        messages.append(HumanMessage(content=input_text))
+
+        # Run with tool calling
+        max_iterations = 5
+        iteration = 0
+
+        while iteration < max_iterations:
+            iteration += 1
+
+            # Get LLM response with tools
+            ai_msg = llm_with_tools.invoke(messages)
+
+            # If no tool calls, return the response
+            if not ai_msg.tool_calls:
+                return ai_msg.content
+
+            # Handle tool calls
+            for tool_call in ai_msg.tool_calls:
+                tool_name = tool_call["name"]
+                tool_args = tool_call["args"]
+                tool_id = tool_call["id"]
+
+                # Find and call the tool
+                result = "Tool not found"
+                for t in tools:
+                    if t.name == tool_name:
+                        try:
+                            result = t.invoke(tool_args)
+                        except Exception as e:
+                            result = f"Error: {str(e)}"
+                        break
+
+                messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
+                messages.append(ToolMessage(content=str(result), tool_call_id=tool_id))
+
+        # Return final response
+        return ai_msg.content if ai_msg.content else "Xin lỗi, tôi không thể xử lý yêu cầu này."
+
+    class SalesAgentRunner:
+        def invoke(self, payload: Dict[str, Any]) -> Dict[str, str]:
+            input_text = payload.get("input", "")
+            chat_history = payload.get("chat_history", [])
+            output = run_agent(input_text, chat_history)
+            return {"output": output}
+
+        async def ainvoke(self, payload: Dict[str, Any]) -> Dict[str, str]:
+            return await asyncio.to_thread(self.invoke, payload)
+
+    return SalesAgentRunner()
+
 
 # Default agent (backward compatibility)
-sales_agent = create_sales_agent_for_store(store_id=None)
+sales_agent = create_sales_agent_for_store(store_id="default")
 
-
+print("✓ Sales Agent đã sẵn sàng (Hybrid RAG - Multi-Store Support)")

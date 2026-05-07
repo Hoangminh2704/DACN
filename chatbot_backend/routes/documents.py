@@ -104,6 +104,7 @@ async def process_document_background(
                 documents_db[document_id]["error"] = result.get("error", "Unknown error")
                 
     except Exception as e:
+        print(f"Background processing error: {str(e)}")
         if document_id in documents_db:
             documents_db[document_id]["status"] = "failed"
             documents_db[document_id]["error"] = str(e)
@@ -152,12 +153,16 @@ async def upload_document(
         
         # Upload to Supabase Storage
         try:
+            print(f"📤 Uploading to bucket: {BUCKET_NAME}, path: {storage_path}")
             upload_response = supabase.storage.from_(BUCKET_NAME).upload(
                 path=storage_path,
                 file=content,
                 file_options={"content-type": "application/pdf"}
             )
+            print(f"✅ Upload successful: {upload_response}")
         except Exception as e:
+            print(f"❌ Upload failed: {str(e)}")
+            print(f"Error type: {type(e).__name__}")
             raise HTTPException(
                 status_code=500,
                 detail=f"Failed to upload to storage: {str(e)}"
@@ -217,12 +222,16 @@ async def list_documents(store_id: str, document_type: Optional[str] = None):
         List of document records
     """
     try:
+        print(f"📋 Listing documents for store: {store_id}")
+        
         # List files from Supabase Storage
         store_prefix = f"store-{store_id}/documents/"
         
         try:
             files_response = supabase.storage.from_(BUCKET_NAME).list(f"store-{store_id}/documents")
+            print(f"📊 Supabase response: {files_response}")
         except Exception as e:
+            print(f"⚠️ Supabase list error: {str(e)}")
             files_response = []
         
         # Convert Supabase files to our document format
@@ -275,6 +284,8 @@ async def list_documents(store_id: str, document_type: Optional[str] = None):
             key=lambda x: x.get("uploaded_at", ""),
             reverse=True
         )
+        
+        print(f"✓ Found {len(documents)} documents for this store")
         
         return {
             "success": True,
@@ -379,7 +390,7 @@ async def delete_document(store_id: str, document_id: str):
         try:
             supabase.storage.from_(BUCKET_NAME).remove([doc["storage_path"]])
         except Exception as e:
-            pass
+            print(f"Warning: Failed to delete from storage: {e}")
         
         # Remove from database
         del documents_db[document_id]

@@ -19,6 +19,7 @@ class QdrantService:
     def __init__(self):
         self.client = QdrantClient(url=QDRANT_URL)
         self.embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+        print(f"✅ QdrantService initialized (URL: {QDRANT_URL})")
     
     def similarity_search_by_store(
         self, 
@@ -38,6 +39,8 @@ class QdrantService:
             List of product dicts with metadata
         """
         try:
+            print(f"🔍 Qdrant search: '{query}' for store {store_id}")
+            
             # Generate embedding for query
             query_embedding = self.embeddings.embed_query(query)
             
@@ -56,6 +59,8 @@ class QdrantService:
                 ),
                 with_payload=True
             )
+            
+            print(f"✅ Qdrant found {len(results.points)} products")
             
             # Convert to list of dicts matching expected format
             products = []
@@ -84,8 +89,10 @@ class QdrantService:
         try:
             collections = self.client.get_collections()
             exists = any(c.name == COLLECTION_NAME for c in collections.collections)
+            print(f"📊 Qdrant collection '{COLLECTION_NAME}' exists: {exists}")
             return exists
         except Exception as e:
+            print(f"❌ Qdrant connection error: {e}")
             return False
     
     def get_collection_count(self, store_id: Optional[str] = None) -> int:
@@ -107,6 +114,7 @@ class QdrantService:
                 result = self.client.count(collection_name=COLLECTION_NAME)
             return result.count
         except Exception as e:
+            print(f"❌ Qdrant count error: {e}")
             return 0
 
 

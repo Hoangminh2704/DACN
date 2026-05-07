@@ -8,6 +8,7 @@ import uuid
 
 from services.vector_service import vector_service
 from services.pdf_service import pdf_processor
+from services.realtime_service import realtime_service
 from models.schemas import IndexingJob, IndexStatus, SourceType
 
 
@@ -65,7 +66,13 @@ class SyncService:
             
             if job.action in ["add", "update"]:
                 if not product_data:
-                    raise ValueError("product_data is required for add/update")
+                    print("⚠️  product_data missing, fetching from DB...")
+                    product_data = realtime_service.get_product_full_data(
+                        merchant_id=job.merchant_id,
+                        product_id=job.source_id
+                    )
+                    if not product_data:
+                        raise ValueError("product_data is required for add/update")
                 
                 # Index product
                 success = vector_service.index_product(

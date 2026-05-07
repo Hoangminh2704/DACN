@@ -1,7 +1,8 @@
 from langchain_openai import OpenAIEmbeddings
-from langchain_community.vectorstores import Chroma
+# from langchain_community.vectorstores import Chroma
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
+from langchain_chroma import Chroma
 from typing import Optional, List, Dict, Any
 import sys
 import os
@@ -29,7 +30,9 @@ class VectorStoreService:
                 embedding_function=self.embeddings,
                 collection_name="products"  # Collection name cho products
             )
+            print("✓ Đã tải Vector Store sản phẩm thành công.")
         except Exception as e:
+            print(f"❌ Lỗi khi tải Vector Store: {e}")
             raise
         
         # Policy vector store
@@ -39,7 +42,9 @@ class VectorStoreService:
                 embedding_function=self.embeddings,
                 collection_name="shop_policies"  # Collection riêng cho policies
             )
+            print(f"✓ Đã tải Policy Vector Store: shop_policies")
         except Exception as e:
+            print(f"⚠ Không tìm thấy Policy collection: {e}")
             self.policy_db = None
     
     def get_product_retriever(self) -> BaseRetriever:
@@ -96,6 +101,7 @@ class VectorStoreService:
             List của policy Documents
         """
         if not self.policy_db:
+            print("⚠️  Policy DB chưa được khởi tạo")
             return []
         
         try:
@@ -106,6 +112,7 @@ class VectorStoreService:
             )
             return results
         except Exception as e:
+            print(f"❌ Lỗi khi search policies: {e}")
             return []
     
     # ========================================
@@ -163,6 +170,7 @@ class VectorStoreService:
                             text_parts.append(f"{key}: {value}")
             
             if not text_parts:
+                print(f"⚠️  No static content to index for product {product_id}")
                 return False
             
             text_content = "\n".join(text_parts)
@@ -186,9 +194,11 @@ class VectorStoreService:
                 metadatas=[metadata]
             )
             
+            print(f"✅ Indexed product {product_id} (STATIC data only) for merchant {merchant_id}")
             return True
             
         except Exception as e:
+            print(f"❌ Failed to index product {product_id}: {e}")
             return False
     
     def index_policy_chunks(
@@ -215,7 +225,7 @@ class VectorStoreService:
             self.delete_vectors_by_source(merchant_id, "POLICY_PDF", policy_id)
             
             if not chunks:
-
+                print(f"⚠️  No chunks to index for policy {policy_id}")
                 return True
             
             # Prepare texts và metadatas
@@ -247,9 +257,11 @@ class VectorStoreService:
                 metadatas=metadatas
             )
             
+            print(f"✅ Indexed {len(chunks)} chunks for policy {policy_id} (merchant {merchant_id})")
             return True
             
         except Exception as e:
+            print(f"❌ Failed to index policy {policy_id}: {e}")
             return False
     
     def delete_vectors_by_source(
@@ -276,9 +288,11 @@ class VectorStoreService:
             elif source_type == "POLICY_PDF":
                 db = self.policy_db
             else:
+                print(f"❌ Unknown source_type: {source_type}")
                 return False
             
             if not db:
+                print(f"⚠️  Vector store for {source_type} not initialized")
                 return False
             
             # ChromaDB: Get IDs matching filter, then delete
@@ -295,8 +309,10 @@ class VectorStoreService:
                 )
             except Exception as filter_error:
                 # Fallback: Try without filter, get all and filter manually
+                print(f"⚠️  Filter failed, trying alternative approach: {filter_error}")
                 all_results = db.get()
                 if not all_results or not all_results.get("ids"):
+                    print(f"ℹ️  No vectors found for {source_type} {source_id}")
                     return True
                 
                 # Manual filter
@@ -312,15 +328,23 @@ class VectorStoreService:
                 
                 if ids_to_delete:
                     db.delete(ids=ids_to_delete)
-
+                    print(f"✅ Deleted {len(ids_to_delete)} vectors for {source_type} {source_id}")
+                else:
+                    print(f"ℹ️  No vectors found for {source_type} {source_id}")
+                
                 return True
             
             if results and results.get("ids"):
                 ids_to_delete = results["ids"]
                 db.delete(ids=ids_to_delete)
+                print(f"✅ Deleted {len(ids_to_delete)} vectors for {source_type} {source_id}")
+            else:
+                print(f"ℹ️  No vectors found for {source_type} {source_id}")
+            
             return True
             
         except Exception as e:
+            print(f"❌ Failed to delete vectors: {e}")
             return False
     
     def delete_all_merchant_data(self, merchant_id: str) -> bool:
@@ -355,6 +379,7 @@ class VectorStoreService:
             
             if product_results and product_results.get("ids"):
                 self.vector_db.delete(ids=product_results["ids"])
+                print(f"✅ Deleted {len(product_results['ids'])} product vectors for merchant {merchant_id}")
             
             # Delete policies
             if self.policy_db:
@@ -378,10 +403,12 @@ class VectorStoreService:
                 
                 if policy_results and policy_results.get("ids"):
                     self.policy_db.delete(ids=policy_results["ids"])
+                    print(f"✅ Deleted {len(policy_results['ids'])} policy vectors for merchant {merchant_id}")
             
             return True
             
         except Exception as e:
+            print(f"❌ Failed to delete merchant data: {e}")
             return False
 
 # Singleton instance
