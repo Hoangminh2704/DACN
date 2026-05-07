@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./ProductAttributes.scss";
 
 export interface AttributeRow {
@@ -12,62 +12,65 @@ interface ProductAttributesProps {
   onChange?: (attributes: Record<string, string | number | boolean>) => void;
 }
 
-/**
- * ProductAttributes Component
- * Allows dynamic addition of product specifications (Screen, RAM, Material, etc.)
- * Converts array of key-value pairs to JSON object for backend
- */
 const ProductAttributes: React.FC<ProductAttributesProps> = ({
   value = {},
   onChange,
 }) => {
-  // Convert initial value (object) to array of rows ONCE on mount
+  // --- CHỐT CHẶN CHỐNG GHI ĐÈ ---
+  const isInternalUpdateRef = useRef(false);
+
   const initialRows: AttributeRow[] = React.useMemo(() => {
     if (Object.keys(value).length > 0) {
       return Object.entries(value).map(([key, val], index) => ({
-        id: `attr-${Date.now()}-${index}`,
+        id: `attr-${index}`,
         name: key,
         value: String(val),
       }));
     }
     return [];
-  }, []); // Empty deps - only run once on mount
+  }, [value]);
 
   const [attributes, setAttributes] = useState<AttributeRow[]>(initialRows);
 
-  // Notify parent component when attributes change
+  useEffect(() => {
+    // Nếu là thao tác nội bộ (nhập chữ, thêm dòng) thì KHÔNG ghi đè lại state từ cha
+    if (isInternalUpdateRef.current) {
+      isInternalUpdateRef.current = false;
+      return;
+    }
+    setAttributes(initialRows);
+  }, [initialRows]);
+
   const notifyChange = (rows: AttributeRow[]) => {
     if (!onChange) return;
 
-    // Filter out empty rows
     const validRows = rows.filter(
-      (row) => row.name.trim() !== "" && row.value.trim() !== ""
+      (row) => row.name.trim() !== "" && row.value.trim() !== "",
     );
 
-    // Convert to object: { "Screen": "6.7 inch", "RAM": "8GB" }
-    const attributesObject = validRows.reduce((acc, row) => {
-      // Try to parse as number or boolean
-      let parsedValue: string | number | boolean = row.value;
+    const attributesObject = validRows.reduce(
+      (acc, row) => {
+        let parsedValue: string | number | boolean = row.value;
 
-      // Check if it's a number
-      if (!isNaN(Number(row.value)) && row.value.trim() !== "") {
-        parsedValue = Number(row.value);
-      }
-      // Check if it's a boolean
-      else if (row.value.toLowerCase() === "true") {
-        parsedValue = true;
-      } else if (row.value.toLowerCase() === "false") {
-        parsedValue = false;
-      }
+        if (!isNaN(Number(row.value)) && row.value.trim() !== "") {
+          parsedValue = Number(row.value);
+        } else if (row.value.toLowerCase() === "true") {
+          parsedValue = true;
+        } else if (row.value.toLowerCase() === "false") {
+          parsedValue = false;
+        }
 
-      acc[row.name] = parsedValue;
-      return acc;
-    }, {} as Record<string, string | number | boolean>);
+        acc[row.name] = parsedValue;
+        return acc;
+      },
+      {} as Record<string, string | number | boolean>,
+    );
 
+    // Bật cờ thông báo đây là internal update trước khi gọi onChange
+    isInternalUpdateRef.current = true;
     onChange(attributesObject);
   };
 
-  // Add new attribute row
   const handleAddAttribute = () => {
     const newAttribute: AttributeRow = {
       id: `attr-${Date.now()}`,
@@ -79,25 +82,22 @@ const ProductAttributes: React.FC<ProductAttributesProps> = ({
     notifyChange(updated);
   };
 
-  // Update attribute name
   const handleNameChange = (id: string, name: string) => {
     const updated = attributes.map((attr) =>
-      attr.id === id ? { ...attr, name } : attr
+      attr.id === id ? { ...attr, name } : attr,
     );
     setAttributes(updated);
     notifyChange(updated);
   };
 
-  // Update attribute value
   const handleValueChange = (id: string, value: string) => {
     const updated = attributes.map((attr) =>
-      attr.id === id ? { ...attr, value } : attr
+      attr.id === id ? { ...attr, value } : attr,
     );
     setAttributes(updated);
     notifyChange(updated);
   };
 
-  // Remove attribute row
   const handleRemove = (id: string) => {
     const updated = attributes.filter((attr) => attr.id !== id);
     setAttributes(updated);
@@ -189,12 +189,15 @@ const ProductAttributes: React.FC<ProductAttributesProps> = ({
             {JSON.stringify(
               attributes
                 .filter((row) => row.name.trim() && row.value.trim())
-                .reduce((acc, row) => {
-                  acc[row.name] = row.value;
-                  return acc;
-                }, {} as Record<string, string>),
+                .reduce(
+                  (acc, row) => {
+                    acc[row.name] = row.value;
+                    return acc;
+                  },
+                  {} as Record<string, string>,
+                ),
               null,
-              2
+              2,
             )}
           </pre>
         </details>

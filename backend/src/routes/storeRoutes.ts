@@ -34,7 +34,14 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req: any, file: any, cb: any) => {
-  const allowedMimes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
+  const allowedMimes = [
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+    "image/svg+xml",
+  ];
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
@@ -67,7 +74,7 @@ router.patch(
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
   ]),
-  StoreController.updateStoreSettings
+  StoreController.updateStoreSettings,
 );
 
 // PATCH /api/store/appearance/:storeId - Update appearance with Supabase Storage
@@ -88,7 +95,7 @@ router.patch(
     { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
     { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
   ]),
-  StoreController.updateAppearance
+  StoreController.updateAppearance,
 );
 
 // Generic routes (these should come last)
@@ -101,7 +108,7 @@ router.put(
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
   ]),
-  StoreController.updateStore
+  StoreController.updateStore,
 );
 
 // Layout configuration routes
@@ -112,7 +119,7 @@ router.get("/:storeId/layout", StoreController.getLayoutConfig);
 router.put(
   "/:storeId/layout",
   authenticate,
-  StoreController.updateLayoutConfig
+  StoreController.updateLayoutConfig,
 );
 
 // AI Chatbot configuration routes
@@ -126,7 +133,7 @@ router.put("/:storeId/ai-config", authenticate, StoreController.updateAiConfig);
 router.post(
   "/:storeId/cleanup-storage",
   authenticate,
-  StoreController.cleanupStorage
+  StoreController.cleanupStorage,
 );
 
 export default router;

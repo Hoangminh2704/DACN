@@ -11,10 +11,12 @@ export interface ProductVariant {
   sku: string;
   tier1?: string;
   tier2?: string;
+  tier1Name?: string; // dynamic group name, e.g. "Capacity"
+  tier2Name?: string; // dynamic group name, e.g. "Color"
   price: number;
   stock: number;
   imageUrl?: string;
-  // ✅ NEW: Support old format
+  // Legacy format support
   colors?: string[];
   sizes?: string[];
 }
@@ -152,6 +154,12 @@ function ProductDetailModern({ product }: ProductDetailProps) {
       ? getUniqueTier2Options(product.variants)
       : [];
   const hasTier2 = tier2Options.length > 0;
+
+  // Dynamic labels extracted from stored variant data (fallback to hardcoded text)
+  const tier1Label =
+    product?.variants?.[0]?.tier1Name ||
+    (hasTier2 ? "Màu sắc" : "Phân loại");
+  const tier2Label = product?.variants?.[0]?.tier2Name || "Kích thước";
 
   // Update price & stock when variant changes
   useEffect(() => {
@@ -465,11 +473,9 @@ function ProductDetailModern({ product }: ProductDetailProps) {
             {/* Variant Selectors */}
             {hasVariants && (
               <>
-                {/* Tier 1 (Color/Type) */}
+                {/* Tier 1 */}
                 <div className="variant-section">
-                  <label className="variant-label">
-                    {hasTier2 ? "Màu sắc" : "Phân loại"}
-                  </label>
+                  <label className="variant-label">{tier1Label}</label>
                   <div className="variant-options">
                     {tier1Options.map((option) => {
                       const isAvailable = hasTier2
@@ -505,7 +511,7 @@ function ProductDetailModern({ product }: ProductDetailProps) {
                 {/* Tier 2 (Size) */}
                 {hasTier2 && selectedTier1 && (
                   <div className="variant-section">
-                    <label className="variant-label">Kích thước</label>
+                    <label className="variant-label">{tier2Label}</label>
                     <div className="variant-options">
                       {tier2Options.map((option) => {
                         const isAvailable = isVariantAvailable(

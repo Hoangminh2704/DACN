@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./ProductVariants.scss";
 
 // Types
@@ -9,15 +9,17 @@ export interface OptionValue {
 
 export interface OptionGroup {
   id: string;
-  name: string; // e.g., "Color", "Size"
-  values: OptionValue[]; // e.g., ["Red", "Blue"]
+  name: string;
+  values: OptionValue[];
 }
 
 export interface ProductVariant {
   id: string;
   sku: string;
-  tier1?: string; // First option value (e.g., "Red")
-  tier2?: string; // Second option value (e.g., "S")
+  tier1?: string;
+  tier2?: string;
+  tier1Name?: string; // e.g., "Capacity" — dynamic group name from UI
+  tier2Name?: string; // e.g., "Color"
   price: number;
   stock: number;
   imageUrl?: string;
@@ -25,79 +27,103 @@ export interface ProductVariant {
 
 interface ProductVariantsProps {
   value?: ProductVariant[];
-  basePrice?: number; // Default price from parent form
+  basePrice?: number;
   onChange?: (variants: ProductVariant[]) => void;
 }
 
-/**
- * ProductVariants Component (Shopee-style Variant Generator)
- * Step 1: Add Option Groups (Color, Size, etc.)
- * Step 2: Add Values to each group
- * Step 3: Auto-generate Cartesian Product (Red-S, Red-M, Blue-S, Blue-M)
- * Step 4: Edit Price, Stock, SKU for each variant
- */
 const ProductVariants: React.FC<ProductVariantsProps> = ({
   value = [],
   basePrice = 0,
   onChange,
 }) => {
+  // --- CHỐT CHẶN VÒNG LẶP (ANTI-INFINITE LOOP FLAGS) ---
+  const isInternalUpdateRef = useRef(false);
+  const isFirstRenderRef = useRef(true);
+  const savedVariantsRef = useRef<ProductVariant[]>(value);
+
+  // State chính
   const [optionGroups, setOptionGroups] = useState<OptionGroup[]>([]);
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+  const [showVariantTable, setShowVariantTable] = useState(false);
 
-  // Initialize variants ONCE from prop on mount
-  const initialVariants = React.useMemo(() => {
-    if (value && value.length > 0) {
-      return value;
-    }
-    return [];
-  }, []); // Empty deps - only run once on mount
-
-  const [variants, setVariants] = useState<ProductVariant[]>(initialVariants);
-  const [showVariantTable, setShowVariantTable] = useState(
-    initialVariants.length > 0
-  );
-
-  // State for bulk edit inputs
+  // State cho bulk edit
   const [bulkPrice, setBulkPrice] = useState<string>("");
   const [bulkStock, setBulkStock] = useState<string>("");
 
-  // Generate variants when option groups change
+  // 1. HYDRATE DỮ LIỆU TỪ CHA (CHỈ CHẠY KHI MỞ MODAL EDIT)
   useEffect(() => {
-    if (optionGroups.length === 0) {
+    // Nếu sự thay đổi 'value' là do chính Component này vửa gọi onChange() -> BỎ QUA để chống lặp
+    if (isInternalUpdateRef.current) {
+      isInternalUpdateRef.current = false;
+      return;
+    }
+
+    if (!value || value.length === 0) {
+      setOptionGroups([]);
       setVariants([]);
       setShowVariantTable(false);
       return;
     }
 
-    const generated = generateVariants();
-    setVariants(generated);
+    savedVariantsRef.current = value;
+
+    // Trích xuất tên nhóm đã lưu từ dữ liệu biến thể
+    const savedTier1Name = value[0]?.tier1Name || "";
+    const savedTier2Name = value[0]?.tier2Name || "";
+
+    const uniqueTier1 = [
+      ...new Set(
+        value.map((v) => v.tier1).filter((t): t is string => Boolean(t)),
+      ),
+    ];
+    const uniqueTier2 = [
+      ...new Set(
+        value.map((v) => v.tier2).filter((t): t is string => Boolean(t)),
+      ),
+    ];
+
+    setOptionGroups((prevGroups) => {
+      const groups: OptionGroup[] = [];
+      if (uniqueTier1.length > 0) {
+        groups.push({
+          id: prevGroups[0]?.id || "group-tier1",
+          name: savedTier1Name || prevGroups[0]?.name || "Tùy chọn 1",
+          values: uniqueTier1.map((v, i) => ({ id: `v1-${i}`, value: v })),
+        });
+      }
+      if (uniqueTier2.length > 0) {
+        groups.push({
+          id: prevGroups[1]?.id || "group-tier2",
+          name: savedTier2Name || prevGroups[1]?.name || "Tùy chọn 2",
+          values: uniqueTier2.map((v, i) => ({ id: `v2-${i}`, value: v })),
+        });
+      }
+      return groups;
+    });
+
+    setVariants(value);
     setShowVariantTable(true);
+  }, [value]);
 
-    if (onChange) {
-      onChange(generated);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [optionGroups]);
-
-  // Cartesian Product Generator
-  const generateVariants = (): ProductVariant[] => {
-    const group1 = optionGroups[0];
-    const group2 = optionGroups[1];
+  // Hàm sinh cấu hình biến thể (Cartesian Product)
+  const generateVariants = (groups: OptionGroup[]): ProductVariant[] => {
+    const group1 = groups[0];
+    const group2 = groups[1];
 
     if (!group1 || group1.values.length === 0) return [];
 
     let combinations: ProductVariant[] = [];
 
     if (!group2 || group2.values.length === 0) {
-      // Only 1 group (e.g., only Color)
       combinations = group1.values.map((val1, index) => ({
         id: `variant-${Date.now()}-${index}`,
         sku: `SKU-${val1.value.toUpperCase().replace(/\s+/g, "-")}`,
         tier1: val1.value,
+        tier1Name: group1.name,
         price: basePrice,
         stock: 0,
       }));
     } else {
-      // 2 groups (e.g., Color × Size)
       group1.values.forEach((val1) => {
         group2.values.forEach((val2) => {
           combinations.push({
@@ -107,6 +133,8 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
               .replace(/\s+/g, "-"),
             tier1: val1.value,
             tier2: val2.value,
+            tier1Name: group1.name,
+            tier2Name: group2.name,
             price: basePrice,
             stock: 0,
           });
@@ -114,34 +142,64 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
       });
     }
 
-    // Preserve existing data if variant already exists
+    // Giữ nguyên giá và tồn kho của các biến thể đã chỉnh sửa trước đó
     const existingMap = new Map(
-      variants.map((v) => [`${v.tier1}-${v.tier2}`, v])
+      savedVariantsRef.current.map((v) => [
+        `${v.tier1 ?? ""}-${v.tier2 ?? ""}`,
+        v,
+      ]),
     );
 
     return combinations.map((combo) => {
-      const key = `${combo.tier1}-${combo.tier2}`;
+      const key = `${combo.tier1 ?? ""}-${combo.tier2 ?? ""}`;
       const existing = existingMap.get(key);
 
       if (existing) {
         return {
-          ...combo,
-          price: existing.price,
+          ...combo, // (1) Rải 'combo' ra trước để lấy tier1Name và tier2Name MỚI NHẤT
+          id: existing.id,
+          price: existing.price, // (2) Chỉ copy đè lại Giá, Tồn kho, SKU từ 'existing' cũ
           stock: existing.stock,
           sku: existing.sku,
+          imageUrl: existing.imageUrl,
+          // ⚠️ CHÚ Ý: Tuyệt đối không copy existing.tier1Name vào đây!
         };
       }
       return combo;
     });
   };
 
-  // Add new option group
+  // 2. SINH DỮ LIỆU KHI NGƯỜI DÙNG THAO TÁC TRÊN GIAO DIỆN
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      if (value && value.length > 0) return; // Bỏ qua lần render đầu tiên nếu đã có dữ liệu
+    }
+
+    if (optionGroups.length === 0) {
+      setVariants([]);
+      setShowVariantTable(false);
+      return;
+    }
+
+    const generated = generateVariants(optionGroups);
+    setVariants(generated);
+    setShowVariantTable(true);
+    savedVariantsRef.current = generated;
+
+    if (onChange) {
+      isInternalUpdateRef.current = true; // Bật cờ đánh dấu đây là internal update
+      onChange(generated);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [optionGroups]);
+
+  // Các hàm xử lý sự kiện
   const handleAddGroup = () => {
     if (optionGroups.length >= 2) {
       alert("Maximum 2 option groups allowed (e.g., Color and Size)");
       return;
     }
-
     const newGroup: OptionGroup = {
       id: `group-${Date.now()}`,
       name: "",
@@ -150,14 +208,12 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
     setOptionGroups([...optionGroups, newGroup]);
   };
 
-  // Update group name
   const handleGroupNameChange = (groupId: string, name: string) => {
     setOptionGroups((prev) =>
-      prev.map((group) => (group.id === groupId ? { ...group, name } : group))
+      prev.map((group) => (group.id === groupId ? { ...group, name } : group)),
     );
   };
 
-  // Add value to group
   const handleAddValue = (groupId: string) => {
     setOptionGroups((prev) =>
       prev.map((group) =>
@@ -169,16 +225,15 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                 { id: `value-${Date.now()}`, value: "" },
               ],
             }
-          : group
-      )
+          : group,
+      ),
     );
   };
 
-  // Update value in group
   const handleValueChange = (
     groupId: string,
     valueId: string,
-    newValue: string
+    newValue: string,
   ) => {
     setOptionGroups((prev) =>
       prev.map((group) =>
@@ -186,15 +241,14 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
           ? {
               ...group,
               values: group.values.map((val) =>
-                val.id === valueId ? { ...val, value: newValue } : val
+                val.id === valueId ? { ...val, value: newValue } : val,
               ),
             }
-          : group
-      )
+          : group,
+      ),
     );
   };
 
-  // Remove value from group
   const handleRemoveValue = (groupId: string, valueId: string) => {
     setOptionGroups((prev) =>
       prev.map((group) =>
@@ -203,38 +257,39 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
               ...group,
               values: group.values.filter((val) => val.id !== valueId),
             }
-          : group
-      )
+          : group,
+      ),
     );
   };
 
-  // Remove entire group
   const handleRemoveGroup = (groupId: string) => {
     setOptionGroups((prev) => prev.filter((group) => group.id !== groupId));
   };
 
-  // Update variant field
   const handleVariantChange = (
     variantId: string,
     field: keyof ProductVariant,
-    value: string | number
+    val: string | number,
   ) => {
     const updated = variants.map((variant) =>
-      variant.id === variantId ? { ...variant, [field]: value } : variant
+      variant.id === variantId ? { ...variant, [field]: val } : variant,
     );
     setVariants(updated);
+    savedVariantsRef.current = updated;
 
     if (onChange) {
+      isInternalUpdateRef.current = true;
       onChange(updated);
     }
   };
 
-  // Bulk update all variants
-  const handleBulkUpdate = (field: "price" | "stock", value: number) => {
-    const updated = variants.map((variant) => ({ ...variant, [field]: value }));
+  const handleBulkUpdate = (field: "price" | "stock", val: number) => {
+    const updated = variants.map((variant) => ({ ...variant, [field]: val }));
     setVariants(updated);
+    savedVariantsRef.current = updated;
 
     if (onChange) {
+      isInternalUpdateRef.current = true;
       onChange(updated);
     }
   };
@@ -248,7 +303,6 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
         </p>
       </div>
 
-      {/* Option Groups Configuration */}
       <div className="option-groups">
         {optionGroups.map((group, groupIndex) => (
           <div key={group.id} className="option-group">
@@ -293,7 +347,6 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                   </button>
                 </div>
               ))}
-
               <button
                 type="button"
                 className="option-group__add-value-btn"
@@ -316,14 +369,12 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
         )}
       </div>
 
-      {/* Variants Table */}
       {showVariantTable && variants.length > 0 && (
         <div className="variants-table">
           <div className="variants-table__header">
             <h4>Generated Variants ({variants.length})</h4>
           </div>
 
-          {/* ✅ SHOPEE-STYLE BULK EDIT (Inline Form) */}
           <div className="bulk-edit-panel">
             <div className="bulk-edit-panel__title">
               <span className="material-icons-outlined">edit_note</span>
@@ -346,7 +397,7 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                 />
               </div>
               <div className="bulk-edit-group">
-                <label htmlFor="bulk-stock">� Bulk Stock</label>
+                <label htmlFor="bulk-stock">📦 Bulk Stock</label>
                 <input
                   type="number"
                   id="bulk-stock"
@@ -362,15 +413,10 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                 onClick={() => {
                   const price = parseFloat(bulkPrice);
                   const stock = parseInt(bulkStock);
-
-                  if (bulkPrice && !isNaN(price)) {
+                  if (bulkPrice && !isNaN(price))
                     handleBulkUpdate("price", price);
-                  }
-                  if (bulkStock && !isNaN(stock)) {
+                  if (bulkStock && !isNaN(stock))
                     handleBulkUpdate("stock", stock);
-                  }
-
-                  // Clear inputs after apply
                   setBulkPrice("");
                   setBulkStock("");
                 }}
@@ -408,10 +454,6 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                         onChange={(e) =>
                           handleVariantChange(variant.id, "sku", e.target.value)
                         }
-                        aria-label={`SKU for ${variant.tier1}${
-                          variant.tier2 ? ` - ${variant.tier2}` : ""
-                        }`}
-                        title="SKU"
                       />
                     </td>
                     <td>
@@ -423,13 +465,9 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                           handleVariantChange(
                             variant.id,
                             "price",
-                            parseFloat(e.target.value) || 0
+                            parseFloat(e.target.value) || 0,
                           )
                         }
-                        aria-label={`Price for ${variant.tier1}${
-                          variant.tier2 ? ` - ${variant.tier2}` : ""
-                        }`}
-                        title="Price"
                       />
                     </td>
                     <td>
@@ -441,13 +479,9 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                           handleVariantChange(
                             variant.id,
                             "stock",
-                            parseInt(e.target.value) || 0
+                            parseInt(e.target.value) || 0,
                           )
                         }
-                        aria-label={`Stock for ${variant.tier1}${
-                          variant.tier2 ? ` - ${variant.tier2}` : ""
-                        }`}
-                        title="Stock"
                       />
                     </td>
                   </tr>
@@ -456,14 +490,6 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
             </table>
           </div>
         </div>
-      )}
-
-      {/* Preview JSON */}
-      {variants.length > 0 && process.env.NODE_ENV === "development" && (
-        <details className="product-variants__preview">
-          <summary>📋 Preview JSON Output</summary>
-          <pre>{JSON.stringify(variants, null, 2)}</pre>
-        </details>
       )}
     </div>
   );

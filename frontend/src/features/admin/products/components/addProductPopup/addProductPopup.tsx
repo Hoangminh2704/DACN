@@ -120,6 +120,18 @@ const AddProductPopup: React.FC<addProductPopupProps> = ({
         id: v.id || `variant-${idx}`,
       }));
       setVariants(mappedVariants);
+    } else {
+      // Switching back to "Add" mode — reset everything
+      setFormData({
+        productName: "",
+        category: "",
+        price: "",
+        quantity: "0",
+        description: "",
+      });
+      setImagePreview("");
+      setAttributes({});
+      setVariants([]);
     }
   }, [initialData]);
 
