@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { AuthService } from "@shared/services/authService";
 import { useAdmin } from "@shared/contexts/AdminContext";
 import axios from "axios";
@@ -11,7 +11,6 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
-  const navigate = useNavigate();
   const { shop } = useAdmin();
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(0);
 
@@ -22,7 +21,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
 
       try {
         const response = await axios.get(
-          `http://localhost:4000/api/orders/pending-count?storeId=${shop.id}`
+          `http://localhost:4000/api/orders/pending-count?storeId=${shop.id}`,
         );
         if (response.data.success) {
           setPendingOrdersCount(response.data.count);
@@ -41,7 +40,8 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
 
   const handleLogout = () => {
     AuthService.logout();
-    navigate("/login");
+    // Replace current history entry and redirect to login to prevent back-navigation
+    window.location.replace("/login");
   };
 
   return (

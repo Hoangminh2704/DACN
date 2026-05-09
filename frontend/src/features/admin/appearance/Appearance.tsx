@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useAdmin } from "@shared/contexts/AdminContext";
 import "./Appearance.scss";
+import AdminLoading from "../../../components/AdminLoading/AdminLoading";
 
 interface FormData {
   name: string;
@@ -24,10 +25,16 @@ const Appearance: React.FC = () => {
   // Preview state (for local file previews)
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
+  const [marketplaceCardPreview, setMarketplaceCardPreview] = useState<
+    string | null
+  >(null);
 
   // File state (to send to backend)
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [marketplaceCardFile, setMarketplaceCardFile] = useState<File | null>(
+    null,
+  );
 
   // Loading & error state
   const [isSaving, setIsSaving] = useState(false);
@@ -45,6 +52,7 @@ const Appearance: React.FC = () => {
       });
       setLogoPreview(shop.logoUrl || null);
       setBannerPreview(shop.bannerUrl || null);
+      setMarketplaceCardPreview((shop as any).marketplaceCardBanner || null);
     }
   }, [shop]);
 
@@ -107,6 +115,27 @@ const Appearance: React.FC = () => {
     }
   };
 
+  // Handle marketplace card banner upload
+  const handleMarketplaceCardUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image file");
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        alert("File size should not exceed 10MB");
+        return;
+      }
+
+      setMarketplaceCardFile(file);
+      const previewUrl = URL.createObjectURL(file);
+      setMarketplaceCardPreview(previewUrl);
+    }
+  };
+
   // Remove logo
   const handleRemoveLogo = () => {
     setLogoFile(null);
@@ -119,6 +148,12 @@ const Appearance: React.FC = () => {
     setBannerFile(null);
     setBannerPreview(null);
     setFormData((prev) => ({ ...prev, bannerUrl: null }));
+  };
+
+  // Remove marketplace card banner
+  const handleRemoveMarketplaceCard = () => {
+    setMarketplaceCardFile(null);
+    setMarketplaceCardPreview(null);
   };
 
   // Handle save
@@ -147,6 +182,10 @@ const Appearance: React.FC = () => {
       // Append banner if new file selected
       if (bannerFile) {
         submitData.append("banner", bannerFile);
+      }
+      // Append marketplace card banner if new file selected
+      if (marketplaceCardFile) {
+        submitData.append("marketplaceCardBanner", marketplaceCardFile);
       }
       // Send to backend
       await axios.put(
@@ -184,10 +223,7 @@ const Appearance: React.FC = () => {
   if (loading) {
     return (
       <div className="store-appearance store-appearance--loading">
-        <div className="store-appearance__loader">
-          <span className="material-symbols-outlined">progress_activity</span>
-          <p>Loading store information...</p>
-        </div>
+        <AdminLoading message="Loading store information..." />
       </div>
     );
   }
@@ -416,6 +452,64 @@ const Appearance: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {/* Marketplace Card Banner Upload */}
+            <div className="store-appearance__form-group">
+              <label className="store-appearance__label">
+                <span className="material-symbols-outlined">photo_library</span>
+                Marketplace Card Banner
+              </label>
+              <p className="store-appearance__help-text store-appearance__help-text--top">
+                Recommended: 1200x360px (approx 10:3), PNG or JPG, max 10MB
+              </p>
+
+              <div className="store-appearance__upload-area">
+                <div className="store-appearance__preview store-appearance__preview--banner">
+                  {marketplaceCardPreview ? (
+                    <img
+                      src={marketplaceCardPreview}
+                      alt="Marketplace card preview"
+                      className="store-appearance__preview-image"
+                    />
+                  ) : (
+                    <div className="store-appearance__preview-placeholder">
+                      <span className="material-symbols-outlined">
+                        grid_view
+                      </span>
+                      <p>No marketplace card banner</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="store-appearance__upload-controls">
+                  <input
+                    type="file"
+                    id="marketplace-card-upload"
+                    accept="image/*"
+                    onChange={handleMarketplaceCardUpload}
+                    className="store-appearance__file-input"
+                  />
+                  <label
+                    htmlFor="marketplace-card-upload"
+                    className="store-appearance__btn store-appearance__btn--upload"
+                  >
+                    <span className="material-symbols-outlined">upload</span>
+                    {marketplaceCardPreview ? "Change Image" : "Upload Image"}
+                  </label>
+
+                  {marketplaceCardPreview && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveMarketplaceCard}
+                      className="store-appearance__btn store-appearance__btn--remove"
+                    >
+                      <span className="material-symbols-outlined">delete</span>
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -437,7 +531,6 @@ const Appearance: React.FC = () => {
           ) : (
             <>
               <span className="material-symbols-outlined">save</span>
-              Save Changes
             </>
           )}
         </button>

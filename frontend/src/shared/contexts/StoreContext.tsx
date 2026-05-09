@@ -88,6 +88,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       // Thì KHÔNG fetch shop mặc định nữa.
       if (
         location.pathname === "/" ||
+        location.pathname === "/marketplace" ||
         location.pathname.startsWith("/admin") ||
         location.pathname.startsWith("/auth")
       ) {

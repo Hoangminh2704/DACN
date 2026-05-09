@@ -66,6 +66,7 @@ export interface StoreSettings {
     ctaText: string;
   };
   discountBanner?: string; // URL for discount banner background
+  marketplaceCardBanner?: string | null; // URL for marketplace card banner used in marketplace cards
   horizontalBanner?: Array<{
     id: string;
     icon: string;
@@ -94,14 +95,14 @@ export interface UpdateStoreSettingsData {
  * Get store settings by store ID
  */
 export const getStoreSettings = async (
-  storeId: string
+  storeId: string,
 ): Promise<StoreSettings> => {
   const token = getAuthToken();
   const response = await axios.get(
     `${API_BASE_URL}/store/settings/${storeId}`,
     {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }
+    },
   );
   return response.data.data;
 };
@@ -111,7 +112,7 @@ export const getStoreSettings = async (
  */
 export const updateStoreSettings = async (
   storeId: string,
-  data: UpdateStoreSettingsData
+  data: UpdateStoreSettingsData,
 ): Promise<StoreSettings> => {
   const token = getAuthToken();
   const formData = new FormData();
@@ -147,7 +148,7 @@ export const updateStoreSettings = async (
         "Content-Type": "multipart/form-data",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-    }
+    },
   );
 
   return response.data.data;
@@ -188,6 +189,7 @@ export interface UpdateAppearanceData {
     ctaText: string;
   }; // Text data for vertical banner
   discountBanner?: File; // Horizontal discount banner background
+  marketplaceCardBanner?: File; // Image used for marketplace card banner
   horizontalBannerData?: Array<{
     icon: string;
     title: string;
@@ -219,7 +221,7 @@ export interface UpdateAppearanceData {
 
 export const updateStoreAppearance = async (
   storeId: string,
-  data: UpdateAppearanceData
+  data: UpdateAppearanceData,
 ): Promise<StoreSettings> => {
   const token = getAuthToken();
   const formData = new FormData();
@@ -240,24 +242,24 @@ export const updateStoreAppearance = async (
   if (data.categoryBannersMetadata !== undefined)
     formData.append(
       "categoryBannersMetadata",
-      JSON.stringify(data.categoryBannersMetadata)
+      JSON.stringify(data.categoryBannersMetadata),
     );
 
   // Add vertical banner text data
   if (data.verticalBannerData)
     formData.append(
       "verticalBannerData",
-      JSON.stringify(data.verticalBannerData)
+      JSON.stringify(data.verticalBannerData),
     );
   if (data.horizontalBannerData)
     formData.append(
       "horizontalBannerData",
-      JSON.stringify(data.horizontalBannerData)
+      JSON.stringify(data.horizontalBannerData),
     );
   if (data.introCoverFeatures)
     formData.append(
       "introCoverFeatures",
-      JSON.stringify(data.introCoverFeatures)
+      JSON.stringify(data.introCoverFeatures),
     );
 
   // Add single files
@@ -298,6 +300,10 @@ export const updateStoreAppearance = async (
   if (data.discountBanner)
     formData.append("discountBanner", data.discountBanner);
 
+  // Add marketplace card banner file
+  if (data.marketplaceCardBanner)
+    formData.append("marketplaceCardBanner", data.marketplaceCardBanner);
+
   // Add multiple files for hero banners
   if (data.heroBanners && data.heroBanners.length > 0) {
     data.heroBanners.forEach((file) => {
@@ -320,7 +326,7 @@ export const updateStoreAppearance = async (
         "Content-Type": "multipart/form-data",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-    }
+    },
   );
 
   return response.data.data;

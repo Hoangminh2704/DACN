@@ -12,6 +12,10 @@ const Login: React.FC = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
 
   // Set class cho body khi component mount (Giữ nguyên logic của bạn)
   useEffect(() => {
@@ -21,11 +25,33 @@ const Login: React.FC = () => {
     };
   }, []);
 
-  // --- 2. XỬ LÝ ĐĂNG NHẬP ---
+  // --- 2. VALIDATION HELPER ---
+  const validateFields = () => {
+    const errors: typeof fieldErrors = {};
+
+    if (!email.trim()) {
+      errors.email = "Email is required";
+    }
+    if (!password.trim()) {
+      errors.password = "Password is required";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // --- 3. XỬ LÝ ĐĂNG NHẬP ---
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault(); // Chặn reload trang
-    setError(""); // Reset lỗi cũ
-    setLoading(true); // Bật trạng thái loading
+    e.preventDefault();
+    setError("");
+
+    // Validate required fields
+    if (!validateFields()) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       // Gọi API Backend
@@ -52,9 +78,8 @@ const Login: React.FC = () => {
       // A.1. Sync cart from localStorage to database (for CUSTOMER role only)
       if (user.role === "CUSTOMER") {
         try {
-          const { syncLocalStorageCart } = await import(
-            "../../../../services/cartApi"
-          );
+          const { syncLocalStorageCart } =
+            await import("../../../../services/cartApi");
           await syncLocalStorageCart();
           console.log("✅ Cart synced successfully after login");
         } catch (syncError) {
@@ -99,16 +124,16 @@ const Login: React.FC = () => {
         console.log("📦 All localStorage keys:", Object.keys(localStorage));
         console.log(
           "📦 last_visited_shop_slug:",
-          localStorage.getItem("last_visited_shop_slug")
+          localStorage.getItem("last_visited_shop_slug"),
         );
         console.log(
           "📦 last_visited_shop_name:",
-          localStorage.getItem("last_visited_shop_name")
+          localStorage.getItem("last_visited_shop_name"),
         );
 
         // Kiểm tra xem có đang ở trong shop không
         const lastVisitedShopSlug = localStorage.getItem(
-          "last_visited_shop_slug"
+          "last_visited_shop_slug",
         );
 
         if (lastVisitedShopSlug) {
@@ -125,7 +150,7 @@ const Login: React.FC = () => {
       console.error("Login Failed:", err);
       // Hiển thị lỗi từ Backend hoặc lỗi mặc định
       setError(
-        err.response?.data?.error || "Email hoặc mật khẩu không chính xác."
+        err.response?.data?.error || "Email hoặc mật khẩu không chính xác.",
       );
     } finally {
       setLoading(false); // Tắt loading dù thành công hay thất bại
@@ -136,109 +161,138 @@ const Login: React.FC = () => {
     <>
       <Helmet>
         <title>Đăng Nhập | ShopSphere - Quản lý cửa hàng của bạn</title>
-        <meta name="description" content="Đăng nhập vào ShopSphere để quản lý cửa hàng trực tuyến, theo dõi đơn hàng và tương tác với khách hàng." />
+        <meta
+          name="description"
+          content="Đăng nhập vào ShopSphere để quản lý cửa hàng trực tuyến, theo dõi đơn hàng và tương tác với khách hàng."
+        />
       </Helmet>
       <div className="login-page">
-      <div className="login-layout">
-        {/* Left Side: Hero Image Section */}
-        <div className="hero-panel">
-          <div className="hero-background" />
-          <div className="hero-content">
-            <h1 className="hero-title">
-              Khởi đầu hành trình kinh doanh của bạn
-            </h1>
+        <div className="login-layout">
+          {/* Left Side: Hero Image Section */}
+          <div className="hero-panel">
+            <div className="hero-background" />
+            <div className="hero-content">
+              <h1 className="hero-title">
+                Khởi đầu hành trình kinh doanh của bạn
+              </h1>
+            </div>
+          </div>
+
+          {/* Right Side: Form Section */}
+          <div className="form-panel">
+            <div className="form-container">
+              {/* Header */}
+              <div className="form-header">
+                <div className="brand">
+                  <span className="material-symbols-outlined brand-icon">
+                    shopping_bag
+                  </span>
+                  <span className="brand-name">ShopSphere</span>
+                </div>
+                <h2 className="title">Đăng nhập</h2>
+                <p className="subtitle">
+                  Chào mừng trở lại! Vui lòng nhập thông tin của bạn.
+                </p>
+              </div>
+
+              {/* Error Alert (Chỉ hiện khi có lỗi) */}
+              {error && (
+                <div className="alert-error">
+                  <span className="material-symbols-outlined icon">error</span>
+                  <span className="text">{error}</span>
+                </div>
+              )}
+
+              {/* Form */}
+              <form className="login-form" onSubmit={handleLogin} noValidate>
+                {/* Email Input */}
+                <div className="form-group">
+                  <label>Email</label>
+                  <div
+                    className={`input-wrapper ${fieldErrors.email ? "has-error" : ""}`}
+                  >
+                    <div className="input-icon">
+                      <span className="material-symbols-outlined">mail</span>
+                    </div>
+                    <input
+                      type="email"
+                      placeholder="Nhập email của bạn"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  {fieldErrors.email && (
+                    <small
+                      style={{
+                        color: "#dc2626",
+                        display: "block",
+                        marginTop: "0.25rem",
+                        fontSize: "0.875rem",
+                      }}
+                    >
+                      {fieldErrors.email}
+                    </small>
+                  )}
+                </div>
+
+                {/* Password Input */}
+                <div className="form-group">
+                  <label>Mật khẩu</label>
+                  <div
+                    className={`input-wrapper ${fieldErrors.password ? "has-error" : ""}`}
+                  >
+                    <div className="input-icon">
+                      <span className="material-symbols-outlined">lock</span>
+                    </div>
+                    <input
+                      type="password"
+                      placeholder="Nhập mật khẩu"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                  {fieldErrors.password && (
+                    <small
+                      style={{
+                        color: "#dc2626",
+                        display: "block",
+                        marginTop: "0.25rem",
+                        fontSize: "0.875rem",
+                      }}
+                    >
+                      {fieldErrors.password}
+                    </small>
+                  )}
+                </div>
+
+                {/* Remember Me & Forgot Password */}
+                <div className="form-actions">
+                  <label className="remember-me">
+                    <input type="checkbox" />
+                    <span>Ghi nhớ đăng nhập</span>
+                  </label>
+                  <Link to="/auth/forgot-password" className="forgot-password">
+                    Quên mật khẩu?
+                  </Link>
+                </div>
+
+                {/* Submit Button */}
+                <button type="submit" className="btn-submit" disabled={loading}>
+                  {loading ? "Đang xử lý..." : "Đăng Nhập"}
+                </button>
+              </form>
+
+              {/* Footer */}
+              <div className="form-footer">
+                <p>
+                  Chưa có tài khoản?{" "}
+                  <Link to="/auth/register-merchant">Tạo cửa hàng ngay</Link>
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Right Side: Form Section */}
-        <div className="form-panel">
-          <div className="form-container">
-            {/* Header */}
-            <div className="form-header">
-              <div className="brand">
-                <span className="material-symbols-outlined brand-icon">
-                  shopping_bag
-                </span>
-                <span className="brand-name">ShopSphere</span>
-              </div>
-              <h2 className="title">Đăng nhập</h2>
-              <p className="subtitle">
-                Chào mừng trở lại! Vui lòng nhập thông tin của bạn.
-              </p>
-            </div>
-
-            {/* Error Alert (Chỉ hiện khi có lỗi) */}
-            {error && (
-              <div className="alert-error">
-                <span className="material-symbols-outlined icon">error</span>
-                <span className="text">{error}</span>
-              </div>
-            )}
-
-            {/* Form */}
-            <form className="login-form" onSubmit={handleLogin}>
-              {/* Email Input */}
-              <div className="form-group">
-                <label>Email</label>
-                <div className="input-wrapper">
-                  <div className="input-icon">
-                    <span className="material-symbols-outlined">mail</span>
-                  </div>
-                  <input
-                    type="email"
-                    placeholder="Nhập email của bạn"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Password Input */}
-              <div className="form-group">
-                <label>Mật khẩu</label>
-                <div className="input-wrapper">
-                  <div className="input-icon">
-                    <span className="material-symbols-outlined">lock</span>
-                  </div>
-                  <input
-                    type="password"
-                    placeholder="Nhập mật khẩu"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Remember Me & Forgot Password */}
-              <div className="form-actions">
-                <label className="remember-me">
-                  <input type="checkbox" />
-                  <span>Ghi nhớ đăng nhập</span>
-                </label>
-                <Link to="/auth/forgot-password" className="forgot-password">
-                  Quên mật khẩu?
-                </Link>
-              </div>
-
-              {/* Submit Button */}
-              <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? "Đang xử lý..." : "Đăng Nhập"}
-              </button>
-            </form>
-
-            {/* Footer */}
-            <div className="form-footer">
-              <p>
-                Chưa có tài khoản?{" "}
-                <Link to="/auth/register-merchant">Tạo cửa hàng ngay</Link>
-              </p>
-            </div>
-        </div>
       </div>
-      </div>
-    </div>
     </>
   );
 };

@@ -6,6 +6,7 @@ import {
   updateStoreSettings,
 } from "../../../../services/storeSettingsApi";
 import "./Settings.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 
 const Settings: React.FC = () => {
   const storeId = localStorage.getItem("storeId") || "";
@@ -136,7 +137,7 @@ const Settings: React.FC = () => {
   if (loading) {
     return (
       <div className="settings-page">
-        <div className="loading">Loading settings...</div>
+        <AdminLoading message="Loading settings..." />
       </div>
     );
   }

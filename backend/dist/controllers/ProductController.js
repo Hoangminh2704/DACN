@@ -7,6 +7,7 @@ exports.ProductController = void 0;
 const catchAsync_1 = require("../utils/catchAsync");
 const ProductService_1 = __importDefault(require("../services/ProductService"));
 const ChatbotSyncService_1 = require("../services/ChatbotSyncService");
+const QdrantVectorService_1 = __importDefault(require("../services/QdrantVectorService"));
 class ProductController {
     constructor() {
         /**
@@ -17,15 +18,9 @@ class ProductController {
             let { storeId, search, type, brand, page, limit } = req.query;
             // Fix duplicate storeId issue (if Frontend sends array)
             if (Array.isArray(storeId)) {
-                console.warn("⚠️ Duplicate storeId detected, using first value");
+                console.warn("Duplicate storeId detected, using first value");
                 storeId = storeId[0];
             }
-            console.log("🔍 Controller: Fetching products", {
-                storeId,
-                search,
-                type,
-                brand,
-            });
             // Validation: storeId is required
             if (!storeId) {
                 return res.status(400).json({
@@ -43,6 +38,53 @@ class ProductController {
             res.json(products);
         });
         /**
+         * GET /api/products/recommend/:id?storeId=xxx
+         * Get similar products using Qdrant Recommend API.
+         * Multi-tenant: always filtered by storeId from query param.
+         */
+        this.getSimilarProducts = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { id } = req.params;
+            const { storeId } = req.query;
+            if (!storeId || typeof storeId !== "string") {
+                return res.status(400).json({ error: "Missing required query param: storeId" });
+            }
+            const productId = Number(id);
+            if (isNaN(productId)) {
+                return res.status(400).json({ error: "Invalid product id" });
+            }
+            // 1. Fetch similar products from Qdrant
+            const qdrantResults = await QdrantVectorService_1.default.getSimilarProducts(productId, storeId, 4);
+            // 2. If Qdrant returned results, enrich with fresh DB data
+            if (qdrantResults.length > 0) {
+                const productIds = qdrantResults.map((r) => r.id).filter(Boolean);
+                // Fetch fresh product data from DB (same pattern as getProductsByIds controller)
+                const dbProducts = await Promise.all(productIds.map((pid) => ProductService_1.default.getProductById(pid).catch(() => null)));
+                const ordered = productIds
+                    .map((pid) => dbProducts.find((p) => p?.id === pid))
+                    .filter(Boolean);
+                return res.json(ordered);
+            }
+            // 3. Fallback: same category products from DB
+            try {
+                const current = await ProductService_1.default.getProductById(productId);
+                if (current?.category) {
+                    const allProducts = await ProductService_1.default.getProducts({
+                        storeId,
+                        type: current.category,
+                        limit: 10,
+                    });
+                    const fallback = allProducts
+                        .filter((p) => p.id !== productId)
+                        .slice(0, 4);
+                    return res.json(fallback);
+                }
+            }
+            catch (_) {
+                // ignore fallback errors
+            }
+            res.json([]);
+        });
+        /**
          * GET /api/products/:id
          * Get product by ID
          */
@@ -57,7 +99,6 @@ class ProductController {
          */
         this.createProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const { storeId, name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discount, } = req.body;
-            console.log("📝 Controller: Creating product", { storeId, name, price });
             // Validation
             if (!storeId) {
                 return res.status(400).json({ error: "Missing required field: storeId" });
@@ -93,7 +134,6 @@ class ProductController {
         this.updateProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const { id } = req.params;
             const { name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discount, } = req.body;
-            console.log("📝 Controller: Updating product", id);
             const updatedProduct = await ProductService_1.default.updateProduct(Number(id), {
                 productName: name,
                 price: price ? Number(price) : undefined,
@@ -119,7 +159,6 @@ class ProductController {
          */
         this.deleteProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const { id } = req.params;
-            console.log("🗑️ Controller: Deleting product", id);
             const result = await ProductService_1.default.deleteProduct(Number(id));
             res.json(result);
         });
@@ -128,7 +167,6 @@ class ProductController {
          * Sync product stock status
          */
         this.syncProducts = (0, catchAsync_1.catchAsync)(async (req, res) => {
-            console.log("🔄 Controller: Syncing product stock status");
             const products = await ProductService_1.default.getProducts({ storeId: "" });
             // Update stock status based on quantity using service layer
             const updates = products.map(async (product) => {
@@ -163,8 +201,7 @@ class ProductController {
                 : String(ids)
                     .split(",")
                     .map((id) => Number(id.trim()));
-            console.log("📥 Controller: Fetching products by IDs", idArray);
-            // For now, fetch one by one (can be optimized later)
+            // fetch one by one to handle not found case gracefully
             const products = await Promise.all(idArray.map((id) => ProductService_1.default.getProductById(id).catch(() => null)));
             const validProducts = products.filter((p) => p !== null);
             res.json(validProducts);

@@ -33,7 +33,6 @@ function createApp() {
     app.use(express_1.default.urlencoded({ limit: "50mb", extended: true }));
     // Serve static files (uploads)
     app.use("/uploads", express_1.default.static(path_1.default.join(__dirname, "../uploads")));
-    console.log("📁 Static files served from:", path_1.default.join(__dirname, "../uploads"));
     // ===== ROUTES =====
     // Health check
     app.get("/health", (_req, res) => {

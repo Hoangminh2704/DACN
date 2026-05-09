@@ -20,6 +20,19 @@ export class StoreController {
   });
 
   /**
+   * GET /api/store/marketplace
+   * Get public store list for the marketplace page
+   */
+  getMarketplaceStores = catchAsync(async (_req: Request, res: Response) => {
+    const stores = await StoreService.getMarketplaceStores();
+
+    res.json({
+      success: true,
+      data: stores,
+    });
+  });
+
+  /**
    * PUT /api/store/:idOrSlug
    * Update store appearance (with file upload)
    */
@@ -84,6 +97,7 @@ export class StoreController {
         logoUrl: store.logoUrl,
         faviconUrl: store.faviconUrl,
         bannerUrl: store.bannerUrl,
+        marketplaceCardBanner: store.marketplaceCardBanner,
         themeColor: store.themeColor,
         // Homepage
         heroBanners: store.heroBanners,
@@ -497,6 +511,15 @@ export class StoreController {
         updateData.discountBanner = discountBannerUrl;
       }
 
+      // 5b-3. Upload Marketplace Card Banner (single file)
+      if (files?.marketplaceCardBanner && files.marketplaceCardBanner[0]) {
+        const mcbUrl = await StorageService.uploadFile(
+          files.marketplaceCardBanner[0],
+          "banners/marketplace",
+        );
+        updateData.marketplaceCardBanner = mcbUrl;
+      }
+
       // 5c. Update Horizontal Banner items (no file upload, just data)
       if (req.body.horizontalBannerData) {
         try {
@@ -653,6 +676,7 @@ export class StoreController {
           id: updatedStore.id,
           logoUrl: updatedStore.logoUrl,
           faviconUrl: updatedStore.faviconUrl,
+          marketplaceCardBanner: updatedStore.marketplaceCardBanner,
           themeColor: updatedStore.themeColor,
           heroBanners: updatedStore.heroBanners,
           featuredBanner1: updatedStore.featuredBanner1,

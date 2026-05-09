@@ -34,7 +34,14 @@ const storage = multer_1.default.diskStorage({
     },
 });
 const fileFilter = (req, file, cb) => {
-    const allowedMimes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
+    const allowedMimes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/svg+xml",
+    ];
     if (allowedMimes.includes(file.mimetype)) {
         cb(null, true);
     }
@@ -55,6 +62,8 @@ const uploadMemory = (0, multer_1.default)({
 });
 // Routes
 // Specific routes first (to avoid being caught by /:slug wildcard)
+// GET /api/store/marketplace - Public marketplace store list
+router.get("/marketplace", StoreController_1.default.getMarketplaceStores);
 // GET /api/store/settings/:storeId - Get full store settings
 router.get("/settings/:storeId", StoreController_1.default.getStoreSettings);
 // PATCH /api/store/settings/:storeId - Update store settings (Supabase)

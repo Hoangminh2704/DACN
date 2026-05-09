@@ -11,6 +11,7 @@ import {
 import { getDashboardStats } from "../../../../services/adminStatsApi";
 import type { DashboardStats } from "../../../../services/adminStatsApi";
 import "./Dashboard.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 
 const Dashboard: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -59,10 +60,7 @@ const Dashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="dashboard-content">
-        <div className="loading-state">
-          <div className="spinner"></div>
-          <p>Loading dashboard...</p>
-        </div>
+        <AdminLoading message="Loading dashboard..." />
       </div>
     );
   }
@@ -135,7 +133,7 @@ const Dashboard: React.FC = () => {
             <span className="stat-label">Customers</span>
             <span
               className={`growth-badge ${getGrowthColor(
-                stats.customersGrowth
+                stats.customersGrowth,
               )}`}
             >
               {formatGrowth(stats.customersGrowth)}

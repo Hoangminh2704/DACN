@@ -20,7 +20,7 @@ exports.AppError = AppError;
  * Global Error Handling Middleware
  */
 const errorHandler = (err, req, res, next) => {
-    console.error("❌ ERROR:", err);
+    console.error("ERROR:", err);
     // Default error values
     let statusCode = 500;
     let message = "Internal Server Error";
