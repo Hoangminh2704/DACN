@@ -1,10 +1,10 @@
 import type {
   CustomerProfile,
-  // Address,
   ProfileUpdateData,
   AddressFormData,
   PasswordChangeData,
   ProfileResponse,
+  ProfileCompleteResponse,
   AddressListResponse,
   AddressResponse,
   PasswordChangeResponse,
@@ -67,13 +67,23 @@ export const getProfile = async (): Promise<ProfileResponse> => {
   }
 
   try {
-    // TODO: When backend has /api/customer/profile endpoint, use this:
-    // const response = await axios.get<ProfileResponse>(`${API_BASE_URL}/customer/profile`, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // });
-    // return response.data;
+    // Try to fetch from real API first
+    if (token) {
+      const response = await fetch("http://localhost:4000/api/customer/profile", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    // For now: Use real user data from localStorage (from login response)
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && result.data) {
+          return result;
+        }
+      }
+    }
+
+    // Fallback to localStorage user data
     if (user) {
       try {
         const userData = JSON.parse(user);
@@ -90,12 +100,15 @@ export const getProfile = async (): Promise<ProfileResponse> => {
           dateOfBirth: userData.dateOfBirth || userData.birthday || null,
           avatar: userData.avatar || userData.profilePicture || null,
           role: userData.role || "CUSTOMER",
+          isProfileCompleted: userData.isProfileCompleted || false,
+          occupation: userData.occupation || null,
+          interests: userData.interests || [],
           createdAt: userData.createdAt || new Date().toISOString(),
         };
 
         await new Promise((resolve) => setTimeout(resolve, 300)); // Small delay for UX
 
-        console.log("✅ Profile loaded from localStorage:", profile);
+        console.log("✅ Profile loaded:", profile);
 
         return {
           success: true,
@@ -103,24 +116,80 @@ export const getProfile = async (): Promise<ProfileResponse> => {
         };
       } catch (parseError) {
         console.error("Error parsing user data:", parseError);
-        // Fallback to mock if parse fails
         return {
-          success: true,
-          data: MOCK_PROFILE,
+          success: false,
+          error: "Failed to parse user data",
         };
       }
     }
 
-    // Fallback to mock if no user data
     return {
-      success: true,
-      data: MOCK_PROFILE,
+      success: false,
+      error: "No user data available",
     };
   } catch (error) {
     console.error("Error fetching profile:", error);
     return {
       success: false,
       error: "Failed to load profile",
+    };
+  }
+};
+
+/**
+ * Complete profile and get welcome voucher
+ */
+export const completeProfile = async (
+  data: ProfileUpdateData,
+): Promise<ProfileCompleteResponse> => {
+  const token = getAuthToken();
+
+  if (!token) {
+    return {
+      success: false,
+      error: "No authentication token found. Please login first.",
+    };
+  }
+
+  try {
+    const response = await fetch("http://localhost:4000/api/customer/profile/complete", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: result.error || "Failed to complete profile",
+      };
+    }
+
+    // Update localStorage user data
+    if (result.data) {
+      const currentUser = localStorage.getItem("user");
+      if (currentUser) {
+        try {
+          const userData = JSON.parse(currentUser);
+          const updatedUser = { ...userData, ...result.data };
+          localStorage.setItem("user", JSON.stringify(updatedUser));
+        } catch (e) {
+          console.warn("Failed to update localStorage user");
+        }
+      }
+    }
+
+    return result;
+  } catch (error) {
+    console.error("Error completing profile:", error);
+    return {
+      success: false,
+      error: "Failed to complete profile",
     };
   }
 };

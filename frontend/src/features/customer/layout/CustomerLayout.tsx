@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { getProfile } from "../../../services/customerApi";
 import type { CustomerProfile } from "../../../types/customer";
+import ProfileCompletionModal from "../components/ProfileCompletionModal";
 import "./CustomerLayout.scss";
 
 const CustomerLayout: React.FC = () => {
@@ -10,6 +11,8 @@ const CustomerLayout: React.FC = () => {
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [showMobileMenu, setShowMobileMenu] = useState<boolean>(false);
+  const [showProfileModal, setShowProfileModal] = useState<boolean>(false);
+  const [hasCheckedProfile, setHasCheckedProfile] = useState<boolean>(false);
   const [lastShop, setLastShop] = useState<{
     slug: string;
     name: string;
@@ -62,6 +65,16 @@ const CustomerLayout: React.FC = () => {
 
         if (response.success && response.data) {
           setProfile(response.data);
+
+          // Check if profile is completed - show modal for new users
+          if (!response.data.isProfileCompleted && !hasCheckedProfile) {
+            // Check if modal was dismissed before
+            const modalDismissed = localStorage.getItem("profile_modal_dismissed");
+            if (!modalDismissed) {
+              setShowProfileModal(true);
+            }
+            setHasCheckedProfile(true);
+          }
         } else {
           console.error("Failed to load profile:", response.error);
           // Redirect to login if not authenticated
@@ -86,7 +99,7 @@ const CustomerLayout: React.FC = () => {
     };
 
     fetchProfile();
-  }, [navigate]);
+  }, [navigate, hasCheckedProfile]);
 
   const getAvatarText = (): string => {
     if (!profile) return "U";
@@ -269,6 +282,23 @@ const CustomerLayout: React.FC = () => {
           onClick={() => setShowMobileMenu(false)}
         />
       )}
+
+      {/* Profile Completion Modal */}
+      <ProfileCompletionModal
+        isOpen={showProfileModal}
+        onClose={() => {
+          setShowProfileModal(false);
+          localStorage.setItem("profile_modal_dismissed", "true");
+        }}
+        onComplete={() => {
+          // Refresh profile data after completion
+          getProfile().then((response) => {
+            if (response.success && response.data) {
+              setProfile(response.data);
+            }
+          });
+        }}
+      />
     </div>
     </>
   );

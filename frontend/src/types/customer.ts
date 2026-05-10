@@ -10,7 +10,18 @@ export interface CustomerProfile {
   dateOfBirth: string | null; // ISO date string
   avatar: string | null;
   role: string;
+  isProfileCompleted: boolean;
+  occupation: string | null;
+  interests: string[];
   createdAt: string;
+}
+
+export interface WelcomeVoucher {
+  code: string;
+  discountPercent: number;
+  minOrderAmount: number;
+  description: string;
+  expiresAt: string;
 }
 
 export interface Address {
@@ -34,6 +45,8 @@ export interface ProfileUpdateData {
   gender: "male" | "female" | "other" | null;
   dateOfBirth: string | null;
   avatar?: string | null;
+  occupation?: string | null;
+  interests?: string[];
 }
 
 export interface AddressFormData {
@@ -60,6 +73,14 @@ export interface ProfileResponse {
   error?: string;
 }
 
+export interface ProfileCompleteResponse {
+  success: boolean;
+  data?: CustomerProfile;
+  voucher?: WelcomeVoucher;
+  message?: string;
+  error?: string;
+}
+
 export interface AddressListResponse {
   success: boolean;
   data?: Address[];
@@ -78,3 +99,27 @@ export interface PasswordChangeResponse {
   message?: string;
   error?: string;
 }
+
+// Select options for profile
+export const GENDER_OPTIONS = [
+  { value: "male", label: "Nam" },
+  { value: "female", label: "Nữ" },
+  { value: "other", label: "Khác" },
+];
+
+export const OCCUPATION_OPTIONS = [
+  { value: "STUDENT", label: "Sinh viên" },
+  { value: "OFFICE_WORKER", label: "Nhân viên văn phòng" },
+  { value: "FREELANCER", label: "Freelancer" },
+  { value: "SELF_EMPLOYED", label: "Kinh doanh tự do" },
+  { value: "OTHER", label: "Khác" },
+];
+
+export const INTEREST_OPTIONS = [
+  { value: "TECHNOLOGY", label: "Công nghệ" },
+  { value: "FASHION", label: "Thời trang" },
+  { value: "HOME_APPLIANCES", label: "Đồ gia dụng" },
+  { value: "GAMING", label: "Gaming" },
+  { value: "MINIMALIST", label: "Tối giản" },
+  { value: "HEALTHCARE", label: "Chăm sóc sức khỏe" },
+];

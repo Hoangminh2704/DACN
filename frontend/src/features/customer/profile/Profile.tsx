@@ -3,6 +3,11 @@ import { Helmet } from "react-helmet-async";
 import { useOutletContext } from "react-router-dom";
 import { updateProfile, uploadAvatar } from "../../../services/customerApi";
 import type { CustomerProfile } from "../../../types/customer";
+import {
+  GENDER_OPTIONS,
+  OCCUPATION_OPTIONS,
+  INTEREST_OPTIONS,
+} from "../../../types/customer";
 import "./Profile.scss";
 
 interface OutletContext {
@@ -19,6 +24,8 @@ const Profile: React.FC = () => {
     phone: profile.phone || "",
     gender: profile.gender || null,
     dateOfBirth: profile.dateOfBirth || "",
+    occupation: profile.occupation || null,
+    interests: profile.interests || [],
   });
 
   const [avatarPreview, setAvatarPreview] = useState<string | null>(
@@ -43,6 +50,8 @@ const Profile: React.FC = () => {
       phone: profile.phone || "",
       gender: profile.gender || null,
       dateOfBirth: profile.dateOfBirth || "",
+      occupation: profile.occupation || null,
+      interests: profile.interests || [],
     });
     setAvatarPreview(profile.avatar);
   }, [profile]);
@@ -54,6 +63,15 @@ const Profile: React.FC = () => {
     setFormData((prev) => ({
       ...prev,
       [name]: value === "" ? null : value,
+    }));
+  };
+
+  const handleInterestToggle = (value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      interests: prev.interests.includes(value)
+        ? prev.interests.filter((i) => i !== value)
+        : [...prev.interests, value],
     }));
   };
 
@@ -105,8 +123,15 @@ const Profile: React.FC = () => {
         }
       }
 
-      // Update profile
-      const response = await updateProfile(formData);
+      // Update profile with all fields including new ones
+      const response = await updateProfile({
+        fullName: formData.fullName,
+        phone: formData.phone,
+        gender: formData.gender,
+        dateOfBirth: formData.dateOfBirth,
+        occupation: formData.occupation,
+        interests: formData.interests,
+      });
 
       if (response.success && response.data) {
         setProfile(response.data);
@@ -248,6 +273,43 @@ const Profile: React.FC = () => {
               onChange={handleInputChange}
               max={new Date().toISOString().split("T")[0]}
             />
+          </div>
+
+          {/* Occupation */}
+          <div className="profile__form-group">
+            <label htmlFor="occupation">Nghề nghiệp</label>
+            <select
+              id="occupation"
+              name="occupation"
+              value={formData.occupation || ""}
+              onChange={handleInputChange}
+            >
+              <option value="">Chọn nghề nghiệp</option>
+              {OCCUPATION_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Interests */}
+          <div className="profile__form-group">
+            <label>Sở thích</label>
+            <div className="profile__interests">
+              {INTEREST_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`profile__interest-tag ${
+                    formData.interests.includes(opt.value) ? "selected" : ""
+                  }`}
+                  onClick={() => handleInterestToggle(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Message */}

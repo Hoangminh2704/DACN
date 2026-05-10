@@ -54,6 +54,18 @@ model Store {
   products        Product[]
   ShopPolicy      ShopPolicy[]
   owner           User         @relation("StoreOwner", fields: [ownerId], references: [id])
+  marketplaceCardBanner  String?  // Thêm dòng này vào model Store
+}
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @db.Uuid
+  tokenHash String
+  expiresAt DateTime
+  usedAt    DateTime? // Có dấu ? vì trong ảnh của bạn cột này có giá trị NULL
+  createdAt DateTime  @default(now())
+
+  // Thiết lập mối quan hệ với bảng User
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Product {
@@ -118,23 +130,28 @@ model OrderItem {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  username     String?
-  email        String    @unique
-  passwordHash String
-  phoneNumber  String?
-  address      String?
-  role         String    @default("CUSTOMER")
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  avatar       String?
-  dateOfBirth  String?
-  fullName     String?
-  gender       String?
-  Address      Address[]
-  cart         Cart?     @relation("UserCart")
-  orders       Order[]   @relation("CustomerOrders")
-  stores       Store[]   @relation("StoreOwner")
+  id                  String    @id @default(uuid()) @db.Uuid
+  username            String?
+  email               String    @unique
+  passwordHash        String
+  phoneNumber         String?
+  address             String?
+  role                String    @default("CUSTOMER")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  avatar              String?
+  dateOfBirth         String?
+  fullName            String?
+  gender              String?
+  isProfileCompleted Boolean?  @default(false) @map("is_profile_completed")
+  occupation          String?
+  interests           String[]
+  Address             Address[]
+  cart                Cart?     @relation("UserCart")
+  orders              Order[]   @relation("CustomerOrders")
+  stores              Store[]   @relation("StoreOwner")
+  vouchers            Voucher[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Cart {
@@ -217,6 +234,23 @@ model Address {
 
   @@index([userId])
   @@index([userId, isDefault])
+}
+
+model Voucher {
+  id          String   @id @default(uuid())
+  userId      String   @db.Uuid
+  code        String   @unique
+  discountPercent Int   @default(10)
+  discountAmount  Float @default(0)
+  minOrderAmount  Float @default(0)
+  description String?
+  isUsed      Boolean  @default(false)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([code])
 }
 
 enum StockStatus {
