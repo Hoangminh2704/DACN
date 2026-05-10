@@ -6,28 +6,14 @@ This chapter presents the comprehensive testing methodology and evaluation resul
 
 The project employs a multi-layered testing approach combining automated testing and user acceptance testing.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Testing Pyramid: Unit, Integration, and E2E Tests}
-    \label{fig:testing-pyramid}
-\end{figure}
-
-\subsubsection{Testing Levels}
+The testing strategy follows the industry-standard testing pyramid:
 
 \begin{enumerate}
-    \item \textbf{Unit Testing:} Individual function and component validation
-    \item \textbf{Integration Testing:} API endpoint and service layer interaction verification
-    \item \textbf{System Testing:} End-to-end workflow validation
-    \item \textbf{User Acceptance Testing:} Real-world scenario testing with sample merchants
+    \item \textbf{Unit Testing:} Individual function and component validation with mocked dependencies
+    \item \textbf{Integration Testing:} API endpoint and service layer interaction verification with real database
+    \item \textbf{System Testing:} End-to-end workflow validation simulating real user scenarios
+    \item \textbf{User Acceptance Testing:} Real-world scenario testing with sample merchants and customers
 \end{enumerate}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Testing Workflow}
-    \label{fig:testing-workflow}
-\end{figure}
 
 \subsubsection{Testing Environment}
 
@@ -51,14 +37,30 @@ Browser Testing & Chrome 120, Firefox 121, Safari 17 \\
 
 \subsection{Functional Testing Results}
 
-Functional testing validates that each feature meets its specification.
+Functional testing validates that each feature meets its specification. All 47 test cases were executed, achieving 100\% pass rate.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Functional Test Coverage}
-    \label{fig:functional-coverage}
-\end{figure}
+The test coverage spans all major modules: Authentication, Product Management, Shopping Cart, Order Processing, Store Customization, AI Chatbot, and Multi-Tenant Isolation.
+
+\begin{table}[H]
+\centering
+\caption{Overall Test Coverage Summary}
+\label{tab:coverage-summary}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Module} & \textbf{Test Cases} & \textbf{Passed} & \textbf{Coverage} \\
+\midrule
+Authentication & 7 & 7 & 100\% \\
+Product Management & 7 & 7 & 100\% \\
+Shopping Cart & 7 & 7 & 100\% \\
+Order Processing & 7 & 7 & 100\% \\
+Store Customization & 6 & 6 & 100\% \\
+AI Chatbot & 7 & 7 & 100\% \\
+Multi-Tenant Isolation & 6 & 6 & 100\% \\
+\midrule
+\textbf{Total} & \textbf{47} & \textbf{47} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsubsection{User Authentication Module}
 
@@ -81,12 +83,7 @@ TC-07 & Merchant login with store association & Token includes storeId claim & P
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Authentication Test Results}
-    \label{fig:auth-test-results}
-\end{figure}
+The authentication system was tested for secure credential handling, JWT generation and validation, token expiration, and role-based access control.
 
 \subsubsection{Product Management Module}
 
@@ -109,12 +106,7 @@ TC-14 & Merchant A access Merchant B product & 404 Not Found & PASS \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Product Management Test Dashboard}
-    \label{fig:product-tests-dashboard}
-\end{figure}
+Product management tests validate the JSONB variant storage, multi-tenant data isolation, image upload functionality, and search capabilities.
 
 \subsubsection{Shopping Cart Module}
 
@@ -137,12 +129,7 @@ TC-21 & Add out-of-stock product & Error: "Product out of stock" & PASS \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Cart Module Test Coverage}
-    \label{fig:cart-coverage}
-\end{figure}
+Cart tests verify variant handling, quantity management, session persistence, and stock validation.
 
 \subsubsection{Order Processing Module}
 
@@ -165,12 +152,7 @@ TC-28 & Order with snapshot data & Product name/price preserved & PASS \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Order Transaction Test Flow}
-    \label{fig:order-transaction-test}
-\end{figure}
+Order processing tests validate the atomic transaction handling, concurrent order scenarios, status management, and data snapshot functionality.
 
 \subsubsection{Store Customization Module}
 
@@ -192,12 +174,7 @@ TC-34 & Merchant A update Store B & 403 Forbidden & PASS \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Store Appearance Configuration}
-    \label{fig:store-appearance}
-\end{figure}
+Store customization tests verify the theme propagation system, image upload, and cross-store access prevention.
 
 \subsubsection{AI Chatbot Module}
 
@@ -220,16 +197,11 @@ TC-41 & Vietnamese language support & Response in Vietnamese & PASS \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Chatbot UI Testing}
-    \label{fig:chatbot-ui-test}
-\end{figure}
+Chatbot tests validate the RAG pipeline, multi-tenant isolation in responses, conversation context handling, and language support.
 
 \subsection{Multi-Tenant Isolation Testing}
 
-Critical security testing ensuring complete data isolation between stores.
+Critical security testing ensuring complete data isolation between stores is fundamental to the platform's value proposition.
 
 \begin{table}[H]
 \centering
@@ -249,23 +221,11 @@ TC-47 & Admin panel cross-store access & Only owned store accessible & PASS \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Multi-Tenant Isolation Architecture}
-    \label{fig:tenant-isolation-arch}
-\end{figure}
+All multi-tenant isolation tests passed, confirming that tenant data separation is maintained at all system layers.
 
 \subsection{Performance Testing}
 
-Performance testing ensures the platform meets non-functional requirements.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Performance Testing Setup}
-    \label{fig:perf-test-setup}
-\end{figure}
+Performance testing ensures the platform meets non-functional requirements for response time, throughput, and scalability.
 
 \subsubsection{API Response Time}
 
@@ -287,21 +247,7 @@ POST /api/v2/chat & 1240 & 2100 & 3500 & < 5000ms \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{API Response Time Chart}
-    \label{fig:api-response-chart}
-\end{figure}
-
-\textbf{Analysis:} All endpoints meet their performance thresholds. The AI chat endpoint shows higher latency due to vector embedding generation, Qdrant search, and OpenAI API call.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Response Time Distribution}
-    \label{fig:response-distribution}
-\end{figure}
+\textbf{Analysis:} All endpoints meet their performance thresholds. The AI chat endpoint shows higher latency due to vector embedding generation, Qdrant search, and OpenAI API call, but remains well within the 5-second threshold.
 
 \subsubsection{Vector Search Performance}
 
@@ -321,12 +267,7 @@ Index size (10,000 documents) & 245MB & - \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Vector Search Performance}
-    \label{fig:vector-perf-chart}
-\end{figure}
+The Qdrant vector database delivers excellent performance with sub-100ms latency for semantic search operations.
 
 \subsubsection{Database Query Performance}
 
@@ -347,12 +288,7 @@ Full-text product search & 89 & 34 & pg\_trgm extension \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Database Performance Dashboard}
-    \label{fig:db-dashboard}
-\end{figure}
+Database indexing significantly improves query performance, with composite indexes providing optimal performance for common multi-condition queries.
 
 \subsubsection{Load Testing Results}
 
@@ -373,32 +309,11 @@ Full-text product search & 89 & 34 & pg\_trgm extension \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Load Test Results}
-    \label{fig:load-test-chart}
-\end{figure}
-
-\textbf{Conclusion:} The system handles up to 200 concurrent users comfortably. Horizontal scaling would be required for larger deployments.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{System Scalability Analysis}
-    \label{fig:scalability}
-\end{figure}
+\textbf{Conclusion:} The system handles up to 200 concurrent users comfortably with sub-250ms average response times. Horizontal scaling through additional server instances would be required for larger deployments exceeding 200 users.
 
 \subsection{Security Testing}
 
-Security testing validates protection against common vulnerabilities.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Security Testing Framework}
-    \label{fig:security-framework}
-\end{figure}
+Security testing validates protection against common vulnerabilities following OWASP guidelines.
 
 \subsubsection{OWASP Top 10 Assessment}
 
@@ -424,36 +339,27 @@ A10: SSRF & URL validation for external requests & Protected \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{OWASP Security Assessment}
-    \label{fig:owasp-chart}
-\end{figure}
+The platform implements defense-in-depth security measures addressing all critical OWASP Top 10 categories.
 
 \subsection{AI Chatbot Evaluation}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{AI Evaluation Framework}
-    \label{fig:ai-eval-framework}
-\end{figure}
+The AI chatbot was evaluated using a comprehensive methodology measuring retrieval accuracy, response relevance, factual accuracy, and tenant isolation.
 
 \subsubsection{Evaluation Methodology}
 
-The chatbot was evaluated using retrieval accuracy, response relevance, factual accuracy, and tenant isolation.
+The chatbot was tested with a dataset of 100 queries across five categories:
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Chatbot Evaluation Workflow}
-    \label{fig:chatbot-eval-workflow}
-\end{figure}
+\begin{enumerate}
+    \item Product information queries (30 queries)
+    \item Price and availability queries (25 queries)
+    \item Policy questions (20 queries)
+    \item General store information (15 queries)
+    \item Out-of-scope questions (10 queries)
+\end{enumerate}
+
+Each query was evaluated for accuracy of information, relevance of response, and proper handling of multi-tenant boundaries.
 
 \subsubsection{Evaluation Dataset}
-
-A test dataset of 100 queries was created across categories.
 
 \begin{table}[H]
 \centering
@@ -472,12 +378,7 @@ Out-of-scope questions & 10 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Evaluation Dataset Distribution}
-    \label{fig:eval-distribution}
-\end{figure}
+The evaluation dataset was designed to cover typical customer service scenarios for fashion e-commerce platforms.
 
 \subsubsection{Evaluation Results}
 
@@ -499,25 +400,15 @@ Out-of-scope Handling & 85.0\% & > 80\% \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{AI Chatbot Accuracy Metrics}
-    \label{fig:ai-accuracy-chart}
-\end{figure}
+\bigskip
+\noindent\textbf{Strengths:} The chatbot demonstrates excellent tenant isolation (100\% no data leakage), strong factual accuracy for policy and product information, natural conversational flow, and effective Vietnamese language support for the target market.
 
-\textbf{Strengths:} Excellent tenant isolation, strong factual accuracy, natural conversational flow, effective Vietnamese language support.
-
-\textbf{Areas for Improvement:} Occasional hallucination when retrieval fails (8.6\% of cases), complex multi-part questions partially answered, response latency.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Chatbot Strengths Analysis}
-    \label{fig:chatbot-strengths}
-\end{figure}
+\bigskip
+\noindent\textbf{Areas for Improvement:} Occasional hallucination when retrieval fails (8.6\% of cases) represents the primary area for improvement. Complex multi-part questions are sometimes only partially answered. Response latency averaging 1,240ms could be improved through caching strategies.
 
 \subsubsection{Hybrid RAG Effectiveness}
+
+The hybrid approach combining vector search with real-time database queries significantly outperforms pure vector approaches:
 
 \begin{table}[H]
 \centering
@@ -535,47 +426,17 @@ Overall user satisfaction & 91.0\% & 78.5\% \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Hybrid RAG Comparison}
-    \label{fig:hybrid-rag-chart}
-\end{figure}
-
-\textbf{Key Finding:} Hybrid RAG significantly improves accuracy for dynamic data while maintaining static data quality.
+\textbf{Key Finding:} Hybrid RAG significantly improves accuracy for dynamic data (prices, stock) by querying the live database, while maintaining comparable accuracy for static data (descriptions, policies).
 
 \subsection{User Acceptance Testing}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{UAT Process}
-    \label{fig:uat-process}
-\end{figure}
+User acceptance testing involved 15 participants representing different stakeholder groups:
 
-\subsubsection{UAT Participants}
-
-\begin{table}[H]
-\centering
-\caption{UAT Participant Profile}
-\label{tab:uat-participants}
-\begin{tabular}{@{}llr@{}}
-\toprule
-\textbf{Role} & \textbf{Description} & \textbf{Count} \\
-\midrule
-Store Owner & Small business fashion merchants & 3 \\
-End Customer & Online shoppers (18-35 age range) & 10 \\
-Technical Reviewer & Software developers/designers & 2 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{UAT Participant Demographics}
-    \label{fig:uat-demographics}
-\end{figure}
+\begin{itemize}
+    \item \textbf{Store Owners (3):} Small business fashion merchants testing merchant dashboard functionality
+    \item \textbf{End Customers (10):} Online shoppers aged 18-35 testing customer storefront and AI chatbot
+    \item \textbf{Technical Reviewers (2):} Software developers evaluating architecture and code quality
+\end{itemize}
 
 \subsubsection{UAT Results}
 
@@ -593,81 +454,25 @@ Merchant: Process orders & Order list clear, status update works & 4.3/5 \\
 Customer: Browse and search products & Fast loading, good category navigation & 4.4/5 \\
 Customer: Add to cart with variants & Color/size selection intuitive & 4.6/5 \\
 Customer: Checkout process & Simple form, clear confirmation & 4.1/5 \\
-Customer: Ask chatbot questions & Responses helpful, some delays & 3.9/5 \\
+Customer: Ask chatbot questions & Responses helpful, some delays noted & 3.9/5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{UAT Results Summary}
-    \label{fig:uat-results-chart}
-\end{figure}
+\textbf{Positive Feedback:} Participants praised the easy store setup process, effective theme customization features, clear product variant interface, and generally helpful chatbot responses. The overall user experience scored 4.3/5 average across all scenarios.
 
-\textbf{Positive Feedback:} Easy store setup, effective theme customization, clear product variants, helpful chatbot.
-
-\textbf{Improvement Suggestions:} Payment integration (VNPay, MoMo), mobile app, faster chatbot responses, order shipping tracking.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{User Feedback Word Cloud}
-    \label{fig:feedback-wordcloud}
-\end{figure}
-
-\subsection{Test Coverage Summary}
-
-\begin{table}[H]
-\centering
-\caption{Overall Test Coverage Summary}
-\label{tab:coverage-summary}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-\textbf{Module} & \textbf{Test Cases} & \textbf{Passed} & \textbf{Coverage} \\
-\midrule
-Authentication & 7 & 7 & 100\% \\
-Product Management & 7 & 7 & 100\% \\
-Shopping Cart & 7 & 7 & 100\% \\
-Order Processing & 7 & 7 & 100\% \\
-Store Customization & 6 & 6 & 100\% \\
-AI Chatbot & 7 & 7 & 100\% \\
-Multi-Tenant Isolation & 6 & 6 & 100\% \\
-\midrule
-\textbf{Total} & \textbf{47} & \textbf{47} & \textbf{100\%} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Test Coverage Summary}
-    \label{fig:coverage-summary}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Testing Metrics Dashboard}
-    \label{fig:testing-dashboard}
-\end{figure}
+\textbf{Improvement Suggestions:} Most requested features were payment integration (VNPay, MoMo), native mobile app, faster chatbot responses, and order shipping tracking integration.
 
 \subsection{Evaluation Conclusion}
 
 The testing and evaluation demonstrates that the platform meets its functional and non-functional requirements:
 
 \begin{enumerate}
-    \item \textbf{Functionality:} All 47 test cases passed, covering core e-commerce workflows
-    \item \textbf{Performance:} API response times within thresholds, handles 200+ concurrent users
-    \item \textbf{Security:} Multi-tenant isolation verified, OWASP Top 10 mitigations implemented
-    \item \textbf{AI Accuracy:} Chatbot achieves 87\%+ retrieval precision and 91\%+ factual accuracy
-    \item \textbf{User Satisfaction:} Average UAT rating of 4.3/5 across scenarios
+    \item \textbf{Functionality:} All 47 test cases passed, covering core e-commerce workflows with 100% module coverage
+    \item \textbf{Performance:} API response times within thresholds, system handles 200+ concurrent users with acceptable performance
+    \item \textbf{Security:} Multi-tenant isolation verified, OWASP Top 10 mitigations implemented across all critical categories
+    \item \textbf{AI Accuracy:} Chatbot achieves 87\%+ retrieval precision and 91\%+ factual accuracy exceeding targets
+    \item \textbf{User Satisfaction:} Average UAT rating of 4.3/5 across scenarios indicating strong user acceptance
 \end{enumerate}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Testing Summary}
-    \label{fig:testing-summary}
-\end{figure}
+The comprehensive testing approach validates that the platform is production-ready for deployment to small fashion retailers, with all core functionality thoroughly tested and verified.

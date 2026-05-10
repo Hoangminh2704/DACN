@@ -2,139 +2,122 @@
 \contentsline {section}{Abstract}{2}{section*.3}%
 \contentsline {section}{List of Abbreviations}{3}{section*.4}%
 \thispagestyle {empty}
-\contentsline {section}{List of Tables}{8}{section*.5}%
-\contentsline {section}{List of Figures}{9}{section*.6}%
-\contentsline {section}{\numberline {1}Introduction}{11}{section.1}%
-\contentsline {subsection}{\numberline {1.1}Background and Motivation}{11}{subsection.1.1}%
-\contentsline {subsection}{\numberline {1.2}Problem Statement}{12}{subsection.1.2}%
-\contentsline {subsection}{\numberline {1.3}Proposed Solution}{12}{subsection.1.3}%
-\contentsline {subsection}{\numberline {1.4}Key Distinction: RAG vs. LoRA}{14}{subsection.1.4}%
-\contentsline {subsection}{\numberline {1.5}Project Scope and Objectives}{14}{subsection.1.5}%
-\contentsline {subsection}{\numberline {1.6}Report Organization}{16}{subsection.1.6}%
-\contentsline {section}{\numberline {2}Theory and Technologies Used}{17}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Foundation: Transformer Architecture and LLaMA-3}{17}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Parameter-Efficient Fine-Tuning (PEFT)}{18}{subsection.2.2}%
-\contentsline {subsection}{\numberline {2.3}Quantization: bitsandbytes and QLoRA}{19}{subsection.2.3}%
-\contentsline {subsection}{\numberline {2.4}Retrieval-Augmented Generation (RAG)}{20}{subsection.2.4}%
-\contentsline {subsection}{\numberline {2.5}System Design Principles: Knowledge + Behavior}{21}{subsection.2.5}%
-\contentsline {subsection}{\numberline {2.6}Frontend Technologies}{22}{subsection.2.6}%
-\contentsline {subsection}{\numberline {2.7}Backend Technologies}{23}{subsection.2.7}%
-\contentsline {subsection}{\numberline {2.8}AI Service Technologies}{24}{subsection.2.8}%
-\contentsline {subsection}{\numberline {2.9}Vector Database: Qdrant}{24}{subsection.2.9}%
-\contentsline {subsection}{\numberline {2.10}MLOps Pipeline Architecture}{25}{subsection.2.10}%
-\contentsline {subsection}{\numberline {2.11}Training Environment: Google Colab}{25}{subsection.2.11}%
-\contentsline {subsection}{\numberline {2.12}Technology Stack Summary}{26}{subsection.2.12}%
-\contentsline {subsection}{\numberline {2.13}Chapter Summary}{26}{subsection.2.13}%
-\contentsline {section}{\numberline {3}System Overview}{27}{section.3}%
-\contentsline {subsection}{\numberline {3.1}System Purpose and Scope}{27}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}System Architecture}{27}{subsection.3.2}%
-\contentsline {subsection}{\numberline {3.3}System Actors}{28}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}High-Level System Workflow}{28}{subsection.3.4}%
-\contentsline {subsubsection}{\numberline {3.4.1}Customer Shopping Workflow}{29}{subsubsection.3.4.1}%
-\contentsline {subsubsection}{\numberline {3.4.2}Merchant Administration Workflow}{31}{subsubsection.3.4.2}%
-\contentsline {subsubsection}{\numberline {3.4.3}AI Agent Workflow}{32}{subsubsection.3.4.3}%
-\contentsline {subsubsection}{\numberline {3.4.4}Cross-Cutting Workflows}{34}{subsubsection.3.4.4}%
-\contentsline {section}{\numberline {4}System Analysis and Design}{36}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Functional Requirements}{36}{subsection.4.1}%
-\contentsline {subsubsection}{\numberline {4.1.1}User Authentication Module}{36}{subsubsection.4.1.1}%
-\contentsline {subsubsection}{\numberline {4.1.2}Product Catalog Module}{36}{subsubsection.4.1.2}%
-\contentsline {subsubsection}{\numberline {4.1.3}Shopping Cart Module}{37}{subsubsection.4.1.3}%
-\contentsline {subsubsection}{\numberline {4.1.4}Order Processing Module}{37}{subsubsection.4.1.4}%
-\contentsline {subsubsection}{\numberline {4.1.5}Store Customization Module}{38}{subsubsection.4.1.5}%
-\contentsline {subsubsection}{\numberline {4.1.6}AI Chatbot Module}{38}{subsubsection.4.1.6}%
-\contentsline {subsection}{\numberline {4.2}Use Case Specifications}{39}{subsection.4.2}%
-\contentsline {subsubsection}{\numberline {4.2.1}Use Case: Browse Products (UC-C01)}{39}{subsubsection.4.2.1}%
-\contentsline {subsubsection}{\numberline {4.2.2}Use Case: Checkout (UC-C03)}{39}{subsubsection.4.2.2}%
-\contentsline {subsubsection}{\numberline {4.2.3}Use Case: Chat with AI Assistant (UC-C05)}{40}{subsubsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.3}Database Design}{40}{subsection.4.3}%
-\contentsline {subsubsection}{\numberline {4.3.1}Core Entities}{40}{subsubsection.4.3.1}%
-\contentsline {subsubsection}{\numberline {4.3.2}JSONB Variant Storage}{42}{subsubsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.4}API Design}{42}{subsection.4.4}%
-\contentsline {subsubsection}{\numberline {4.4.1}Authentication APIs}{42}{subsubsection.4.4.1}%
-\contentsline {subsubsection}{\numberline {4.4.2}Product APIs}{42}{subsubsection.4.4.2}%
-\contentsline {subsubsection}{\numberline {4.4.3}Cart and Order APIs}{43}{subsubsection.4.4.3}%
-\contentsline {subsubsection}{\numberline {4.4.4}AI Chatbot APIs}{43}{subsubsection.4.4.4}%
-\contentsline {subsection}{\numberline {4.5}Multi-Tenant Isolation Design}{43}{subsection.4.5}%
-\contentsline {subsubsection}{\numberline {4.5.1}Database Layer}{43}{subsubsection.4.5.1}%
-\contentsline {subsubsection}{\numberline {4.5.2}Application Layer}{44}{subsubsection.4.5.2}%
-\contentsline {subsubsection}{\numberline {4.5.3}Vector Database Layer}{44}{subsubsection.4.5.3}%
-\contentsline {subsection}{\numberline {4.6}Security Design}{44}{subsection.4.6}%
-\contentsline {subsection}{\numberline {4.7}Performance Design}{45}{subsection.4.7}%
-\contentsline {subsubsection}{\numberline {4.7.1}Database Optimization}{45}{subsubsection.4.7.1}%
-\contentsline {subsubsection}{\numberline {4.7.2}Caching Strategy}{45}{subsubsection.4.7.2}%
-\contentsline {subsection}{\numberline {4.8}Section Summary}{45}{subsection.4.8}%
-\contentsline {section}{\numberline {5}Implementation and Technical Solutions}{46}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Project Structure}{46}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Backend Implementation}{46}{subsection.5.2}%
-\contentsline {subsubsection}{\numberline {5.2.1}Server Configuration}{46}{subsubsection.5.2.1}%
-\contentsline {subsubsection}{\numberline {5.2.2}Authentication Implementation}{47}{subsubsection.5.2.2}%
-\contentsline {subsubsection}{\numberline {5.2.3}Product Service Implementation}{47}{subsubsection.5.2.3}%
-\contentsline {subsubsection}{\numberline {5.2.4}Order Service with Transaction}{47}{subsubsection.5.2.4}%
-\contentsline {subsection}{\numberline {5.3}Frontend Implementation}{48}{subsection.5.3}%
-\contentsline {subsubsection}{\numberline {5.3.1}Theme Propagation System}{48}{subsubsection.5.3.1}%
-\contentsline {subsubsection}{\numberline {5.3.2}Product Display Components}{49}{subsubsection.5.3.2}%
-\contentsline {subsection}{\numberline {5.4}AI Service Implementation}{49}{subsection.5.4}%
-\contentsline {subsubsection}{\numberline {5.4.1}FastAPI Server Architecture}{49}{subsubsection.5.4.1}%
+\contentsline {section}{List of Tables}{7}{section*.5}%
+\contentsline {section}{List of Figures}{8}{section*.6}%
+\contentsline {section}{\numberline {1}Introduction}{9}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Background and Motivation}{9}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Problem Statement}{10}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Proposed Solution}{10}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Key Distinction: RAG vs. LoRA}{12}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Project Scope and Objectives}{12}{subsection.1.5}%
+\contentsline {subsection}{\numberline {1.6}Report Organization}{14}{subsection.1.6}%
+\contentsline {section}{\numberline {2}Theory and Technologies Used}{15}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Foundation: Transformer Architecture and LLaMA-3}{15}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Parameter-Efficient Fine-Tuning (PEFT)}{16}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Quantization: bitsandbytes and QLoRA}{17}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Retrieval-Augmented Generation (RAG)}{18}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}System Design Principles: Knowledge + Behavior}{19}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Frontend Technologies}{20}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Backend Technologies}{21}{subsection.2.7}%
+\contentsline {subsection}{\numberline {2.8}AI Service Technologies}{21}{subsection.2.8}%
+\contentsline {subsection}{\numberline {2.9}Vector Database: Qdrant}{22}{subsection.2.9}%
+\contentsline {subsection}{\numberline {2.10}MLOps Pipeline Architecture}{22}{subsection.2.10}%
+\contentsline {subsection}{\numberline {2.11}Training Environment: Google Colab}{23}{subsection.2.11}%
+\contentsline {subsection}{\numberline {2.12}Technology Stack Summary}{23}{subsection.2.12}%
+\contentsline {subsection}{\numberline {2.13}Chapter Summary}{24}{subsection.2.13}%
+\contentsline {section}{\numberline {3}System Overview}{25}{section.3}%
+\contentsline {subsection}{\numberline {3.1}System Purpose and Scope}{25}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}System Architecture}{25}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}System Actors}{26}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}High-Level System Workflow}{27}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}Customer Shopping Workflow}{27}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Merchant Administration Workflow}{29}{subsubsection.3.4.2}%
+\contentsline {subsubsection}{\numberline {3.4.3}AI Agent Workflow}{30}{subsubsection.3.4.3}%
+\contentsline {subsubsection}{\numberline {3.4.4}Cross-Cutting Workflows}{32}{subsubsection.3.4.4}%
+\contentsline {section}{\numberline {4}System Analysis and Design}{34}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Functional Requirements}{34}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}User Authentication Module}{34}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}Product Catalog Module}{34}{subsubsection.4.1.2}%
+\contentsline {subsubsection}{\numberline {4.1.3}Shopping Cart Module}{35}{subsubsection.4.1.3}%
+\contentsline {subsubsection}{\numberline {4.1.4}Order Processing Module}{35}{subsubsection.4.1.4}%
+\contentsline {subsubsection}{\numberline {4.1.5}Store Customization Module}{35}{subsubsection.4.1.5}%
+\contentsline {subsubsection}{\numberline {4.1.6}AI Chatbot Module}{36}{subsubsection.4.1.6}%
+\contentsline {subsection}{\numberline {4.2}Use Case Specifications}{36}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Use Case: Browse Products (UC-C01)}{37}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Use Case: Checkout (UC-C03)}{37}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Use Case: Chat with AI Assistant (UC-C05)}{38}{subsubsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.3}Database Design}{38}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Core Entities}{38}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}JSONB Variant Storage}{40}{subsubsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.4}API Design}{40}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Authentication APIs}{40}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Product APIs}{40}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Cart and Order APIs}{41}{subsubsection.4.4.3}%
+\contentsline {subsubsection}{\numberline {4.4.4}AI Chatbot APIs}{41}{subsubsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.5}Multi-Tenant Isolation Design}{41}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}Database Layer}{41}{subsubsection.4.5.1}%
+\contentsline {subsubsection}{\numberline {4.5.2}Application Layer}{42}{subsubsection.4.5.2}%
+\contentsline {subsubsection}{\numberline {4.5.3}Vector Database Layer}{42}{subsubsection.4.5.3}%
+\contentsline {subsection}{\numberline {4.6}Security Design}{42}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Performance Design}{43}{subsection.4.7}%
+\contentsline {subsubsection}{\numberline {4.7.1}Database Optimization}{43}{subsubsection.4.7.1}%
+\contentsline {subsubsection}{\numberline {4.7.2}Caching Strategy}{43}{subsubsection.4.7.2}%
+\contentsline {subsection}{\numberline {4.8}Section Summary}{43}{subsection.4.8}%
+\contentsline {section}{\numberline {5}Implementation and Technical Solutions}{45}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Project Structure}{45}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Backend Implementation}{45}{subsection.5.2}%
+\contentsline {subsubsection}{\numberline {5.2.1}Server Configuration}{45}{subsubsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.2}Authentication Implementation}{46}{subsubsection.5.2.2}%
+\contentsline {subsubsection}{\numberline {5.2.3}Product Service Implementation}{46}{subsubsection.5.2.3}%
+\contentsline {subsubsection}{\numberline {5.2.4}Order Service with Transaction}{46}{subsubsection.5.2.4}%
+\contentsline {subsection}{\numberline {5.3}Frontend Implementation}{47}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Theme Propagation System}{47}{subsubsection.5.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.2}Product Display Components}{48}{subsubsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.4}AI Service Implementation}{48}{subsection.5.4}%
+\contentsline {subsubsection}{\numberline {5.4.1}FastAPI Server Architecture}{48}{subsubsection.5.4.1}%
 \contentsline {subsubsection}{\numberline {5.4.2}RAG Pipeline Implementation}{49}{subsubsection.5.4.2}%
-\contentsline {subsection}{\numberline {5.5}MLOps Pipeline Implementation}{50}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.5}MLOps Pipeline Implementation}{49}{subsection.5.5}%
 \contentsline {subsubsection}{\numberline {5.5.1}Training Environment: Google Colab}{50}{subsubsection.5.5.1}%
-\contentsline {subsubsection}{\numberline {5.5.2}Data Preparation}{51}{subsubsection.5.5.2}%
+\contentsline {subsubsection}{\numberline {5.5.2}Data Preparation}{50}{subsubsection.5.5.2}%
 \contentsline {subsubsection}{\numberline {5.5.3}LoRA Fine-tuning Configuration}{51}{subsubsection.5.5.3}%
-\contentsline {subsection}{\numberline {5.6}Training Results}{52}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.6}Training Results}{51}{subsection.5.6}%
 \contentsline {subsection}{\numberline {5.7}Implementation Summary}{52}{subsection.5.7}%
-\contentsline {section}{\numberline {6}Testing and Evaluation}{54}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Testing Methodology}{54}{subsection.6.1}%
-\contentsline {subsubsection}{\numberline {6.1.1}Testing Levels}{54}{subsubsection.6.1.1}%
-\contentsline {subsubsection}{\numberline {6.1.2}Testing Environment}{54}{subsubsection.6.1.2}%
-\contentsline {subsection}{\numberline {6.2}Functional Testing Results}{54}{subsection.6.2}%
-\contentsline {subsubsection}{\numberline {6.2.1}User Authentication Module}{55}{subsubsection.6.2.1}%
+\contentsline {section}{\numberline {6}Testing and Evaluation}{53}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Testing Methodology}{53}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}Testing Environment}{53}{subsubsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.2}Functional Testing Results}{53}{subsection.6.2}%
+\contentsline {subsubsection}{\numberline {6.2.1}User Authentication Module}{54}{subsubsection.6.2.1}%
 \contentsline {subsubsection}{\numberline {6.2.2}Product Management Module}{55}{subsubsection.6.2.2}%
-\contentsline {subsubsection}{\numberline {6.2.3}Shopping Cart Module}{56}{subsubsection.6.2.3}%
+\contentsline {subsubsection}{\numberline {6.2.3}Shopping Cart Module}{55}{subsubsection.6.2.3}%
 \contentsline {subsubsection}{\numberline {6.2.4}Order Processing Module}{56}{subsubsection.6.2.4}%
-\contentsline {subsubsection}{\numberline {6.2.5}Store Customization Module}{57}{subsubsection.6.2.5}%
+\contentsline {subsubsection}{\numberline {6.2.5}Store Customization Module}{56}{subsubsection.6.2.5}%
 \contentsline {subsubsection}{\numberline {6.2.6}AI Chatbot Module}{57}{subsubsection.6.2.6}%
 \contentsline {subsection}{\numberline {6.3}Multi-Tenant Isolation Testing}{57}{subsection.6.3}%
 \contentsline {subsection}{\numberline {6.4}Performance Testing}{58}{subsection.6.4}%
 \contentsline {subsubsection}{\numberline {6.4.1}API Response Time}{58}{subsubsection.6.4.1}%
-\contentsline {subsubsection}{\numberline {6.4.2}Vector Search Performance}{59}{subsubsection.6.4.2}%
-\contentsline {subsubsection}{\numberline {6.4.3}Database Query Performance}{59}{subsubsection.6.4.3}%
+\contentsline {subsubsection}{\numberline {6.4.2}Vector Search Performance}{58}{subsubsection.6.4.2}%
+\contentsline {subsubsection}{\numberline {6.4.3}Database Query Performance}{58}{subsubsection.6.4.3}%
 \contentsline {subsubsection}{\numberline {6.4.4}Load Testing Results}{59}{subsubsection.6.4.4}%
 \contentsline {subsection}{\numberline {6.5}Security Testing}{59}{subsection.6.5}%
-\contentsline {subsubsection}{\numberline {6.5.1}OWASP Top 10 Assessment}{60}{subsubsection.6.5.1}%
+\contentsline {subsubsection}{\numberline {6.5.1}OWASP Top 10 Assessment}{59}{subsubsection.6.5.1}%
 \contentsline {subsection}{\numberline {6.6}AI Chatbot Evaluation}{60}{subsection.6.6}%
 \contentsline {subsubsection}{\numberline {6.6.1}Evaluation Methodology}{60}{subsubsection.6.6.1}%
 \contentsline {subsubsection}{\numberline {6.6.2}Evaluation Dataset}{60}{subsubsection.6.6.2}%
-\contentsline {subsubsection}{\numberline {6.6.3}Evaluation Results}{61}{subsubsection.6.6.3}%
+\contentsline {subsubsection}{\numberline {6.6.3}Evaluation Results}{60}{subsubsection.6.6.3}%
 \contentsline {subsubsection}{\numberline {6.6.4}Hybrid RAG Effectiveness}{61}{subsubsection.6.6.4}%
-\contentsline {subsection}{\numberline {6.7}User Acceptance Testing}{62}{subsection.6.7}%
-\contentsline {subsubsection}{\numberline {6.7.1}UAT Participants}{62}{subsubsection.6.7.1}%
-\contentsline {subsubsection}{\numberline {6.7.2}UAT Results}{62}{subsubsection.6.7.2}%
-\contentsline {subsection}{\numberline {6.8}Test Coverage Summary}{63}{subsection.6.8}%
-\contentsline {subsection}{\numberline {6.9}Evaluation Conclusion}{63}{subsection.6.9}%
-\contentsline {section}{\numberline {7}Conclusion and Future Work}{64}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Project Achievements}{64}{subsection.7.1}%
-\contentsline {subsubsection}{\numberline {7.1.1}Achievement of Functional Requirements}{64}{subsubsection.7.1.1}%
-\contentsline {subsubsection}{\numberline {7.1.2}Achievement of Non-Functional Requirements}{65}{subsubsection.7.1.2}%
-\contentsline {subsection}{\numberline {7.2}Evaluation Results}{65}{subsection.7.2}%
-\contentsline {subsubsection}{\numberline {7.2.1}System Performance}{65}{subsubsection.7.2.1}%
-\contentsline {subsubsection}{\numberline {7.2.2}AI Chatbot Evaluation}{66}{subsubsection.7.2.2}%
-\contentsline {subsection}{\numberline {7.3}Technical Innovations}{67}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Current Limitations}{68}{subsection.7.4}%
-\contentsline {subsection}{\numberline {7.5}Future Work}{69}{subsection.7.5}%
-\contentsline {subsection}{\numberline {7.6}Lessons Learned}{70}{subsection.7.6}%
-\contentsline {subsection}{\numberline {7.7}Final Remarks}{71}{subsection.7.7}%
-\contentsline {section}{Appendices}{73}{section*.128}%
-\contentsline {section}{\numberline {8}Database Schema Design}{73}{section.8}%
-\contentsline {section}{\numberline {9}API Endpoint Summary}{73}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Authentication APIs}{74}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Product APIs}{74}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Cart and Order APIs}{74}{subsection.9.3}%
-\contentsline {subsection}{\numberline {9.4}AI Chatbot APIs}{74}{subsection.9.4}%
-\contentsline {section}{\numberline {10}AI Service Configuration}{74}{section.10}%
-\contentsline {subsection}{\numberline {10.1}RAG Pipeline Configuration}{74}{subsection.10.1}%
-\contentsline {subsection}{\numberline {10.2}LoRA Fine-tuning Configuration}{75}{subsection.10.2}%
-\contentsline {section}{\numberline {11}Test Coverage Summary}{75}{section.11}%
-\contentsline {section}{\numberline {12}System Configuration}{75}{section.12}%
-\contentsline {subsection}{\numberline {12.1}Environment Variables}{75}{subsection.12.1}%
-\contentsline {section}{\numberline {13}GitHub Repository Links}{76}{section.13}%
-\contentsline {section}{References}{77}{section.13}%
+\contentsline {subsection}{\numberline {6.7}User Acceptance Testing}{61}{subsection.6.7}%
+\contentsline {subsubsection}{\numberline {6.7.1}UAT Results}{62}{subsubsection.6.7.1}%
+\contentsline {subsection}{\numberline {6.8}Evaluation Conclusion}{62}{subsection.6.8}%
+\contentsline {section}{\numberline {7}Conclusion and Future Work}{63}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Project Achievements}{63}{subsection.7.1}%
+\contentsline {subsubsection}{\numberline {7.1.1}Achievement of Functional Requirements}{63}{subsubsection.7.1.1}%
+\contentsline {subsubsection}{\numberline {7.1.2}Achievement of Non-Functional Requirements}{64}{subsubsection.7.1.2}%
+\contentsline {subsection}{\numberline {7.2}Evaluation Results}{64}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}System Performance}{64}{subsubsection.7.2.1}%
+\contentsline {subsubsection}{\numberline {7.2.2}AI Chatbot Evaluation}{65}{subsubsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.3}Technical Innovations}{65}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Current Limitations}{67}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Future Work}{67}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Lessons Learned}{68}{subsection.7.6}%
+\contentsline {subsection}{\numberline {7.7}Final Remarks}{69}{subsection.7.7}%
+\contentsline {section}{References}{71}{Item.153}%

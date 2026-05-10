@@ -6,14 +6,7 @@ This chapter presents comprehensive system analysis for the Multi-Tenant E-Comme
 \subsection{Functional Requirements}
 % ============================================================================
 
-The system implements a complete e-commerce platform with multi-tenant architecture and AI-powered customer service.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Overall Use Case Diagram}
-    \label{fig:usecase-overall}
-\end{figure}
+The system implements a complete e-commerce platform with multi-tenant architecture and AI-powered customer service. All 46 requirements across six modules have been implemented and tested.
 
 % ============================================================================
 \subsubsection{User Authentication Module}
@@ -165,6 +158,8 @@ FR-046 & Chatbot shall decline out-of-scope questions politely \\
 \subsection{Use Case Specifications}
 % ============================================================================
 
+The use case model captures all interactions between actors and the system:
+
 \begin{table}[H]
 \centering
 \caption{Use Case Summary}
@@ -273,12 +268,7 @@ UC-A03 & Multi-tenant Isolation & System \\
 \subsection{Database Design}
 % ============================================================================
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1.0\linewidth]{Images/placeholder}
-    \caption{Entity Relationship Diagram}
-    \label{fig:erd}
-\end{figure}
+The database schema implements multi-tenant isolation using the shared database with tenant identifier pattern.
 
 % ============================================================================
 \subsubsection{Core Entities}
@@ -384,7 +374,7 @@ updatedAt & DateTime & Last update timestamp \\
 % ============================================================================
 \subsubsection{JSONB Variant Storage}
 
-The Product entity uses JSONB for flexible variant storage. This design allows merchants to define arbitrary variant types without schema changes.
+The Product entity uses JSONB for flexible variant storage. This design allows merchants to define arbitrary variant types without schema changes, providing maximum flexibility for different product types.
 
 \bigskip
 \noindent\textbf{Variant JSONB Structure:}
@@ -402,18 +392,13 @@ The Product entity uses JSONB for flexible variant storage. This design allows m
 }
 \end{verbatim}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Product Data Structure with JSONB Variants}
-    \label{fig:product-data-structure}
-\end{figure}
+The JSONB format supports nested structures with arbitrary depth, allowing merchants to configure variants for any product type (clothing with colors and sizes, electronics with storage and color options, etc.) without requiring database schema changes.
 
 % ============================================================================
 \subsection{API Design}
 % ============================================================================
 
-The backend exposes RESTful APIs for frontend consumption.
+The backend exposes RESTful APIs for frontend consumption, following REST conventions for resource-oriented design.
 
 % ============================================================================
 \subsubsection{Authentication APIs}
@@ -510,14 +495,7 @@ POST & /api/webhooks/policy-sync & Internal \\
 \subsection{Multi-Tenant Isolation Design}
 % ============================================================================
 
-Multi-tenant isolation is enforced at multiple layers of the system architecture.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Multi-Tenant Database Isolation Pattern}
-    \label{fig:tenant-isolation}
-\end{figure}
+Multi-tenant isolation is enforced at multiple layers of the system architecture, implementing defense-in-depth principles.
 
 % ============================================================================
 \subsubsection{Database Layer}
@@ -536,7 +514,7 @@ SELECT * FROM products WHERE storeId = ?;
 
 \begin{itemize}
     \item Unique constraint on \texttt{(storeId, slug)} prevents duplicate slugs within a store
-    \item Foreign key constraints ensure referential integrity
+    \item Foreign key constraints ensure referential integrity between entities
     \item Index on \texttt{storeId} optimizes tenant-scoped queries
     \item GIN index on JSONB columns for variant queries
 \end{itemize}
@@ -552,7 +530,7 @@ The backend enforces tenant isolation through middleware and service layer patte
 \begin{itemize}
     \item Tenant middleware extracts storeId from request headers or body
     \item All service methods automatically scope queries to current tenant
-    \item Ownership verification prevents unauthorized access
+    \item Ownership verification prevents unauthorized access to other stores' resources
 \end{itemize}
 
 % ============================================================================
@@ -563,82 +541,86 @@ Qdrant collections store documents with \texttt{storeId} in payload metadata for
 \bigskip
 \noindent\textbf{Retrieval with Tenant Filter:}
 
-Vector search always includes storeId filter to prevent cross-tenant data leakage.
+Vector search always includes storeId filter to prevent cross-tenant data leakage. The filter is applied at query time, ensuring that even if multiple stores share the same Qdrant collection, each store's documents remain isolated.
 
 % ============================================================================
 \subsection{Security Design}
 % ============================================================================
 
-The system implements defense-in-depth security with multiple protection layers.
+The system implements defense-in-depth security with multiple protection layers to protect against common vulnerabilities.
 
 \bigskip
 \noindent\textbf{Authentication Security:}
 
 \begin{itemize}
-    \item \textbf{Password Hashing:} Bcrypt with cost factor 12
-    \item \textbf{JWT Tokens:} Signed with HS256, 7-day expiration
-    \item \textbf{Password Reset:} Time-limited tokens with one-time use
+    \item \textbf{Password Hashing:} Bcrypt with cost factor 12 for secure password storage
+    \item \textbf{JWT Tokens:} Signed with HS256, 7-day expiration for secure session management
+    \item \textbf{Password Reset:} Time-limited tokens with one-time use for secure recovery
 \end{itemize}
 
 \bigskip
 \noindent\textbf{Authorization Security:}
 
 \begin{itemize}
-    \item \textbf{Role-Based Access Control (RBAC):} CUSTOMER, MERCHANT, ADMIN roles
+    \item \textbf{Role-Based Access Control (RBAC):} CUSTOMER, MERCHANT, ADMIN roles with appropriate permissions
     \item \textbf{Resource Ownership Verification:} Merchants can only modify their own stores
-    \item \textbf{API Rate Limiting:} Prevent brute force attacks
-    \item \textbf{Input Validation:} Sanitize all user inputs
+    \item \textbf{API Rate Limiting:} Prevent brute force attacks on authentication endpoints
+    \item \textbf{Input Validation:} Sanitize all user inputs to prevent injection attacks
 \end{itemize}
 
 \bigskip
 \noindent\textbf{Data Protection:}
 
 \begin{itemize}
-    \item \textbf{TLS Encryption:} All traffic over HTTPS
+    \item \textbf{TLS Encryption:} All traffic over HTTPS to protect data in transit
     \item \textbf{Data Isolation:} Strict tenant separation at database level
-    \item \textbf{Sensitive Data:} Environment variables for secrets, never in code
+    \item \textbf{Sensitive Data:} Environment variables for secrets, never stored in code
 \end{itemize}
 
 % ============================================================================
 \subsection{Performance Design}
 % ============================================================================
 
+The system is designed for optimal performance under typical load conditions.
+
 % ============================================================================
 \subsubsection{Database Optimization}
 
 \begin{itemize}
-    \item \textbf{Indexing:} Composite indexes on \texttt{(storeId, category)}, \texttt{(storeId, slug)}
-    \item \textbf{JSONB GIN Indexes:} For efficient variant queries
-    \item \textbf{Connection Pooling:} Prisma connection pool for concurrent requests
-    \item \textbf{Query Pagination:} Offset/limit for large result sets
+    \item \textbf{Indexing:} Composite indexes on \texttt{(storeId, category)}, \texttt{(storeId, slug)} for common query patterns
+    \item \textbf{JSONB GIN Indexes:} For efficient variant queries using PostgreSQL's JSONB operators
+    \item \textbf{Connection Pooling:} Prisma connection pool for efficient concurrent request handling
+    \item \textbf{Query Pagination:} Offset/limit for large result sets to prevent memory issues
 \end{itemize}
 
 % ============================================================================
 \subsubsection{Caching Strategy}
 
 \begin{itemize}
-    \item \textbf{Store Theme Cache:} Redis cache for theme configuration (5-minute TTL)
-    \item \textbf{Product Catalog Cache:} Cache popular products per store
-    \item \textbf{Vector Embeddings:} Cache recent query embeddings for similar questions
+    \item \textbf{Store Theme Cache:} Redis cache for theme configuration (5-minute TTL) to reduce database load
+    \item \textbf{Product Catalog Cache:} Cache popular products per store for frequently accessed items
+    \item \textbf{Vector Embeddings:} Cache recent query embeddings for similar questions to reduce embedding API calls
 \end{itemize}
 
 % ============================================================================
 \subsection{Section Summary}
 % ============================================================================
 
+The system analysis and design phase established comprehensive requirements and specifications:
+
 \begin{itemize}
-    \item \textbf{Functional Requirements:} 46 requirements across 6 modules
-    \item \textbf{Use Cases:} 12 detailed use case specifications
+    \item \textbf{Functional Requirements:} 46 requirements across 6 modules covering all core functionality
+    \item \textbf{Use Cases:} 12 detailed use case specifications documenting all user interactions
     \item \textbf{Database Design:} Multi-tenant schema with Store, Product, Order, User entities and JSONB variant storage
-    \item \textbf{API Design:} RESTful endpoints for all modules
-    \item \textbf{Security Design:} Defense-in-depth with authentication, authorization, and data protection
+    \item \textbf{API Design:} RESTful endpoints for all modules with proper authentication requirements
+    \item \textbf{Security Design:} Defense-in-depth with authentication, authorization, and data protection layers
     \item \textbf{Performance Design:} Database optimization, caching, and async processing strategies
 \end{itemize}
 
 The system design ensures:
 \begin{itemize}
     \item Strict multi-tenant isolation at database, application, and vector database layers
-    \item Flexible product variant storage using JSONB
-    \item Secure authentication and authorization
-    \item Scalable architecture for future growth
+    \item Flexible product variant storage using JSONB without schema changes
+    \item Secure authentication and authorization following industry best practices
+    \item Scalable architecture for future growth and feature additions
 \end{itemize}

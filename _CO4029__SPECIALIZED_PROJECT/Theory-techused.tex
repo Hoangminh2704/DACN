@@ -13,13 +13,6 @@ The foundation of modern large language models lies in the Transformer architect
 
 The Transformer architecture revolutionized natural language processing by replacing recurrent neural networks with attention mechanisms. The key innovation is the Self-Attention mechanism that allows models to weigh the importance of different parts of the input when processing each token.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Transformer Architecture Overview}
-    \label{fig:transformer}
-\end{figure}
-
 The Transformer consists of two main components:
 \begin{itemize}
     \item \textbf{Encoder:} Processes the input sequence bidirectionally, capturing context from both directions
@@ -28,9 +21,9 @@ The Transformer consists of two main components:
 
 Key components within each layer include:
 \begin{enumerate}
-    \item \textbf{Multi-Head Self-Attention:} Allows the model to jointly attend to information from different representation subspaces
+    \item \textbf{Multi-Head Self-Attention:} Allows the model to jointly attend to information from different representation subspaces at different positions
     \item \textbf{Feed-Forward Network:} A position-wise fully connected layer that processes each token independently
-    \item \textbf{Layer Normalization:} Stabilizes training by normalizing activations
+    \item \textbf{Layer Normalization:} Stabilizes training by normalizing activations across features
     \item \textbf{Positional Encoding:} Injects positional information since self-attention is permutation-invariant
 \end{enumerate}
 
@@ -70,18 +63,18 @@ Training Tokens & 15+ trillion \\
 \noindent\textbf{Why LLaMA-3 8B for this project:}
 
 \begin{enumerate}
-    \item \textbf{Open Source with Commercial License:} LLaMA-3 can be fine-tuned and deployed commercially
-    \item \textbf{Excellent Vietnamese Performance:} Trained on diverse multilingual data including Vietnamese
+    \item \textbf{Open Source with Commercial License:} LLaMA-3 can be fine-tuned and deployed commercially without licensing fees
+    \item \textbf{Excellent Vietnamese Performance:} Trained on diverse multilingual data including Vietnamese text
     \item \textbf{Consumer GPU Compatibility:} At 8B parameters, the model can be fine-tuned on consumer-grade GPUs with quantization
     \item \textbf{Grouped Query Attention (GQA):} Reduces inference memory requirements while maintaining quality
-    \item \textbf{Large Context Window:} 8K token context supports multi-turn conversations
+    \item \textbf{Large Context Window:} 8K token context supports multi-turn conversations without truncation
 \end{enumerate}
 
 % ============================================================
 \subsection{Parameter-Efficient Fine-Tuning (PEFT)}
 % ============================================================
 
-Full fine-tuning of large language models requires updating all model parameters, which is computationally expensive. Parameter-Efficient Fine-Tuning (PEFT) techniques address this by updating only a small subset of parameters while achieving comparable performance.
+Full fine-tuning of large language models requires updating all model parameters, which is computationally expensive and requires significant GPU memory. Parameter-Efficient Fine-Tuning (PEFT) techniques address this challenge by updating only a small subset of parameters while achieving comparable performance to full fine-tuning.
 
 \begin{table}[H]
 \centering
@@ -107,7 +100,7 @@ Catastrophic Forgetting & High risk & Minimal \\
 \bigskip
 \noindent\textbf{LoRA: Low-Rank Adaptation:}
 
-LoRA (Low-Rank Adaptation) is one of the most popular PEFT techniques. The key insight is that the weight updates during fine-tuning often have low intrinsic rank.
+LoRA (Low-Rank Adaptation) is one of the most popular PEFT techniques. The key insight is that the weight updates during fine-tuning often have low intrinsic rank, meaning the changes can be approximated by lower-dimensional matrices.
 
 \bigskip
 \noindent\textbf{Mathematical Foundation:}
@@ -190,7 +183,7 @@ QLoRA (Quantized Low-Rank Adaptation) combines 4-bit quantization with LoRA fine
 
 \begin{enumerate}
     \item \textbf{4-bit NormalFloat (NF4):} An optimal quantization format for normally distributed weights
-    \item \textbf{Double Quantization:} Quantizes quantization constants themselves
+    \item \textbf{Double Quantization:} Quantizes quantization constants themselves for additional memory savings
     \item \textbf{Paged Optimizers:} Handles memory spikes during training by paging to CPU
 \end{enumerate}
 
@@ -227,13 +220,6 @@ The RAG pipeline consists of:
     \item \textbf{Generation:} The LLM receives a prompt containing the original query plus retrieved context and generates a grounded response
 \end{enumerate}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{RAG Pipeline Architecture}
-    \label{fig:rag-pipeline}
-\end{figure}
-
 \bigskip
 \noindent\textbf{RAG vs. Fine-tuning:}
 
@@ -248,13 +234,6 @@ The RAG pipeline consists of:
 % ============================================================
 
 The architectural insight driving our system is the separation between \textbf{Knowledge} (what the model knows) and \textbf{Behavior} (how the model responds).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{System Design: Separating Knowledge (RAG) from Behavior}
-    \label{fig:knowledge-behavior}
-\end{figure}
 
 \begin{table}[H]
 \centering
@@ -307,17 +286,10 @@ React is a JavaScript library for building user interfaces, developed and mainta
 
 \begin{itemize}
     \item \textbf{Hooks (useState, useEffect, useContext):} For state management and side effects
-    \item \textbf{Context API:} For theme propagation and authentication state
+    \item \textbf{Context API:} For theme propagation and authentication state management
     \item \textbf{Lazy Loading \& Suspense:} For code splitting and improved initial load time
     \item \textbf{React Router v6:} For client-side routing and navigation
 \end{itemize}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Theme Propagation in React}
-    \label{fig:theme-propagation}
-\end{figure}
 
 \bigskip
 \noindent\textbf{TypeScript:}
@@ -346,9 +318,9 @@ Node.js is a JavaScript runtime built on Chrome's V8 engine. Express is a minima
 \textbf{Why Node.js + Express:}
 
 \begin{enumerate}
-    \item \textbf{JavaScript Everywhere:} Code sharing between frontend and backend
+    \item \textbf{JavaScript Everywhere:} Code sharing between frontend and backend developers
     \item \textbf{Non-Blocking I/O:} Efficient handling of concurrent requests
-    \item \textbf{NPM Ecosystem:} Access to over 2 million packages
+    \item \textbf{NPM Ecosystem:} Access to over 2 million packages for rapid development
 \end{enumerate}
 
 \textbf{Backend Architecture:}
@@ -362,13 +334,6 @@ The backend follows a layered architecture pattern:
     \item \textbf{Data Access Layer:} Prisma ORM for database operations
 \end{itemize}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Backend Layered Architecture}
-    \label{fig:backend-architecture}
-\end{figure}
-
 \bigskip
 \noindent\textbf{PostgreSQL with Supabase:}
 
@@ -379,15 +344,8 @@ PostgreSQL is an open-source relational database with excellent support for JSON
 \begin{enumerate}
     \item \textbf{ACID Transactions:} Critical for checkout process atomicity
     \item \textbf{JSONB Support:} Flexible product variants and configuration storage
-    \item \textbf{Supabase Benefits:} Managed hosting, authentication, and storage
+    \item \textbf{Supabase Benefits:} Managed hosting, authentication, and storage services
 \end{enumerate}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{PostgreSQL JSONB for Product Variants}
-    \label{fig:postgresql-jsonb}
-\end{figure}
 
 % ============================================================
 \subsection{AI Service Technologies}
@@ -409,13 +367,6 @@ Python is the dominant language in the AI/ML ecosystem. FastAPI provides high-pe
     \item \textbf{Automatic Documentation:} OpenAPI/Swagger generated automatically
 \end{enumerate}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{GPT-AI Integration Architecture}
-    \label{fig:gpt-ai}
-\end{figure}
-
 \bigskip
 \noindent\textbf{LangChain for RAG Pipeline:}
 
@@ -425,9 +376,9 @@ LangChain is a framework for developing applications powered by language models.
 
 \begin{enumerate}
     \item \textbf{Modular Design:} Composable components for RAG pipelines
-    \item \textbf{Vector Store Integration:} Easy Qdrant connection
-    \item \textbf{Document Processing:} Built-in text splitting and embedding
-    \item \textbf{Chain Composition:} Complex workflows with LCEL
+    \item \textbf{Vector Store Integration:} Easy Qdrant connection with built-in support
+    \item \textbf{Document Processing:} Built-in text splitting and embedding generation
+    \item \textbf{Chain Composition:} Complex workflows with LCEL (LangChain Expression Language)
 \end{enumerate}
 
 % ============================================================
@@ -440,7 +391,7 @@ Qdrant is an open-source vector database optimized for high-dimensional similari
 
 \begin{enumerate}
     \item \textbf{Fast Vector Search:} HNSW algorithm returns results in milliseconds
-    \item \textbf{Metadata Filtering:} Filter by store\_id before vector search
+    \item \textbf{Metadata Filtering:} Filter by store\_id before vector search for multi-tenant isolation
     \item \textbf{Payload Support:} Store document text with vectors for context
     \item \textbf{Open Source:} Self-hostable without licensing costs
     \item \textbf{Rust Implementation:} High performance and memory efficiency
@@ -452,29 +403,22 @@ Qdrant is an open-source vector database optimized for high-dimensional similari
 
 MLOps (Machine Learning Operations) encompasses the practices for deploying and maintaining ML models in production. Our MLOps pipeline automates the continuous improvement of the AI chatbot.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{MLOps Pipeline for AI Improvement}
-    \label{fig:mlops-pipeline}
-\end{figure}
-
 The pipeline consists of:
 
 \begin{enumerate}
     \item \textbf{Data Collection:} Conversation logs stored in Supabase PostgreSQL
-    \item \textbf{Data Export:} Scripts export conversations to JSONL format
-    \item \textbf{Data Transformation:} Conversations formatted for training
-    \item \textbf{Training:} Fine-tuning on Google Colab T4 GPU
-    \item \textbf{Evaluation:} Quality assessment on test set
-    \item \textbf{Deployment:} Updated model deployed to production
+    \item \textbf{Data Export:} Scripts export conversations to JSONL format for processing
+    \item \textbf{Data Transformation:} Conversations formatted for training with ChatML format
+    \item \textbf{Training:} Fine-tuning on Google Colab T4 GPU using QLoRA
+    \item \textbf{Evaluation:} Quality assessment on test set with human evaluation
+    \item \textbf{Deployment:} Updated model deployed to production AI service
 \end{enumerate}
 
 % ============================================================
 \subsection{Training Environment: Google Colab}
 % ============================================================
 
-The project utilizes Google Colab as the training environment. This section details the configuration and rationale.
+The project utilizes Google Colab as the training environment for model fine-tuning. This section details the configuration and rationale.
 
 \bigskip
 \noindent\textbf{Why Google Colab?}
@@ -513,9 +457,9 @@ Memory Bandwidth & 320 GB/s \\
 \noindent\textbf{Advantages of T4 for Training:}
 
 \begin{itemize}
-    \item \textbf{Larger Batch Size:} 16GB VRAM allows batch size of 4 instead of 2
+    \item \textbf{Larger Batch Size:} 16GB VRAM allows batch size of 4 instead of 2 on smaller GPUs
     \item \textbf{BF16 Support:} T4 supports bfloat16 which has better numerical stability
-    \item \textbf{Faster Training:} Higher memory bandwidth enables faster iteration
+    \item \textbf{Faster Training:} Higher memory bandwidth enables faster iteration cycles
     \item \textbf{Reliability:} Cloud infrastructure eliminates hardware failure concerns
 \end{itemize}
 
@@ -564,7 +508,7 @@ This chapter presented the theoretical foundations and technology choices for ou
 
 \begin{itemize}
     \item \textbf{Transformer Architecture:} The foundation for modern LLMs, enabling attention-based context understanding
-    \item \textbf{LLaMA-3 8B:} An open-source foundation model with excellent Vietnamese capabilities
+    \item \textbf{LLaMA-3 8B:} An open-source foundation model with excellent Vietnamese capabilities and efficient resource requirements
     \item \textbf{LoRA Fine-tuning:} Parameter-efficient technique for adapting model behavior without full retraining
     \item \textbf{Quantization (QLoRA):} Enables training 8B models on accessible hardware through 4-bit base model + 16-bit adapters
     \item \textbf{RAG:} Combines parametric knowledge with dynamic document retrieval for factual accuracy
@@ -573,8 +517,8 @@ This chapter presented the theoretical foundations and technology choices for ou
 
 The technology stack is carefully chosen to enable:
 \begin{itemize}
-    \item Fine-tuning on cloud GPU (Google Colab T4 16GB)
-    \item Real-time RAG for product and policy information
+    \item Fine-tuning on cloud GPU (Google Colab T4 16GB) without expensive local hardware
+    \item Real-time RAG for product and policy information retrieval
     \item Personalized responses based on user profile data
-    \item Scalable multi-tenant e-commerce operations
+    \item Scalable multi-tenant e-commerce operations with strict data isolation
 \end{itemize}
