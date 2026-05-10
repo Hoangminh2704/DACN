@@ -20,17 +20,18 @@ Graph topology
            ├─────────────────────────────┤
            │ "Support_Agent" ────────────┼───────► support_node
            │ "Sales_Agent"   ────────────┼───────► sales_node
+           │ "Policy_Agent"  ────────────┼───────► policy_node
            │ "__end__"       ────────────┼───────► [terminal]
            └─────────────────────────────┘
 
-Both support_node and sales_node write `next_agent = "__end__"`,
+All agent nodes write `next_agent = "__end__"`,
 so they route back through the conditional edges and terminate.
 """
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
 
 from multi_agent.state import AgentState
-from multi_agent.nodes   import router_node, support_node, sales_node
+from multi_agent.nodes   import router_node, support_node, sales_node, policy_node
 
 
 def _route(state: AgentState) -> str:
@@ -51,17 +52,19 @@ _builder = StateGraph(AgentState)
 _builder.add_node("router",  router_node)
 _builder.add_node("support",  support_node)
 _builder.add_node("sales",    sales_node)
+_builder.add_node("policy",   policy_node)
 
 # Entry point
 _builder.set_entry_point("router")
 
-# Conditional edges from router (→ Support, Sales, or END)
+# Conditional edges from router (→ Support, Sales, Policy, or END)
 _builder.add_conditional_edges(
     source="router",
     path=_route,
     path_map={
         "Support_Agent": "support",
         "Sales_Agent":   "sales",
+        "Policy_Agent":  "policy",
         "__end__":        END,
     },
 )
@@ -75,6 +78,12 @@ _builder.add_conditional_edges(
 
 _builder.add_conditional_edges(
     source="sales",
+    path=_route,
+    path_map={"__end__": END},
+)
+
+_builder.add_conditional_edges(
+    source="policy",
     path=_route,
     path_map={"__end__": END},
 )

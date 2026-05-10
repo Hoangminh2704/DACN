@@ -17,6 +17,7 @@ _router_llm = ChatOpenAI(
 _INTENT_MAP: dict[str, str] = {
     "support": "Support_Agent",
     "sales":   "Sales_Agent",
+    "policy":  "Policy_Agent",
     "general": "__end__",
 }
 
@@ -38,6 +39,13 @@ Examples:
   User: "mình lấy 2 cái"                   → intent: sales   (purchase intent)
   User: "cảm ơn, tạm biệt"                → intent: general
   User: "bạn là ai?"                         → intent: general
+  # ── Policy-specific examples (detailed policy explanations) ──
+  User: "cho tôi biết chi tiết về chính sách bảo hành" → intent: policy
+  User: "quy trình đổi trả sản phẩm như thế nào?"        → intent: policy
+  User: "điều kiện để được hoàn tiền là gì?"              → intent: policy
+  User: "chính sách vận chuyển có ưu đãi gì không?"       → intent: policy
+  User: "thời gian bảo hành của sản phẩm là bao lâu?"      → intent: policy
+  User: "tôi cần làm gì để đổi sang sản phẩm khác?"       → intent: policy
 """
 
 
@@ -108,7 +116,7 @@ Respond with ONLY one line: intent: <word>"""
     raw = response.content.strip().lower()
 
     # Parse "intent: <word>"
-    for word in ("support", "sales", "general"):
+    for word in ("support", "sales", "policy", "general"):
         if word in raw:
             return word
     return "general"
@@ -125,6 +133,7 @@ def router_node(state: AgentState) -> AgentState:
     -------------
     support → Support_Agent
     sales   → Sales_Agent
+    policy  → Policy_Agent
     general → __end__  (answer is written directly)
     """
     intent = _classify_intent(state)
