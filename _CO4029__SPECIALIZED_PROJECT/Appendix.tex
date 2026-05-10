@@ -1,0 +1,577 @@
+% ============================================================================
+% APPENDIX: Source Code Implementations
+% ============================================================================
+% This appendix contains the complete source code implementations referenced
+% in the main chapters. Source code is provided for verification and
+% reproducibility purposes.
+% ============================================================================
+
+\section*{Appendices}
+\addcontentsline{toc}{section}{Appendices}
+
+% ============================================================================
+\section{Backend: Prisma Database Schema}
+\label{appendix:prisma-schema}
+
+The complete Prisma schema defining the database structure:
+
+\begin{lstlisting}[language=Python, caption={Prisma Schema for Multi-Tenant E-Commerce}]
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "darwin", "windows"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Store {
+  id              String       @id @default(uuid())
+  name            String
+  slug            String       @unique
+  logoUrl         String?
+  bannerUrl       String?
+  description     String?
+  themeConfig     Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  ownerId         String       @db.Uuid
+  themeColor      String?      @default("#0f766e")
+  // ... additional fields
+  Category        Category[]
+  orders          Order[]
+  products        Product[]
+  ShopPolicy      ShopPolicy[]
+  owner           User         @relation("StoreOwner", fields: [ownerId], references: [id])
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  storeId     String      // Multi-tenant key
+  productName String
+  price       Float       @default(0)
+  variants    Json?       // JSONB for flexible variants
+  attributes  Json?       // JSONB for additional attributes
+  stockStatus StockStatus @default(IN_STOCK)
+  // ... additional fields
+  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  @@index([storeId])
+  @@index([variants], type: Gin)
+}
+
+model Order {
+  id            String      @id
+  storeId       String      // Multi-tenant key
+  customerName  String
+  total         Float
+  status        String      @default("PENDING")
+  // ... additional fields
+  store         Store       @relation(fields: [storeId], references: [id])
+  items         OrderItem[]
+}
+
+model User {
+  id                  String    @id @default(uuid()) @db.Uuid
+  email               String    @unique
+  passwordHash        String
+  role                String    @default("CUSTOMER")
+  // ... additional fields
+  cart                Cart?
+  orders              Order[]
+  stores              Store[]   @relation("StoreOwner")
+}
+\end{lstlisting}
+
+% ============================================================================
+\section{Backend: Authentication Service}
+\label{appendix:auth-service}
+
+\begin{lstlisting}[language=JavaScript, caption={Authentication Service Implementation}]
+// backend/src/services/AuthService.ts
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { v4 as uuidv4 } from 'uuid';
+
+const prisma = new PrismaClient();
+
+export class AuthService {
+  private readonly JWT_SECRET = process.env.JWT_SECRET || 'secret';
+  private readonly JWT_EXPIRES_IN = '7d';
+
+  async register(email: string, password: string, role: string = 'CUSTOMER') {
+    const passwordHash = await bcrypt.hash(password, 12);
+    
+    const user = await prisma.user.create({
+      data: {
+        id: uuidv4(),
+        email,
+        passwordHash,
+        role,
+        username: email.split('@')[0]
+      }
+    });
+
+    if (role === 'CUSTOMER') {
+      await prisma.cart.create({
+        data: { userId: user.id }
+      });
+    }
+
+    const token = this.generateToken(user);
+    return { user, token };
+  }
+
+  async login(email: string, password: string) {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) return null;
+    
+    const isValid = await bcrypt.compare(password, user.passwordHash);
+    if (!isValid) return null;
+
+    const token = this.generateToken(user);
+    return { user, token };
+  }
+
+  private generateToken(user: any) {
+    return jwt.sign(
+      { id: user.id, email: user.email, role: user.role },
+      this.JWT_SECRET,
+      { expiresIn: this.JWT_EXPIRES_IN }
+    );
+  }
+
+  verifyToken(token: string) {
+    return jwt.verify(token, this.JWT_SECRET);
+  }
+}
+\end{lstlisting}
+
+% ============================================================================
+\section{Backend: Order Service with Transaction}
+\label{appendix:order-service}
+
+\begin{lstlisting}[language=JavaScript, caption={Order Service with Transaction}]
+// backend/src/services/OrderService.ts
+import { PrismaClient, Prisma } from '@prisma/client';
+import { v4 as uuidv4 } from 'uuid';
+
+const prisma = new PrismaClient();
+
+export class OrderService {
+  async createOrder(customerId: string, storeId: string, data: any) {
+    return await prisma.$transaction(async (tx) => {
+      // 1. Validate stock for all items
+      for (const item of data.items) {
+        const product = await tx.product.findUnique({
+          where: { id: item.productId }
+        });
+
+        if (!product || product.storeId !== storeId) {
+          throw new Error('Product not found');
+        }
+
+        if (product.quantity < item.quantity) {
+          throw new Error('Insufficient stock');
+        }
+      }
+
+      // 2. Calculate total
+      let total = 0;
+      for (const item of data.items) {
+        const product = await tx.product.findUnique({
+          where: { id: item.productId }
+        });
+        total += (product?.price || 0) * item.quantity;
+      }
+
+      // 3. Create order
+      const order = await tx.order.create({
+        data: {
+          id: uuidv4(),
+          storeId,
+          customerId,
+          customerName: data.customerName,
+          customerPhone: data.customerPhone,
+          address: data.address,
+          total,
+          status: 'PENDING'
+        }
+      });
+
+      // 4. Create order items and decrement stock
+      for (const item of data.items) {
+        const product = await tx.product.findUnique({
+          where: { id: item.productId }
+        });
+
+        await tx.orderItem.create({
+          data: {
+            orderId: order.id,
+            productId: item.productId,
+            productName: product!.productName,
+            price: product!.price,
+            quantity: item.quantity,
+            selectedColor: item.selectedColor,
+            selectedSize: item.selectedSize
+          }
+        });
+
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { quantity: { decrement: item.quantity } }
+        });
+      }
+
+      // 5. Clear cart
+      const cart = await tx.cart.findUnique({
+        where: { userId: customerId }
+      });
+
+      if (cart) {
+        await tx.cartItem.deleteMany({
+          where: { cartId: cart.id }
+        });
+      }
+
+      return order;
+    }, {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable
+    });
+  }
+}
+\end{lstlisting}
+
+% ============================================================================
+\section{AI Service: RAG Pipeline}
+\label{appendix:rag-pipeline}
+
+\begin{lstlisting}[language=Python, caption={RAG Pipeline Implementation}]
+# ai-service/src/services/chat_service.py
+from typing import List, Dict, Optional
+import httpx
+import os
+
+class ChatService:
+    def __init__(self):
+        self.embedding_service = EmbeddingService()
+        self.vector_service = VectorService()
+        
+        self.system_prompt = """You are a helpful sales assistant 
+        for a fashion e-commerce store."""
+
+    async def process_message(
+        self,
+        message: str,
+        store_id: str,
+        user_id: Optional[str] = None,
+        history: List[dict] = []
+    ) -> Dict:
+        # Generate query embedding
+        query_embedding = await self.embedding_service.embed(message)
+        
+        # Search vector database
+        relevant_docs = await self.vector_service.search(
+            query_embedding=query_embedding,
+            store_id=store_id,
+            limit=5
+        )
+        
+        # Build context
+        context = self._build_context(relevant_docs)
+        
+        # Generate response
+        response = await self._generate_response(
+            message=message,
+            context=context,
+            history=history
+        )
+        
+        return {
+            "response": response,
+            "sources": relevant_docs[:3],
+            "session_id": str(uuid.uuid4())
+        }
+
+    def _build_context(self, documents: List[Dict]) -> str:
+        if not documents:
+            return "No relevant information found."
+        
+        context_parts = ["Relevant policies:"]
+        for doc in documents:
+            context_parts.append(
+                f"- [{doc['policy_type']}] {doc['text'][:200]}..."
+            )
+        return "\n".join(context_parts)
+\end{lstlisting}
+
+% ============================================================================
+\section{AI Service: Vector Service}
+\label{appendix:vector-service}
+
+\begin{lstlisting}[language=Python, caption={Vector Service Implementation}]
+# ai-service/src/services/vector_service.py
+from qdrant_client import QdrantClient
+from qdrant_client.http import models
+from typing import List, Dict
+import os
+
+class VectorService:
+    def __init__(self):
+        self.client = QdrantClient(
+            host=os.getenv("QDRANT_HOST", "localhost"),
+            port=int(os.getenv("QDRANT_PORT", 6333))
+        )
+        self.collection_name = "shop_policies"
+
+    async def search(
+        self, 
+        query_embedding: List[float], 
+        store_id: str, 
+        limit: int = 5
+    ) -> List[Dict]:
+        """Search with tenant filtering"""
+        results = self.client.search(
+            collection_name=self.collection_name,
+            query_vector=query_embedding,
+            query_filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="store_id",
+                        match=models.MatchValue(value=store_id)
+                    )
+                ]
+            ),
+            limit=limit
+        )
+
+        return [
+            {
+                "id": result.id,
+                "score": result.score,
+                "text": result.payload.get("text", ""),
+                "policy_type": result.payload.get("policy_type", ""),
+                "source": result.payload.get("source", "")
+            }
+            for result in results
+        ]
+
+    async def upsert_document(
+        self,
+        document_id: str,
+        embedding: List[float],
+        store_id: str,
+        text: str,
+        policy_type: str
+    ):
+        """Insert document with store metadata"""
+        self.client.upsert(
+            collection_name=self.collection_name,
+            points=[
+                models.PointStruct(
+                    id=document_id,
+                    vector=embedding,
+                    payload={
+                        "store_id": store_id,
+                        "text": text,
+                        "policy_type": policy_type
+                    }
+                )
+            ]
+        )
+\end{lstlisting}
+
+% ============================================================================
+\section{Frontend: Theme Context}
+\label{appendix:theme-context}
+
+\begin{lstlisting}[language=JavaScript, caption={React Theme Context}]
+// frontend/src/shared/contexts/ThemeContext.tsx
+import React, { createContext, useContext, useEffect, useState } from 'react';
+
+interface ThemeConfig {
+  themeColor: string;
+  logoUrl?: string;
+  bannerUrl?: string;
+  storeName: string;
+}
+
+interface ThemeContextType {
+  theme: ThemeConfig | null;
+  setTheme: (theme: ThemeConfig) => void;
+}
+
+const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ 
+  children 
+}) => {
+  const [theme, setTheme] = useState<ThemeConfig | null>(null);
+
+  useEffect(() => {
+    if (theme) {
+      document.documentElement.style.setProperty(
+        '--primary-color', 
+        theme.themeColor
+      );
+      document.documentElement.style.setProperty(
+        '--logo-url', 
+        `url(${theme.logoUrl})`
+      );
+    }
+  }, [theme]);
+
+  return (
+    <ThemeContext.Provider value={{ theme, setTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
+
+export const useTheme = () => {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within ThemeProvider');
+  }
+  return context;
+};
+\end{lstlisting}
+
+% ============================================================================
+\section{Frontend: Product Grid Component}
+\label{appendix:product-grid}
+
+\begin{lstlisting}[language=JavaScript, caption={Product Grid Component}]
+// frontend/src/features/storefront/products/components/ProductGrid/ProductGrid.tsx
+import React, { useState, useEffect } from 'react';
+import { Product } from '../../../shared/types/product';
+import { ProductCard } from '../ProductCard/Product';
+import './ProductGrid.scss';
+
+interface ProductGridProps {
+  storeId: string;
+  category?: string;
+  searchQuery?: string;
+}
+
+export const ProductGrid: React.FC<ProductGridProps> = ({
+  storeId,
+  category,
+  searchQuery
+}) => {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({
+          storeId,
+          page: pagination.page.toString(),
+          ...(category && { category }),
+          ...(searchQuery && { search: searchQuery })
+        });
+
+        const response = await fetch(`/api/products?${params}`);
+        const data = await response.json();
+        
+        setProducts(data.products);
+        setPagination(data.pagination);
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [storeId, category, searchQuery, pagination.page]);
+
+  if (loading) {
+    return <div className="loading-spinner">Loading products...</div>;
+  }
+
+  return (
+    <div className="product-grid">
+      <div className="product-grid__items">
+        {products.map(product => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    </div>
+  );
+};
+\end{lstlisting}
+
+% ============================================================================
+\section{Test: Multi-Tenant Isolation Test}
+\label{appendix:tenant-test}
+
+\begin{lstlisting}[language=JavaScript, caption={Multi-Tenant Isolation Tests}]
+// __tests__/multi-tenant.test.ts
+describe('Multi-Tenant Isolation', () => {
+  it('should block Store A from accessing Store B products', async () => {
+    // Create product for store_a
+    const productA = await productService.createProduct('store_a', {
+      productName: 'Product A',
+      price: 100
+    });
+    
+    // Attempt to access from store_b context
+    const result = await productService.getProduct(
+      productA.id,
+      'store_b'  // Wrong store context
+    );
+    
+    expect(result).toBeNull();
+  });
+
+  it('should filter vector search by tenant', async () => {
+    // Store document for store_a
+    await vectorService.upsert({
+      id: 'doc_a',
+      store_id: 'store_a',
+      text: 'Store A policy'
+    });
+    
+    // Store document for store_b
+    await vectorService.upsert({
+      id: 'doc_b',
+      store_id: 'store_b',
+      text: 'Store B policy'
+    });
+    
+    // Search from store_a context
+    const results = await vectorService.search({
+      query: 'policy',
+      store_id: 'store_a'
+    });
+    
+    // Only store_a document
+    expect(results.every(r => r.store_id === 'store_a')).toBe(true);
+    expect(results.length).toBe(1);
+  });
+});
+\end{lstlisting}
+
+% ============================================================================
+\section{GitHub Repository Links}
+\label{appendix:repositories}
+
+The complete source code for this project is available at:
+
+\begin{itemize}
+    \item \textbf{Frontend Repository:} \url{...}
+    \item \textbf{Backend Repository:} \url{...}
+    \item \textbf{AI Service Repository:} \url{...}
+\end{itemize}
+
+% ============================================================================
+% End of Appendices
+% ============================================================================

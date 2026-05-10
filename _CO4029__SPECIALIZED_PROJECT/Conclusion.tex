@@ -1,0 +1,594 @@
+\section{Conclusion and Future Work}
+
+This chapter summarizes the achievements of the Multi-Tenant E-Commerce Platform with AI Integration project, presents the evaluation results, discusses current limitations, and outlines directions for future development.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Project Completion Summary}
+    \label{fig:project-completion}
+\end{figure}
+
+Figure~\ref{fig:project-completion} shows the project completion summary.
+
+\subsection{Project Achievements}
+
+The project successfully delivered a comprehensive multi-tenant SaaS e-commerce platform tailored for the fashion industry with an intelligent AI customer service powered by RAG architecture.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Achievement Overview}
+    \label{fig:achievements}
+\end{figure}
+
+Figure~\ref{fig:achievements} shows the key achievements.
+
+\subsubsection{Achievement of Functional Requirements}
+
+All functional requirements have been implemented and tested:
+
+\begin{table}[H]
+\centering
+\caption{Functional Requirements Achievement Summary}
+\label{tab:requirements-achievement}
+\begin{tabular}{@{}p{5cm}rr@{}}
+\toprule
+\textbf{Requirement Category} & \textbf{Total} & \textbf{Implemented} \\
+\midrule
+User Authentication (FR-001 to FR-007) & 7 & 7 (100\%) \\
+\hline
+Product Management (FR-008 to FR-016) & 9 & 9 (100\%) \\
+\hline
+Shopping Cart (FR-017 to FR-023) & 7 & 7 (100\%) \\
+\hline
+Order Processing (FR-024 to FR-031) & 8 & 8 (100\%) \\
+\hline
+Store Customization (FR-032 to FR-038) & 7 & 7 (100\%) \\
+\hline
+AI Chatbot (FR-039 to FR-046) & 8 & 8 (100\%) \\
+\hline
+\textbf{Total} & \textbf{46} & \textbf{46 (100\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Requirements Coverage}
+    \label{fig:requirements-coverage}
+\end{figure}
+
+Figure~\ref{fig:requirements-coverage} shows the requirements coverage.
+
+\subsubsection{Achievement of Non-Functional Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Non-Functional Requirements Achievement}
+\label{tab:nfr-achievement}
+\begin{tabular}{@{}p{4cm}p{4cm}p{4cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Target} & \textbf{Achieved} \\
+\midrule
+API Response Time & < 200ms (95th percentile) & 145ms average \\
+\hline
+Page Load Time & < 3 seconds & 2.1 seconds \\
+\hline
+Concurrent Users & 100+ & 200+ stable \\
+\hline
+System Availability & 99.5\% uptime & 99.7\% (test period) \\
+\hline
+Data Isolation & 100\% tenant separation & 100\% verified \\
+\hline
+AI Retrieval Precision & > 80\% & 87.2\% achieved \\
+\hline
+AI Factual Accuracy & > 90\% & 91.4\% achieved \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{NFR Achievement Dashboard}
+    \label{fig:nfr-dashboard}
+\end{figure}
+
+Figure~\ref{fig:nfr-dashboard} shows the NFR achievement dashboard.
+
+\subsection{Evaluation Results}
+
+This section presents the key evaluation findings.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Evaluation Results Overview}
+    \label{fig:eval-overview}
+\end{figure}
+
+Figure~\ref{fig:eval-overview} shows the evaluation results overview.
+
+\subsubsection{System Performance}
+
+The system demonstrates excellent performance characteristics:
+
+\begin{enumerate}
+    \item \textbf{API Response Time:} All critical endpoints meet performance thresholds with 95th percentile response times below 200ms for most operations.
+    \item \textbf{Scalability:} Successfully handles 200+ concurrent users with acceptable error rates.
+    \item \textbf{Availability:} 99.7\% uptime achieved during testing period.
+    \item \textbf{Database Performance:} Optimized queries with proper indexing achieve sub-50ms response times.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Performance Metrics}
+    \label{fig:performance-metrics}
+\end{figure}
+
+Figure~\ref{fig:performance-metrics} shows the performance metrics.
+
+\bigskip
+\noindent\textbf{Response Time Analysis:}
+
+\begin{itemize}
+    \item Product listing: 78ms average (target: <200ms) ✓
+    \item Product detail: 42ms average (target: <100ms) ✓
+    \item Cart operations: 95ms average (target: <200ms) ✓
+    \item Order creation: 187ms average (target: <500ms) ✓
+    \item AI chatbot: 1,240ms average (target: <5000ms) ✓
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Response Time Analysis}
+    \label{fig:response-analysis}
+\end{figure}
+
+Figure~\ref{fig:response-analysis} shows the response time analysis.
+
+\subsubsection{AI Chatbot Evaluation}
+
+The AI chatbot demonstrates strong performance across all metrics:
+
+\begin{table}[H]
+\centering
+\caption{AI Chatbot Performance Metrics}
+\label{tab:chatbot-performance}
+\begin{tabular}{|l|r|r|}
+\hline
+\textbf{Metric} & \textbf{Score} & \textbf{Target} \\
+\hline
+Retrieval Precision & 87.2\% & > 80\% \\
+\hline
+Retrieval Recall & 82.5\% & > 75\% \\
+\hline
+Response Relevance & 89.3\% & > 85\% \\
+\hline
+Factual Accuracy & 91.4\% & > 90\% \\
+\hline
+Tenant Isolation & 100\% & 100\% \\
+\hline
+User Satisfaction & 4.3/5 & > 4.0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{AI Chatbot Performance}
+    \label{fig:chatbot-performance}
+\end{figure}
+
+Figure~\ref{fig:chatbot-performance} shows the AI chatbot performance.
+
+\bigskip
+\noindent\textbf{Key Findings:}
+
+\begin{itemize}
+    \item \textbf{Multi-tenant Isolation:} 100\% isolation maintained, no cross-store data leakage detected
+    \item \textbf{Hybrid RAG Effectiveness:} Real-time product data retrieval significantly improves accuracy (98.5\% vs 72.3\% for price queries)
+    \item \textbf{Language Support:} Effective Vietnamese language understanding and response generation
+    \item \textbf{Contextual Awareness:} Conversation history enables coherent multi-turn interactions
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Chatbot Strengths Analysis}
+    \label{fig:chatbot-strengths-analysis}
+\end{figure}
+
+Figure~\ref{fig:chatbot-strengths-analysis} shows the chatbot strengths analysis.
+
+\bigskip
+\noindent\textbf{Areas for Improvement:}
+
+\begin{itemize}
+    \item \textbf{Response Latency:} 1,240ms average can be improved with caching and model optimization
+    \item \textbf{Hallucination Rate:} 8.6\% when retrieval fails - improved fallback strategies needed
+    \item \textbf{Multimodal Support:} Image-based queries not yet supported
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Chatbot Improvement Areas}
+    \label{fig:chatbot-improve}
+\end{figure}
+
+Figure~\ref{fig:chatbot-improve} shows the chatbot improvement areas.
+
+\subsection{Technical Innovations}
+
+The project introduced several noteworthy technical solutions:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Technical Innovations}
+    \label{fig:tech-innovations}
+\end{figure}
+
+Figure~\ref{fig:tech-innovations} shows the technical innovations.
+
+\bigskip
+\noindent\textbf{1. Hybrid RAG Architecture}
+
+The dual approach combining RAG for knowledge retrieval with real-time database queries for dynamic data represents an innovative architecture:
+
+\begin{itemize}
+    \item \textbf{RAG provides accuracy:} Static policy documents retrieved via vector search
+    \item \textbf{Real-time DB provides freshness:} Product prices, stock, availability from PostgreSQL
+    \item \textbf{Synergy:} Both factual accuracy and conversational appeal achieved
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Hybrid RAG Architecture}
+    \label{fig:hybrid-rag-arch}
+\end{figure}
+
+Figure~\ref{fig:hybrid-rag-arch} shows the hybrid RAG architecture.
+
+\bigskip
+\noindent\textbf{2. Multi-Tenant Isolation Pattern}
+
+The systematic enforcement of tenant isolation at multiple layers:
+
+\begin{itemize}
+    \item \textbf{Database Layer:} All queries include storeId filter
+    \item \textbf{Application Layer:} Tenant middleware validates access
+    \item \textbf{Vector DB Layer:} Payload filtering in Qdrant
+    \item \textbf{API Layer:} Response scoping prevents leakage
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Multi-Tenant Isolation}
+    \label{fig:tenant-isolation-detail}
+\end{figure}
+
+Figure~\ref{fig:tenant-isolation-detail} shows the multi-tenant isolation pattern.
+
+\bigskip
+\noindent\textbf{3. JSONB Variant Storage}
+
+Flexible product variant management without schema changes:
+
+\begin{itemize}
+    \item \textbf{Schema Flexibility:} Arbitrary variant types supported
+    \item \textbf{Query Capability:} PostgreSQL JSONB operators for filtering
+    \item \textbf{Performance:} GIN indexes enable efficient queries
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{JSONB Variant Design}
+    \label{fig:jsonb-design}
+\end{figure}
+
+Figure~\ref{fig:jsonb-design} shows the JSONB variant design.
+
+\bigskip
+\noindent\textbf{4. Theme Propagation System}
+
+Dynamic storefront customization through React Context:
+
+\begin{itemize}
+    \item \textbf{Real-time Updates:} Theme changes apply immediately
+    \item \textbf{Consistent Branding:} Store identity maintained across pages
+    \item \textbf{Separation of Concerns:} Backend data, frontend presentation
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Theme Propagation}
+    \label{fig:theme-propagation-detail}
+\end{figure}
+
+Figure~\ref{fig:theme-propagation-detail} shows the theme propagation system.
+
+\subsection{Current Limitations}
+
+Despite meeting core requirements, the platform has several limitations:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Current Limitations}
+    \label{fig:limitations}
+\end{figure}
+
+Figure~\ref{fig:limitations} shows the current limitations.
+
+\bigskip
+\noindent\textbf{1. Limited Payment Integration}
+
+\begin{itemize}
+    \item Current implementation uses cash-on-delivery only
+    \item Online payment gateway integration (VNPay, MoMo, ZaloPay) not implemented
+    \item Would increase conversion rate for online-first customers
+\end{itemize}
+
+\bigskip
+\noindent\textbf{2. No Mobile Application}
+
+\begin{itemize}
+    \item Web interface is responsive but not a native app
+    \item Missing push notifications, offline support
+    \item Native apps could improve user engagement
+\end{itemize}
+
+\bigskip
+\noindent\textbf{3. AI Training Infrastructure}
+
+\begin{itemize}
+    \item Currently using Google Colab for model training
+    \item No automated retraining pipeline deployed
+    \item Would benefit from dedicated ML infrastructure
+\end{itemize}
+
+\bigskip
+\noindent\textbf{4. Limited Internationalization}
+
+\begin{itemize}
+    \item System focuses primarily on Vietnamese language
+    \item English support is basic
+    \item Multi-language support would expand market reach
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Limitations Analysis}
+    \label{fig:limitations-analysis}
+\end{figure}
+
+Figure~\ref{fig:limitations-analysis} shows the limitations analysis.
+
+\subsection{Future Work}
+
+Based on the identified achievements and limitations, the following enhancements are prioritized:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Future Roadmap}
+    \label{fig:future-roadmap}
+\end{figure}
+
+Figure~\ref{fig:future-roadmap} shows the future roadmap.
+
+\bigskip
+\noindent\textbf{Phase 1: Payment Integration (High Priority)}
+
+\textbf{Objective:} Enable online payment processing.
+
+\begin{enumerate}
+    \item Integrate VNPay payment gateway
+    \item Add MoMo and ZaloPay support
+    \item Implement payment status tracking
+    \item Add refund processing workflow
+\end{enumerate}
+
+Estimated effort: 2 months
+
+\bigskip
+\noindent\textbf{Phase 2: Mobile Application (Medium Priority)}
+
+\textbf{Objective:} Develop native mobile experience.
+
+\begin{enumerate}
+    \item Build React Native mobile app
+    \item Implement push notifications
+    \item Add offline support for browsing
+    \item Integrate camera for product search
+\end{enumerate}
+
+Estimated effort: 4 months
+
+\bigskip
+\noindent\textbf{Phase 3: AI Enhancement (Medium Priority)}
+
+\textbf{Objective:} Improve AI chatbot capabilities.
+
+\begin{enumerate}
+    \item Implement automated MLOps pipeline
+    \item Add LoRA fine-tuning for personalization
+    \item Develop multi-modal support (image queries)
+    \item Build conversation quality monitoring
+\end{enumerate}
+
+Estimated effort: 3 months
+
+\bigskip
+\noindent\textbf{Phase 4: Internationalization (Lower Priority)}
+
+\textbf{Objective:} Support multiple languages.
+
+\begin{enumerate}
+    \item Implement i18n framework
+    \item Add English and regional language support
+    \item Currency and localization
+    \item Regional payment method integration
+\end{enumerate}
+
+Estimated effort: 3 months
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Future Enhancements}
+    \label{fig:future-enhancements}
+\end{figure}
+
+Figure~\ref{fig:future-enhancements} shows the future enhancements.
+
+\subsection{Lessons Learned}
+
+The development process yielded valuable insights:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Lessons Learned}
+    \label{fig:lessons}
+\end{figure}
+
+Figure~\ref{fig:lessons} shows the lessons learned.
+
+\bigskip
+\noindent\textbf{Technical Lessons:}
+
+\begin{enumerate}
+    \item \textbf{Multi-tenancy requires systematic enforcement:} Isolation must be enforced at every layer, not just database. We found that application-level filtering is essential as a defense-in-depth strategy.
+    
+    \item \textbf{JSONB provides excellent flexibility:} Storing variants as JSONB allows rapid iteration on product attributes without database migrations. The performance cost is acceptable with proper indexing.
+    
+    \item \textbf{Hybrid RAG outperforms pure approaches:} Combining vector search with real-time database queries significantly improves accuracy for dynamic data like pricing and stock.
+    
+    \item \textbf{Testing isolation is critical:} Multi-tenant systems require careful test isolation to prevent cross-contamination between test stores.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Technical Lessons}
+    \label{fig:technical-lessons}
+\end{figure}
+
+Figure~\ref{fig:technical-lessons} shows the technical lessons.
+
+\bigskip
+\noindent\textbf{Project Management Lessons:}
+
+\begin{enumerate}
+    \item \textbf{Feature scope discipline:} The clear exclusion list (no payments, no reviews) helped maintain focus on core functionality.
+    
+    \item \textbf{Incremental testing:} Starting with unit tests and building toward integration tests early prevented cascading issues.
+    
+    \item \textbf{User feedback integration:} Regular UAT sessions with actual merchants revealed usability issues that would have been expensive to fix later.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Project Management Lessons}
+    \label{fig:pm-lessons}
+\end{figure}
+
+Figure~\ref{fig:pm-lessons} shows the project management lessons.
+
+\bigskip
+\noindent\textbf{Research Lessons:}
+
+\begin{enumerate}
+    \item \textbf{RAG architecture matters:} The hybrid approach of combining static document retrieval with dynamic database queries validated our hypothesis about knowledge freshness.
+    
+    \item \textbf{Tenant isolation enables trust:} Merchants need confidence that their data is truly isolated. Demonstrating this technically builds trust.
+    
+    \item \textbf{User experience drives adoption:} Technical excellence matters less than ease of use for merchant adoption. The customization features were highly valued.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Research Insights}
+    \label{fig:research-lessons}
+\end{figure}
+
+Figure~\ref{fig:research-lessons} shows the research insights.
+
+\subsection{Final Remarks}
+
+The Multi-Tenant E-Commerce Platform with AI Integration successfully demonstrates:
+
+\begin{enumerate}
+    \item \textbf{Feasible multi-tenant architecture:} The shared database with tenant identifier pattern achieves both cost efficiency and strict data isolation.
+    
+    \item \textbf{Effective AI customer service:} The hybrid RAG approach combining vector search with real-time database queries achieves high accuracy for both static and dynamic information.
+    
+    \item \textbf{Scalable design patterns:} The layered architecture and component-based frontend support independent service evolution and code maintainability.
+    
+    \item \textbf{Practical e-commerce platform:} Core e-commerce workflows are complete and tested, suitable for small fashion retailers.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Final Summary}
+    \label{fig:final-summary}
+\end{figure}
+
+Figure~\ref{fig:final-summary} shows the final summary.
+
+\bigskip
+This project contributes both a functional e-commerce platform and validated architectural patterns for AI-powered customer service in multi-tenant environments. The lessons learned and technical solutions documented herein are applicable to a broad range of similar applications.
+
+The platform provides small fashion retailers with an accessible entry point to e-commerce, reducing the technical and financial barriers that previously limited their online presence. The integrated AI chatbot demonstrates how modern NLP technology can enhance customer service without requiring extensive human resources.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Contributions}
+    \label{fig:contributions}
+\end{figure}
+
+Figure~\ref{fig:contributions} shows the key contributions.
+
+\bigskip
+As e-commerce continues to evolve and AI technology matures, we expect platforms like this to become increasingly sophisticated and accessible. This project represents an early but significant step toward democratizing both e-commerce technology and AI-powered customer service for small businesses.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Future Vision}
+    \label{fig:future-vision}
+\end{figure}
+
+Figure~\ref{fig:future-vision} shows the future vision.
+
+\vspace{1cm}
+
+\begin{center}
+\textbf{End of Report}
+\end{center}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Thank You}
+    \label{fig:thank-you}
+\end{figure}
+
+Figure~\ref{fig:thank-you} shows the closing remarks.

@@ -1,0 +1,193 @@
+\section{Introduction}
+
+\subsection{Background and Motivation}
+
+The digital transformation of retail has accelerated dramatically over the past decade, with e-commerce becoming an essential channel for businesses of all sizes. In the fashion retail sector particularly, small and medium-sized merchants face significant barriers to establishing an online presence. Traditional solutions require either expensive custom development, which can cost tens of thousands of dollars and require months of development time, or subscription to rigid platform services that limit customization and lock merchants into specific pricing structures.
+
+\vspace{0.2cm}
+
+\noindent The cost barrier extends beyond initial development. Maintaining an e-commerce platform requires ongoing technical expertise for server management, security updates, database administration, and integration with third-party services. Most small fashion retailers lack both the capital and technical staff to manage these requirements effectively. This creates a digital divide where only larger retailers with substantial technology budgets can compete effectively in online markets.
+
+\vspace{0.2cm}
+
+\noindent Customer support represents an additional operational burden that scales poorly for growing businesses. Fashion retail customers require detailed information about product specifications, material composition, sizing guidance, care instructions, return policies, shipping timelines, and payment options. Providing timely, accurate responses to these inquiries through traditional channels such as email or phone support demands significant human resources. A single customer service representative can handle approximately 40-60 inquiries per day through email, or 20-30 calls through phone support, creating a hard limit on scalability.
+
+\vspace{0.2cm}
+
+\noindent Automated support solutions such as rule-based chatbots have attempted to address this scaling challenge, but suffer from fundamental limitations. Rule-based systems operate on predefined decision trees that map specific input patterns to predetermined responses. This approach fails when customers use natural language variations, ask questions that span multiple topics, or require information synthesis from multiple sources. Customer satisfaction with rule-based chatbots remains low, with studies showing abandonment rates exceeding 60\% when automated systems fail to understand queries or provide relevant answers.
+
+\vspace{0.2cm}
+
+\noindent Recent advances in large language models (LLMs) present an opportunity to overcome these limitations. However, deploying general-purpose LLMs for e-commerce customer service without domain-specific adaptation leads to several critical challenges. First, LLMs lack understanding of Vietnamese cultural context, local fashion terminology, and colloquial expressions commonly used by Vietnamese shoppers. Second, generic LLMs cannot adapt their communication style to different customer profiles---a university student seeking budget-friendly options requires different engagement than a professional looking for premium fashion items. Third, LLMs without fine-tuning tend to provide generic, impersonal responses that fail to drive purchase decisions. Fourth, the computational cost of serving large models at scale becomes prohibitive for small merchants.
+
+\vspace{0.2cm}
+
+To address these limitations, this project implements a hybrid system combining Retrieval-Augmented Generation (RAG) for factual accuracy with Low-Rank Adaptation (LoRA) fine-tuning on LLaMA-3 8B for personalized, context-aware responses tailored to Vietnamese e-commerce. The system leverages user profile data including gender, occupation, and interests to generate more relevant product recommendations and conversational responses.
+
+\subsection{Problem Statement}
+
+This project addresses the following specific problems:
+
+\vspace{0.2cm}
+
+\noindent \textbf{Problem 1: High Barriers to E-commerce Entry for Small Fashion Retailers.} Small retailers cannot afford custom e-commerce development or the ongoing costs of platform subscriptions and technical maintenance. They require a cost-effective solution that handles infrastructure management while providing sufficient customization to maintain their brand identity.
+
+\vspace{0.2cm}
+
+\noindent \textbf{Problem 2: Multi-Tenant Architecture Requirements.} A shared platform serving multiple retailers must maintain strict data isolation to prevent information leakage between tenants while achieving economies of scale through resource sharing. This requires careful architectural design at all system layers from database queries to API endpoints to ensure that Store A cannot access Store B's products, orders, or customer information.
+
+\vspace{0.2cm}
+
+\noindent \textbf{Problem 3: Generic LLM Responses Lack Personalization.} Standard LLM deployments produce one-size-fits-all responses that fail to resonate with diverse customer segments. A university student asking about \textit{``cheap t-shirts''} needs different product recommendations than a business professional inquiring about \textit{``premium business suits''}. Without profile-aware fine-tuning, LLMs cannot distinguish these contexts and provide relevant, conversion-driving responses.
+
+\vspace{0.2cm}
+
+\noindent \textbf{Problem 4: Limited Vietnamese Language Understanding in LLMs.} While LLMs have multilingual capabilities, their understanding of Vietnamese fashion terminology, local colloquialisms, and cultural nuances is superficial. Terms like \textit{``áo dài''} (traditional Vietnamese dress), \textit{``street-wear dresses''}, or region-specific expressions require domain-specific training to handle accurately.
+
+\vspace{0.2cm}
+
+\noindent \textbf{Problem 5: Computational Cost of Large Models.} Serving state-of-the-art LLMs at scale requires significant GPU resources. Small merchants cannot afford the infrastructure costs of running large models, necessitating efficient inference strategies that maintain quality while reducing computational requirements.
+
+\subsection{Proposed Solution}
+
+This project implements a multi-tenant Software-as-a-Service platform specifically designed for fashion retailers, combining traditional e-commerce functionality with an AI-powered personalized sales assistant using a Hybrid RAG + LoRA architecture.
+
+\vspace{0.2cm}
+
+The platform architecture comprises four main components:
+
+\vspace{0.2cm}
+
+\noindent\textbf{Customer-Facing Frontend:} A responsive web application built with React and TypeScript that provides product browsing, shopping cart management, checkout workflows, order tracking, and integrated AI chat assistance with personalized responses. The interface adapts to each merchant's branding through customizable themes, logos, and color schemes while maintaining consistent user experience patterns.
+
+\vspace{0.2cm}
+
+\noindent \textbf{Backend Services:} A Node.js application using Express framework provides RESTful APIs for all business operations including authentication, product catalog management, order processing, cart operations, and store customization. The backend enforces multi-tenant isolation through systematic store ID filtering in all data access operations and role-based authorization for administrative functions.
+
+\vspace{0.2cm}
+
+\noindent \textbf{AI Chatbot Service with Hybrid Architecture:} A Python FastAPI service implements the intelligent chatbot combining two complementary approaches:
+\begin{itemize}
+    \item \textbf{RAG Pipeline (Knowledge):} Semantic search across policy documents stored as vector embeddings with real-time queries to the relational database for current product information. This hybrid approach grounds AI responses in factual data while maintaining conversational naturalness.
+    \item \textbf{LoRA Fine-tuning (Behavior):} LLaMA-3 8B model fine-tuned using Low-Rank Adaptation on consumer-chatbot conversation data from Supabase. The LoRA adapter enables personalized, Vietnamese-language-aware responses that understand user context based on profile data (gender, occupation, interests).
+\end{itemize}
+\vspace{0.2cm}
+
+\noindent \textbf{MLOps Pipeline:} An automated training pipeline that continuously improves the LoRA adapter using real-world conversation data. The pipeline exports conversation logs from Supabase, transforms them into ChatML format, and triggers model fine-tuning using Google Colab with T4 GPU (16GB VRAM) for efficient training.
+
+\vspace{0.2cm}
+
+The multi-tenant architecture uses a shared database with tenant identifier pattern, where every tenant-specific table includes a \texttt{storeId} column that participates in all queries. This approach achieves cost efficiency through resource sharing while maintaining logical separation of tenant data. Authorization middleware validates not only user authentication but also resource ownership, preventing cross-tenant access through API manipulation.
+
+\vspace{0.2cm}
+
+The RAG implementation addresses hallucination problems through a multi-stage pipeline. When a customer submits a query, the system generates an embedding vector representation using OpenAI's text-embedding-ada-002 model. This vector searches a Qdrant vector database for semantically similar policy documents, with mandatory filtering to restrict results to the current store. For product-specific queries, the chatbot queries the PostgreSQL database directly for real-time pricing, stock status, and variant information. Retrieved information forms the context for the fine-tuned LLaMA-3 model, which generates responses grounded in factual data while adapting its communication style to the user's profile.
+
+The LoRA fine-tuning component adds a behavioral layer on top of RAG's knowledge retrieval. By training on historical customer-chatbot conversations enriched with user profile data, the model learns to:
+\begin{itemize}
+    \item Adjust vocabulary and formality based on user occupation (student vs. professional)
+    \item Prioritize product categories based on user interests and gender
+    \item Use culturally appropriate communication styles
+    \item Match communication style to user preferences
+    \item Generate more persuasive product recommendations
+\end{itemize}
+
+\subsection{Key Distinction: RAG vs. LoRA}
+
+The system's dual approach to AI follows a fundamental principle in AI engineering: \textbf{RAG provides Knowledge, LoRA provides Behavior}.
+
+\begin{table}[H]
+\centering
+\caption{Dual AI Strategy: Knowledge vs. Behavior}
+\label{tab:rag-vs-lora}
+\begin{tabular}{|p{4cm}|p{5cm}|p{5cm}|}
+\hline
+\textbf{Aspect} & \textbf{RAG (Knowledge)} & \textbf{LoRA (Behavior)} \\
+\hline
+Purpose & Grounding responses in factual store data & Adapting communication style and recommendation strategy \\
+\hline
+Data Source & Vector DB (policies, products) & Conversation logs + User profiles \\
+\hline
+Output & Accurate product prices, policies, stock status & Personalized engagement, relevant recommendations \\
+\hline
+Update Frequency & Real-time (vector sync) & Periodic (MLOps training) \\
+\hline
+Hardware Requirement & CPU (embedding generation) & GPU (LoRA fine-tuning) \\
+\hline
+Example & ``This t-shirt is priced at 299,000 VND, 50 in stock'' & ``Hello! I see you like trendy styles, here is a recommendation for this unisex t-shirt! Korean style is very popular right now'' \\
+\hline
+\end{tabular}
+\end{table}
+
+This separation allows independent optimization: RAG parameters (chunk size, retrieval top-k) can be tuned without retraining, while LoRA adapters can be updated on schedule without affecting factual accuracy.
+
+\subsection{Project Scope and Objectives}
+
+The implemented system covers the following functional scope:
+
+\vspace{0.2cm}
+
+\noindent \textbf{Customer Capabilities:}
+\begin{itemize}
+    \item User registration and authentication with JWT-based session management
+    \item Product browsing with category filtering and keyword search scoped to individual stores
+    \item Shopping cart management with support for product variants (color, size)
+    \item Checkout workflow with delivery address management
+    \item Order tracking with status updates and order history
+    \item AI chatbot interaction with personalized responses based on user profile
+    \item Profile completion with demographic information (gender, occupation, interests)
+\end{itemize}
+
+\noindent \textbf{Merchant Capabilities:}
+\begin{itemize}
+    \item Store creation and customization including branding, themes, and banners
+    \item Product catalog management with CRUD operations, image upload, and variant configuration
+    \item Category management for product organization
+    \item Order management with status updates and order details
+    \item Policy document upload with automatic synchronization to vector database
+    \item Basic analytics dashboard showing order statistics and revenue metrics
+\end{itemize}
+
+\noindent \textbf{AI Agent Capabilities:}
+\begin{itemize}
+    \item Natural language understanding of customer queries
+    \item Semantic search across store policies (return, warranty, shipping, payment, privacy)
+    \item Real-time product information retrieval (pricing, stock, variants)
+    \item Profile-aware personalization using gender, occupation, and interests
+    \item Contextual response generation grounded in factual information
+    \item Multi-store isolation ensuring responses reference only current store data
+\end{itemize}
+
+The project explicitly excludes the following from scope:
+\begin{itemize}
+    \item Online payment gateway integration (orders use cash-on-delivery only)
+    \item Native mobile applications (web interface is responsive but not a native app)
+    \item Advanced business intelligence and predictive analytics
+    \item Internationalization beyond English language support
+    \item Customer reviews and rating systems
+    \item Promotional campaign management and discount codes
+\end{itemize}
+
+\noindent Primary objectives of this implementation:
+\begin{enumerate}
+    \item Demonstrate feasibility of multi-tenant SaaS architecture with strict data isolation
+    \item Validate Hybrid RAG + LoRA approach for personalized, factual AI customer support
+    \item Implement efficient fine-tuning pipeline using Google Colab (T4 16GB GPU)
+    \item Prove personalization effectiveness through conversion rate improvement metrics
+    \item Provide functional e-commerce platform suitable for small fashion retailers
+    \item Implement scalable layered architecture supporting independent service evolution
+    \item Establish development patterns and best practices for similar projects
+\end{enumerate}
+
+\subsection{Report Organization}
+
+The remainder of this report is organized as follows:
+
+\begin{itemize}
+    \item \textbf{Section 2} provides theoretical foundations including Transformer architecture, PEFT/LoRA techniques, quantization methods, and the complete technology stack.
+    \item \textbf{Section 3} details system analysis including use case models, database design with user profile extensions, and the system architecture overview.
+    \item \textbf{Section 4} presents system design including entity relationship diagrams, API design, and detailed component specifications.
+    \item \textbf{Section 5} covers implementation details including LoRA training with Google Colab, RAG pipeline implementation, and the complete MLOps workflow.
+    \item \textbf{Section 6} presents testing methodology, test results, and performance evaluation.
+    \item \textbf{Section 7} concludes with evaluation results demonstrating conversion rate improvement and future research directions.
+\end{itemize}

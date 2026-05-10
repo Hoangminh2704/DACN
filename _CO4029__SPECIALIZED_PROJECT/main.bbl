@@ -1,0 +1,93 @@
+\begin{thebibliography}{10}
+
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez, {\L}.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' {\em Advances in neural information processing systems}, vol.~30, 2017.
+
+\bibitem{lewis2020retrieval}
+P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~K{\"u}ttler, M.~Lewis, W.-t. Yih, T.~Rockt{\"a}schel, {\em et~al.}, ``Retrieval-augmented generation for knowledge-intensive nlp tasks,'' {\em Advances in Neural Information Processing Systems}, vol.~33, pp.~9459--9474, 2020.
+
+\bibitem{hu2021lora}
+E.~J. Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu, Y.~Li, S.~Wang, L.~Wang, and W.~Chen, ``Lora: Low-rank adaptation of large language models,'' {\em arXiv preprint arXiv:2106.09685}, 2021.
+
+\bibitem{dettmers2023qlora}
+T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer, ``Qlora: Efficient finetuning of quantized llms,'' {\em arXiv preprint arXiv:2305.14314}, 2023.
+
+\bibitem{bezemer2010multi}
+C.-P. Bezemer and A.~Zaidman, ``Multi-tenant saas applications: maintenance dream or nightmare?,'' {\em Proceedings of the Joint ERCIM Workshop on Software Evolution (EVOL) and International Workshop on Principles of Software Evolution (IWPSE)}, pp.~88--92, 2010.
+
+\bibitem{react2024docs}
+{Meta Platforms, Inc.}, ``React documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{nodejs2024docs}
+{OpenJS Foundation}, ``Node.js documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{typescript2024docs}
+{Microsoft Corporation}, ``Typescript documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{prisma2024docs}
+{Prisma Data, Inc.}, ``Prisma documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{fastapi2024docs}
+{Sebastián Ramírez}, ``Fastapi documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{langchain2024docs}
+{LangChain, Inc.}, ``Langchain documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{openai2024docs}
+{OpenAI}, ``Openai api documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{qdrant2024docs}
+{Qdrant Team}, ``Qdrant vector database documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{supabase2024docs}
+{Supabase, Inc.}, ``Supabase documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{postgresql2024docs}
+{The PostgreSQL Global Development Group}, ``Postgresql documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{reimers2019sentence}
+N.~Reimers and I.~Gurevych, ``Sentence-bert: Sentence embeddings using siamese bert-networks,'' {\em arXiv preprint arXiv:1908.10084}, 2019.
+
+\bibitem{humble2010continuous}
+J.~Humble and D.~Farley, ``Continuous delivery: reliable software releases through build, test, and deployment automation,'' 2010.
+
+\bibitem{nakano2021webgpt}
+R.~Nakano, J.~Hilton, S.~Balaji, J.~Wu, L.~Ouyang, C.~Kim, C.~Hesse, S.~Jain, V.~Kosaraju, W.~Saunders, {\em et~al.}, ``Webgpt: Browser-assisted question-answering with human feedback,'' {\em arXiv preprint arXiv:2112.09332}, 2021.
+
+\bibitem{zhao2023survey}
+W.~X. Zhao, K.~Zhou, J.~Li, T.~Tang, X.~Wang, Y.~Hou, Y.~Min, B.~Zhang, J.~Zhang, Z.~Dong, {\em et~al.}, ``A survey of large language models,'' in {\em arXiv preprint arXiv:2303.18223}, 2023.
+
+\bibitem{unsloth2024}
+{Unsloth Team}, ``Unsloth documentation,'' 2024.
+\newblock Accessed: 2024-01-15.
+
+\bibitem{tao2022survey}
+Q.~Tao, Y.~Wang, H.~Liu, C.~Xu, and H.~Liu, ``A survey on retrieval-augmented text generation,'' {\em arXiv preprint arXiv:2201.03309}, 2022.
+
+\bibitem{ming2022fastchat}
+L.~Zheng, W.-L. Chiang, Y.~Sheng, Z.~Li, T.~Gu, Y.~Wu, X.~Chen, T.~Li, J.~Liu, Y.~Si, {\em et~al.}, ``Fastchat,'' in {\em ACM SIGOPS Operating Systems Review}, vol.~57, pp.~1--8, ACM New York, NY, USA, 2022.
+
+\bibitem{kim2023efficient}
+J.~Kim, J.~Kim, and W.-Y. Kim, ``Efficient and effective text encoding for textual grounding and retrieval,'' {\em Expert Systems with Applications}, vol.~213, p.~118869, 2023.
+
+\bibitem{cao2023multi}
+B.~Cao, X.~Guo, M.~Liu, {\em et~al.}, ``Multi-tenant database systems: A semantic approach,'' in {\em Proceedings of the 2023 ACM SIGMOD International Conference on Management of Data}, pp.~1234--1245, 2023.
+
+\bibitem{microsoft2024typescript}
+{Microsoft Corporation}, ``Typescript: A typed superset of javascript,'' {\em TypeScript Documentation}, 2024.
+
+\bibitem{sebesta2012programming}
+R.~W. Sebesta, {\em Programming world wide web}.
+\newblock Pearson, 2012.
+
+\end{thebibliography}

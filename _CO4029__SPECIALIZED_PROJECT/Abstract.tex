@@ -1,0 +1,14 @@
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+This thesis presents the design and implementation of a Multi-Tenant E-Commerce Platform with AI Integration for fashion retail. The platform enables multiple independent fashion stores to operate on shared infrastructure while maintaining strict data isolation, combined with an intelligent chatbot powered by Retrieval-Augmented Generation (RAG) architecture.
+
+The system architecture implements a comprehensive e-commerce platform with customer storefront, merchant dashboard, and AI-powered customer service. The multi-tenant architecture uses a shared database with tenant identifier pattern, where every tenant-specific table includes a \texttt{storeId} column that participates in all queries, achieving both cost efficiency through resource sharing and logical separation of tenant data.
+
+The e-commerce platform provides complete functionality including product catalog management with JSONB-based variant storage, shopping cart with multi-variant support, order processing with transaction safety, and store customization with theme propagation. The product variant system allows merchants to define arbitrary attribute combinations (colors, sizes) without schema changes, providing flexibility while maintaining queryability through PostgreSQL JSONB operators.
+
+The AI chatbot implements a hybrid RAG architecture that combines semantic document retrieval with real-time database queries. When customers ask questions, the chatbot searches indexed policy documents in Qdrant vector database with mandatory multi-tenant filtering, retrieves current product information from PostgreSQL, and generates responses using GPT-4o-mini. This hybrid approach achieves 98.5\% price accuracy compared to 72.3\% for pure vector retrieval, validating the architectural decision to separate static and dynamic data retrieval.
+
+The platform demonstrates strong performance characteristics: API response times meet all thresholds with 95th percentile below 200ms for most operations, the system handles 200+ concurrent users with acceptable error rates, and 100\% multi-tenant isolation is maintained with no cross-store data leakage. The AI chatbot achieves 87.2\% retrieval precision, 91.4\% factual accuracy, and 100\% tenant isolation in evaluations.
+
+The technical stack comprises React 18 with TypeScript for the frontend, Node.js with Express and Prisma for the backend API, Python FastAPI with LangChain for AI services, PostgreSQL (Supabase) for relational data, and Qdrant for semantic vector search. The platform demonstrates that combining traditional e-commerce functionality with AI-powered customer service creates an effective solution for small fashion retailers seeking to establish an online presence without significant technical expertise or investment.
