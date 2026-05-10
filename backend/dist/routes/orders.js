@@ -23,6 +23,8 @@ router.put("/my-orders/:id/cancel", authMiddleware_1.authenticate, OrderControll
 // ==========================================
 // POST /api/orders - Create new order (optional auth - supports both logged-in and guest)
 router.post("/", optionalAuth_1.optionalAuthenticate, OrderController_1.default.createOrder);
+// GET /api/orders/pending-count - Get pending orders count for a store
+router.get("/pending-count", OrderController_1.default.getPendingCount);
 // GET /api/orders - Get orders by storeId
 router.get("/", OrderController_1.default.getOrders);
 // GET /api/orders/:id - Get order by ID

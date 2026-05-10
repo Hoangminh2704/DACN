@@ -59,13 +59,20 @@ class VectorStoreService:
             return self.policy_db.as_retriever(search_kwargs={'k': settings.RETRIEVER_K})
         return None
     
-    def similarity_search(self, query: str, k: int = 10):
+    def similarity_search(self, query: str, k: int = 10, category: Optional[str] = None):
         """Tìm kiếm semantic trong vector store"""
         if not self.vector_db:
             raise ValueError("Vector DB chưa được khởi tạo")
+        # Allow optional category filter across all stores
+        if category:
+            try:
+                return self.vector_db.similarity_search(query, k=k, filter={"category": category})
+            except Exception as e:
+                print(f"⚠️ similarity_search with category filter failed: {e}")
+                # fallback to unfiltered search
         return self.vector_db.similarity_search(query, k=k)
     
-    def similarity_search_by_store(self, query: str, store_id: str, k: int = 10) -> List:
+    def similarity_search_by_store(self, query: str, store_id: str, k: int = 10, category: Optional[str] = None) -> List:
         """
         Tìm kiếm semantic CHỈ trong 1 shop cụ thể
         
@@ -80,12 +87,27 @@ class VectorStoreService:
         if not self.vector_db:
             raise ValueError("Vector DB chưa được khởi tạo")
         
-        # ChromaDB filter by metadata
-        results = self.vector_db.similarity_search(
-            query,
-            k=k,
-            filter={"merchant_id": store_id}  # ◄─── Filter theo merchant_id (FIXED)
-        )
+        # ChromaDB filter by metadata (merchant + optional category)
+        # When filtering on multiple fields, Chroma expects a logical operator.
+        filt = {"merchant_id": store_id}
+        if category:
+            filt = {
+                "$and": [
+                    {"merchant_id": {"$eq": store_id}},
+                    {"category": {"$eq": category}},
+                ]
+            }
+
+        try:
+            results = self.vector_db.similarity_search(
+                query,
+                k=k,
+                filter=filt
+            )
+        except Exception as e:
+            print(f"⚠️ similarity_search_by_store with filter failed: {e}")
+            # fallback to unfiltered store-limited search
+            results = self.vector_db.similarity_search(query, k=k, filter={"merchant_id": store_id})
         return results
     
     def search_policies_by_store(self, query: str, store_id: str, k: int = 5) -> List:

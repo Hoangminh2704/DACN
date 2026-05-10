@@ -5,17 +5,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const prisma_1 = __importDefault(require("../utils/prisma"));
 class StatsService {
-    /**
-     * Get dashboard statistics for a specific store
-     */
     async getDashboardStats(storeId) {
-        console.log(`📊 [StatsService] Calculating stats for store: ${storeId}`);
-        // Get date ranges
         const now = new Date();
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
-        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        // --- CURRENT PERIOD (Last 30 days) ---
         const currentOrders = await prisma_1.default.order.findMany({
             where: {
                 storeId,
@@ -30,7 +23,6 @@ class StatsService {
             .filter((order) => order.status !== "CANCELLED")
             .reduce((sum, order) => sum + order.total, 0);
         const totalOrders = currentOrders.length;
-        // --- PREVIOUS PERIOD (30-60 days ago) for growth calculation ---
         const previousOrders = await prisma_1.default.order.findMany({
             where: {
                 storeId,
@@ -45,18 +37,15 @@ class StatsService {
             .filter((order) => order.status !== "CANCELLED")
             .reduce((sum, order) => sum + order.total, 0);
         const previousOrderCount = previousOrders.length;
-        // Calculate growth percentages
         const revenueGrowth = previousRevenue > 0
             ? ((totalRevenue - previousRevenue) / previousRevenue) * 100
             : 0;
         const ordersGrowth = previousOrderCount > 0
             ? ((totalOrders - previousOrderCount) / previousOrderCount) * 100
             : 0;
-        // --- PRODUCTS COUNT ---
         const totalProducts = await prisma_1.default.product.count({
             where: { storeId },
         });
-        // Previous period products (30 days ago)
         const previousProducts = await prisma_1.default.product.count({
             where: {
                 storeId,
@@ -66,7 +55,6 @@ class StatsService {
         const productsGrowth = previousProducts > 0
             ? ((totalProducts - previousProducts) / previousProducts) * 100
             : 0;
-        // --- CUSTOMERS COUNT (unique customers who placed orders) ---
         const currentCustomerIds = await prisma_1.default.order.findMany({
             where: {
                 storeId,
@@ -90,7 +78,6 @@ class StatsService {
         const customersGrowth = previousCustomers > 0
             ? ((totalCustomers - previousCustomers) / previousCustomers) * 100
             : 0;
-        // --- SALES OVER TIME (Last 7 days) ---
         const salesOverTime = [];
         const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
         for (let i = 6; i >= 0; i--) {
@@ -112,7 +99,6 @@ class StatsService {
                 orders: dayOrders.length,
             });
         }
-        // --- RECENT ORDERS (Last 5) ---
         const recentOrders = await prisma_1.default.order.findMany({
             where: { storeId },
             select: {
@@ -125,15 +111,9 @@ class StatsService {
             orderBy: { createdAt: "desc" },
             take: 5,
         });
-        console.log(`✅ [StatsService] Stats calculated successfully`, {
-            totalRevenue,
-            totalOrders,
-            totalCustomers,
-            totalProducts,
-        });
         return {
             totalRevenue: Math.round(totalRevenue),
-            revenueGrowth: Math.round(revenueGrowth * 10) / 10, // Round to 1 decimal
+            revenueGrowth: Math.round(revenueGrowth * 10) / 10,
             totalOrders,
             ordersGrowth: Math.round(ordersGrowth * 10) / 10,
             totalProducts,

@@ -20,7 +20,6 @@ class StatsController {
                     error: "storeId is required",
                 });
             }
-            console.log(`📊 [StatsController] GET /api/stats/dashboard`, { storeId });
             const stats = await StatsService_1.default.getDashboardStats(storeId);
             res.json({
                 success: true,

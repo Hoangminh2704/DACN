@@ -68,8 +68,12 @@ const Appearance: React.FC = () => {
   });
   const [discountBanner, setDiscountBanner] = useState<string>("");
   const [discountBannerFile, setDiscountBannerFile] = useState<File | null>(
-    null
+    null,
   );
+  const [marketplaceCardBanner, setMarketplaceCardBanner] =
+    useState<string>("");
+  const [marketplaceCardBannerFile, setMarketplaceCardBannerFile] =
+    useState<File | null>(null);
   const [horizontalBanners, setHorizontalBanners] = useState<
     HorizontalBannerItem[]
   >([
@@ -188,7 +192,7 @@ const Appearance: React.FC = () => {
               id: `server-slide-${index}`,
               url: getImageUrl(url),
               rawUrl: url, // Store original URL for deletion handling
-            }))
+            })),
           );
         }
 
@@ -196,7 +200,7 @@ const Appearance: React.FC = () => {
         if (data.categoryBanners && Array.isArray(data.categoryBanners)) {
           console.log(
             "📦 Loading category banners from DB:",
-            data.categoryBanners
+            data.categoryBanners,
           );
           setCategoryBanners(
             data.categoryBanners.map((banner, index: number) => ({
@@ -206,7 +210,7 @@ const Appearance: React.FC = () => {
               rawImageUrl: banner.imageUrl, // Store raw URL for metadata/deletion
               header: banner.header || "",
               content: banner.content || "",
-            }))
+            })),
           );
           console.log("✅ Category banners loaded successfully");
         } else {
@@ -233,6 +237,12 @@ const Appearance: React.FC = () => {
         // 5.5. Homepage - Discount Banner (horizontal background)
         if (data.discountBanner) {
           setDiscountBanner(getImageUrl(data.discountBanner));
+        }
+        // 5.6 Marketplace card banner
+        if ((data as any).marketplaceCardBanner) {
+          setMarketplaceCardBanner(
+            getImageUrl((data as any).marketplaceCardBanner),
+          );
         }
 
         // 6. Intro Page
@@ -271,7 +281,7 @@ const Appearance: React.FC = () => {
           setSlidesItems(data.introSlides);
           // Set previews from existing images
           const previews = data.introSlides.map((item: { image: string }) =>
-            item.image ? getImageUrl(item.image) : ""
+            item.image ? getImageUrl(item.image) : "",
           );
           setSlideImagePreviews(previews);
         }
@@ -291,7 +301,7 @@ const Appearance: React.FC = () => {
   const handleImagePreview = (
     e: React.ChangeEvent<HTMLInputElement>,
     setFile: (file: File | null) => void,
-    setPreview: (preview: string) => void
+    setPreview: (preview: string) => void,
   ) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -381,10 +391,10 @@ const Appearance: React.FC = () => {
   const updateCategoryBanner = (
     id: string,
     field: keyof CategoryBanner,
-    value: string
+    value: string,
   ) => {
     setCategoryBanners(
-      categoryBanners.map((b) => (b.id === id ? { ...b, [field]: value } : b))
+      categoryBanners.map((b) => (b.id === id ? { ...b, [field]: value } : b)),
     );
   };
 
@@ -411,16 +421,26 @@ const Appearance: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  // Marketplace card banner handler
+  const handleMarketplaceCardImage = (file: File) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setMarketplaceCardBanner(reader.result as string);
+      setMarketplaceCardBannerFile(file);
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Horizontal Banner Handlers
   const updateHorizontalBannerItem = (
     id: string,
     field: keyof HorizontalBannerItem,
-    value: string
+    value: string,
   ) => {
     setHorizontalBanners(
       horizontalBanners.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item
-      )
+        item.id === id ? { ...item, [field]: value } : item,
+      ),
     );
   };
 
@@ -462,17 +482,17 @@ const Appearance: React.FC = () => {
       console.log("📦 Sending slides metadata:", slidesMetadata);
       console.log(
         "📦 Sending category banners metadata:",
-        categoryBannersMetadata
+        categoryBannersMetadata,
       );
       console.log("📤 Uploading new slides:", heroBannerFiles.length);
       console.log(
         "📤 Uploading new category banners:",
-        categoryBannerFiles.length
+        categoryBannerFiles.length,
       );
       console.log("🎯 Total slides in state:", heroSlides.length);
       console.log(
         "🎯 Total category banners in state:",
-        categoryBanners.length
+        categoryBanners.length,
       );
 
       // 2. Update Appearance (Multipart/Form-data logic handled in API service)
@@ -496,6 +516,7 @@ const Appearance: React.FC = () => {
         },
 
         discountBanner: discountBannerFile || undefined,
+        marketplaceCardBanner: marketplaceCardBannerFile || undefined,
 
         horizontalBannerData: horizontalBanners,
 
@@ -682,7 +703,7 @@ const Appearance: React.FC = () => {
                           updateCategoryBanner(
                             banner.id,
                             "header",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                         className="banner-input"
@@ -695,7 +716,7 @@ const Appearance: React.FC = () => {
                           updateCategoryBanner(
                             banner.id,
                             "content",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                         className="banner-input"
@@ -917,6 +938,115 @@ const Appearance: React.FC = () => {
                 </div>
               </div>
 
+              {/* Marketplace Card Banner (for marketplace card image) */}
+              <div className="section-card">
+                <h3>Marketplace Card Banner</h3>
+                <p className="section-description">
+                  Hình ảnh hiển thị trên thẻ shop ở trang Marketplace. Khuyến
+                  nghị: 1200x360px
+                </p>
+                <div className="discount-banner-upload">
+                  {marketplaceCardBanner ? (
+                    <div
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                        maxWidth: "500px",
+                      }}
+                    >
+                      <img
+                        src={marketplaceCardBanner}
+                        alt="Marketplace Card Banner"
+                        style={{
+                          width: "100%",
+                          maxWidth: "500px",
+                          height: "120px",
+                          objectFit: "cover",
+                          borderRadius: "12px",
+                          boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+                        }}
+                      />
+                      <div
+                        className="banner-actions"
+                        style={{
+                          display: "flex",
+                          gap: "0.5rem",
+                          justifyContent: "center",
+                          marginTop: "1rem",
+                        }}
+                      >
+                        <label
+                          htmlFor="mcb-input"
+                          className="btn-change"
+                          style={{
+                            padding: "0.5rem 1rem",
+                            background: "#667eea",
+                            color: "white",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Thay đổi ảnh
+                        </label>
+                        <button
+                          type="button"
+                          className="btn-remove"
+                          style={{
+                            padding: "0.5rem 1rem",
+                            background: "white",
+                            color: "#e53e3e",
+                            border: "1px solid #e53e3e",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                          }}
+                          onClick={() => {
+                            setMarketplaceCardBanner("");
+                            setMarketplaceCardBannerFile(null);
+                          }}
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <label
+                      htmlFor="mcb-input"
+                      style={{
+                        width: "100%",
+                        maxWidth: "500px",
+                        height: "120px",
+                        border: "2px dashed #cbd5e0",
+                        borderRadius: "12px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        background: "#f7fafc",
+                      }}
+                    >
+                      <span style={{ fontSize: "2rem", color: "#a0aec0" }}>
+                        +
+                      </span>
+                      <span style={{ color: "#718096", fontWeight: 500 }}>
+                        Upload Marketplace Card Banner
+                      </span>
+                    </label>
+                  )}
+                  <input
+                    id="mcb-input"
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    aria-label="Upload marketplace card banner"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleMarketplaceCardImage(file);
+                    }}
+                  />
+                </div>
+              </div>
+
               {/* Horizontal Banners (Fixed Syntax Error Here) */}
               <div className="section-card horizontal-service-section">
                 <h3 className="section-title">
@@ -936,7 +1066,7 @@ const Appearance: React.FC = () => {
                           updateHorizontalBannerItem(
                             item.id,
                             "icon",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                         className="icon-select"
@@ -973,7 +1103,7 @@ const Appearance: React.FC = () => {
                           updateHorizontalBannerItem(
                             item.id,
                             "title",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                         className="service-input"
@@ -986,7 +1116,7 @@ const Appearance: React.FC = () => {
                           updateHorizontalBannerItem(
                             item.id,
                             "description",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                         className="service-input"

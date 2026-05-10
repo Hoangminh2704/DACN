@@ -15,6 +15,18 @@ interface LoginResponse {
   message?: string;
 }
 
+interface ForgotPasswordResponse {
+  success: boolean;
+  message?: string;
+  error?: string;
+}
+
+interface ResetPasswordResponse {
+  success: boolean;
+  message?: string;
+  error?: string;
+}
+
 export class AuthService {
   private static readonly TOKEN_KEY = "auth_token";
   private static readonly USER_KEY = "user";
@@ -42,7 +54,7 @@ export class AuthService {
         if (data.user.role !== "customer" && data.user.storeId) {
           // Fetch store slug from storeId
           const storeResponse = await fetch(
-            `/api/store/id/${data.user.storeId}`
+            `/api/store/id/${data.user.storeId}`,
           );
           const storeData = await storeResponse.json();
           if (storeData.slug) {
@@ -64,6 +76,88 @@ export class AuthService {
     }
   }
 
+  static async requestPasswordReset(
+    email: string,
+  ): Promise<ForgotPasswordResponse> {
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message:
+            data?.error ||
+            data?.message ||
+            "Không thể gửi email đặt lại mật khẩu.",
+          error:
+            data?.error ||
+            data?.message ||
+            "Không thể gửi email đặt lại mật khẩu.",
+        };
+      }
+
+      return {
+        success: true,
+        message:
+          data?.message ||
+          "Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.",
+      };
+    } catch (error) {
+      console.error("❌ Forgot password error:", error);
+      return {
+        success: false,
+        message: "Không thể gửi email đặt lại mật khẩu.",
+        error: "Không thể gửi email đặt lại mật khẩu.",
+      };
+    }
+  }
+
+  static async resetPassword(
+    token: string,
+    newPassword: string,
+    confirmPassword: string,
+  ): Promise<ResetPasswordResponse> {
+    try {
+      const response = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ token, newPassword, confirmPassword }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: data?.error || data?.message || "Đặt lại mật khẩu thất bại.",
+          error: data?.error || data?.message || "Đặt lại mật khẩu thất bại.",
+        };
+      }
+
+      return {
+        success: true,
+        message: data?.message || "Đặt lại mật khẩu thành công.",
+      };
+    } catch (error) {
+      console.error("❌ Reset password error:", error);
+      return {
+        success: false,
+        message: "Đặt lại mật khẩu thất bại.",
+        error: "Đặt lại mật khẩu thất bại.",
+      };
+    }
+  }
+
   // Logout
   static logout(): void {
     console.log("🔄 Logging out...");
@@ -71,7 +165,7 @@ export class AuthService {
     console.log("Before logout - User:", localStorage.getItem(this.USER_KEY));
     console.log(
       "Before logout - Shop:",
-      localStorage.getItem(this.ADMIN_SHOP_KEY)
+      localStorage.getItem(this.ADMIN_SHOP_KEY),
     );
 
     // Remove new keys
@@ -92,7 +186,7 @@ export class AuthService {
     console.log("After logout - User:", localStorage.getItem(this.USER_KEY));
     console.log(
       "After logout - Shop:",
-      localStorage.getItem(this.ADMIN_SHOP_KEY)
+      localStorage.getItem(this.ADMIN_SHOP_KEY),
     );
     console.log("After logout - user_info:", localStorage.getItem("user_info"));
     console.log("After logout - user_role:", localStorage.getItem("user_role"));

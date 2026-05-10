@@ -11,6 +11,7 @@ import unicodedata
 from services.qdrant_service import qdrant_service
 from services.realtime_service import realtime_service
 from services.vector_service import vector_service  # For policy search (ChromaDB)
+from services.product_service import product_service
 
 
 def _normalize_text(value: str) -> str:
@@ -27,9 +28,9 @@ def _matches_query(name: str, tokens: list[str]) -> bool:
     if not name or not tokens:
         return False
     haystack = _normalize_text(name)
-    if len(tokens) >= 2:
-        return all(token in haystack for token in tokens)
-    return tokens[0] in haystack
+    # Be permissive: a product should match if it contains at least one meaningful token.
+    # Strict all-token matching is too harsh for modifier queries like "pin trâu".
+    return any(token in haystack for token in tokens)
 
 
 def _slugify_name(name: str) -> str:
@@ -93,6 +94,16 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     merchant_id=merchant_id,
                     limit=5
                 )
+
+            # Final fallback: reuse the same semantic product search used by /semantic-search
+            # so multi-agent can still return relevant products even when Qdrant is sparse.
+            if not db_results:
+                fallback_result = product_service.search_products(
+                    query=query,
+                    store_id=merchant_id,
+                    limit=5,
+                )
+                db_results = fallback_result.get("products", [])
 
             if not db_results:
                 return json.dumps({

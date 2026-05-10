@@ -3,9 +3,12 @@ import "@styles/index.css";
 
 // Landing & Auth
 import LandingPage from "@features/landing/LandingPage/LandingPage";
+import MarketplacePage from "@features/marketplace/MarketplacePage/MarketplacePage";
 import Login from "@features/auth/components/LoginForm/Login";
 import RegisterMerchant from "@features/auth/components/RegisterMerchantForm/RegisterMerchant";
 import Auth from "@features/auth/pages/Auth/Auth";
+import ForgotPassword from "@features/auth/pages/ForgotPassword/ForgotPassword";
+import ResetPassword from "@features/auth/pages/ResetPassword/ResetPassword";
 
 // Storefront Pages
 import Home from "@features/storefront/home/Home/Home";
@@ -57,6 +60,8 @@ function App() {
         <Routes>
           {/* 1. TRANG LANDING PAGE (Trang chủ của Sàn - Nơi quảng cáo "Tạo web trong 30s") */}
           <Route path="/" element={<LandingPage />} />
+          <Route path="/marketplace" element={<MarketplacePage />} />
+          <Route path="/landing" element={<LandingPage />} />
           {/* 1.5. AUTH ROUTES (Login & Register) - KHÔNG BỌC TRONG StoreProvider */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<RegisterMerchant />} />
@@ -66,6 +71,8 @@ function App() {
             element={<RegisterMerchant />}
           />{" "}
           {/* Alias */}
+          <Route path="/auth/forgot-password" element={<ForgotPassword />} />
+          <Route path="/auth/reset-password" element={<ResetPassword />} />
           {/* 1.6. CUSTOMER ORDER HISTORY (Global routes - NOT shop-specific) */}
           <Route path="/my-orders" element={<MyOrders />} />
           <Route path="/my-orders/:id" element={<OrderDetail />} />

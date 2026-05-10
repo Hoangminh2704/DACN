@@ -33,6 +33,7 @@ model Store {
   categoryBanners Json?        @default("[]")
   verticalBanner  Json?
   discountBanner  String?
+  marketplaceCardBanner String?
   horizontalBanner Json?
   introContent    String?
   introCoverUrl   String?
@@ -152,6 +153,37 @@ model User {
   stores              Store[]   @relation("StoreOwner")
   vouchers            Voucher[]
   passwordResetTokens PasswordResetToken[]
+  id           String    @id @default(uuid()) @db.Uuid
+  username     String?
+  email        String    @unique
+  passwordHash String
+  phoneNumber  String?
+  address      String?
+  role         String    @default("CUSTOMER")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  avatar       String?
+  dateOfBirth  String?
+  fullName     String?
+  gender       String?
+  Address      Address[]
+  cart         Cart?     @relation("UserCart")
+  orders       Order[]   @relation("CustomerOrders")
+  stores       Store[]   @relation("StoreOwner")
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id         String   @id @default(uuid())
+  userId     String   @db.Uuid
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Cart {

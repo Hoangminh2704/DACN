@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import "./Customer.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 import CustomerDetailModal from "../components/CustomerDetailModal/CustomerDetailModal";
 import {
   getCustomers,
@@ -22,7 +23,7 @@ const Customer: React.FC = () => {
   // State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<ICustomer | null>(
-    null
+    null,
   );
   const [customers, setCustomers] = useState<ICustomer[]>([]);
 
@@ -82,7 +83,7 @@ const Customer: React.FC = () => {
 
   const handleBlockCustomer = async (
     customerId: string,
-    currentStatus: string
+    currentStatus: string,
   ) => {
     // Optimistic UI Update: Cập nhật giao diện trước khi gọi API để cảm giác nhanh hơn (Optional)
     // Nhưng ở đây ta giữ logic an toàn là gọi API xong mới load lại
@@ -93,8 +94,9 @@ const Customer: React.FC = () => {
       // Load lại danh sách để cập nhật trạng thái mới nhất
       await fetchCustomers();
       alert(
-        `Customer ${newStatus === "BLOCKED" ? "blocked" : "unblocked"
-        } successfully!`
+        `Customer ${
+          newStatus === "BLOCKED" ? "blocked" : "unblocked"
+        } successfully!`,
       );
     } catch (err) {
       const errorMessage =
@@ -148,9 +150,7 @@ const Customer: React.FC = () => {
       {/* Search Box */}
       <div className="search-card">
         <div className="search-box">
-          <span className="material-icons-outlined search-icon">
-            search
-          </span>
+          <span className="material-icons-outlined search-icon">search</span>
           <input
             type="text"
             placeholder="Search by name, email, or phone..."
@@ -162,12 +162,8 @@ const Customer: React.FC = () => {
 
       {/* Table Card */}
       <div className="customer-card">
-
         {loading ? (
-          <div className="loading-container">
-            <div className="spinner"></div>
-            <p>Loading customers...</p>
-          </div>
+          <AdminLoading message="Loading customers..." />
         ) : error ? (
           <div className="error-container">
             <span className="material-icons-outlined">error_outline</span>
@@ -263,14 +259,15 @@ const Customer: React.FC = () => {
                               </span>
                             </button>
                             <button
-                              className={`btn-icon ${customer.status === "ACTIVE"
-                                ? "block"
-                                : "unblock"
-                                }`}
+                              className={`btn-icon ${
+                                customer.status === "ACTIVE"
+                                  ? "block"
+                                  : "unblock"
+                              }`}
                               onClick={() =>
                                 handleBlockCustomer(
                                   customer.id,
-                                  customer.status
+                                  customer.status,
                                 )
                               }
                               title={
@@ -311,13 +308,14 @@ const Customer: React.FC = () => {
                       // Chỉ hiển thị trang nếu tổng trang ít, hoặc logic hiển thị ... (rút gọn ở đây cho đơn giản)
                       <button
                         key={page}
-                        className={`page-btn ${currentPage === page ? "active" : ""
-                          }`}
+                        className={`page-btn ${
+                          currentPage === page ? "active" : ""
+                        }`}
                         onClick={() => handlePageChange(page)}
                       >
                         {page}
                       </button>
-                    )
+                    ),
                   )}
 
                   <button

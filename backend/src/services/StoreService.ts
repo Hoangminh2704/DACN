@@ -35,8 +35,27 @@ const STORE_SELECT_FIELDS = {
   introSlidesDescription: true,
   introSlides: true,
   homeLayoutConfig: true,
+  marketplaceCardBanner: true,
   aboutLayoutConfig: true,
   aiConfig: true,
+};
+
+const MARKETPLACE_STORE_SELECT_FIELDS = {
+  id: true,
+  name: true,
+  slug: true,
+  logoUrl: true,
+  bannerUrl: true,
+  marketplaceCardBanner: true,
+  description: true,
+  themeColor: true,
+  createdAt: true,
+  _count: {
+    select: {
+      products: true,
+      Category: true,
+    },
+  },
 };
 
 export class StoreService {
@@ -66,6 +85,13 @@ export class StoreService {
     return store;
   }
 
+  async getMarketplaceStores() {
+    return prisma.store.findMany({
+      orderBy: { createdAt: "desc" },
+      select: MARKETPLACE_STORE_SELECT_FIELDS,
+    });
+  }
+
   async updateStore(
     idOrSlug: string,
     data: {
@@ -85,6 +111,7 @@ export class StoreService {
       categoryBanners?: any;
       verticalBanner?: any;
       discountBanner?: string;
+      marketplaceCardBanner?: string;
       horizontalBanner?: any;
       introCoverUrl?: string;
       introHeadline?: string;

@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 import "./ChatbotSettings.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 
 const API_BASE_URL = "http://localhost:4000/api";
 
@@ -94,7 +95,7 @@ const ChatbotSettings: React.FC = () => {
 
       try {
         const response = await fetch(
-          `${API_BASE_URL}/store/${storeId}/ai-config`
+          `${API_BASE_URL}/store/${storeId}/ai-config`,
         );
         const data = await response.json();
 
@@ -130,7 +131,7 @@ const ChatbotSettings: React.FC = () => {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(config),
-        }
+        },
       );
 
       const data = await response.json();
@@ -151,10 +152,7 @@ const ChatbotSettings: React.FC = () => {
   if (loading) {
     return (
       <div className="chatbot-settings">
-        <div className="loading-state">
-          <Loader2 className="spinner" />
-          <p>Đang tải cấu hình...</p>
-        </div>
+        <AdminLoading message="Đang tải cấu hình..." />
       </div>
     );
   }

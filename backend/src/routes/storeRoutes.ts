@@ -64,6 +64,9 @@ const uploadMemory = multer({
 
 // Routes
 // Specific routes first (to avoid being caught by /:slug wildcard)
+// GET /api/store/marketplace - Public marketplace store list
+router.get("/marketplace", StoreController.getMarketplaceStores);
+
 // GET /api/store/settings/:storeId - Get full store settings
 router.get("/settings/:storeId", StoreController.getStoreSettings);
 
@@ -94,6 +97,7 @@ router.patch(
     { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
     { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
     { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
+    { name: "marketplaceCardBanner", maxCount: 1 }, // NEW: Marketplace card banner image
   ]),
   StoreController.updateAppearance,
 );
@@ -107,6 +111,7 @@ router.put(
   uploadMemory.fields([
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
+    { name: "marketplaceCardBanner", maxCount: 1 },
   ]),
   StoreController.updateStore,
 );

@@ -229,6 +229,20 @@ const Header: React.FC = () => {
                 </button>
               </form>
               <div className="header__right-actions">
+                {slug && (
+                  <Link
+                    to="/marketplace"
+                    className="header__right-marketplace-button"
+                    aria-label="Quay về Marketplace"
+                    title="Marketplace"
+                  >
+                    <img
+                      src="/market-stall-svgrepo-com.svg"
+                      alt="Marketplace"
+                      className="header__right-marketplace-button-icon"
+                    />
+                  </Link>
+                )}
                 <div className="header__right-login">
                   {!currentUser ? (
                     <button

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useAdmin } from "@shared/contexts/AdminContext";
 import axios from "axios";
 import "./CategoryManager.scss";
+import AdminLoading from "../../../components/AdminLoading/AdminLoading";
 
 interface Category {
   id: string;
@@ -39,7 +40,7 @@ const CategoryManager: React.FC = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `http://localhost:4000/api/stores/${shop.id}/categories`
+        `http://localhost:4000/api/stores/${shop.id}/categories`,
       );
       setCategories(response.data);
     } catch (error) {
@@ -176,7 +177,7 @@ const CategoryManager: React.FC = () => {
 
   // Handle form input change
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value, type } = e.target;
 
@@ -206,14 +207,14 @@ const CategoryManager: React.FC = () => {
         // Update existing category
         await axios.put(
           `http://localhost:4000/api/stores/${shop.id}/categories/${editingCategory.id}`,
-          formData
+          formData,
         );
         alert("Category updated successfully!");
       } else {
         // Create new category
         await axios.post(
           `http://localhost:4000/api/stores/${shop.id}/categories`,
-          formData
+          formData,
         );
         alert("Category created successfully!");
       }
@@ -233,7 +234,7 @@ const CategoryManager: React.FC = () => {
 
     try {
       await axios.delete(
-        `http://localhost:4000/api/stores/${shop.id}/categories/${category.id}`
+        `http://localhost:4000/api/stores/${shop.id}/categories/${category.id}`,
       );
       alert("Category deleted successfully!");
       fetchCategories();
@@ -252,7 +253,7 @@ const CategoryManager: React.FC = () => {
     try {
       await axios.put(
         `http://localhost:4000/api/stores/${shop.id}/categories/${category.id}`,
-        { isActive: !category.isActive }
+        { isActive: !category.isActive },
       );
       fetchCategories();
     } catch (error) {
@@ -264,12 +265,7 @@ const CategoryManager: React.FC = () => {
   if (loading) {
     return (
       <div className="category-manager">
-        <div className="loading-state">
-          <span className="material-symbols-outlined spin">
-            progress_activity
-          </span>
-          <p>Loading categories...</p>
-        </div>
+        <AdminLoading message="Loading categories..." />
       </div>
     );
   }

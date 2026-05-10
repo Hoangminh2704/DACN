@@ -82,6 +82,21 @@ def _classify_intent(state: AgentState) -> str:
     all_messages = state["messages"]
     last_message = all_messages[-1].content
     history_ctx  = _format_conversation_history(all_messages)
+    normalized_last = last_message.strip().lower()
+
+    # Hard rule: questions asking what the shop sells should go to Sales.
+    if any(
+        phrase in normalized_last
+        for phrase in (
+            "shop này chuyên bán gì",
+            "shop này bán gì",
+            "shop bán gì",
+            "bán những gì",
+            "chuyên bán gì",
+            "đang bán gì",
+        )
+    ):
+        return "sales"
 
     classification_prompt = f"""You are an intent classifier for an e-commerce chatbot.
 Given the conversation context and the latest user message below, classify the user's
@@ -126,10 +141,11 @@ def router_node(state: AgentState) -> AgentState:
 
     # If intent is general, answer immediately without handing off
     if intent == "general":
+        store_name = state.get("store_name") or "shop này"
         general_answer = (
-            "Xin chào! Mình là trợ lý của ShopSphere. "
-            "Mình có thể hỗ trợ bạn về sản phẩm, giá cả, tồn kho "
-            "và các chính sách của shop. Bạn cần giúp gì ạ?"
+            f"Xin chào! Mình là trợ lý của {store_name}. "
+            f"Mình có thể hỗ trợ bạn về sản phẩm, giá cả, tồn kho "
+            f"và các chính sách của {store_name}. Bạn cần giúp gì ạ?"
         )
         return {
             "intent":     intent,

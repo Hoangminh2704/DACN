@@ -21,6 +21,8 @@ const Auth: React.FC = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [address, setAddress] = useState("");
   const [signUpError, setSignUpError] = useState("");
+  const [signUpSuccess, setSignUpSuccess] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
 
   const switchToLogin = () => {
     setIsLogin(true);
@@ -91,6 +93,7 @@ const Auth: React.FC = () => {
   const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
     setSignUpError("");
+    setSignUpSuccess(false);
 
     if (!username.trim()) {
       setSignUpError("Vui lòng nhập tên đăng nhập");
@@ -123,7 +126,20 @@ const Auth: React.FC = () => {
         const data = await r.json();
         if (!r.ok) throw new Error(data?.error || "Registration failed");
         localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/");
+        // Success: show message and switch to login tab with pre-filled email
+        setSignUpSuccess(true);
+        setRegisteredEmail(email);
+        setLoginEmail(email);
+        setUsername("");
+        setEmail("");
+        setPassword("");
+        setPhoneNumber("");
+        setAddress("");
+        // Auto-switch to login tab after 1.5 seconds
+        setTimeout(() => {
+          setIsLogin(true);
+          setSignUpSuccess(false);
+        }, 1500);
       })
       .catch((err) => setSignUpError(String(err.message || err)));
   };
@@ -145,7 +161,7 @@ const Auth: React.FC = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Migration failed");
       alert(
-        `Đã đồng bộ: ${data.migrated} người dùng. Xem console để biết chi tiết.`
+        `Đã đồng bộ: ${data.migrated} người dùng. Xem console để biết chi tiết.`,
       );
       console.log("Migration result:", data);
     } catch (err) {
@@ -157,108 +173,145 @@ const Auth: React.FC = () => {
     <>
       <Helmet>
         <title>{isLogin ? "Đăng Nhập" : "Đăng Ký"} | ShopSphere</title>
-        <meta name="description" content="Đăng nhập hoặc đăng ký tài khoản ShopSphere để mua sắm và quản lý đơn hàng." />
+        <meta
+          name="description"
+          content="Đăng nhập hoặc đăng ký tài khoản ShopSphere để mua sắm và quản lý đơn hàng."
+        />
       </Helmet>
       <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-tabs">
-          <button className={isLogin ? "active" : ""} onClick={switchToLogin}>
-            Đăng nhập
-          </button>
-          <button className={!isLogin ? "active" : ""} onClick={switchToSignUp}>
-            Đăng ký
-          </button>
-        </div>
+        <div className="auth-card">
+          <div className="auth-tabs">
+            <button className={isLogin ? "active" : ""} onClick={switchToLogin}>
+              Đăng nhập
+            </button>
+            <button
+              className={!isLogin ? "active" : ""}
+              onClick={switchToSignUp}
+            >
+              Đăng ký
+            </button>
+          </div>
 
-        <div
-          style={{
-            marginBottom: 10,
-            display: "flex",
-            justifyContent: "flex-end",
-          }}
-        >
-          <button
-            onClick={handleMigrate}
+          <div
             style={{
-              background: "transparent",
-              border: "none",
-              color: "#026987",
-              cursor: "pointer",
+              marginBottom: 10,
+              display: "flex",
+              justifyContent: "flex-end",
             }}
           >
-            Đồng bộ người dùng cục bộ
-          </button>
-        </div>
+            <button
+              onClick={handleMigrate}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "#026987",
+                cursor: "pointer",
+              }}
+            >
+              Đồng bộ người dùng cục bộ
+            </button>
+          </div>
 
-        {isLogin ? (
-          <form className="auth-form" onSubmit={handleLogin}>
-            <label>Email</label>
-            <input
-              value={loginEmail}
-              onChange={(e) => setLoginEmail(e.target.value)}
-            />
-            <label>Mật khẩu</label>
-            <input
-              type="password"
-              value={loginPassword}
-              onChange={(e) => setLoginPassword(e.target.value)}
-            />
-            {loginError && <div className="auth-error">{loginError}</div>}
-            <div className="auth-actions">
-              <button
-                type="button"
-                className="back-home"
-                onClick={() => navigate("/")}
-              >
-                Trở về trang chủ
-              </button>
-              <button type="submit" className="auth-submit">
-                Đăng nhập
-              </button>
-            </div>
-          </form>
-        ) : (
-          <form className="auth-form" onSubmit={handleSignUp}>
-            <label>Tên người dùng</label>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-            <label>Email</label>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} />
-            <label>Mật khẩu</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <label>Số điện thoại</label>
-            <input
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-            />
-            <label>Địa chỉ</label>
-            <input
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-            />
-            {signUpError && <div className="auth-error">{signUpError}</div>}
-            <div className="auth-actions">
-              <button
-                type="button"
-                className="back-home"
-                onClick={() => navigate("/")}
-              >
-                Trở về trang chủ
-              </button>
-              <button type="submit" className="auth-submit">
-                Đăng ký
-              </button>
-            </div>
-          </form>
-        )}
+          {isLogin ? (
+            <form className="auth-form" onSubmit={handleLogin}>
+              <label>Email</label>
+              <input
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+              />
+              <label>Mật khẩu</label>
+              <input
+                type="password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+              />
+              {loginError && <div className="auth-error">{loginError}</div>}
+              <div className="auth-actions">
+                <button
+                  type="button"
+                  className="back-home"
+                  onClick={() => navigate("/")}
+                >
+                  Trở về trang chủ
+                </button>
+                <button type="submit" className="auth-submit">
+                  Đăng nhập
+                </button>
+              </div>
+              <div style={{ marginTop: 12, textAlign: "right" }}>
+                <button
+                  type="button"
+                  onClick={() => navigate("/auth/forgot-password")}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "#026987",
+                    cursor: "pointer",
+                    fontSize: 14,
+                    padding: 0,
+                  }}
+                >
+                  Quên mật khẩu?
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form className="auth-form" onSubmit={handleSignUp}>
+              {signUpSuccess && (
+                <div
+                  style={{
+                    background: "#d4edda",
+                    border: "1px solid #c3e6cb",
+                    color: "#155724",
+                    padding: "12px",
+                    borderRadius: "6px",
+                    marginBottom: "16px",
+                    fontSize: "14px",
+                  }}
+                >
+                  ✓ Đăng ký tài khoản thành công! Vui lòng đăng nhập...
+                </div>
+              )}
+              <label>Tên người dùng</label>
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+              <label>Email</label>
+              <input value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label>Mật khẩu</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <label>Số điện thoại</label>
+              <input
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+              />
+              <label>Địa chỉ</label>
+              <input
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+              {signUpError && <div className="auth-error">{signUpError}</div>}
+              <div className="auth-actions">
+                <button
+                  type="button"
+                  className="back-home"
+                  onClick={() => navigate("/")}
+                >
+                  Trở về trang chủ
+                </button>
+                <button type="submit" className="auth-submit">
+                  Đăng ký
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
-    </div>
     </>
   );
 };

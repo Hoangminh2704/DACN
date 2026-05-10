@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useAdmin } from "@shared/contexts/AdminContext";
 import "./Appearance.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 
 interface FormData {
   name: string;
@@ -50,7 +51,7 @@ const Appearance: React.FC = () => {
 
   // Handle text input changes
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -163,7 +164,7 @@ const Appearance: React.FC = () => {
           headers: {
             "Content-Type": "multipart/form-data", // ← Quan trọng!
           },
-        }
+        },
       );
 
       console.log("✅ Store updated successfully:", response.data);
@@ -183,7 +184,7 @@ const Appearance: React.FC = () => {
       setSaveError(
         axios.isAxiosError(error)
           ? error.response?.data?.message || "Failed to save changes"
-          : "An unexpected error occurred"
+          : "An unexpected error occurred",
       );
     } finally {
       setIsSaving(false);
@@ -194,10 +195,7 @@ const Appearance: React.FC = () => {
   if (loading) {
     return (
       <div className="store-appearance store-appearance--loading">
-        <div className="store-appearance__loader">
-          <span className="material-symbols-outlined">progress_activity</span>
-          <p>Loading store information...</p>
-        </div>
+        <AdminLoading message="Loading store information..." />
       </div>
     );
   }

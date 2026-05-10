@@ -1,6 +1,7 @@
 // src/Component/admin/content/productManager/productManager.tsx
 import React, { useEffect, useState, useCallback } from "react";
 import "./ProductManager.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 import AddProductPopup from "../components/addProductPopup/addProductPopup";
 import ProductDetailModal from "../components/productDetailPopup/productDetailPopup";
 import type { ProductType } from "@shared/types/product"; // Interface gốc của bạn
@@ -37,12 +38,12 @@ const ProductManager: React.FC = () => {
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(
-    null
+    null,
   );
   // Edit mode states
   const [isEditPopupOpen, setIsEditPopupOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductType | null>(
-    null
+    null,
   );
 
   // --- 1. HÀM FETCH DỮ LIỆU ---
@@ -160,7 +161,7 @@ const ProductManager: React.FC = () => {
 
       await axios.put(
         `http://localhost:4000/api/products/${editingProduct.id}`,
-        payload
+        payload,
       );
       alert("✅ Cập nhật sản phẩm thành công!");
       setIsEditPopupOpen(false);
@@ -207,7 +208,11 @@ const ProductManager: React.FC = () => {
 
   // --- RENDER UI ---
   if (adminLoading)
-    return <div className="p-4 text-center">Đang tải Admin...</div>;
+    return (
+      <div className="p-4 text-center">
+        <AdminLoading message="Loading admin..." small />
+      </div>
+    );
   if (!shop)
     return (
       <div className="p-4 text-center text-red-500">Lỗi: Mất kết nối Shop</div>
@@ -252,7 +257,7 @@ const ProductManager: React.FC = () => {
             {loading ? (
               <tr>
                 <td colSpan={7} className="text-center p-4">
-                  Đang tải dữ liệu...
+                  <AdminLoading message="Đang tải dữ liệu..." />
                 </td>
               </tr>
             ) : products.length === 0 ? (
@@ -295,10 +300,10 @@ const ProductManager: React.FC = () => {
                       className={`status-badge ${
                         // So sánh string "In Stock" thay vì "IN_STOCK"
                         product.stockStatus === "In Stock" ||
-                          product.stockStatus === ("IN_STOCK" as any)
+                        product.stockStatus === ("IN_STOCK" as any)
                           ? "in-stock"
                           : "out-stock"
-                        }`}
+                      }`}
                     >
                       {product.stockStatus}
                     </span>

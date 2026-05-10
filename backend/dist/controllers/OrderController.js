@@ -17,13 +17,6 @@ class OrderController {
             const { customerName, customerPhone, customerEmail, address, items, total, storeId, } = req.body;
             // Try to get userId from token (if authenticated)
             const userId = req.userId || null;
-            console.log(`📦 Controller: Creating order for storeId: ${storeId}`);
-            if (userId) {
-                console.log(`👤 Authenticated user: ${userId}`);
-            }
-            else {
-                console.log(`👤 Guest checkout`);
-            }
             // Validation
             if (!storeId) {
                 return res.status(400).json({ error: "Missing required field: storeId" });
@@ -44,7 +37,7 @@ class OrderController {
                 items,
                 total,
                 storeId,
-                customerId: userId, // ✅ Pass customerId if authenticated
+                customerId: userId,
             });
             res.status(201).json(newOrder);
         });
@@ -111,7 +104,6 @@ class OrderController {
         this.getMyOrders = (0, catchAsync_1.catchAsync)(async (req, res) => {
             // userId is attached by authenticate middleware
             const userId = req.userId;
-            console.log(`📥 Controller: Fetching orders for customerId: ${userId}`);
             const orders = await OrderService_1.default.getMyOrders(userId);
             res.json({
                 success: true,
@@ -126,7 +118,6 @@ class OrderController {
         this.getMyOrderDetail = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const userId = req.userId;
             const { id } = req.params;
-            console.log(`📥 Controller: Fetching order ${id} for customerId: ${userId}`);
             const order = await OrderService_1.default.getMyOrderDetail(userId, id);
             res.json({
                 success: true,
@@ -140,12 +131,28 @@ class OrderController {
         this.cancelMyOrder = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const userId = req.userId;
             const { id } = req.params;
-            console.log(`🚫 Controller: Cancelling order ${id} for customerId: ${userId}`);
             const cancelledOrder = await OrderService_1.default.cancelMyOrder(userId, id);
             res.json({
                 success: true,
                 message: "Order cancelled successfully",
                 order: cancelledOrder,
+            });
+        });
+        /**
+         * GET /api/orders/pending-count
+         * Get count of pending orders for a store
+         */
+        this.getPendingCount = (0, catchAsync_1.catchAsync)(async (req, res) => {
+            const { storeId } = req.query;
+            if (!storeId) {
+                return res.status(400).json({
+                    error: "Missing required parameter: storeId",
+                });
+            }
+            const count = await OrderService_1.default.getPendingOrdersCount(String(storeId));
+            res.json({
+                success: true,
+                count: count,
             });
         });
     }

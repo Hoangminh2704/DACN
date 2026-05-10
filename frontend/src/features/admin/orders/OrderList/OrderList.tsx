@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getAllOrders } from "../../../../services/adminOrderApi";
 import type { Order, OrderStatus } from "../../../../types/order";
 import "./OrderList.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 
 const OrderList: React.FC = () => {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ const OrderList: React.FC = () => {
       if (user.shop && user.shop.id) {
         console.log(
           "✅ [OrderList] Found storeId from user.shop:",
-          user.shop.id
+          user.shop.id,
         );
         return user.shop.id;
       }
@@ -86,7 +87,7 @@ const OrderList: React.FC = () => {
       console.log("5️⃣ LocalStorage storeId:", localStorage.getItem("storeId"));
       console.log(
         "6️⃣ LocalStorage admin_shop_slug:",
-        localStorage.getItem("admin_shop_slug")
+        localStorage.getItem("admin_shop_slug"),
       );
 
       // Validate storeId before API call
@@ -107,7 +108,7 @@ const OrderList: React.FC = () => {
         console.log("9️⃣ Sample order:", response.orders[0]);
         console.log(
           "🔟 All order storeIds:",
-          response.orders.map((o) => o.storeId)
+          response.orders.map((o) => o.storeId),
         );
       }
 
@@ -192,12 +193,7 @@ const OrderList: React.FC = () => {
   if (loading) {
     return (
       <div className="order-list-container">
-        <div className="loading-state">
-          <span className="material-icons-outlined loading-icon">
-            hourglass_empty
-          </span>
-          <p>Loading orders...</p>
-        </div>
+        <AdminLoading message="Loading orders..." />
       </div>
     );
   }
@@ -288,8 +284,8 @@ const OrderList: React.FC = () => {
               {activeTab === "ALL"
                 ? "Orders will appear here once customers place them"
                 : `No ${getStatusText(
-                  activeTab as OrderStatus
-                ).toLowerCase()} orders`}
+                    activeTab as OrderStatus,
+                  ).toLowerCase()} orders`}
             </p>
           </div>
         ) : (
@@ -347,7 +343,7 @@ const OrderList: React.FC = () => {
                     <td className="col-status">
                       <span
                         className={`status-badge ${getStatusBadgeClass(
-                          order.status
+                          order.status,
                         )}`}
                       >
                         {getStatusText(order.status)}

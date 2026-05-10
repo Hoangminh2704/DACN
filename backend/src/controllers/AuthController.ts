@@ -76,6 +76,46 @@ export class AuthController {
   });
 
   /**
+   * POST /api/auth/forgot-password
+   * Request password reset email
+   */
+  forgotPassword = catchAsync(async (req: Request, res: Response) => {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        error: "Missing required field: email",
+      });
+    }
+
+    const result = await AuthService.forgotPassword({ email });
+
+    return res.json(result);
+  });
+
+  /**
+   * POST /api/auth/reset-password
+   * Reset password using token from email
+   */
+  resetPassword = catchAsync(async (req: Request, res: Response) => {
+    const { token, newPassword, confirmPassword } = req.body;
+
+    if (!token || !newPassword) {
+      return res.status(400).json({
+        error: "Missing required fields: token, newPassword",
+      });
+    }
+
+    const result = await AuthService.resetPassword({
+      token,
+      newPassword,
+      confirmPassword,
+    });
+
+    return res.json(result);
+  });
+
+  /**
    * POST /api/auth/migrate
    * Migrate local users
    */

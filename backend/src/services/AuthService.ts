@@ -1,7 +1,9 @@
 // src/services/AuthService.ts
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import prisma from "../utils/prisma";
 import { AppError } from "../middlewares/errorHandler";
+import EmailService from "./EmailService";
 
 interface RegisterUserData {
   username?: string;
@@ -21,6 +23,31 @@ interface RegisterMerchantData {
 interface LoginData {
   email: string;
   password: string;
+}
+
+interface ForgotPasswordData {
+  email: string;
+}
+
+interface ResetPasswordData {
+  token: string;
+  newPassword: string;
+  confirmPassword?: string;
+}
+
+const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
+
+const hashResetToken = (token: string) =>
+  crypto.createHash("sha256").update(token).digest("hex");
+
+const buildResetPasswordUrl = (token: string) => {
+  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+  return `${frontendUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
+};
+
+interface ResetTokenRow {
+  id: string;
+  userId: string;
 }
 
 export class AuthService {
@@ -84,7 +111,7 @@ export class AuthService {
     if (existingShop) {
       throw new AppError(
         `Shop name "${shopName}" is already taken. Please choose another name.`,
-        400
+        400,
       );
     }
 
@@ -144,7 +171,7 @@ export class AuthService {
 
     // Generate JWT token (simple mock - you should use a proper JWT library in production)
     const token = Buffer.from(
-      JSON.stringify({ userId: user.id, email: user.email, role: user.role })
+      JSON.stringify({ userId: user.id, email: user.email, role: user.role }),
     ).toString("base64");
 
     return {
@@ -163,10 +190,112 @@ export class AuthService {
   }
 
   /**
+   * Request password reset email
+   */
+  async forgotPassword(data: ForgotPasswordData) {
+    const { email } = data;
+
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (!user) {
+      return {
+        success: true,
+        message:
+          "Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.",
+      };
+    }
+
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    const tokenHash = hashResetToken(rawToken);
+    const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
+
+    await prisma.$executeRaw`
+      DELETE FROM "PasswordResetToken"
+      WHERE "userId" = CAST(${user.id} AS UUID)
+    `;
+
+    await prisma.$executeRaw`
+      INSERT INTO "PasswordResetToken" ("id", "userId", "tokenHash", "expiresAt")
+      VALUES (${crypto.randomUUID()}, CAST(${user.id} AS UUID), ${tokenHash}, ${expiresAt})
+    `;
+
+    await EmailService.sendPasswordResetEmail({
+      to: user.email,
+      username: user.username || user.email.split("@")[0],
+      resetUrl: buildResetPasswordUrl(rawToken),
+      expiresInMinutes: 30,
+    });
+
+    return {
+      success: true,
+      message:
+        "Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.",
+    };
+  }
+
+  /**
+   * Reset password using a valid token
+   */
+  async resetPassword(data: ResetPasswordData) {
+    const { token, newPassword, confirmPassword } = data;
+
+    if (newPassword.length < 6) {
+      throw new AppError("Mật khẩu mới phải có ít nhất 6 ký tự", 400);
+    }
+
+    if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+      throw new AppError("Mật khẩu xác nhận không khớp", 400);
+    }
+
+    const tokenHash = hashResetToken(token);
+    const resetTokens = await prisma.$queryRaw<ResetTokenRow[]>`
+      SELECT "id", "userId"
+      FROM "PasswordResetToken"
+      WHERE "tokenHash" = ${tokenHash}
+        AND "usedAt" IS NULL
+        AND "expiresAt" > NOW()
+      LIMIT 1
+    `;
+
+    const resetToken = resetTokens[0];
+
+    if (!resetToken) {
+      throw new AppError(
+        "Token đặt lại mật khẩu không hợp lệ hoặc đã hết hạn",
+        400,
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: resetToken.userId },
+        data: { passwordHash },
+      }),
+      prisma.$executeRaw`
+        UPDATE "PasswordResetToken"
+        SET "usedAt" = NOW()
+        WHERE "id" = ${resetToken.id}
+      `,
+      prisma.$executeRaw`
+        DELETE FROM "PasswordResetToken"
+        WHERE "userId" = CAST(${resetToken.userId} AS UUID)
+          AND "id" <> ${resetToken.id}
+      `,
+    ]);
+
+    return {
+      success: true,
+      message:
+        "Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.",
+    };
+  }
+
+  /**
    * Migrate local users (bulk import)
    */
   async migrateUsers(users: RegisterUserData[]) {
-
     const results: any[] = [];
 
     for (const userData of users) {

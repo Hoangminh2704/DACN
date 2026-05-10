@@ -14,6 +14,8 @@ router.get("/by-ids", ProductController_1.default.getProductsByIds);
 router.post("/sync", ProductController_1.default.syncProducts);
 // GET /api/products - Get products with filters (storeId, search, type, brand)
 router.get("/", ProductController_1.default.getProducts);
+// GET /api/products/recommend/:id - Get similar products (MUST be before /:id)
+router.get("/recommend/:id", ProductController_1.default.getSimilarProducts);
 // GET /api/products/:id - Get product by ID
 router.get("/:id", ProductController_1.default.getProductById);
 // POST /api/products - Create new product

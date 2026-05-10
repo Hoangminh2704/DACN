@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import ChatMessageBubble from "./ChatMessageBubble";
 import "../ChatbotWidget.css";
 
@@ -41,9 +42,8 @@ const ProductResultBubble: React.FC<{ products: Product[] }> = ({
                 }).format(p.price)}
               </div>
               <div className="product-actions">
-                <a
-                  className="btn"
-                  href={(() => {
+                {(() => {
+                  const to = (() => {
                     if (p.link) {
                       return p.link.startsWith("http")
                         ? p.link
@@ -53,10 +53,27 @@ const ProductResultBubble: React.FC<{ products: Product[] }> = ({
                     return shopSlug
                       ? `/shop/${shopSlug}/product/${productSlug}`
                       : `/product/${productSlug}`;
-                  })()}
-                >
-                  View product
-                </a>
+                  })();
+
+                  if (to.startsWith("http")) {
+                    return (
+                      <a
+                        className="btn"
+                        href={to}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        View product
+                      </a>
+                    );
+                  }
+
+                  return (
+                    <Link className="btn" to={to}>
+                      View product
+                    </Link>
+                  );
+                })()}
               </div>
             </div>
           </div>
