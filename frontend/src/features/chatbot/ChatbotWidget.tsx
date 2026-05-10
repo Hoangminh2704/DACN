@@ -430,53 +430,53 @@ export const ChatbotWidget: React.FC = () => {
         return;
       }
 
-      // ── Text / multi-agent path ───────────────────────────────────────────
-      const resp = await fetch(`${CHATBOT_API}/ask-multi-agent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: text, storeId: store?.id, sessionId }),
-      });
-
-      if (!resp.ok) throw new Error("Chat backend error");
-
-      const data = await resp.json();
-      const answer =
-        data.answer ??
-        data?.message ??
-        "Xin lỗi, mình không thể trả lời câu hỏi này.";
-      const productResults = ((data?.products ?? []) as ApiProduct[]).map(
-        normalizeProduct,
-      );
-      const draftOrder = parseDraftOrder(answer);
-
-      setItems((prev) => {
-        const next: ChatItem[] = [...prev];
-
-        if (draftOrder) {
-          // Render an interactive Order Card instead of raw JSON
-          const orderId = Date.now() + 1;
-          next.push({
-            id,
-            sender: "bot",
-            type: "order_card",
-            orderId,
-            details: draftOrder.details,
-            status: "pending",
-          });
-        } else {
-          next.push({ id, sender: "bot", type: "text", text: answer });
-          if (productResults.length > 0) {
-            next.push({
-              id: Date.now() + 2,
-              sender: "bot",
-              type: "products",
-              products: productResults,
-            });
+      // ── Text path: call Node.js AI backend ──────────────────────────────────
+      const userId = (() => {
+        try {
+          const userRaw = localStorage.getItem("user");
+          if (userRaw) {
+            const user = JSON.parse(userRaw);
+            return user?.id ?? "guest";
           }
+        } catch {
+          // ignore parse errors
+        }
+        return "guest";
+      })();
+
+      try {
+        const resp = await fetch("http://localhost:4000/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId,
+            userMessage: text,
+          }),
+        });
+
+        if (!resp.ok) {
+          throw new Error(`API error: ${resp.status}`);
         }
 
-        return next;
-      });
+        const data = await resp.json();
+        const answer = data.reply ?? "Mình không thể trả lời câu hỏi này.";
+
+        setItems((prev) => [
+          ...prev,
+          { id: Date.now() + 1, sender: "bot", type: "text", text: answer },
+        ]);
+      } catch (err) {
+        console.error("chat API error", err);
+        setItems((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 10,
+            sender: "bot",
+            type: "text",
+            text: "Xin lỗi, mất kết nối tới AI Server. Vui lòng thử lại!",
+          },
+        ]);
+      }
     } catch (err) {
       console.error("send error", err);
       setItems((prev) => [

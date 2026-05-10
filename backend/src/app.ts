@@ -5,6 +5,7 @@ import path from "path";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
 
 // Import routes
+import chatRoutes from "./routes/chat.routes";
 import authRoutes from "./routes/auth";
 import storeRoutes from "./routes/storeRoutes";
 import productRoutes from "./routes/products";
@@ -74,6 +75,7 @@ export function createApp(): Application {
 
   // Stats routes (Analytics Dashboard)
   app.use("/api/stats", statsRoutes);
+  app.use("/api/chat", chatRoutes);
 
   // ===== ERROR HANDLERS (MUST BE LAST) =====
   app.use(notFoundHandler); // 404 handler

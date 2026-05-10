@@ -1,0 +1,32 @@
+\babel@toc {english}{}\relax 
+\contentsline {table}{\numberline {1}{\ignorespaces Service Layer Components and Responsibilities}}{7}{table.caption.10}%
+\contentsline {table}{\numberline {2}{\ignorespaces Key API Endpoints}}{17}{table.caption.21}%
+\contentsline {table}{\numberline {3}{\ignorespaces Attribute Variability in Fashion Products}}{19}{table.caption.23}%
+\contentsline {table}{\numberline {4}{\ignorespaces OrderItem Snapshot Fields}}{43}{table.caption.47}%
+\contentsline {table}{\numberline {5}{\ignorespaces Testing Environment Configuration}}{47}{table.caption.52}%
+\contentsline {table}{\numberline {6}{\ignorespaces Authentication Module Test Cases}}{48}{table.caption.54}%
+\contentsline {table}{\numberline {7}{\ignorespaces Product Management Test Cases}}{48}{table.caption.56}%
+\contentsline {table}{\numberline {8}{\ignorespaces Shopping Cart Test Cases}}{49}{table.caption.58}%
+\contentsline {table}{\numberline {9}{\ignorespaces Order Processing Test Cases}}{49}{table.caption.60}%
+\contentsline {table}{\numberline {10}{\ignorespaces Store Customization Test Cases}}{50}{table.caption.62}%
+\contentsline {table}{\numberline {11}{\ignorespaces AI Chatbot Test Cases}}{50}{table.caption.64}%
+\contentsline {table}{\numberline {12}{\ignorespaces Multi-Tenant Isolation Test Cases}}{51}{table.caption.66}%
+\contentsline {table}{\numberline {13}{\ignorespaces API Response Time Measurements (100 concurrent users)}}{51}{table.caption.68}%
+\contentsline {table}{\numberline {14}{\ignorespaces Vector Search Performance Metrics}}{52}{table.caption.71}%
+\contentsline {table}{\numberline {15}{\ignorespaces Database Query Performance (10,000 products, 5,000 orders)}}{53}{table.caption.73}%
+\contentsline {table}{\numberline {16}{\ignorespaces Load Testing Results}}{53}{table.caption.75}%
+\contentsline {table}{\numberline {17}{\ignorespaces OWASP Top 10 Security Assessment}}{54}{table.caption.77}%
+\contentsline {table}{\numberline {18}{\ignorespaces Penetration Testing Findings}}{54}{table.caption.79}%
+\contentsline {table}{\numberline {19}{\ignorespaces Chatbot Evaluation Dataset Distribution}}{55}{table.caption.82}%
+\contentsline {table}{\numberline {20}{\ignorespaces AI Chatbot Accuracy Metrics}}{55}{table.caption.84}%
+\contentsline {table}{\numberline {21}{\ignorespaces Hybrid RAG vs. Pure Vector Search}}{57}{table.caption.88}%
+\contentsline {table}{\numberline {22}{\ignorespaces UAT Participant Profile}}{57}{table.caption.90}%
+\contentsline {table}{\numberline {23}{\ignorespaces User Acceptance Test Results}}{57}{table.caption.92}%
+\contentsline {table}{\numberline {24}{\ignorespaces Overall Test Coverage Summary}}{58}{table.caption.94}%
+\contentsline {table}{\numberline {25}{\ignorespaces Functional Requirements Achievement Summary}}{60}{table.caption.96}%
+\contentsline {table}{\numberline {26}{\ignorespaces Non-Functional Requirements Achievement}}{60}{table.caption.98}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Authentication Endpoints}}{70}{table.caption.116}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces Product Endpoints}}{70}{table.caption.117}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
