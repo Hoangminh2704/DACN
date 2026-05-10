@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, Dict
 import re
+import httpx
 
 from config.settings import settings
 from services.product_service import product_service
@@ -45,6 +46,23 @@ app.include_router(policy_sync_router, prefix="/api", tags=["policy-sync"])
 
 # Chat history per store (dict of store_id -> history)
 chat_histories = {}
+
+
+async def get_store_display_name(store_id: str) -> Optional[str]:
+    """Fetch a human-friendly store name from the main backend."""
+    backend_url = os.getenv("BACKEND_API_URL", "http://localhost:4000")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(f"{backend_url}/api/store/settings/{store_id}", timeout=5.0)
+            if response.status_code != 200:
+                return None
+            payload = response.json() or {}
+            data = payload.get("data") or payload
+            if isinstance(data, dict):
+                return data.get("name") or data.get("storeName") or data.get("shopName")
+    except Exception as exc:
+        print(f"⚠️ Could not fetch store display name for {store_id}: {exc}")
+    return None
 
 # ========================================
 # API ENDPOINTS (Legacy - v1)
@@ -104,8 +122,10 @@ async def ask_question(question: Question):
     try:
         # Lấy AI config từ store (nếu có storeId)
         ai_config = None
+        store_name = None
         if store_id:
             ai_config = await get_store_ai_config(store_id)
+            store_name = await get_store_display_name(store_id)
         
         # Tạo agent cho shop cụ thể với AI config
         agent = create_sales_agent_for_store(store_id, ai_config) if store_id else sales_agent
@@ -187,11 +207,13 @@ async def ask_multi_agent(req: MultiAgentRequest):
     try:
         # Load per-store AI config
         ai_config = await get_store_ai_config(store_id)
+        store_name = await get_store_display_name(store_id)
 
         # Initialise state
         initial_state = {
             "messages":   [HumanMessage(content=query)],
             "store_id":   store_id,
+            "store_name": store_name,
             "next_agent": None,
             "intent":     None,
             "answer":     None,

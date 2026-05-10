@@ -104,7 +104,7 @@ const MarketplacePage: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm shop theo tên, slug hoặc mô tả..."
             />
-            <a href="/register" className="marketplace-hero__cta">
+            <a href="/" className="marketplace-hero__cta">
               Trở thành merchant
             </a>
           </div>

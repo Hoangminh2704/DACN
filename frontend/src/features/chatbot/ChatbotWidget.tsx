@@ -61,12 +61,14 @@ type ApiProduct = {
 
 // ─── Chat persistence ─────────────────────────────────────────────────────────
 
-const DEFAULT_WELCOME: ChatItem[] = [
+const makeDefaultWelcome = (storeName?: string): ChatItem[] => [
   {
     id: 1,
     sender: "bot",
     type: "text",
-    text: "Chào bạn! Mình là trợ lý bán hàng của ShopSphere. Bạn cần tư vấn sản phẩm hoặc muốn đặt hàng?",
+    text: storeName
+      ? `Chào bạn! Mình là trợ lý bán hàng của ${storeName}. Bạn cần tư vấn sản phẩm hoặc muốn đặt hàng?`
+      : "Chào bạn! Mình là trợ lý bán hàng. Bạn cần tư vấn sản phẩm hoặc muốn đặt hàng?",
   },
 ];
 
@@ -78,15 +80,15 @@ const getStorageKey = (storeId: string | undefined): string =>
   `chat_history_${storeId ?? "default"}`;
 
 /** Load parsed history from localStorage, or fall back to the welcome message. */
-const loadHistory = (key: string): ChatItem[] => {
+const loadHistory = (key: string, storeName?: string): ChatItem[] => {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return DEFAULT_WELCOME;
     const parsed = JSON.parse(raw) as ChatItem[];
     if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    return DEFAULT_WELCOME;
+    return makeDefaultWelcome(storeName);
   } catch {
-    return DEFAULT_WELCOME;
+    return makeDefaultWelcome(storeName);
   }
 };
 
@@ -241,8 +243,44 @@ export const ChatbotWidget: React.FC = () => {
   // ── Lazy initial state — read from localStorage on first render ─────────────
   const storageKey = getStorageKey(store?.id);
   const sessionKey = `chat_session_${store?.id ?? "default"}`;
-  const [items, setItems] = useState<ChatItem[]>(() => loadHistory(storageKey));
-  const [sessionId] = useState<string>(() => {
+
+  // Detect full page reload (F5) so we can clear persisted chat only on reload.
+  const isPageReload = (() => {
+    try {
+      const navEntries =
+        performance.getEntriesByType &&
+        performance.getEntriesByType("navigation");
+      if (navEntries && navEntries.length > 0) {
+        return navEntries[0].type === "reload";
+      }
+      // Fallback for older browsers
+      // @ts-ignore
+      if (
+        (performance as any).navigation &&
+        (performance as any).navigation.type !== undefined
+      ) {
+        // 1 === TYPE_RELOAD
+        // @ts-ignore
+        return (performance as any).navigation.type === 1;
+      }
+    } catch {
+      // ignore
+    }
+    return false;
+  })();
+
+  if (isPageReload) {
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {
+      // ignore
+    }
+  }
+
+  const [items, setItems] = useState<ChatItem[]>(() =>
+    loadHistory(storageKey, store?.name),
+  );
+  const [sessionId, setSessionId] = useState<string>(() => {
     const stored = localStorage.getItem(sessionKey);
     if (stored) return stored;
     const newId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
@@ -269,6 +307,31 @@ export const ChatbotWidget: React.FC = () => {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [items]);
+
+  // ── Reset chat when switching stores ──────────────────────────────────────────
+  useEffect(() => {
+    // When user navigates into a different shop, reset UI history and session.
+    try {
+      const key = getStorageKey(store?.id);
+      // Clear persisted history for this store to ensure a fresh chat on entry
+      localStorage.removeItem(key);
+    } catch {
+      // ignore storage errors
+    }
+
+    // Reset in-memory items to welcome for the new store
+    setItems(makeDefaultWelcome(store?.name));
+
+    // Generate a new session id for the new store
+    try {
+      const newSession = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      const sk = `chat_session_${store?.id ?? "default"}`;
+      localStorage.setItem(sk, newSession);
+      setSessionId(newSession);
+    } catch {
+      // ignore
+    }
+  }, [store?.id]);
 
   // ── Voice input ─────────────────────────────────────────────────────────────
   const handleVoiceTranscript = useCallback((text: string) => {

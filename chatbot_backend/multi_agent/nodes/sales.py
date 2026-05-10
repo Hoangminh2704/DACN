@@ -7,6 +7,7 @@ Tools used:
   - search_documents           : PDF / policy documents (cross-use with Support)
 """
 import json
+from collections import Counter
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from langchain_core.tools import tool as lc_tool
@@ -75,6 +76,9 @@ LUÔN NHỚ:
 - Tools TỰ ĐỘNG filter theo shop hiện tại (merchant_id)
 - Trả lời tiếng Việt, thân thiện, chính xác
 - Ưu tiên 3-5 sản phẩm phù hợp nhất
+- Nếu khách hỏi shop đang bán gì / chuyên bán gì / bán những gì, hãy trả lời theo NHÓM DANH MỤC sản phẩm (categories) thay vì liệt kê từng sản phẩm.
+- Với câu hỏi tổng quan về shop, ưu tiên mô tả ngắn gọn: shop đang bán các nhóm hàng nào, rồi mới đưa 1-2 ví dụ sản phẩm tiêu biểu nếu cần.
+- Khi tóm tắt danh mục, luôn dùng categories lấy từ dữ liệu thật của shop hiện tại, không dùng whitelist hay map cố định theo loại hàng.
 
 ⚠️ QUY TẮC NGHIÊM NGẶT KHI TẠO ĐƠN HÀNG:
 
@@ -162,6 +166,75 @@ def _format_products_fallback(products: list[dict]) -> str:
         stock_text = "Còn hàng" if str(stock_status).upper() != "OUT_OF_STOCK" else "Hết hàng"
         lines.append(f"• {name} - {price}{discount_text} [{stock_text}]")
     return "\n".join(lines)
+
+
+def _format_category_label(category: str) -> str:
+    normalized = (category or "").strip().lower()
+    if not normalized:
+        return ""
+    display = normalized.replace("_", " ").replace("-", " ").strip()
+    return " ".join(display.split())
+
+
+def _is_shop_overview_question(text: str) -> bool:
+    normalized = text.strip().lower()
+    keywords = (
+        "shop này bán gì",
+        "shop này chuyên bán gì",
+        "shop bán gì",
+        "bán những gì",
+        "chuyên bán gì",
+        "đang bán gì",
+        "shop có gì",
+        "cửa hàng có gì",
+    )
+    return any(keyword in normalized for keyword in keywords)
+
+
+def _summarize_categories(products: list[dict]) -> tuple[list[str], list[str]]:
+    categories = []
+    sample_products = []
+
+    for product in products:
+        category = (product.get("category") or "").strip()
+        name = (product.get("name") or "").strip()
+        if category:
+            categories.append(_format_category_label(category))
+        elif name:
+            # Fallback: infer a broad category from the product name itself
+            categories.append(name)
+
+    # keep stable order while deduplicating
+    seen = set()
+    unique_categories = []
+    for category in categories:
+        normalized = category.lower()
+        if normalized not in seen:
+            seen.add(normalized)
+            unique_categories.append(category)
+
+    for product in products[:3]:
+        name = (product.get("name") or "").strip()
+        if name:
+            sample_products.append(name)
+
+    return unique_categories[:5], sample_products[:3]
+
+
+def _build_shop_overview_answer(store_name: str, products: list[dict]) -> str:
+    categories, samples = _summarize_categories(products)
+
+    if categories:
+        cat_text = ", ".join(categories)
+        answer = f"{store_name} đang bán các nhóm sản phẩm như: {cat_text}."
+        if samples:
+            answer += f" Ví dụ một vài sản phẩm tiêu biểu: {', '.join(samples)}."
+        return answer
+
+    if samples:
+        return f"{store_name} hiện có một số sản phẩm nổi bật như: {', '.join(samples)}."
+
+    return f"Hiện mình chưa đủ dữ liệu để tóm tắt danh mục sản phẩm của {store_name}. Bạn có thể hỏi cụ thể hơn về một loại sản phẩm hoặc xem danh sách sản phẩm của shop nhé."
 
 
 def _build_product_answer(products: list[dict]) -> str:
@@ -265,6 +338,7 @@ def sales_node(state: AgentState) -> AgentState:
     import asyncio
 
     store_id     = state["store_id"]
+    store_name   = state.get("store_name") or "shop này"
     last_message = state["messages"][-1].content
     chat_history = state.get("messages", [])[:-1]  # exclude the latest HumanMessage
 
@@ -274,7 +348,8 @@ def sales_node(state: AgentState) -> AgentState:
     except RuntimeError:
         # Fallback if an event loop is already running
         ai_config = asyncio.get_event_loop().run_until_complete(get_store_ai_config(store_id))
-    system_prompt = build_custom_system_prompt(_BASE_SALES_PROMPT, ai_config)
+    store_prompt = _BASE_SALES_PROMPT.replace("ShopSphere", store_name)
+    system_prompt = build_custom_system_prompt(store_prompt, ai_config)
 
     # Build merchant-scoped tools
     tools = _build_sales_tools(store_id, ai_config)
@@ -333,7 +408,11 @@ def sales_node(state: AgentState) -> AgentState:
                 extracted = _parse_tool_products(tool_result)
                 if extracted:
                     latest_products = extracted
-                    final_answer = _build_product_answer(latest_products)
+                    is_overview_question = _is_shop_overview_question(last_message)
+                    if is_overview_question:
+                        final_answer = _build_shop_overview_answer(store_name, latest_products)
+                    else:
+                        final_answer = _build_product_answer(latest_products)
 
                     # ── BUY SIGNAL: keep looping so LLM can call create_draft_order ──
                     buy_signals = (

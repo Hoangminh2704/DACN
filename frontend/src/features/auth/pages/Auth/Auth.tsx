@@ -21,6 +21,8 @@ const Auth: React.FC = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [address, setAddress] = useState("");
   const [signUpError, setSignUpError] = useState("");
+  const [signUpSuccess, setSignUpSuccess] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
 
   const switchToLogin = () => {
     setIsLogin(true);
@@ -91,6 +93,7 @@ const Auth: React.FC = () => {
   const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
     setSignUpError("");
+    setSignUpSuccess(false);
 
     if (!username.trim()) {
       setSignUpError("Vui lòng nhập tên đăng nhập");
@@ -123,7 +126,20 @@ const Auth: React.FC = () => {
         const data = await r.json();
         if (!r.ok) throw new Error(data?.error || "Registration failed");
         localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/");
+        // Success: show message and switch to login tab with pre-filled email
+        setSignUpSuccess(true);
+        setRegisteredEmail(email);
+        setLoginEmail(email);
+        setUsername("");
+        setEmail("");
+        setPassword("");
+        setPhoneNumber("");
+        setAddress("");
+        // Auto-switch to login tab after 1.5 seconds
+        setTimeout(() => {
+          setIsLogin(true);
+          setSignUpSuccess(false);
+        }, 1500);
       })
       .catch((err) => setSignUpError(String(err.message || err)));
   };
@@ -241,6 +257,21 @@ const Auth: React.FC = () => {
             </form>
           ) : (
             <form className="auth-form" onSubmit={handleSignUp}>
+              {signUpSuccess && (
+                <div
+                  style={{
+                    background: "#d4edda",
+                    border: "1px solid #c3e6cb",
+                    color: "#155724",
+                    padding: "12px",
+                    borderRadius: "6px",
+                    marginBottom: "16px",
+                    fontSize: "14px",
+                  }}
+                >
+                  ✓ Đăng ký tài khoản thành công! Vui lòng đăng nhập...
+                </div>
+              )}
               <label>Tên người dùng</label>
               <input
                 value={username}

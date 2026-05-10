@@ -21,6 +21,7 @@ class AgentState(TypedDict, total=False):
         (from node outputs) into the existing list rather than replacing it.
 
     store_id : str
+        Store name for human-friendly replies (e.g. greeting, identity).
         Tenant identifier. All tool calls MUST filter by this value to
         enforce data isolation between merchants.
 
@@ -45,6 +46,8 @@ class AgentState(TypedDict, total=False):
     messages: Annotated[list[BaseMessage], add_messages]
 
     store_id: str
+
+    store_name: str | None
 
     next_agent: (
         Literal["Support_Agent", "Sales_Agent"]

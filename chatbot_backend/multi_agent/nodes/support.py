@@ -117,12 +117,15 @@ def support_node(state: AgentState) -> AgentState:
       4. Returns `answer` (terminal) and appends messages.
     """
     store_id     = state["store_id"]
+    store_name   = state.get("store_name") or "shop này"
     last_message = state["messages"][-1].content
 
     rag_context  = _rag_search(last_message, store_id, top_k=5)
 
+    support_prompt = _SUPPORT_SYSTEM_PROMPT.replace("ShopSphere", store_name)
+
     full_prompt = (
-        f"{_SUPPORT_SYSTEM_PROMPT}\n\n"
+        f"{support_prompt}\n\n"
         f"KẾT QUẢ TÌM KIẾM TÀI LIỆU:\n{rag_context}\n\n"
         f"Câu hỏi của khách: {last_message}"
     )

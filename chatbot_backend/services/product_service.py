@@ -1,5 +1,6 @@
 import sys
 import os
+from typing import Optional
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from config.settings import settings
@@ -15,26 +16,9 @@ class ProductService:
     _MIN_SCORE         = 10    # was 20 — too strict for short queries
     _GOOD_SCORE        = 25    # boost priority for high-relevance matches
 
-    # ── Query expansion ────────────────────────────────────────────────────────
-    EXPANSION_RULES: list[tuple[tuple[str, ...], str]] = [
-        (("chơi game", "gaming"),         "laptop gaming hiệu năng cao card đồ họa CPU RAM chơi LOL PUBG Valorant mượt"),
-        (("pin trâu", "pin lâu"),           "battery pin dung lượng cao mAh sạc nhanh"),
-        (("chụp hình", "camera"),           "camera megapixel zoom chụp ảnh quay video"),
-        (("mỏng nhẹ",),                    "thin light portable nhẹ di động"),
-        (("văn phòng", "học tập"),         "office productivity làm việc học tập"),
-        (("cà phê", "mang đi", "di động"), "portable di động nhỏ gọn"),
-    ]
-
     @staticmethod
     def expand_query(query: str) -> str:
-        """Mở rộng query với keywords liên quan."""
-        query_lower = query.lower()
-        extra_parts = []
-        for triggers, expansion in ProductService.EXPANSION_RULES:
-            if any(t in query_lower for t in triggers):
-                extra_parts.append(expansion)
-        if extra_parts:
-            return f"{query} {' '.join(extra_parts)}"
+        """Giữ query gốc để tránh hardcode theo từng loại sản phẩm."""
         return query
 
     @staticmethod
@@ -46,7 +30,7 @@ class ProductService:
 
     @staticmethod
     def calculate_relevance_score(query: str, doc_content: str, has_price_filter: bool = False) -> int:
-        """Tính điểm relevance — dùng expanded query để so khớp."""
+        """Tính điểm relevance dựa trên độ giao nhau giữa token query và nội dung."""
         keywords = ProductService._build_score_keywords(query)
         content  = doc_content.lower()
         score    = 0
@@ -56,25 +40,45 @@ class ProductService:
             if kw in content:
                 score += 10
 
-        # Bonus: category match
-        if "laptop" in keywords and "laptop" in content:
-            score += 20
-        if "điện thoại" in keywords and ("điện thoại" in content or "smartphone" in content):
-            score += 20
-
-        # Bonus: use-case match
-        if "chơi game" in keywords and "gaming" in content:
-            score += 30
-        if "pin trâu" in keywords and "pin" in content:
-            score += 30
-
         if has_price_filter:
             score += 15
 
         return score
 
     @staticmethod
-    def search_products(query: str, store_id: str = None, limit: int = 10):
+    def _normalize_text(value: str | None) -> str:
+        return (value or "").strip().lower()
+
+    @staticmethod
+    def _tokenize_category(value: str | None) -> set[str]:
+        text = ProductService._normalize_text(value)
+        return {token for token in text.replace("-", " ").split() if len(token) > 1}
+
+    @staticmethod
+    def _category_matches(product_category: str | None, detected_category: str | None, product_name: str = "", product_desc: str = "") -> bool:
+        """Check whether product metadata matches the detected category using token overlap."""
+        detected_tokens = ProductService._tokenize_category(detected_category)
+        if not detected_tokens:
+            return False
+
+        product_category_norm = ProductService._normalize_text(product_category)
+        haystack_tokens = ProductService._tokenize_category(
+            f"{product_category_norm} {product_name} {product_desc}"
+        )
+
+        if not haystack_tokens:
+            return False
+
+        overlap = detected_tokens.intersection(haystack_tokens)
+        if overlap:
+            return True
+
+        # Fallback: direct substring on normalized text for descriptive categories.
+        haystack = f"{product_category_norm} {product_name.lower()} {product_desc.lower()}"
+        return ProductService._normalize_text(detected_category) in haystack
+
+    @staticmethod
+    def search_products(query: str, store_id: str = None, limit: int = 10, category: Optional[str] = None):
         """
         Tìm kiếm semantic — thứ tự ưu tiên:
           1. Vector search (ChromaDB) nếu có store_id
@@ -96,18 +100,20 @@ class ProductService:
 
         # 3. Vector search (filter theo shop nếu có)
         if store_id:
-            print(f"[Product Service] Vector search in store: {store_id}")
+            print(f"[Product Service] Vector search in store: {store_id} (category={category})")
             results = vector_service.similarity_search_by_store(
                 expanded_query,
                 store_id=store_id,
-                k=limit * 3   # fetch nhiều hơn để lọc
+                k=limit * 3,   # fetch nhiều hơn để lọc
             )
         else:
-            print("[Product Service] Vector search across all stores")
+            print(f"[Product Service] Vector search across all stores (category={category})")
             results = vector_service.similarity_search(expanded_query, k=limit * 3)
 
         # 4. Deduplicate và lọc theo score
         products_dict: dict[str, dict] = {}   # id → product
+
+        raw_products: list[dict[str, object]] = []
 
         for doc in results:
             metadata    = doc.metadata
@@ -130,7 +136,7 @@ class ProductService:
             if score < ProductService._MIN_SCORE:
                 continue
 
-            products_dict[str(product_id)] = {
+            raw_products.append({
                 "id":               product_id,
                 "name":             metadata.get("productName", ""),
                 "category":         metadata.get("category", ""),
@@ -140,7 +146,28 @@ class ProductService:
                 "relevance_score":  score,
                 "snippet":          doc.page_content[:200],
                 "_source":          "vector",
-            }
+            })
+
+        # If image category exists, prefer products that match the detected category.
+        if category and raw_products:
+            matched = [
+                p for p in raw_products
+                if ProductService._category_matches(
+                    p.get("category"),
+                    category,
+                    str(p.get("name") or ""),
+                    str(p.get("snippet") or ""),
+                )
+            ]
+
+            if matched:
+                print(f"[Product Service] Category match hit → {len(matched)} products")
+                raw_products = matched
+            else:
+                print("[Product Service] No exact category hit from vector results, keeping broad candidates")
+
+        for p in raw_products:
+            products_dict[str(p["id"])] = p
 
         print(f"[Product Service] Vector search → {len(products_dict)} products above threshold")
 
@@ -160,6 +187,16 @@ class ProductService:
                 product_id = str(item["id"])
                 if product_id in products_dict:
                     continue
+
+                # If category provided, filter DB matches by category
+                if category and products_dict:
+                    if not ProductService._category_matches(
+                        item.get("category"),
+                        category,
+                        item.get("productName", ""),
+                        item.get("description", ""),
+                    ):
+                        continue
 
                 # Lightweight score for DB results (just keyword presence)
                 name   = (item.get("productName") or "").lower()
