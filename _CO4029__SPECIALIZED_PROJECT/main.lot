@@ -1,51 +1,35 @@
 \thispagestyle {empty}
-\contentsline {table}{\numberline {2}{\ignorespaces Dual AI Strategy: Knowledge vs. Behavior}}{10}{table.caption.8}%
-\contentsline {table}{\numberline {3}{\ignorespaces LLaMA-3 8B Model Specifications}}{14}{table.caption.10}%
-\contentsline {table}{\numberline {4}{\ignorespaces Full Fine-tuning vs. PEFT Comparison}}{15}{table.caption.11}%
-\contentsline {table}{\numberline {5}{\ignorespaces Quantization Formats Comparison}}{16}{table.caption.12}%
-\contentsline {table}{\numberline {6}{\ignorespaces Knowledge vs. Behavior in E-commerce Chatbot}}{18}{table.caption.15}%
+\contentsline {table}{\numberline {2}{\ignorespaces Dual AI Strategy: Knowledge vs. Behavior}}{14}{table.caption.8}%
+\contentsline {table}{\numberline {3}{\ignorespaces LLaMA-3 8B Model Specifications}}{18}{table.caption.10}%
+\contentsline {table}{\numberline {4}{\ignorespaces Full Fine-tuning vs. PEFT Comparison}}{18}{table.caption.11}%
+\contentsline {table}{\numberline {5}{\ignorespaces Quantization Formats Comparison}}{20}{table.caption.12}%
+\contentsline {table}{\numberline {6}{\ignorespaces Knowledge vs. Behavior in E-commerce Chatbot}}{21}{table.caption.15}%
 \contentsline {table}{\numberline {7}{\ignorespaces Google Colab T4 GPU Specifications}}{25}{table.caption.21}%
-\contentsline {table}{\numberline {8}{\ignorespaces GPU Comparison: RTX 3070 vs Google Colab T4}}{25}{table.caption.22}%
-\contentsline {table}{\numberline {9}{\ignorespaces Complete Technology Stack for Hybrid RAG + LoRA System}}{27}{table.caption.23}%
-\contentsline {table}{\numberline {10}{\ignorespaces System Actors and Their Roles}}{31}{table.caption.26}%
-\contentsline {table}{\numberline {11}{\ignorespaces Use Case Summary}}{40}{table.caption.33}%
-\contentsline {table}{\numberline {12}{\ignorespaces Use Case Specification: Browse Products (UC-C01)}}{41}{table.caption.34}%
-\contentsline {table}{\numberline {13}{\ignorespaces Use Case Specification: Add to Cart (UC-C02)}}{42}{table.caption.35}%
-\contentsline {table}{\numberline {14}{\ignorespaces Use Case Specification: Checkout (UC-C03)}}{43}{table.caption.36}%
-\contentsline {table}{\numberline {15}{\ignorespaces Use Case Specification: Chat with AI Assistant (UC-C05)}}{44}{table.caption.37}%
-\contentsline {table}{\numberline {16}{\ignorespaces Use Case Specification: Upload Policy Documents (UC-M04)}}{45}{table.caption.38}%
-\contentsline {table}{\numberline {17}{\ignorespaces Store Entity Specification}}{46}{table.caption.40}%
-\contentsline {table}{\numberline {18}{\ignorespaces Product Entity Specification}}{46}{table.caption.41}%
-\contentsline {table}{\numberline {19}{\ignorespaces Order Entity Specification}}{47}{table.caption.42}%
-\contentsline {table}{\numberline {20}{\ignorespaces User Entity Specification}}{47}{table.caption.43}%
-\contentsline {table}{\numberline {21}{\ignorespaces Authentication API Endpoints}}{49}{table.caption.45}%
-\contentsline {table}{\numberline {22}{\ignorespaces Product API Endpoints}}{49}{table.caption.46}%
-\contentsline {table}{\numberline {23}{\ignorespaces Cart API Endpoints}}{49}{table.caption.47}%
-\contentsline {table}{\numberline {24}{\ignorespaces Order API Endpoints}}{50}{table.caption.48}%
-\contentsline {table}{\numberline {25}{\ignorespaces Store API Endpoints}}{50}{table.caption.49}%
-\contentsline {table}{\numberline {26}{\ignorespaces AI Chatbot API Endpoints}}{50}{table.caption.50}%
-\contentsline {table}{\numberline {27}{\ignorespaces LoRA Training Results on Google Colab T4}}{82}{table.caption.56}%
-\contentsline {table}{\numberline {28}{\ignorespaces Implementation Summary}}{83}{table.caption.58}%
-\contentsline {table}{\numberline {29}{\ignorespaces Testing Environment Configuration}}{85}{table.caption.61}%
-\contentsline {table}{\numberline {30}{\ignorespaces Authentication Module Test Cases}}{86}{table.caption.63}%
-\contentsline {table}{\numberline {31}{\ignorespaces Product Management Test Cases}}{87}{table.caption.65}%
-\contentsline {table}{\numberline {32}{\ignorespaces Shopping Cart Test Cases}}{88}{table.caption.67}%
-\contentsline {table}{\numberline {33}{\ignorespaces Order Processing Test Cases}}{89}{table.caption.69}%
-\contentsline {table}{\numberline {34}{\ignorespaces Store Customization Test Cases}}{90}{table.caption.71}%
-\contentsline {table}{\numberline {35}{\ignorespaces AI Chatbot Test Cases}}{90}{table.caption.73}%
-\contentsline {table}{\numberline {36}{\ignorespaces Multi-Tenant Isolation Test Cases}}{92}{table.caption.76}%
-\contentsline {table}{\numberline {37}{\ignorespaces API Response Time Measurements (100 concurrent users)}}{93}{table.caption.80}%
-\contentsline {table}{\numberline {38}{\ignorespaces Vector Search Performance Metrics}}{94}{table.caption.83}%
-\contentsline {table}{\numberline {39}{\ignorespaces Database Query Performance (10,000 products, 5,000 orders)}}{94}{table.caption.85}%
-\contentsline {table}{\numberline {40}{\ignorespaces Load Testing Results}}{94}{table.caption.87}%
-\contentsline {table}{\numberline {41}{\ignorespaces OWASP Top 10 Security Assessment}}{95}{table.caption.91}%
-\contentsline {table}{\numberline {42}{\ignorespaces Penetration Testing Findings}}{96}{table.caption.93}%
-\contentsline {table}{\numberline {43}{\ignorespaces Chatbot Evaluation Dataset Distribution}}{97}{table.caption.97}%
-\contentsline {table}{\numberline {44}{\ignorespaces AI Chatbot Accuracy Metrics}}{97}{table.caption.99}%
-\contentsline {table}{\numberline {45}{\ignorespaces Hybrid RAG vs. Pure Vector Search}}{98}{table.caption.103}%
-\contentsline {table}{\numberline {46}{\ignorespaces UAT Participant Profile}}{98}{table.caption.107}%
-\contentsline {table}{\numberline {47}{\ignorespaces User Acceptance Test Results}}{99}{table.caption.109}%
-\contentsline {table}{\numberline {48}{\ignorespaces Overall Test Coverage Summary}}{100}{table.caption.113}%
-\contentsline {table}{\numberline {49}{\ignorespaces Functional Requirements Achievement Summary}}{102}{table.caption.120}%
-\contentsline {table}{\numberline {50}{\ignorespaces Non-Functional Requirements Achievement}}{103}{table.caption.122}%
-\contentsline {table}{\numberline {51}{\ignorespaces AI Chatbot Performance Metrics}}{104}{table.caption.127}%
+\contentsline {table}{\numberline {8}{\ignorespaces Complete Technology Stack}}{26}{table.caption.22}%
+\contentsline {table}{\numberline {9}{\ignorespaces System Actors and Their Roles}}{29}{table.caption.25}%
+\contentsline {table}{\numberline {16}{\ignorespaces Use Case Summary}}{39}{table.caption.32}%
+\contentsline {table}{\numberline {28}{\ignorespaces Google Colab T4 GPU Specifications}}{50}{table.caption.42}%
+\contentsline {table}{\numberline {29}{\ignorespaces LoRA Training Results}}{52}{table.caption.44}%
+\contentsline {table}{\numberline {30}{\ignorespaces Implementation Summary}}{52}{table.caption.46}%
+\contentsline {table}{\numberline {31}{\ignorespaces Testing Environment Configuration}}{54}{table.caption.49}%
+\contentsline {table}{\numberline {32}{\ignorespaces Authentication Module Test Cases}}{55}{table.caption.51}%
+\contentsline {table}{\numberline {33}{\ignorespaces Product Management Test Cases}}{55}{table.caption.53}%
+\contentsline {table}{\numberline {34}{\ignorespaces Shopping Cart Test Cases}}{56}{table.caption.55}%
+\contentsline {table}{\numberline {35}{\ignorespaces Order Processing Test Cases}}{56}{table.caption.57}%
+\contentsline {table}{\numberline {36}{\ignorespaces Store Customization Test Cases}}{57}{table.caption.59}%
+\contentsline {table}{\numberline {37}{\ignorespaces AI Chatbot Test Cases}}{57}{table.caption.61}%
+\contentsline {table}{\numberline {38}{\ignorespaces Multi-Tenant Isolation Test Cases}}{58}{table.caption.63}%
+\contentsline {table}{\numberline {39}{\ignorespaces API Response Time Measurements (100 concurrent users)}}{58}{table.caption.66}%
+\contentsline {table}{\numberline {40}{\ignorespaces Vector Search Performance Metrics}}{59}{table.caption.69}%
+\contentsline {table}{\numberline {41}{\ignorespaces Database Query Performance}}{59}{table.caption.71}%
+\contentsline {table}{\numberline {42}{\ignorespaces Load Testing Results}}{59}{table.caption.73}%
+\contentsline {table}{\numberline {43}{\ignorespaces OWASP Top 10 Security Assessment}}{60}{table.caption.77}%
+\contentsline {table}{\numberline {44}{\ignorespaces Chatbot Evaluation Dataset Distribution}}{61}{table.caption.81}%
+\contentsline {table}{\numberline {45}{\ignorespaces AI Chatbot Accuracy Metrics}}{61}{table.caption.83}%
+\contentsline {table}{\numberline {46}{\ignorespaces Hybrid RAG vs. Pure Vector Search}}{61}{table.caption.86}%
+\contentsline {table}{\numberline {47}{\ignorespaces UAT Participant Profile}}{62}{table.caption.89}%
+\contentsline {table}{\numberline {48}{\ignorespaces User Acceptance Test Results}}{62}{table.caption.91}%
+\contentsline {table}{\numberline {49}{\ignorespaces Overall Test Coverage Summary}}{63}{table.caption.94}%
+\contentsline {table}{\numberline {50}{\ignorespaces Functional Requirements Achievement Summary}}{64}{table.caption.100}%
+\contentsline {table}{\numberline {51}{\ignorespaces Non-Functional Requirements Achievement}}{65}{table.caption.102}%
+\contentsline {table}{\numberline {52}{\ignorespaces AI Chatbot Performance Metrics}}{66}{table.caption.107}%

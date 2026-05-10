@@ -129,15 +129,15 @@
 \fancyfoot{}
 \fancyfoot[L]{\scriptsize Graduation Thesis (CO4029) - Semester Year 2025 - 2026}
 \fancyfoot[R]{\scriptsize Page {\thepage}/\pageref{LastPage}}
-renewcommand{\headrulewidth}{0.3pt}
-renewcommand{\footrulewidth}{0.3pt}
+\renewcommand{\headrulewidth}{0.3pt} % Thêm dấu \ ở đây
+\renewcommand{\footrulewidth}{0.3pt} % Thêm dấu \ ở đây
 
 % ============================================================================
 % SECTION DEPTH
 % ============================================================================
 \makeatletter
 \newcounter {subsubsubsection}[subsubsection]
-renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
+\renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
 \newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}%
                                      {-3.25ex\@plus -1ex \@minus -.2ex}%
                                      {1.5ex \@plus .2ex}%
@@ -161,81 +161,90 @@ renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
 % ============================================================================
 % TITLE PAGE
 % ============================================================================
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
 \begin{titlepage}
-\thispagestyle{empty}
-
-\begin{tikzpicture}[remember picture,overlay]
-  \def\margin{1.5cm}
-
-  % Outer border
-  \draw[line width=4pt]
-    ($ (current page.north west) + (\margin,-\margin) $)
-    rectangle
-    ($ (current page.south east) + (-\margin,\margin) $);
-
-  % Inner border
-  \draw[line width=1.5pt]
-    ($ (current page.north west) + (\margin+4pt,-\margin-4pt) $)
-    rectangle
-    ($ (current page.south east) + (-\margin-4pt,\margin+4pt) $);
-\end{tikzpicture}
-
-% University header
-\begin{center}
-\vspace{1cm}
-\large \textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY} \\[0.3cm]
-\large \textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY} \\[0.3cm]
-\large \textbf{FACULTY OF COMPUTER SCIENCE AND ENGINEERING}
-\end{center}
-
-% Logo
-\vspace{0.5cm}
-\begin{figure}[h!]
-\begin{center}
-\includegraphics[width=4cm]{Images/hcmut.png}
-\end{center}
-\end{figure}
-\vspace{0.5cm}
-
-% Title
-\begin{center}
-\textbf{\Large THESIS} \\[0.3cm]
-\textbf{\Large GRADUATION THESIS} \\[0.3cm]
-\textbf{\LARGE COMPUTER SCIENCE PROJECT} \\[1.5cm]
-
-\textbf{\LARGE MULTI-TENANT E-COMMERCE PLATFORM} \\[0.3cm]
-\textbf{\LARGE WITH AI INTEGRATION} \\[0.3cm]
-\textbf{\LARGE FOR FASHION RETAIL}
-\end{center}
-
-\vspace{1cm}
-
-% Major
-\begin{center}
-\item \Large \textbf{MAJOR: COMPUTER SCIENCE}
-\end{center}
-
-\vspace{1cm}
-
-% Supervisor and Students
-\begin{flushright}
-renewcommand\arraystretch{1.3}
-\large
-\begin{tabular}{ll}
-\textbf{SUPERVISOR(s):} & LE THANH SACH, Ph.D \\[0.5cm]
-\textbf{STUDENT 1:} & LE QUANG THANH \textbf{ID:} 2252749 \\[0.3cm]
-\textbf{STUDENT 2:} & HOANG CONG MINH \textbf{ID:} 2252474
-\end{tabular}
-\end{flushright}
-
-\vspace{1cm}
-
-% Location and Date
-\begin{center}
-{\large HO CHI MINH CITY, MAY 2026}
-\end{center}
-
-\end{titlepage}
+	\thispagestyle{empty}
+	
+	\begin{tikzpicture}[remember picture,overlay]
+	  \def\margin{1.5cm}
+	
+	  % Outer border
+	  \draw[line width=4pt]
+		($ (current page.north west) + (\margin,-\margin) $)
+		rectangle
+		($ (current page.south east) + (-\margin,\margin) $);
+	
+	  % Inner border
+	  \draw[line width=1.5pt]
+		($ (current page.north west) + (\margin+4pt,-\margin-4pt) $)
+		rectangle
+		($ (current page.south east) + (-\margin-4pt,\margin+4pt) $);
+	\end{tikzpicture}
+	
+	% University header
+	\begin{center}
+	\large \textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY} \\[0.3cm]
+	\large \textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY} \\[0.3cm]
+	\large \textbf{FACULTY OF COMPUTER SCIENCE AND ENGINEERING}
+	\end{center}
+	
+	\vfill % Tự động giãn dòng
+	
+	% Logo
+	\begin{figure}[h!]
+	\begin{center}
+	\includegraphics[width=4cm]{Images/hcmut.png}
+	\end{center}
+	\end{figure}
+	
+	\vfill % Tự động giãn dòng
+	
+	% Title
+	\begin{center}
+	\textbf{\Large THESIS} \\[0.3cm]
+	\textbf{\Large GRADUATION THESIS} \\[0.3cm]
+	\textbf{\LARGE COMPUTER SCIENCE PROJECT} \\[1.5cm]
+	
+	% TÊN ĐỀ TÀI CHÍNH XÁC CỦA BẠN
+	\textbf{\LARGE DEVELOPMENT OF A FASHION} \\[0.3cm]
+	\textbf{\LARGE E-COMMERCE WEBSITE WITH} \\[0.3cm]
+	\textbf{\LARGE AI INTEGRATION}
+	\end{center}
+	
+	\vfill % Tự động giãn dòng
+	
+	% Major
+	\begin{center}
+	\begin{itemize}
+	\centering
+	\renewcommand\labelitemi{} % Xóa dấu chấm đen của list
+		\item \Large \textbf{MAJOR: COMPUTER SCIENCE}
+	\end{itemize}
+	\end{center}
+	
+	\vfill % Tự động giãn dòng
+	
+	% Supervisor and Students
+	\begin{flushright}
+	\renewcommand\arraystretch{1.3}
+	\large
+	\begin{tabular}{@{}l l@{}l}
+	\textbf{SUPERVISOR(s):} & LE THANH SACH, Ph.D \\
+	\textbf{STUDENT 1:} & LE QUANG THANH & \textbf{ID:} 2252749 \\
+	\textbf{STUDENT 2:} & HOANG CONG MINH & \textbf{ID:} 2252474
+	\end{tabular}
+	\end{flushright}
+	
+	\vspace{1.5cm}
+	
+	% Location and Date
+	\begin{center}
+	{\large HO CHI MINH CITY, MAY 2026}
+	\end{center}
+	
+	\end{titlepage}
 
 % ============================================================================
 % ACKNOWLEDGEMENT

@@ -6,7 +6,7 @@ This chapter presents comprehensive system analysis for the Multi-Tenant E-Comme
 \subsection{Functional Requirements}
 % ============================================================================
 
-The system implements a complete e-commerce platform with multi-tenant architecture and AI-powered customer service. This section details the functional requirements organized by module.
+The system implements a complete e-commerce platform with multi-tenant architecture and AI-powered customer service.
 
 \begin{figure}[H]
     \centering
@@ -15,113 +15,155 @@ The system implements a complete e-commerce platform with multi-tenant architect
     \label{fig:usecase-overall}
 \end{figure}
 
-Figure~\ref{fig:usecase-overall} presents the high-level use case diagram showing the primary actors and their key interactions with the system.
-
 % ============================================================================
 \subsubsection{User Authentication Module}
-% ============================================================================
 
-The authentication module handles user identity management across customer and merchant user types.
-
-\begin{enumerate}
-    \item[\textbf{FR-001}] Users shall be able to register with email and password
-    \item[\textbf{FR-002}] Users shall be able to login with valid credentials
-    \item[\textbf{FR-003}] The system shall return JWT token upon successful login
-    \item[\textbf{FR-004}] JWT tokens shall expire after 7 days
-    \item[\textbf{FR-005}] Users shall be able to logout (invalidate token client-side)
-    \item[\textbf{FR-006}] The system shall support password reset via email
-    \item[\textbf{FR-007}] Protected routes shall return 401 for unauthenticated requests
-\end{enumerate}
+\begin{longtable}{|p{1cm} p{14cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+FR-001 & Users shall be able to register with email and password \\
+\hline
+FR-002 & Users shall be able to login with valid credentials \\
+\hline
+FR-003 & The system shall return JWT token upon successful login \\
+\hline
+FR-004 & JWT tokens shall expire after 7 days \\
+\hline
+FR-005 & Users shall be able to logout \\
+\hline
+FR-006 & The system shall support password reset via email \\
+\hline
+FR-007 & Protected routes shall return 401 for unauthenticated requests \\
+\hline
+\end{longtable}
 
 % ============================================================================
 \subsubsection{Product Catalog Module}
-% ============================================================================
 
-The product catalog module manages the product inventory with support for variants and multi-store isolation.
-
-\begin{enumerate}
-    \item[\textbf{FR-008}] Products shall be scoped to individual stores via storeId
-    \item[\textbf{FR-009}] Products shall support multiple images stored in imageUrls array
-    \item[\textbf{FR-010}] Products shall support variants stored as JSONB (colors, sizes)
-    \item[\textbf{FR-011}] Products shall track stock status (IN\_STOCK, OUT\_OF\_STOCK, PRE\_ORDER)
-    \item[\textbf{FR-012}] Products shall support categories for organization
-    \item[\textbf{FR-013}] Product search shall filter by keyword within current store
-    \item[\textbf{FR-014}] Merchants shall be able to create, read, update, delete products
-    \item[\textbf{FR-015}] Product queries shall fail if storeId is missing
-    \item[\textbf{FR-016}] Merchants shall not access products from other stores
-\end{enumerate}
+\begin{longtable}{|p{1cm} p{14cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+FR-008 & Products shall be scoped to individual stores via storeId \\
+\hline
+FR-009 & Products shall support multiple images stored in imageUrls array \\
+\hline
+FR-010 & Products shall support variants stored as JSONB (colors, sizes) \\
+\hline
+FR-011 & Products shall track stock status (IN\_STOCK, OUT\_OF\_STOCK, PRE\_ORDER) \\
+\hline
+FR-012 & Products shall support categories for organization \\
+\hline
+FR-013 & Product search shall filter by keyword within current store \\
+\hline
+FR-014 & Merchants shall be able to create, read, update, delete products \\
+\hline
+FR-015 & Product queries shall fail if storeId is missing \\
+\hline
+FR-016 & Merchants shall not access products from other stores \\
+\hline
+\end{longtable}
 
 % ============================================================================
 \subsubsection{Shopping Cart Module}
-% ============================================================================
 
-The shopping cart module manages customer shopping carts with variant support.
-
-\begin{enumerate}
-    \item[\textbf{FR-017}] Customers shall have exactly one cart per user
-    \item[\textbf{FR-018}] Cart items shall include product variant selections (color, size)
-    \item[\textbf{FR-019}] Adding same product with same variant shall increment quantity
-    \item[\textbf{FR-020}] Adding same product with different variant shall create new item
-    \item[\textbf{FR-021}] Cart shall persist across sessions for authenticated users
-    \item[\textbf{FR-022}] Adding out-of-stock products shall return error
-    \item[\textbf{FR-023}] Customers shall be able to update quantity and remove items
-\end{enumerate}
+\begin{longtable}{|p{1cm} p{14cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+FR-017 & Customers shall have exactly one cart per user \\
+\hline
+FR-018 & Cart items shall include product variant selections (color, size) \\
+\hline
+FR-019 & Adding same product with same variant shall increment quantity \\
+\hline
+FR-020 & Adding same product with different variant shall create new item \\
+\hline
+FR-021 & Cart shall persist across sessions for authenticated users \\
+\hline
+FR-022 & Adding out-of-stock products shall return error \\
+\hline
+FR-023 & Customers shall be able to update quantity and remove items \\
+\hline
+\end{longtable}
 
 % ============================================================================
 \subsubsection{Order Processing Module}
-% ============================================================================
 
-The order processing module handles checkout and order management with transaction safety.
-
-\begin{enumerate}
-    \item[\textbf{FR-024}] Order creation shall execute within database transaction
-    \item[\textbf{FR-025}] Order creation shall validate stock availability atomically
-    \item[\textbf{FR-026}] Order creation shall snapshot product name and price at purchase time
-    \item[\textbf{FR-027}] Order creation shall decrement product stock quantities
-    \item[\textbf{FR-028}] Order creation shall clear customer cart upon success
-    \item[\textbf{FR-029}] Transaction rollback shall occur if any step fails
-    \item[\textbf{FR-030}] Orders shall support status transitions (PENDING, CONFIRMED, SHIPPING, COMPLETED, CANCELLED)
-    \item[\textbf{FR-031}] Customers shall view only their own orders
-\end{enumerate}
+\begin{longtable}{|p{1cm} p{14cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+FR-024 & Order creation shall execute within database transaction \\
+\hline
+FR-025 & Order creation shall validate stock availability atomically \\
+\hline
+FR-026 & Order creation shall snapshot product name and price at purchase time \\
+\hline
+FR-027 & Order creation shall decrement product stock quantities \\
+\hline
+FR-028 & Order creation shall clear customer cart upon success \\
+\hline
+FR-029 & Transaction rollback shall occur if any step fails \\
+\hline
+FR-030 & Orders shall support status transitions (PENDING, CONFIRMED, SHIPPING, COMPLETED, CANCELLED) \\
+\hline
+FR-031 & Customers shall view only their own orders \\
+\hline
+\end{longtable}
 
 % ============================================================================
 \subsubsection{Store Customization Module}
-% ============================================================================
 
-The store customization module enables merchants to personalize their storefront appearance.
-
-\begin{enumerate}
-    \item[\textbf{FR-032}] Merchants shall upload store logo and banner images
-    \item[\textbf{FR-033}] Merchants shall configure theme colors (primary color, accent)
-    \item[\textbf{FR-034}] Theme changes shall apply immediately to customer storefront
-    \item[\textbf{FR-035}] Merchants shall configure multiple hero banners
-    \item[\textbf{FR-036}] Store settings shall be store-scoped (multi-tenant safe)
-    \item[\textbf{FR-037}] Theme propagation shall work via React Context
-    \item[\textbf{FR-038}] Merchants shall not access settings from other stores
-\end{enumerate}
+\begin{longtable}{|p{1cm} p{14cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+FR-032 & Merchants shall upload store logo and banner images \\
+\hline
+FR-033 & Merchants shall configure theme colors (primary color, accent) \\
+\hline
+FR-034 & Theme changes shall apply immediately to customer storefront \\
+\hline
+FR-035 & Merchants shall configure multiple hero banners \\
+\hline
+FR-036 & Store settings shall be store-scoped (multi-tenant safe) \\
+\hline
+FR-037 & Theme propagation shall work via React Context \\
+\hline
+FR-038 & Merchants shall not access settings from other stores \\
+\hline
+\end{longtable}
 
 % ============================================================================
 \subsubsection{AI Chatbot Module}
-% ============================================================================
 
-The AI chatbot module provides intelligent customer assistance using RAG architecture.
-
-\begin{enumerate}
-    \item[\textbf{FR-039}] Chatbot shall understand natural language queries
-    \item[\textbf{FR-040}] Chatbot shall retrieve relevant policy documents via vector search
-    \item[\textbf{FR-041}] Chatbot shall retrieve real-time product data from PostgreSQL
-    \item[\textbf{FR-042}] Chatbot responses shall be grounded in retrieved context
-    \item[\textbf{FR-043}] Vector search shall filter by current store only
-    \item[\textbf{FR-044}] Chatbot shall maintain conversation history (3 turns)
-    \item[\textbf{FR-045}] Chatbot shall respond in Vietnamese when appropriate
-    \item[\textbf{FR-046}] Chatbot shall decline out-of-scope questions politely
-\end{enumerate}
+\begin{longtable}{|p{1cm} p{14cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+FR-039 & Chatbot shall understand natural language queries \\
+\hline
+FR-040 & Chatbot shall retrieve relevant policy documents via vector search \\
+\hline
+FR-041 & Chatbot shall retrieve real-time product data from PostgreSQL \\
+\hline
+FR-042 & Chatbot responses shall be grounded in retrieved context \\
+\hline
+FR-043 & Vector search shall filter by current store only \\
+\hline
+FR-044 & Chatbot shall maintain conversation history (3 turns) \\
+\hline
+FR-045 & Chatbot shall respond in Vietnamese when appropriate \\
+\hline
+FR-046 & Chatbot shall decline out-of-scope questions politely \\
+\hline
+\end{longtable}
 
 % ============================================================================
 \subsection{Use Case Specifications}
 % ============================================================================
-
-This section provides detailed specifications for the most critical use cases in the system.
 
 \begin{table}[H]
 \centering
@@ -160,13 +202,10 @@ UC-A03 & Multi-tenant Isolation & System \\
 
 % ============================================================================
 \subsubsection{Use Case: Browse Products (UC-C01)}
-% ============================================================================
 
-\begin{table}[H]
-\centering
-\caption{Use Case Specification: Browse Products (UC-C01)}
-\label{tab:uc-c01}
-\begin{tabular}{|l|p{11cm}|}
+\begin{longtable}{|p{3cm} p{12cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\
 \hline
 \textbf{Use Case ID} & UC-C01 \\
 \hline
@@ -174,103 +213,22 @@ UC-A03 & Multi-tenant Isolation & System \\
 \hline
 \textbf{Actor} & Customer \\
 \hline
-\textbf{Description} & Customer browses product catalog within a specific store, filtering by category or searching by keyword. \\
+\textbf{Description} & Customer browses product catalog within a specific store, filtering by category or searching by keyword \\
 \hline
-\textbf{Preconditions} &
-\parbox[t]{10.5cm}{
-1. Customer has accessed a valid store URL\\
-2. Store has at least one product in catalog
-} \\
+\textbf{Preconditions} & 1. Customer has accessed a valid store URL \newline 2. Store has at least one product in catalog \\
 \hline
-\textbf{Main Flow} &
-\parbox[t]{10.5cm}{
-1. Customer navigates to store storefront\\
-2. Frontend fetches store metadata (theme, branding)\\
-3. Frontend displays product grid with pagination\\
-4. Customer can filter by category (optional)\\
-5. Customer can search by keyword (optional)\\
-6. Frontend updates product display based on filters\\
-7. Customer clicks on product to view details
-} \\
+\textbf{Main Flow} & 1. Customer navigates to store storefront \newline 2. Frontend fetches store metadata \newline 3. Frontend displays product grid with pagination \newline 4. Customer can filter by category (optional) \newline 5. Customer can search by keyword (optional) \newline 6. Frontend updates product display \newline 7. Customer clicks on product to view details \\
 \hline
-\textbf{Alternative Flows} &
-\parbox[t]{10.5cm}{
-\textbf{A1: Empty catalog} -- Display "No products available" message.\\
-\textbf{A2: Search no results} -- Display "No products match your search" message.
-} \\
+\textbf{Alternative Flows} & A1: Empty catalog -- Display message \newline A2: Search no results -- Display message \\
 \hline
-\textbf{Postconditions} &
-\parbox[t]{10.5cm}{
-1. Customer sees relevant products for the store\\
-2. Filters are scoped to current store (multi-tenant isolation)
-} \\
-\hline
-\end{tabular}
-\end{table}
-
-% ============================================================================
-\subsubsection{Use Case: Add to Cart (UC-C02)}
-% ============================================================================
-
-\begin{table}[H]
-\centering
-\caption{Use Case Specification: Add to Cart (UC-C02)}
-\label{tab:uc-c02}
-\begin{tabular}{|l|p{11cm}|}
-\hline
-\textbf{Use Case ID} & UC-C02 \\
-\hline
-\textbf{Use Case Name} & Add to Cart \\
-\hline
-\textbf{Actor} & Customer \\
-\hline
-\textbf{Description} & Customer adds a product with selected variant to their shopping cart. \\
-\hline
-\textbf{Preconditions} &
-\parbox[t]{10.5cm}{
-1. Customer is authenticated\\
-2. Product exists and is in stock\\
-3. Product belongs to current store
-} \\
-\hline
-\textbf{Main Flow} &
-\parbox[t]{10.5cm}{
-1. Customer views product detail page\\
-2. Customer selects color variant\\
-3. Customer selects size variant\\
-4. Customer enters quantity\\
-5. Customer clicks "Add to Cart"\\
-6. Backend validates stock availability\\
-7. Backend creates or updates CartItem\\
-8. Frontend updates cart badge and shows confirmation
-} \\
-\hline
-\textbf{Alternative Flows} &
-\parbox[t]{10.5cm}{
-\textbf{A1: Unauthenticated user} -- Redirect to login page with return URL.\\
-\textbf{A2: Out of stock} -- Display error message, disable Add to Cart button.\\
-\textbf{A3: Same variant exists} -- Increment quantity instead of creating new item.
-} \\
-\hline
-\textbf{Postconditions} &
-\parbox[t]{10.5cm}{
-1. CartItem is created/updated in database\\
-2. Customer can see updated cart total\\
-3. Cart persists across sessions
-} \\
-\hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 % ============================================================================
 \subsubsection{Use Case: Checkout (UC-C03)}
-% ============================================================================
 
-\begin{table}[H]
-\centering
-\caption{Use Case Specification: Checkout (UC-C03)}
-\label{tab:uc-c03}
-\begin{tabular}{|l|p{11cm}|}
+\begin{longtable}{|p{3cm} p{12cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\
 \hline
 \textbf{Use Case ID} & UC-C03 \\
 \hline
@@ -278,59 +236,22 @@ UC-A03 & Multi-tenant Isolation & System \\
 \hline
 \textbf{Actor} & Customer \\
 \hline
-\textbf{Description} & Customer completes purchase by providing delivery address and confirming order. \\
+\textbf{Description} & Customer completes purchase by providing delivery address and confirming order \\
 \hline
-\textbf{Preconditions} &
-\parbox[t]{10.5cm}{
-1. Customer has items in cart\\
-2. All items are in stock\\
-3. Customer has delivery address (saved or new)
-} \\
+\textbf{Preconditions} & 1. Customer has items in cart \newline 2. All items are in stock \newline 3. Customer has delivery address \\
 \hline
-\textbf{Main Flow} &
-\parbox[t]{10.5cm}{
-1. Customer clicks "Proceed to Checkout"\\
-2. Frontend displays delivery address form\\
-3. Customer selects existing or enters new address\\
-4. Customer reviews order summary\\
-5. Customer clicks "Place Order"\\
-6. Backend executes atomic transaction:\\
-   - Validate all items still in stock\\
-   - Create Order record (status: PENDING)\\
-   - Create OrderItem records with snapshots\\
-   - Decrement product quantities\\
-   - Clear customer cart\\
-7. Backend returns order confirmation\\
-8. Frontend displays success page with order ID
-} \\
+\textbf{Main Flow} & 1. Customer clicks "Proceed to Checkout" \newline 2. Customer selects or enters address \newline 3. Customer reviews order summary \newline 4. Customer clicks "Place Order" \newline 5. Backend executes atomic transaction \newline 6. Order is created with PENDING status \newline 7. Frontend displays success with order ID \\
 \hline
-\textbf{Alternative Flows} &
-\parbox[t]{10.5cm}{
-\textbf{A1: Stock changed during checkout} -- Rollback transaction, show error, refresh cart.\\
-\textbf{A2: Empty cart} -- Redirect to cart page.\\
-\textbf{A3: Concurrent checkout} -- Transaction isolation prevents overselling.
-} \\
+\textbf{Postconditions} & 1. Order is created \newline 2. Product quantities are decremented \newline 3. Customer cart is cleared \\
 \hline
-\textbf{Postconditions} &
-\parbox[t]{10.5cm}{
-1. Order is created with PENDING status\\
-2. Product quantities are decremented\\
-3. Customer cart is cleared\\
-4. Customer receives order ID for tracking
-} \\
-\hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 % ============================================================================
 \subsubsection{Use Case: Chat with AI Assistant (UC-C05)}
-% ============================================================================
 
-\begin{table}[H]
-\centering
-\caption{Use Case Specification: Chat with AI Assistant (UC-C05)}
-\label{tab:uc-c05}
-\begin{tabular}{|l|p{11cm}|}
+\begin{longtable}{|p{3cm} p{12cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\
 \hline
 \textbf{Use Case ID} & UC-C05 \\
 \hline
@@ -338,104 +259,19 @@ UC-A03 & Multi-tenant Isolation & System \\
 \hline
 \textbf{Actor} & Customer, AI Agent (system) \\
 \hline
-\textbf{Description} & Customer interacts with AI chatbot to get product information, store policies, and recommendations. \\
+\textbf{Description} & Customer interacts with AI chatbot to get product information, store policies, and recommendations \\
 \hline
-\textbf{Preconditions} &
-\parbox[t]{10.5cm}{
-1. Customer is on store storefront\\
-2. AI service is operational\\
-3. Store has indexed documents in vector database (optional)
-} \\
+\textbf{Preconditions} & 1. Customer is on store storefront \newline 2. AI service is operational \\
 \hline
-\textbf{Main Flow} &
-\parbox[t]{10.5cm}{
-1. Customer opens chat widget\\
-2. Customer types question and sends\\
-3. Backend generates query embedding (text-embedding-ada-002)\\
-4. Backend searches Qdrant with storeId filter (k=5)\\
-5. Backend retrieves real-time product data if needed\\
-6. Backend constructs prompt with context\\
-7. Backend calls GPT-4o-mini for response generation\\
-8. Backend logs conversation for future training\\
-9. Response displayed in chat widget
-} \\
+\textbf{Main Flow} & 1. Customer opens chat widget \newline 2. Customer types question and sends \newline 3. Backend generates query embedding \newline 4. Backend searches Qdrant with storeId filter \newline 5. Backend retrieves product data if needed \newline 6. Backend calls GPT-4o-mini for response \newline 7. Response displayed in chat widget \\
 \hline
-\textbf{Alternative Flows} &
-\parbox[t]{10.5cm}{
-\textbf{A1: No relevant documents} -- Generate response based on general knowledge only.\\
-\textbf{A2: Product query} -- Include real-time stock/pricing from PostgreSQL.\\
-\textbf{A3: Out-of-scope question} -- Respond politely explaining chatbot limitations.
-} \\
+\textbf{Postconditions} & 1. Customer receives contextual response \newline 2. Conversation history is updated \newline 3. Conversation is logged for analytics \\
 \hline
-\textbf{Postconditions} &
-\parbox[t]{10.5cm}{
-1. Customer receives contextual response\\
-2. Conversation history is updated (last 6 messages)\\
-3. Conversation is logged for MLOps pipeline
-} \\
-\hline
-\end{tabular}
-\end{table}
-
-% ============================================================================
-\subsubsection{Use Case: Upload Policy Documents (UC-M04)}
-% ============================================================================
-
-\begin{table}[H]
-\centering
-\caption{Use Case Specification: Upload Policy Documents (UC-M04)}
-\label{tab:uc-m04}
-\begin{tabular}{|l|p{11cm}|}
-\hline
-\textbf{Use Case ID} & UC-M04 \\
-\hline
-\textbf{Use Case Name} & Upload Policy Documents \\
-\hline
-\textbf{Actor} & Merchant \\
-\hline
-\textbf{Description} & Merchant uploads policy documents (PDF or text) that are automatically indexed for the AI chatbot. \\
-\hline
-\textbf{Preconditions} &
-\parbox[t]{10.5cm}{
-1. Merchant is authenticated and owns the store\\
-2. Merchant has access to policy file (PDF or text)
-} \\
-\hline
-\textbf{Main Flow} &
-\parbox[t]{10.5cm}{
-1. Merchant navigates to Policy Management\\
-2. Merchant selects file to upload\\
-3. Frontend sends file to backend\\
-4. Backend stores file in Supabase Storage\\
-5. Backend creates ShopPolicy record in database\\
-6. Backend sends webhook to AI service\\
-7. AI service downloads PDF, extracts text (PyPDF2)\\
-8. AI service splits text into chunks\\
-9. AI service generates embeddings for each chunk\\
-10. AI service upserts vectors to Qdrant with storeId metadata
-} \\
-\hline
-\textbf{Alternative Flows} &
-\parbox[t]{10.5cm}{
-\textbf{A1: Text policy} -- Skip PDF extraction, use text directly.\\
-\textbf{A2: Large file} -- Chunk size optimized for semantic coherence.
-} \\
-\hline
-\textbf{Postconditions} &
-\parbox[t]{10.5cm}{
-1. Policy document is stored and linked to store\\
-2. Vector embeddings are available in Qdrant\\
-3. Chatbot can answer questions about the policy
-} \\
-\hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 % ============================================================================
 \subsection{Database Design}
 % ============================================================================
-
-The database schema implements multi-tenant isolation using the shared database with tenant identifier pattern.
 
 \begin{figure}[H]
     \centering
@@ -444,22 +280,13 @@ The database schema implements multi-tenant isolation using the shared database 
     \label{fig:erd}
 \end{figure}
 
-Figure~\ref{fig:erd} shows the complete ERD for the e-commerce platform.
-
 % ============================================================================
 \subsubsection{Core Entities}
-% ============================================================================
 
 \bigskip
 \noindent\textbf{Store Entity}
 
-The Store entity represents a merchant's storefront in the multi-tenant system.
-
-\begin{table}[H]
-\centering
-\caption{Store Entity Specification}
-\label{tab:store-entity}
-\begin{tabular}{|l|l|p{7cm}|}
+\begin{longtable}{|l|l|p{7cm}|}
 \hline
 \textbf{Field} & \textbf{Type} & \textbf{Description} \\
 \hline
@@ -469,10 +296,6 @@ name & String & Store display name \\
 \hline
 slug & String & Unique URL identifier \\
 \hline
-logoUrl & String? & Store logo image URL \\
-\hline
-bannerUrl & String? & Hero banner image URL \\
-\hline
 themeColor & String & Primary theme color (hex) \\
 \hline
 ownerId & UUID & Foreign key to User (store owner) \\
@@ -481,19 +304,12 @@ createdAt & DateTime & Creation timestamp \\
 \hline
 updatedAt & DateTime & Last update timestamp \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 \bigskip
 \noindent\textbf{Product Entity}
 
-The Product entity stores product information with JSONB variants.
-
-\begin{table}[H]
-\centering
-\caption{Product Entity Specification}
-\label{tab:product-entity}
-\begin{tabular}{|l|l|p{7cm}|}
+\begin{longtable}{|l|l|p{7cm}|}
 \hline
 \textbf{Field} & \textbf{Type} & \textbf{Description} \\
 \hline
@@ -505,17 +321,9 @@ productName & String & Product display name \\
 \hline
 price & Float & Current price in VND \\
 \hline
-oldPrice & Float? & Original price if discounted \\
-\hline
-quantity & Int & Total stock quantity \\
-\hline
-imageUrls & String[] & Array of product image URLs \\
-\hline
-description & String? & Full product description \\
-\hline
 variants & JSONB & Variant configuration (colors, sizes) \\
 \hline
-attributes & JSONB & Additional attributes \\
+imageUrls & String[] & Array of product image URLs \\
 \hline
 stockStatus & Enum & IN\_STOCK, OUT\_OF\_STOCK, PRE\_ORDER \\
 \hline
@@ -523,19 +331,12 @@ createdAt & DateTime & Creation timestamp \\
 \hline
 updatedAt & DateTime & Last update timestamp \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 \bigskip
 \noindent\textbf{Order Entity}
 
-The Order entity records customer purchases with snapshot data.
-
-\begin{table}[H]
-\centering
-\caption{Order Entity Specification}
-\label{tab:order-entity}
-\begin{tabular}{|l|l|p{7cm}|}
+\begin{longtable}{|l|l|p{7cm}|}
 \hline
 \textbf{Field} & \textbf{Type} & \textbf{Description} \\
 \hline
@@ -549,29 +350,18 @@ customerName & String & Recipient name \\
 \hline
 customerPhone & String & Recipient phone \\
 \hline
-customerEmail & String? & Recipient email \\
-\hline
-address & String & Delivery address \\
-\hline
 total & Float & Order total amount \\
 \hline
 status & String & PENDING, CONFIRMED, SHIPPING, COMPLETED, CANCELLED \\
 \hline
 createdAt & DateTime & Order creation timestamp \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 \bigskip
 \noindent\textbf{User Entity}
 
-The User entity stores customer and merchant account information.
-
-\begin{table}[H]
-\centering
-\caption{User Entity Specification}
-\label{tab:user-entity}
-\begin{tabular}{|l|l|p{7cm}|}
+\begin{longtable}{|l|l|p{7cm}|}
 \hline
 \textbf{Field} & \textbf{Type} & \textbf{Description} \\
 \hline
@@ -581,32 +371,18 @@ email & String & Unique email address \\
 \hline
 passwordHash & String & Bcrypt hashed password \\
 \hline
-username & String? & Display name \\
-\hline
 role & String & CUSTOMER, MERCHANT, ADMIN \\
 \hline
-phoneNumber & String? & Contact number \\
-\hline
-fullName & String? & Full name \\
-\hline
-gender & String? & Gender (for personalization) \\
-\hline
-isProfileCompleted & Boolean & Profile completion status \\
-\hline
-occupation & String? & Occupation (for personalization) \\
-\hline
-interests & String[] & Interest tags (for personalization) \\
+username & String? & Display name \\
 \hline
 createdAt & DateTime & Account creation timestamp \\
 \hline
 updatedAt & DateTime & Last update timestamp \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 % ============================================================================
 \subsubsection{JSONB Variant Storage}
-% ============================================================================
 
 The Product entity uses JSONB for flexible variant storage. This design allows merchants to define arbitrary variant types without schema changes.
 
@@ -616,52 +392,14 @@ The Product entity uses JSONB for flexible variant storage. This design allows m
 \begin{verbatim}
 {
   "colors": [
-    {
-      "name": "Red",
-      "hex": "#FF0000",
-      "inStock": true,
-      "additionalPrice": 0
-    },
-    {
-      "name": "Blue",
-      "hex": "#0000FF",
-      "inStock": true,
-      "additionalPrice": 10000
-    }
+    { "name": "Red", "hex": "#FF0000", "inStock": true },
+    { "name": "Blue", "hex": "#0000FF", "inStock": true }
   ],
   "sizes": [
-    {
-      "name": "S",
-      "inStock": true,
-      "quantity": 50
-    },
-    {
-      "name": "M",
-      "inStock": true,
-      "quantity": 30
-    },
-    {
-      "name": "L",
-      "inStock": false,
-      "quantity": 0
-    }
+    { "name": "S", "inStock": true, "quantity": 50 },
+    { "name": "M", "inStock": true, "quantity": 30 }
   ]
 }
-\end{verbatim}
-
-\bigskip
-\noindent\textbf{Querying JSONB Variants:}
-
-PostgreSQL JSONB operators enable efficient variant queries:
-
-\begin{verbatim}
--- Find products with size "M" in stock
-SELECT * FROM products
-WHERE variants->'sizes' @> '[{"name": "M", "inStock": true}]';
-
--- Find products with any color variant
-SELECT * FROM products
-WHERE jsonb_array_length(variants->'colors') > 0;
 \end{verbatim}
 
 \begin{figure}[H]
@@ -671,177 +409,90 @@ WHERE jsonb_array_length(variants->'colors') > 0;
     \label{fig:product-data-structure}
 \end{figure}
 
-Figure~\ref{fig:product-data-structure} illustrates the product data structure with nested variant information.
-
 % ============================================================================
 \subsection{API Design}
 % ============================================================================
 
-The backend exposes RESTful APIs for frontend consumption. This section documents key API endpoints.
+The backend exposes RESTful APIs for frontend consumption.
 
 % ============================================================================
 \subsubsection{Authentication APIs}
-% ============================================================================
 
-\begin{table}[H]
-\centering
-\caption{Authentication API Endpoints}
-\label{tab:auth-apis}
-\begin{tabular}{|l|l|p{6cm}|c|}
+\begin{longtable}{|l|p{8cm}|c|}
 \hline
-\textbf{Method} & \textbf{Endpoint} & \textbf{Description} & \textbf{Auth} \\
+\textbf{Method} & \textbf{Endpoint} & \textbf{Auth} \\
 \hline
-POST & /api/auth/register & Register new user account & No \\
+POST & /api/auth/register & No \\
 \hline
-POST & /api/auth/login & Login and get JWT token & No \\
+POST & /api/auth/login & No \\
 \hline
-POST & /api/auth/logout & Logout (client-side) & Yes \\
+POST & /api/auth/logout & Yes \\
 \hline
-POST & /api/auth/forgot-password & Request password reset & No \\
+GET & /api/auth/me & Yes \\
 \hline
-POST & /api/auth/reset-password & Reset password with token & No \\
-\hline
-GET & /api/auth/me & Get current user info & Yes \\
-\hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 % ============================================================================
 \subsubsection{Product APIs}
-% ============================================================================
 
-\begin{table}[H]
-\centering
-\caption{Product API Endpoints}
-\label{tab:product-apis}
-\begin{tabular}{|l|l|p{6cm}|c|}
+\begin{longtable}{|l|p{8cm}|c|}
 \hline
-\textbf{Method} & \textbf{Endpoint} & \textbf{Description} & \textbf{Auth} \\
+\textbf{Method} & \textbf{Endpoint} & \textbf{Auth} \\
 \hline
-GET & /api/products & List products (paginated) & No \\
+GET & /api/products & No \\
 \hline
-GET & /api/products/:id & Get product detail & No \\
+GET & /api/products/:id & No \\
 \hline
-POST & /api/products & Create product & Merchant \\
+POST & /api/products & Merchant \\
 \hline
-PUT & /api/products/:id & Update product & Merchant \\
+PUT & /api/products/:id & Merchant \\
 \hline
-DELETE & /api/products/:id & Delete product & Merchant \\
+DELETE & /api/products/:id & Merchant \\
 \hline
-GET & /api/products/search & Search products & No \\
+GET & /api/products/search & No \\
 \hline
-\end{tabular}
-\end{table}
-
-\bigskip
-\noindent\textbf{GET /api/products Query Parameters:}
-
-\begin{verbatim}
-GET /api/products?storeId=xxx&category=t-shirt&page=1&limit=20
-\end{verbatim}
-
-\begin{itemize}
-    \item \texttt{storeId} (required): Filter products by store
-    \item \texttt{category} (optional): Filter by category
-    \item \texttt{page} (optional, default=1): Pagination page number
-    \item \texttt{limit} (optional, default=20): Items per page
-    \item \texttt{search} (optional): Keyword search
-\end{itemize}
+\end{longtable}
 
 % ============================================================================
-\subsubsection{Cart APIs}
-% ============================================================================
+\subsubsection{Cart and Order APIs}
 
-\begin{table}[H]
-\centering
-\caption{Cart API Endpoints}
-\label{tab:cart-apis}
-\begin{tabular}{|l|l|p{6cm}|c|}
+\begin{longtable}{|l|p{8cm}|c|}
 \hline
-\textbf{Method} & \textbf{Endpoint} & \textbf{Description} & \textbf{Auth} \\
+\textbf{Method} & \textbf{Endpoint} & \textbf{Auth} \\
 \hline
-GET & /api/cart & Get current user's cart & Yes \\
+GET & /api/cart & Yes \\
 \hline
-POST & /api/cart/items & Add item to cart & Yes \\
+POST & /api/cart/items & Yes \\
 \hline
-PUT & /api/cart/items/:id & Update cart item quantity & Yes \\
+PUT & /api/cart/items/:id & Yes \\
 \hline
-DELETE & /api/cart/items/:id & Remove item from cart & Yes \\
+DELETE & /api/cart/items/:id & Yes \\
 \hline
-DELETE & /api/cart & Clear entire cart & Yes \\
+POST & /api/orders & Yes \\
 \hline
-\end{tabular}
-\end{table}
-
-% ============================================================================
-\subsubsection{Order APIs}
-% ============================================================================
-
-\begin{table}[H]
-\centering
-\caption{Order API Endpoints}
-\label{tab:order-apis}
-\begin{tabular}{|l|l|p{6cm}|c|}
+GET & /api/orders & Yes \\
 \hline
-\textbf{Method} & \textbf{Endpoint} & \textbf{Description} & \textbf{Auth} \\
+PUT & /api/orders/:id/status & Merchant \\
 \hline
-POST & /api/orders & Create new order (checkout) & Yes \\
-\hline
-GET & /api/orders & Get user's orders & Yes \\
-\hline
-GET & /api/orders/:id & Get order details & Yes \\
-\hline
-PUT & /api/orders/:id/status & Update order status & Merchant \\
-\hline
-\end{tabular}
-\end{table}
-
-% ============================================================================
-\subsubsection{Store APIs}
-% ============================================================================
-
-\begin{table}[H]
-\centering
-\caption{Store API Endpoints}
-\label{tab:store-apis}
-\begin{tabular}{|l|l|p{6cm}|c|}
-\hline
-\textbf{Method} & \textbf{Endpoint} & \textbf{Description} & \textbf{Auth} \\
-\hline
-GET & /api/stores/:slug & Get store by slug & No \\
-\hline
-PUT & /api/stores/:id & Update store settings & Merchant \\
-\hline
-PUT & /api/stores/:id/theme & Update theme configuration & Merchant \\
-\hline
-GET & /api/stores & List stores (admin) & Admin \\
-\hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 % ============================================================================
 \subsubsection{AI Chatbot APIs}
-% ============================================================================
 
-\begin{table}[H]
-\centering
-\caption{AI Chatbot API Endpoints}
-\label{tab:chatbot-apis}
-\begin{tabular}{|l|l|p{6cm}|c|}
+\begin{longtable}{|l|p{8cm}|c|}
 \hline
-\textbf{Method} & \textbf{Endpoint} & \textbf{Description} & \textbf{Auth} \\
+\textbf{Method} & \textbf{Endpoint} & \textbf{Auth} \\
 \hline
-POST & /api/v2/chat & Send chat message & No \\
+POST & /api/v2/chat & No \\
 \hline
-GET & /api/v2/chat/history & Get conversation history & Yes \\
+GET & /api/v2/chat/history & Yes \\
 \hline
-POST & /api/webhooks/policy-sync & Sync policy to vector DB & Internal \\
+POST & /api/webhooks/policy-sync & Internal \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 \bigskip
-\noindent\textbf{POST /api/v2/chat Request Body:}
+\noindent\textbf{Chat Request Format:}
 
 \begin{verbatim}
 {
@@ -861,18 +512,23 @@ POST & /api/webhooks/policy-sync & Sync policy to vector DB & Internal \\
 
 Multi-tenant isolation is enforced at multiple layers of the system architecture.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/placeholder}
+    \caption{Multi-Tenant Database Isolation Pattern}
+    \label{fig:tenant-isolation}
+\end{figure}
+
 % ============================================================================
 \subsubsection{Database Layer}
-% ============================================================================
 
 Every tenant-specific table includes a \texttt{storeId} column. All queries must include this filter:
 
-\begin{verbatim}
--- Correct: Include storeId filter
-SELECT * FROM products WHERE storeId = ?;
+\bigskip
+\noindent\textbf{Correct Query Pattern:}
 
--- Incorrect: Missing storeId (security vulnerability)
-SELECT * FROM products;
+\begin{verbatim}
+SELECT * FROM products WHERE storeId = ?;
 \end{verbatim}
 
 \bigskip
@@ -882,87 +538,32 @@ SELECT * FROM products;
     \item Unique constraint on \texttt{(storeId, slug)} prevents duplicate slugs within a store
     \item Foreign key constraints ensure referential integrity
     \item Index on \texttt{storeId} optimizes tenant-scoped queries
+    \item GIN index on JSONB columns for variant queries
 \end{itemize}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Images/placeholder}
-    \caption{Multi-Tenant Database Isolation Pattern}
-    \label{fig:tenant-isolation}
-\end{figure}
-
-Figure~\ref{fig:tenant-isolation} illustrates the multi-tenant database isolation pattern.
 
 % ============================================================================
 \subsubsection{Application Layer}
-% ============================================================================
 
 The backend enforces tenant isolation through middleware and service layer patterns:
 
 \bigskip
-\noindent\textbf{Tenant Resolution Middleware:}
+\noindent\textbf{Tenant Resolution:}
 
-\begin{verbatim}
-// Extract and validate tenant from request
-const tenantMiddleware = (req, res, next) => {
-  const storeId = req.headers['x-store-id'] || req.body.storeId;
-  if (!storeId) {
-    return res.status(400).json({ error: 'storeId required' });
-  }
-  req.tenantId = storeId;
-  next();
-};
-\end{verbatim}
-
-\bigskip
-\noindent\textbf{Service Layer Pattern:}
-
-All service methods automatically scope queries to the current tenant:
-
-\begin{verbatim}
-class ProductService {
-  async getProducts(storeId, filters) {
-    return this.prisma.product.findMany({
-      where: {
-        storeId,  // Automatically included
-        ...filters
-      }
-    });
-  }
-}
-\end{verbatim}
+\begin{itemize}
+    \item Tenant middleware extracts storeId from request headers or body
+    \item All service methods automatically scope queries to current tenant
+    \item Ownership verification prevents unauthorized access
+\end{itemize}
 
 % ============================================================================
 \subsubsection{Vector Database Layer}
-% ============================================================================
 
-Qdrant collections store documents with \texttt{storeId} in payload metadata:
+Qdrant collections store documents with \texttt{storeId} in payload metadata for tenant filtering:
 
-\begin{verbatim}
-client.upsert(
-  collection_name="shop_policies",
-  points=[{
-    id: policy_id,
-    vector: embedding,
-    payload: {
-      store_id: "store_123",  // Multi-tenant isolation key
-      policy_type: "return",
-      text: policy_content
-    }
-  }]
-);
+\bigskip
+\noindent\textbf{Retrieval with Tenant Filter:}
 
-// Retrieval always includes store_id filter
-client.search(
-  collection_name="shop_policies",
-  query_vector=embedding,
-  query_filter={
-    "must": [
-      {"key": "store_id", "match": {"value": "store_123"}}
-    ]
-  }
-);
-\end{verbatim}
+Vector search always includes storeId filter to prevent cross-tenant data leakage.
 
 % ============================================================================
 \subsection{Security Design}
@@ -970,20 +571,17 @@ client.search(
 
 The system implements defense-in-depth security with multiple protection layers.
 
-% ============================================================================
-\subsubsection{Authentication Security}
-% ============================================================================
+\bigskip
+\noindent\textbf{Authentication Security:}
 
 \begin{itemize}
     \item \textbf{Password Hashing:} Bcrypt with cost factor 12
     \item \textbf{JWT Tokens:} Signed with HS256, 7-day expiration
-    \item \textbf{Token Storage:} HTTP-only cookies or localStorage with XSS prevention
     \item \textbf{Password Reset:} Time-limited tokens with one-time use
 \end{itemize}
 
-% ============================================================================
-\subsubsection{Authorization Security}
-% ============================================================================
+\bigskip
+\noindent\textbf{Authorization Security:}
 
 \begin{itemize}
     \item \textbf{Role-Based Access Control (RBAC):} CUSTOMER, MERCHANT, ADMIN roles
@@ -992,26 +590,21 @@ The system implements defense-in-depth security with multiple protection layers.
     \item \textbf{Input Validation:} Sanitize all user inputs
 \end{itemize}
 
-% ============================================================================
-\subsubsection{Data Protection}
-% ============================================================================
+\bigskip
+\noindent\textbf{Data Protection:}
 
 \begin{itemize}
     \item \textbf{TLS Encryption:} All traffic over HTTPS
     \item \textbf{Data Isolation:} Strict tenant separation at database level
     \item \textbf{Sensitive Data:} Environment variables for secrets, never in code
-    \item \textbf{File Upload Validation:} Type checking, size limits, virus scanning (future)
 \end{itemize}
 
 % ============================================================================
 \subsection{Performance Design}
 % ============================================================================
 
-The system is designed for scalability with the following performance considerations.
-
 % ============================================================================
 \subsubsection{Database Optimization}
-% ============================================================================
 
 \begin{itemize}
     \item \textbf{Indexing:} Composite indexes on \texttt{(storeId, category)}, \texttt{(storeId, slug)}
@@ -1022,7 +615,6 @@ The system is designed for scalability with the following performance considerat
 
 % ============================================================================
 \subsubsection{Caching Strategy}
-% ============================================================================
 
 \begin{itemize}
     \item \textbf{Store Theme Cache:} Redis cache for theme configuration (5-minute TTL)
@@ -1031,26 +623,14 @@ The system is designed for scalability with the following performance considerat
 \end{itemize}
 
 % ============================================================================
-\subsubsection{Async Processing}
-% ============================================================================
-
-\begin{itemize}
-    \item \textbf{Policy Sync Webhook:} Async processing of document indexing
-    \item \textbf{Email Notifications:} Queue-based email sending
-    \item \textbf{Analytics Updates:} Batch processing for statistics aggregation
-\end{itemize}
-
-% ============================================================================
 \subsection{Section Summary}
 % ============================================================================
 
-This chapter presented the comprehensive system analysis for the Multi-Tenant E-Commerce Platform:
-
 \begin{itemize}
-    \item \textbf{Functional Requirements:} 46 requirements across 6 modules (Authentication, Products, Cart, Orders, Store Customization, AI Chatbot)
-    \item \textbf{Use Cases:} 12 detailed use case specifications with main and alternative flows
+    \item \textbf{Functional Requirements:} 46 requirements across 6 modules
+    \item \textbf{Use Cases:} 12 detailed use case specifications
     \item \textbf{Database Design:} Multi-tenant schema with Store, Product, Order, User entities and JSONB variant storage
-    \item \textbf{API Design:} RESTful endpoints for all modules with proper authentication
+    \item \textbf{API Design:} RESTful endpoints for all modules
     \item \textbf{Security Design:} Defense-in-depth with authentication, authorization, and data protection
     \item \textbf{Performance Design:} Database optimization, caching, and async processing strategies
 \end{itemize}
