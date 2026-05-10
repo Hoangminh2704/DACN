@@ -364,14 +364,8 @@ INPUT /usr/local/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.st
 INPUT /usr/local/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 INPUT /usr/local/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 INPUT /usr/local/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
-INPUT ./main.out
-INPUT ./main.out
-INPUT main.out
-INPUT main.out
-OUTPUT main.pdf
-INPUT ./main.out
-INPUT ./main.out
 OUTPUT main.out
+OUTPUT main.pdf
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmr12.tfm
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm
 INPUT ./Images/hcmut.png
@@ -427,6 +421,7 @@ INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmbx6.tfm
+INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmbx8.tfm
 INPUT ./Abstract.tex
 INPUT ./Abstract.tex
 INPUT ./Abstract.tex
@@ -442,13 +437,6 @@ INPUT ./Abbreviations.tex
 INPUT ./Abbreviations.tex
 INPUT ./Abbreviations.tex
 INPUT Abbreviations.tex
-INPUT ./Images/hcmut.png
-INPUT ./Images/hcmut.png
-INPUT ./Images/hcmut.png
-INPUT ./Images/hcmut.png
-INPUT ./main.toc
-INPUT ./main.toc
-INPUT main.toc
 INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
@@ -489,6 +477,31 @@ INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Images/hcmut.png
+INPUT ./Literature Review.tex
+INPUT ./Literature Review.tex
+INPUT ./Literature Review.tex
+INPUT ./Literature Review.tex
+INPUT Literature Review.tex
 INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
 INPUT ./Images/hcmut.png
@@ -863,6 +876,7 @@ INPUT ./main.out
 INPUT ./main.out
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb
+INPUT /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb

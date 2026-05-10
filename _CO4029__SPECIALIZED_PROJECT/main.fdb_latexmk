@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1778413119.28943 "main.aux" "main.bbl" "main" 1778413824.86025 0
+["bibtex main"] 0 "main.aux" "main.bbl" "main" 0 -1
   "./references.bib" 1778404901.86936 6362 1407bfe66fcb017a9f7c348f2f45125c ""
   "/usr/local/texlive/2026/texmf-dist/bibtex/bst/base/ieeetr.bst" 1292289607 18361 1a00e58565e7f19bf2b3e1bfb82254ae ""
-  "main.aux" 1778413822.79559 33518 f2e42086b8552a09eccf318806e336b1 "pdflatex"
+  "main.aux" 1778415801.08798 35196 b7f4e75cf0c286a9fcedcef8ce66f0d2 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1778413810.92579 "main.tex" "main.pdf" "main" 1778413824.8609 2
+["pdflatex"] 1778415797.88449 "main.tex" "main.pdf" "main" 1778415802.11983 2
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/jknappen/ec/tcrm1200.tfm" 1136768653 1536 74b7293ec3713bb7fdca8dd1bd1f469c ""
@@ -20,6 +20,7 @@
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm" 1136768653 1328 c834bbb027764024c09d3d2bf908b5f0 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm" 1136768653 1324 c910af8c371558dc20f2d7822f66fe64 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmbx6.tfm" 1136768653 1344 8a0be4fe4d376203000810ad4dc81558 ""
+  "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmbx8.tfm" 1136768653 1332 1fde11373e221473104d6cc5993f046e ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmex10.tfm" 1136768653 992 662f679a0b3d2d53c1b94050fdaa3f50 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm" 1136768653 1524 4414a8315f39513458b80dfc63bff03a ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmmi6.tfm" 1136768653 1512 f21f83efb36853c0b70002322c1ab3ad ""
@@ -284,7 +285,8 @@
   "Images/TODO_usecase_diagram.png" 0 -1 0 ""
   "Images/hcmut.png" 1778362688 111831 243d0fbdc8e50c8e2734c22d4851fc1e ""
   "Implementation.tex" 1778413539.98659 23239 9ce14a4f497d59e1ccf506f3b2ee43aa ""
-  "Introduction.tex" 1778413649.99683 16962 3e5d2577a6618c7b89c0a13fba9b2163 ""
+  "Introduction.tex" 1778414952.08846 17306 fee4f59f21fc2b2669cd67c609cbb95f ""
+  "Literature Review.tex" 1778414930.72574 15550 deb1e13d92a3497a54ff9e5fbed91382 ""
   "System Overview.tex" 1778413422.28446 30000 28a8f216d02cf1fd829e9db923722ebb ""
   "System analysis and design.tex" 1778413484.20981 24184 9685010957a5bced90fece514f0d9816 ""
   "Testing.tex" 1778413573.78828 21354 cdbbeb0a91f23522a631ed8f545c313f ""
@@ -293,13 +295,13 @@
   "`Images/TODO_platform_overview.png'" 0 -1 0 ""
   "`Images/TODO_project_structure.png'" 0 -1 0 ""
   "`Images/TODO_theme_propagation.png'" 0 -1 0 ""
-  "main.aux" 1778413822.79559 33518 f2e42086b8552a09eccf318806e336b1 "pdflatex"
+  "main.aux" 1778415801.08798 35196 b7f4e75cf0c286a9fcedcef8ce66f0d2 "pdflatex"
   "main.bbl" 1778413119.54766 4528 ea22062afb39adc49e0bc5cbc5943685 "bibtex main"
-  "main.lof" 1778413822.80189 2885 d4ecefa21ef7aeb56f2a757a2b7d4b1e "pdflatex"
-  "main.lot" 1778413822.80183 3533 176164a791fe0a9d0ce10b3173454a8c "pdflatex"
-  "main.out" 1778413822.80068 21884 a09ade2610edda6214ca10f96cae8452 "pdflatex"
-  "main.tex" 1778409231.0917 9225 ff612915b1b1e4119f006b65e5192e0e ""
-  "main.toc" 1778413822.80164 11288 c8f70c0d895bf85564b98c4bde4764ba "pdflatex"
+  "main.lof" 1778415801.0952 2884 3d240c3e0cbc4e769579ae909e3ce4ab "pdflatex"
+  "main.lot" 1778415801.09513 3666 62143f3ac98f954b96e0d7c528b7af46 "pdflatex"
+  "main.out" 1778415801.09311 23907 c557bf93e0ce58fb52e6c1c88ebcd244 "pdflatex"
+  "main.tex" 1778415498.40336 9246 c6ad6733ffc9ef10ee9a582b1aa5b050 ""
+  "main.toc" 1778415801.09439 12269 d48df25cc31eaacc77124af8e0818fc3 "pdflatex"
   (generated)
   "main.aux"
   "main.lof"
