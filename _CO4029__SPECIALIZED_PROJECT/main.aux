@@ -18,100 +18,128 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Background and Motivation}{9}{subsection.1.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Problem Statement}{10}{subsection.1.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Proposed Solution}{10}{subsection.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Key Distinction: RAG vs. LoRA}{12}{subsection.1.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Dual AI Strategy: Knowledge vs. Behavior}}{12}{table.caption.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces E-commerce Platform Prototype}}{11}{figure.caption.8}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{tab:rag-vs-lora}{{2}{12}{Dual AI Strategy: Knowledge vs. Behavior}{table.caption.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.5}Project Scope and Objectives}{12}{subsection.1.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.6}Report Organization}{14}{subsection.1.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Theory and Technologies Used}{15}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Foundation: Transformer Architecture and LLaMA-3}{15}{subsection.2.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces LLaMA-3 8B Model Specifications}}{16}{table.caption.9}\protected@file@percent }
-\newlabel{tab:llama3-specs}{{3}{16}{LLaMA-3 8B Model Specifications}{table.caption.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Parameter-Efficient Fine-Tuning (PEFT)}{16}{subsection.2.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Full Fine-tuning vs. PEFT Comparison}}{16}{table.caption.10}\protected@file@percent }
-\newlabel{tab:peft-comparison}{{4}{16}{Full Fine-tuning vs. PEFT Comparison}{table.caption.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Quantization: bitsandbytes and QLoRA}{17}{subsection.2.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Quantization Formats Comparison}}{18}{table.caption.11}\protected@file@percent }
-\newlabel{tab:quant-comparison}{{5}{18}{Quantization Formats Comparison}{table.caption.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Retrieval-Augmented Generation (RAG)}{18}{subsection.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}System Design Principles: Knowledge + Behavior}{19}{subsection.2.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Knowledge vs. Behavior in E-commerce Chatbot}}{19}{table.caption.12}\protected@file@percent }
-\newlabel{tab:knowledge-behavior}{{6}{19}{Knowledge vs. Behavior in E-commerce Chatbot}{table.caption.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Frontend Technologies}{20}{subsection.2.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Backend Technologies}{21}{subsection.2.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.8}AI Service Technologies}{21}{subsection.2.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.9}Vector Database: Qdrant}{22}{subsection.2.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.10}MLOps Pipeline Architecture}{22}{subsection.2.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.11}Training Environment: Google Colab}{23}{subsection.2.11}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Google Colab T4 GPU Specifications}}{23}{table.caption.13}\protected@file@percent }
-\newlabel{tab:colab-specs}{{7}{23}{Google Colab T4 GPU Specifications}{table.caption.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.12}Technology Stack Summary}{23}{subsection.2.12}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Complete Technology Stack}}{23}{table.caption.14}\protected@file@percent }
-\newlabel{tab:tech-stack-summary}{{8}{23}{Complete Technology Stack}{table.caption.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.13}Chapter Summary}{24}{subsection.2.13}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}System Overview}{25}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}System Purpose and Scope}{25}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}System Architecture}{25}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}System Actors}{26}{subsection.3.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces System Actors and Their Roles}}{27}{table.caption.15}\protected@file@percent }
-\newlabel{tab:actors}{{9}{27}{System Actors and Their Roles}{table.caption.15}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}High-Level System Workflow}{27}{subsection.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.1}Customer Shopping Workflow}{27}{subsubsection.3.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.2}Merchant Administration Workflow}{29}{subsubsection.3.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.3}AI Agent Workflow}{30}{subsubsection.3.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.4}Cross-Cutting Workflows}{32}{subsubsection.3.4.4}\protected@file@percent }
+\newlabel{fig:platform_screenshots}{{1}{11}{E-commerce Platform Prototype}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Key Distinction: RAG vs. LoRA}{13}{subsection.1.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Platform Architecture Overview}}{13}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:platform_overview}{{2}{13}{Platform Architecture Overview}{figure.caption.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Dual AI Strategy: Knowledge vs. Behavior}}{14}{table.caption.10}\protected@file@percent }
+\newlabel{tab:rag-vs-lora}{{2}{14}{Dual AI Strategy: Knowledge vs. Behavior}{table.caption.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.5}Project Scope and Objectives}{14}{subsection.1.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.6}Report Organization}{16}{subsection.1.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Theory and Technologies Used}{17}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Foundation: Transformer Architecture and LLaMA-3}{17}{subsection.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Transformer Architecture}}{18}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:transformer_architecture}{{3}{18}{Transformer Architecture}{figure.caption.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces LLaMA-3 8B Model Specifications}}{19}{table.caption.12}\protected@file@percent }
+\newlabel{tab:llama3-specs}{{3}{19}{LLaMA-3 8B Model Specifications}{table.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Parameter-Efficient Fine-Tuning (PEFT)}{19}{subsection.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Full Fine-tuning vs. PEFT Comparison}}{19}{table.caption.13}\protected@file@percent }
+\newlabel{tab:peft-comparison}{{4}{19}{Full Fine-tuning vs. PEFT Comparison}{table.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces LoRA Low-Rank Adaptation}}{20}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:lora_concept}{{4}{20}{LoRA Low-Rank Adaptation}{figure.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Quantization: bitsandbytes and QLoRA}{21}{subsection.2.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Quantization Formats Comparison}}{21}{table.caption.15}\protected@file@percent }
+\newlabel{tab:quant-comparison}{{5}{21}{Quantization Formats Comparison}{table.caption.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Retrieval-Augmented Generation (RAG)}{22}{subsection.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces RAG Pipeline Detail}}{23}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:rag_detail}{{5}{23}{RAG Pipeline Detail}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}System Design Principles: Knowledge + Behavior}{23}{subsection.2.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Knowledge vs. Behavior in E-commerce Chatbot}}{23}{table.caption.17}\protected@file@percent }
+\newlabel{tab:knowledge-behavior}{{6}{23}{Knowledge vs. Behavior in E-commerce Chatbot}{table.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Frontend Technologies}{24}{subsection.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Backend Technologies}{25}{subsection.2.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.8}AI Service Technologies}{25}{subsection.2.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.9}Vector Database: Qdrant}{26}{subsection.2.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.10}MLOps Pipeline Architecture}{26}{subsection.2.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.11}Training Environment: Google Colab}{27}{subsection.2.11}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Google Colab T4 GPU Specifications}}{27}{table.caption.18}\protected@file@percent }
+\newlabel{tab:colab-specs}{{7}{27}{Google Colab T4 GPU Specifications}{table.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.12}Technology Stack Summary}{27}{subsection.2.12}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Complete Technology Stack}}{27}{table.caption.19}\protected@file@percent }
+\newlabel{tab:tech-stack-summary}{{8}{27}{Complete Technology Stack}{table.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.13}Chapter Summary}{28}{subsection.2.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}System Overview}{29}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}System Purpose and Scope}{29}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}System Architecture}{29}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces System Architecture}}{30}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:system_architecture}{{6}{30}{System Architecture}{figure.caption.20}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Multi-Tenant Request Flow}}{31}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:multitenant_request_flow}{{7}{31}{Multi-Tenant Request Flow}{figure.caption.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}System Actors}{32}{subsection.3.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces System Actors and Their Roles}}{32}{table.caption.22}\protected@file@percent }
+\newlabel{tab:actors}{{9}{32}{System Actors and Their Roles}{table.caption.22}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces System Actors}}{33}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:system_actors}{{8}{33}{System Actors}{figure.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}High-Level System Workflow}{33}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.1}Customer Shopping Workflow}{34}{subsubsection.3.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Customer Shopping Workflow}}{34}{figure.caption.24}\protected@file@percent }
+\newlabel{fig:customer_shopping_workflow}{{9}{34}{Customer Shopping Workflow}{figure.caption.24}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.2}Merchant Administration Workflow}{36}{subsubsection.3.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Merchant Administration Workflow}}{36}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:merchant_admin_workflow}{{10}{36}{Merchant Administration Workflow}{figure.caption.25}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.3}AI Agent Workflow}{38}{subsubsection.3.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces AI Agent Workflow}}{38}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:ai_agent_workflow}{{11}{38}{AI Agent Workflow}{figure.caption.26}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.4}Cross-Cutting Workflows}{40}{subsubsection.3.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Authentication Workflow}}{41}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:authentication_workflow}{{12}{41}{Authentication Workflow}{figure.caption.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Multi-Tenant Isolation Flow}}{42}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:multitenant_isolation_flow}{{13}{42}{Multi-Tenant Isolation Flow}{figure.caption.28}{}}
 \gdef \LT@ii {\LT@entry 
     {1}{40.85274pt}\LT@entry 
     {1}{410.73857pt}}
 \gdef \LT@iii {\LT@entry 
     {1}{40.85274pt}\LT@entry 
     {1}{410.73857pt}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}System Analysis and Design}{34}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Functional Requirements}{34}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.1}User Authentication Module}{34}{subsubsection.4.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.2}Product Catalog Module}{34}{subsubsection.4.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}System Analysis and Design}{44}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Functional Requirements}{44}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.1}User Authentication Module}{44}{subsubsection.4.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.2}Product Catalog Module}{44}{subsubsection.4.1.2}\protected@file@percent }
 \gdef \LT@iv {\LT@entry 
     {1}{40.85274pt}\LT@entry 
     {1}{410.73857pt}}
 \gdef \LT@v {\LT@entry 
     {1}{40.85274pt}\LT@entry 
     {1}{410.73857pt}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.3}Shopping Cart Module}{35}{subsubsection.4.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.4}Order Processing Module}{35}{subsubsection.4.1.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.5}Store Customization Module}{35}{subsubsection.4.1.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.3}Shopping Cart Module}{45}{subsubsection.4.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.4}Order Processing Module}{45}{subsubsection.4.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.5}Store Customization Module}{45}{subsubsection.4.1.5}\protected@file@percent }
 \gdef \LT@vi {\LT@entry 
     {1}{40.85274pt}\LT@entry 
     {1}{410.73857pt}}
 \gdef \LT@vii {\LT@entry 
     {1}{40.85274pt}\LT@entry 
     {1}{410.73857pt}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.6}AI Chatbot Module}{36}{subsubsection.4.1.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Use Case Specifications}{36}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.6}AI Chatbot Module}{46}{subsubsection.4.1.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Use Case Specifications}{46}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Use Case Summary}}{47}{table.caption.29}\protected@file@percent }
+\newlabel{tab:usecase-summary}{{16}{47}{Use Case Summary}{table.caption.29}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Use Case Diagram}}{47}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:usecase_diagram}{{14}{47}{Use Case Diagram}{figure.caption.30}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.1}Use Case: Browse Products (UC-C01)}{47}{subsubsection.4.2.1}\protected@file@percent }
 \gdef \LT@viii {\LT@entry 
     {1}{97.75826pt}\LT@entry 
     {1}{353.83305pt}}
 \gdef \LT@ix {\LT@entry 
     {1}{97.75826pt}\LT@entry 
     {1}{353.83305pt}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Use Case Summary}}{37}{table.caption.16}\protected@file@percent }
-\newlabel{tab:usecase-summary}{{16}{37}{Use Case Summary}{table.caption.16}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.1}Use Case: Browse Products (UC-C01)}{37}{subsubsection.4.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.2}Use Case: Checkout (UC-C03)}{37}{subsubsection.4.2.2}\protected@file@percent }
 \gdef \LT@x {\LT@entry 
     {1}{97.75826pt}\LT@entry 
     {1}{353.83305pt}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.2}Use Case: Checkout (UC-C03)}{48}{subsubsection.4.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.3}Use Case: Chat with AI Assistant (UC-C05)}{48}{subsubsection.4.2.3}\protected@file@percent }
 \gdef \LT@xi {\LT@entry 
     {1}{72.20216pt}\LT@entry 
     {1}{63.80365pt}\LT@entry 
     {1}{211.56927pt}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.3}Use Case: Chat with AI Assistant (UC-C05)}{38}{subsubsection.4.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Database Design}{38}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Core Entities}{38}{subsubsection.4.3.1}\protected@file@percent }
 \gdef \LT@xii {\LT@entry 
     {1}{82.64233pt}\LT@entry 
     {1}{63.80365pt}\LT@entry 
     {1}{211.56927pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Database Design}{49}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Core Entities}{49}{subsubsection.4.3.1}\protected@file@percent }
 \gdef \LT@xiii {\LT@entry 
     {1}{91.35892pt}\LT@entry 
     {1}{87.6173pt}\LT@entry 
@@ -120,6 +148,9 @@
     {1}{85.44925pt}\LT@entry 
     {1}{63.80365pt}\LT@entry 
     {1}{211.56927pt}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Entity Relationship Diagram}}{51}{figure.caption.31}\protected@file@percent }
+\newlabel{fig:er_diagram}{{15}{51}{Entity Relationship Diagram}{figure.caption.31}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}JSONB Variant Storage}{51}{subsubsection.4.3.2}\protected@file@percent }
 \gdef \LT@xv {\LT@entry 
     {1}{59.14029pt}\LT@entry 
     {1}{240.02203pt}\LT@entry 
@@ -128,10 +159,6 @@
     {1}{61.58426pt}\LT@entry 
     {1}{240.02203pt}\LT@entry 
     {1}{61.02728pt}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}JSONB Variant Storage}{40}{subsubsection.4.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}API Design}{40}{subsection.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.1}Authentication APIs}{40}{subsubsection.4.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.2}Product APIs}{40}{subsubsection.4.4.2}\protected@file@percent }
 \gdef \LT@xvii {\LT@entry 
     {1}{61.58426pt}\LT@entry 
     {1}{240.02203pt}\LT@entry 
@@ -140,120 +167,147 @@
     {1}{59.14029pt}\LT@entry 
     {1}{240.02203pt}\LT@entry 
     {1}{52.86765pt}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.3}Cart and Order APIs}{41}{subsubsection.4.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.4}AI Chatbot APIs}{41}{subsubsection.4.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Multi-Tenant Isolation Design}{41}{subsection.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.1}Database Layer}{41}{subsubsection.4.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.2}Application Layer}{42}{subsubsection.4.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.3}Vector Database Layer}{42}{subsubsection.4.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Security Design}{42}{subsection.4.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Performance Design}{43}{subsection.4.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.7.1}Database Optimization}{43}{subsubsection.4.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.7.2}Caching Strategy}{43}{subsubsection.4.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Section Summary}{43}{subsection.4.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Implementation and Technical Solutions}{45}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Project Structure}{45}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Backend Implementation}{45}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.1}Server Configuration}{45}{subsubsection.5.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.2}Authentication Implementation}{46}{subsubsection.5.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.3}Product Service Implementation}{46}{subsubsection.5.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.4}Order Service with Transaction}{46}{subsubsection.5.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Frontend Implementation}{47}{subsection.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.1}Theme Propagation System}{47}{subsubsection.5.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.2}Product Display Components}{48}{subsubsection.5.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}AI Service Implementation}{48}{subsection.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.1}FastAPI Server Architecture}{48}{subsubsection.5.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.2}RAG Pipeline Implementation}{49}{subsubsection.5.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}MLOps Pipeline Implementation}{49}{subsection.5.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.1}Training Environment: Google Colab}{50}{subsubsection.5.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.2}Data Preparation}{50}{subsubsection.5.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.3}LoRA Fine-tuning Configuration}{51}{subsubsection.5.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Training Results}{51}{subsection.5.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {28}{\ignorespaces LoRA Training Results}}{51}{table.caption.17}\protected@file@percent }
-\newlabel{tab:training-results}{{28}{51}{LoRA Training Results}{table.caption.17}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Implementation Summary}{52}{subsection.5.7}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {29}{\ignorespaces Implementation Summary}}{52}{table.caption.18}\protected@file@percent }
-\newlabel{tab:implementation-summary}{{29}{52}{Implementation Summary}{table.caption.18}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Testing and Evaluation}{53}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Testing Methodology}{53}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.1.1}Testing Environment}{53}{subsubsection.6.1.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {30}{\ignorespaces Testing Environment Configuration}}{53}{table.caption.19}\protected@file@percent }
-\newlabel{tab:test-environment}{{30}{53}{Testing Environment Configuration}{table.caption.19}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Functional Testing Results}{53}{subsection.6.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {31}{\ignorespaces Overall Test Coverage Summary}}{54}{table.caption.20}\protected@file@percent }
-\newlabel{tab:coverage-summary}{{31}{54}{Overall Test Coverage Summary}{table.caption.20}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.1}User Authentication Module}{54}{subsubsection.6.2.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {32}{\ignorespaces Authentication Module Test Cases}}{54}{table.caption.21}\protected@file@percent }
-\newlabel{tab:auth-tests}{{32}{54}{Authentication Module Test Cases}{table.caption.21}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.2}Product Management Module}{55}{subsubsection.6.2.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {33}{\ignorespaces Product Management Test Cases}}{55}{table.caption.22}\protected@file@percent }
-\newlabel{tab:product-tests}{{33}{55}{Product Management Test Cases}{table.caption.22}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.3}Shopping Cart Module}{55}{subsubsection.6.2.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {34}{\ignorespaces Shopping Cart Test Cases}}{55}{table.caption.23}\protected@file@percent }
-\newlabel{tab:cart-tests}{{34}{55}{Shopping Cart Test Cases}{table.caption.23}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.4}Order Processing Module}{56}{subsubsection.6.2.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {35}{\ignorespaces Order Processing Test Cases}}{56}{table.caption.24}\protected@file@percent }
-\newlabel{tab:order-tests}{{35}{56}{Order Processing Test Cases}{table.caption.24}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.5}Store Customization Module}{56}{subsubsection.6.2.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {36}{\ignorespaces Store Customization Test Cases}}{56}{table.caption.25}\protected@file@percent }
-\newlabel{tab:store-custom-tests}{{36}{56}{Store Customization Test Cases}{table.caption.25}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.6}AI Chatbot Module}{57}{subsubsection.6.2.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {37}{\ignorespaces AI Chatbot Test Cases}}{57}{table.caption.26}\protected@file@percent }
-\newlabel{tab:chatbot-tests}{{37}{57}{AI Chatbot Test Cases}{table.caption.26}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Multi-Tenant Isolation Testing}{57}{subsection.6.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {38}{\ignorespaces Multi-Tenant Isolation Test Cases}}{57}{table.caption.27}\protected@file@percent }
-\newlabel{tab:isolation-tests}{{38}{57}{Multi-Tenant Isolation Test Cases}{table.caption.27}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Performance Testing}{58}{subsection.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.1}API Response Time}{58}{subsubsection.6.4.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {39}{\ignorespaces API Response Time Measurements (100 concurrent users)}}{58}{table.caption.28}\protected@file@percent }
-\newlabel{tab:api-response-time}{{39}{58}{API Response Time Measurements (100 concurrent users)}{table.caption.28}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.2}Vector Search Performance}{58}{subsubsection.6.4.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {40}{\ignorespaces Vector Search Performance Metrics}}{58}{table.caption.29}\protected@file@percent }
-\newlabel{tab:vector-perf}{{40}{58}{Vector Search Performance Metrics}{table.caption.29}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.3}Database Query Performance}{58}{subsubsection.6.4.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {41}{\ignorespaces Database Query Performance}}{58}{table.caption.30}\protected@file@percent }
-\newlabel{tab:db-perf}{{41}{58}{Database Query Performance}{table.caption.30}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.4}Load Testing Results}{59}{subsubsection.6.4.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {42}{\ignorespaces Load Testing Results}}{59}{table.caption.31}\protected@file@percent }
-\newlabel{tab:load-test}{{42}{59}{Load Testing Results}{table.caption.31}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Security Testing}{59}{subsection.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.5.1}OWASP Top 10 Assessment}{59}{subsubsection.6.5.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {43}{\ignorespaces OWASP Top 10 Security Assessment}}{59}{table.caption.32}\protected@file@percent }
-\newlabel{tab:owasp-assessment}{{43}{59}{OWASP Top 10 Security Assessment}{table.caption.32}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}AI Chatbot Evaluation}{60}{subsection.6.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.1}Evaluation Methodology}{60}{subsubsection.6.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.2}Evaluation Dataset}{60}{subsubsection.6.6.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {44}{\ignorespaces Chatbot Evaluation Dataset Distribution}}{60}{table.caption.33}\protected@file@percent }
-\newlabel{tab:eval-dataset}{{44}{60}{Chatbot Evaluation Dataset Distribution}{table.caption.33}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.3}Evaluation Results}{60}{subsubsection.6.6.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {45}{\ignorespaces AI Chatbot Accuracy Metrics}}{60}{table.caption.34}\protected@file@percent }
-\newlabel{tab:ai-metrics}{{45}{60}{AI Chatbot Accuracy Metrics}{table.caption.34}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.4}Hybrid RAG Effectiveness}{61}{subsubsection.6.6.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {46}{\ignorespaces Hybrid RAG vs. Pure Vector Search}}{61}{table.caption.35}\protected@file@percent }
-\newlabel{tab:hybrid-rag}{{46}{61}{Hybrid RAG vs. Pure Vector Search}{table.caption.35}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}User Acceptance Testing}{61}{subsection.6.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.7.1}UAT Results}{62}{subsubsection.6.7.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {47}{\ignorespaces User Acceptance Test Results}}{62}{table.caption.36}\protected@file@percent }
-\newlabel{tab:uat-results}{{47}{62}{User Acceptance Test Results}{table.caption.36}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Evaluation Conclusion}{62}{subsection.6.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion and Future Work}{63}{section.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Project Achievements}{63}{subsection.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.1}Achievement of Functional Requirements}{63}{subsubsection.7.1.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {48}{\ignorespaces Functional Requirements Achievement Summary}}{63}{table.caption.37}\protected@file@percent }
-\newlabel{tab:requirements-achievement}{{48}{63}{Functional Requirements Achievement Summary}{table.caption.37}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.2}Achievement of Non-Functional Requirements}{64}{subsubsection.7.1.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {49}{\ignorespaces Non-Functional Requirements Achievement}}{64}{table.caption.38}\protected@file@percent }
-\newlabel{tab:nfr-achievement}{{49}{64}{Non-Functional Requirements Achievement}{table.caption.38}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Evaluation Results}{64}{subsection.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.1}System Performance}{64}{subsubsection.7.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.2}AI Chatbot Evaluation}{65}{subsubsection.7.2.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {50}{\ignorespaces AI Chatbot Performance Metrics}}{65}{table.caption.39}\protected@file@percent }
-\newlabel{tab:chatbot-performance}{{50}{65}{AI Chatbot Performance Metrics}{table.caption.39}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Technical Innovations}{65}{subsection.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Current Limitations}{67}{subsection.7.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Future Work}{67}{subsection.7.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Lessons Learned}{68}{subsection.7.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.7}Final Remarks}{69}{subsection.7.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}API Design}{52}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.1}Authentication APIs}{52}{subsubsection.4.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.2}Product APIs}{52}{subsubsection.4.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.3}Cart and Order APIs}{52}{subsubsection.4.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.4}AI Chatbot APIs}{52}{subsubsection.4.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Multi-Tenant Isolation Design}{53}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.1}Database Layer}{53}{subsubsection.4.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.2}Application Layer}{53}{subsubsection.4.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.3}Vector Database Layer}{54}{subsubsection.4.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Multi-Tenant Isolation Architecture}}{54}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:multitenant_isolation_architecture}{{16}{54}{Multi-Tenant Isolation Architecture}{figure.caption.32}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Security Design}{54}{subsection.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Performance Design}{55}{subsection.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.7.1}Database Optimization}{55}{subsubsection.4.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.7.2}Caching Strategy}{55}{subsubsection.4.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Section Summary}{56}{subsection.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Implementation and Technical Solutions}{57}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Project Structure}{57}{subsection.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Project Directory Structure}}{58}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:project_structure}{{17}{58}{Project Directory Structure}{figure.caption.33}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Backend Implementation}{58}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.1}Server Configuration}{58}{subsubsection.5.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.2}Authentication Implementation}{59}{subsubsection.5.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Authentication Flow Sequence}}{60}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:auth_flow_sequence}{{18}{60}{Authentication Flow Sequence}{figure.caption.34}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.3}Product Service Implementation}{60}{subsubsection.5.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.4}Order Service with Transaction}{61}{subsubsection.5.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Order Transaction Flow}}{62}{figure.caption.35}\protected@file@percent }
+\newlabel{fig:order_transaction_flow}{{19}{62}{Order Transaction Flow}{figure.caption.35}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Frontend Implementation}{62}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.1}Theme Propagation System}{63}{subsubsection.5.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Theme Propagation System}}{64}{figure.caption.36}\protected@file@percent }
+\newlabel{fig:theme_propagation}{{20}{64}{Theme Propagation System}{figure.caption.36}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.2}Product Display Components}{64}{subsubsection.5.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}AI Service Implementation}{65}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.1}FastAPI Server Architecture}{65}{subsubsection.5.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.2}RAG Pipeline Implementation}{65}{subsubsection.5.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces RAG Pipeline Architecture}}{66}{figure.caption.37}\protected@file@percent }
+\newlabel{fig:rag_pipeline}{{21}{66}{RAG Pipeline Architecture}{figure.caption.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}MLOps Pipeline Implementation}{66}{subsection.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.1}Training Environment: Google Colab}{66}{subsubsection.5.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.2}Data Preparation}{67}{subsubsection.5.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.3}LoRA Fine-tuning Configuration}{68}{subsubsection.5.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces LoRA Fine-tuning Architecture}}{68}{figure.caption.38}\protected@file@percent }
+\newlabel{fig:lora_finetuning}{{22}{68}{LoRA Fine-tuning Architecture}{figure.caption.38}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Training Results}{69}{subsection.5.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {28}{\ignorespaces LoRA Training Results}}{69}{table.caption.39}\protected@file@percent }
+\newlabel{tab:training-results}{{28}{69}{LoRA Training Results}{table.caption.39}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Implementation Summary}{69}{subsection.5.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {29}{\ignorespaces Implementation Summary}}{70}{table.caption.40}\protected@file@percent }
+\newlabel{tab:implementation-summary}{{29}{70}{Implementation Summary}{table.caption.40}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Testing and Evaluation}{71}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Testing Methodology}{71}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.1.1}Testing Environment}{71}{subsubsection.6.1.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {30}{\ignorespaces Testing Environment Configuration}}{71}{table.caption.41}\protected@file@percent }
+\newlabel{tab:test-environment}{{30}{71}{Testing Environment Configuration}{table.caption.41}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces Test Coverage Visualization}}{72}{figure.caption.42}\protected@file@percent }
+\newlabel{fig:test_coverage_chart}{{23}{72}{Test Coverage Visualization}{figure.caption.42}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Functional Testing Results}{72}{subsection.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {31}{\ignorespaces Overall Test Coverage Summary}}{73}{table.caption.43}\protected@file@percent }
+\newlabel{tab:coverage-summary}{{31}{73}{Overall Test Coverage Summary}{table.caption.43}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.1}User Authentication Module}{73}{subsubsection.6.2.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {32}{\ignorespaces Authentication Module Test Cases}}{73}{table.caption.44}\protected@file@percent }
+\newlabel{tab:auth-tests}{{32}{73}{Authentication Module Test Cases}{table.caption.44}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.2}Product Management Module}{74}{subsubsection.6.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {33}{\ignorespaces Product Management Test Cases}}{74}{table.caption.45}\protected@file@percent }
+\newlabel{tab:product-tests}{{33}{74}{Product Management Test Cases}{table.caption.45}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.3}Shopping Cart Module}{74}{subsubsection.6.2.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {34}{\ignorespaces Shopping Cart Test Cases}}{74}{table.caption.46}\protected@file@percent }
+\newlabel{tab:cart-tests}{{34}{74}{Shopping Cart Test Cases}{table.caption.46}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.4}Order Processing Module}{75}{subsubsection.6.2.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {35}{\ignorespaces Order Processing Test Cases}}{75}{table.caption.47}\protected@file@percent }
+\newlabel{tab:order-tests}{{35}{75}{Order Processing Test Cases}{table.caption.47}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.5}Store Customization Module}{75}{subsubsection.6.2.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {36}{\ignorespaces Store Customization Test Cases}}{75}{table.caption.48}\protected@file@percent }
+\newlabel{tab:store-custom-tests}{{36}{75}{Store Customization Test Cases}{table.caption.48}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.2.6}AI Chatbot Module}{76}{subsubsection.6.2.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {37}{\ignorespaces AI Chatbot Test Cases}}{76}{table.caption.49}\protected@file@percent }
+\newlabel{tab:chatbot-tests}{{37}{76}{AI Chatbot Test Cases}{table.caption.49}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Multi-Tenant Isolation Testing}{76}{subsection.6.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {38}{\ignorespaces Multi-Tenant Isolation Test Cases}}{76}{table.caption.50}\protected@file@percent }
+\newlabel{tab:isolation-tests}{{38}{76}{Multi-Tenant Isolation Test Cases}{table.caption.50}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Performance Testing}{77}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.1}API Response Time}{77}{subsubsection.6.4.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {39}{\ignorespaces API Response Time Measurements (100 concurrent users)}}{77}{table.caption.51}\protected@file@percent }
+\newlabel{tab:api-response-time}{{39}{77}{API Response Time Measurements (100 concurrent users)}{table.caption.51}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.2}Vector Search Performance}{77}{subsubsection.6.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {40}{\ignorespaces Vector Search Performance Metrics}}{77}{table.caption.52}\protected@file@percent }
+\newlabel{tab:vector-perf}{{40}{77}{Vector Search Performance Metrics}{table.caption.52}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.3}Database Query Performance}{77}{subsubsection.6.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {41}{\ignorespaces Database Query Performance}}{77}{table.caption.53}\protected@file@percent }
+\newlabel{tab:db-perf}{{41}{77}{Database Query Performance}{table.caption.53}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.4.4}Load Testing Results}{78}{subsubsection.6.4.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {42}{\ignorespaces Load Testing Results}}{78}{table.caption.54}\protected@file@percent }
+\newlabel{tab:load-test}{{42}{78}{Load Testing Results}{table.caption.54}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces Performance Testing Results}}{78}{figure.caption.55}\protected@file@percent }
+\newlabel{fig:performance_testing}{{24}{78}{Performance Testing Results}{figure.caption.55}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Security Testing}{79}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.5.1}OWASP Top 10 Assessment}{79}{subsubsection.6.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {43}{\ignorespaces OWASP Top 10 Security Assessment}}{79}{table.caption.56}\protected@file@percent }
+\newlabel{tab:owasp-assessment}{{43}{79}{OWASP Top 10 Security Assessment}{table.caption.56}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}AI Chatbot Evaluation}{79}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.1}Evaluation Methodology}{79}{subsubsection.6.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.2}Evaluation Dataset}{80}{subsubsection.6.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {44}{\ignorespaces Chatbot Evaluation Dataset Distribution}}{80}{table.caption.57}\protected@file@percent }
+\newlabel{tab:eval-dataset}{{44}{80}{Chatbot Evaluation Dataset Distribution}{table.caption.57}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.3}Evaluation Results}{80}{subsubsection.6.6.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {45}{\ignorespaces AI Chatbot Accuracy Metrics}}{80}{table.caption.58}\protected@file@percent }
+\newlabel{tab:ai-metrics}{{45}{80}{AI Chatbot Accuracy Metrics}{table.caption.58}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.6.4}Hybrid RAG Effectiveness}{80}{subsubsection.6.6.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {46}{\ignorespaces Hybrid RAG vs. Pure Vector Search}}{81}{table.caption.59}\protected@file@percent }
+\newlabel{tab:hybrid-rag}{{46}{81}{Hybrid RAG vs. Pure Vector Search}{table.caption.59}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}User Acceptance Testing}{81}{subsection.6.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {25}{\ignorespaces User Acceptance Testing Screenshots}}{81}{figure.caption.60}\protected@file@percent }
+\newlabel{fig:uat_screenshots}{{25}{81}{User Acceptance Testing Screenshots}{figure.caption.60}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.7.1}UAT Results}{82}{subsubsection.6.7.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {47}{\ignorespaces User Acceptance Test Results}}{82}{table.caption.61}\protected@file@percent }
+\newlabel{tab:uat-results}{{47}{82}{User Acceptance Test Results}{table.caption.61}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Evaluation Conclusion}{82}{subsection.6.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion and Future Work}{84}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Project Achievements}{84}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.1}Achievement of Functional Requirements}{84}{subsubsection.7.1.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {48}{\ignorespaces Functional Requirements Achievement Summary}}{84}{table.caption.62}\protected@file@percent }
+\newlabel{tab:requirements-achievement}{{48}{84}{Functional Requirements Achievement Summary}{table.caption.62}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {26}{\ignorespaces Project Achievement Summary}}{85}{figure.caption.63}\protected@file@percent }
+\newlabel{fig:project_achievements}{{26}{85}{Project Achievement Summary}{figure.caption.63}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.2}Achievement of Non-Functional Requirements}{85}{subsubsection.7.1.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {49}{\ignorespaces Non-Functional Requirements Achievement}}{85}{table.caption.64}\protected@file@percent }
+\newlabel{tab:nfr-achievement}{{49}{85}{Non-Functional Requirements Achievement}{table.caption.64}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Evaluation Results}{86}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.1}System Performance}{86}{subsubsection.7.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.2}AI Chatbot Evaluation}{86}{subsubsection.7.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {50}{\ignorespaces AI Chatbot Performance Metrics}}{86}{table.caption.65}\protected@file@percent }
+\newlabel{tab:chatbot-performance}{{50}{86}{AI Chatbot Performance Metrics}{table.caption.65}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Technical Innovations}{88}{subsection.7.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {27}{\ignorespaces Technical Innovations Summary}}{88}{figure.caption.66}\protected@file@percent }
+\newlabel{fig:technical_innovations}{{27}{88}{Technical Innovations Summary}{figure.caption.66}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Current Limitations}{89}{subsection.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Future Work}{90}{subsection.7.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Lessons Learned}{91}{subsection.7.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.7}Final Remarks}{92}{subsection.7.7}\protected@file@percent }
 \bibstyle{ieeetr}
 \citation{*}
 \bibdata{references}
@@ -276,7 +330,7 @@
 \bibcite{humble2010continuous}{17}
 \bibcite{nakano2021webgpt}{18}
 \bibcite{zhao2023survey}{19}
-\@writefile{toc}{\contentsline {section}{References}{71}{Item.153}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{94}{Item.153}\protected@file@percent }
 \bibcite{unsloth2024}{20}
 \bibcite{tao2022survey}{21}
 \bibcite{ming2022fastchat}{22}
@@ -284,7 +338,7 @@
 \bibcite{cao2023multi}{24}
 \bibcite{microsoft2024typescript}{25}
 \bibcite{sebesta2012programming}{26}
-\newlabel{LastPage}{{7.7}{72}{Final Remarks}{page.72}{}}
-\gdef\lastpage@lastpage{72}
-\gdef\lastpage@lastpageHy{72}
-\gdef \@abspage@last{73}
+\newlabel{LastPage}{{7.7}{95}{Final Remarks}{page.95}{}}
+\gdef\lastpage@lastpage{95}
+\gdef\lastpage@lastpageHy{95}
+\gdef \@abspage@last{96}

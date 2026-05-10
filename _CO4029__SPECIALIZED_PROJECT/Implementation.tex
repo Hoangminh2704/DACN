@@ -27,6 +27,19 @@ DACN/
 +-- _CO4029__SPECIALIZED_PROJECT/   # LaTeX documentation
 \end{verbatim}
 
+% ========================
+% TODO: ADD IMAGE - Project Directory Structure
+% Description: Screenshot or diagram showing the actual project folder structure
+%              Display the monorepo structure: frontend/, backend/, ai-service/, _CO4029__SPECIALIZED_PROJECT/
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_project_structure.png}
+    \caption[Project Directory Structure]{Project Directory Structure}
+    \label{fig:project_structure}
+\end{figure}
+
 The modular structure facilitates independent scaling of each service and enables clear separation of concerns between the e-commerce platform and AI capabilities.
 
 % ============================================================================
@@ -70,6 +83,19 @@ The authentication system uses JWT (JSON Web Tokens) for stateless authenticatio
 
 The JWT payload includes: user ID, email, role (CUSTOMER, MERCHANT, ADMIN), and for merchants, the associated storeId. This enables efficient role-based access control without database lookups on every request.
 
+% ========================
+% TODO: ADD IMAGE - Authentication Flow Sequence Diagram
+% Description: Sequence diagram showing the authentication flow
+%              User → Login Form → /api/auth/login → JWT Validation → Token Generation → Response
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_auth_flow_sequence.png}
+    \caption[Authentication Flow Sequence]{Authentication Flow Sequence}
+    \label{fig:auth_flow_sequence}
+\end{figure}
+
 % ============================================================================
 \subsubsection{Product Service Implementation}
 % ============================================================================
@@ -110,6 +136,20 @@ The checkout process executes within a database transaction with serializable is
 \end{enumerate}
 
 If any step fails, the entire transaction rolls back, preventing inconsistent states like decreased stock without an order or orders without inventory deduction. The snapshot mechanism ensures order records reflect pricing at time of purchase, even if product prices change later.
+
+% ========================
+% TODO: ADD IMAGE - Order Transaction Flow
+% Description: Diagram showing the atomic transaction flow for order creation
+%              Show all steps: Validate → Calculate → Create Order → Create Items → Decrement Stock → Clear Cart
+%              Include rollback scenario if any step fails
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_order_transaction_flow.png}
+    \caption[Order Transaction Flow]{Order Transaction Flow}
+    \label{fig:order_transaction_flow}
+\end{figure}
 
 \bigskip
 \noindent\textbf{Key Order Features:}
@@ -154,6 +194,20 @@ When a customer visits a store URL, the frontend:
 \end{enumerate}
 
 This architecture enables white-label functionality where each store maintains its own visual identity while sharing the same application code.
+
+% ========================
+% TODO: ADD IMAGE - Theme Propagation System Architecture
+% Description: Screenshot or diagram showing how theme propagation works
+%              Show the flow: Backend Theme Data → React Context → CSS Variables → UI Components
+%              Include examples of different store themes/customization
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_theme_propagation.png}
+    \caption[Theme Propagation System]{Theme Propagation System}
+    \label{fig:theme_propagation}
+\end{figure}
 
 % ============================================================================
 \subsubsection{Product Display Components}
@@ -229,6 +283,20 @@ The Retrieval-Augmented Generation pipeline combines semantic search with LLM ge
 
 The hybrid approach ensures customers always receive current pricing and availability information, while policy questions are answered using semantically matched store documents.
 
+% ========================
+% TODO: ADD IMAGE - RAG Pipeline Architecture
+% Description: Diagram showing the complete RAG pipeline
+%              Query → Embedding → Qdrant Search → Product DB Query → Context Builder → LLM → Response
+%              Show how hybrid retrieval works (vector search + real-time DB)
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_rag_pipeline.png}
+    \caption[RAG Pipeline Architecture]{RAG Pipeline Architecture}
+    \label{fig:rag_pipeline}
+\end{figure}
+
 % ============================================================================
 \subsection{MLOps Pipeline Implementation}
 % ============================================================================
@@ -299,6 +367,20 @@ The fine-tuning uses QLoRA (Quantized Low-Rank Adaptation) to enable training on
 \end{itemize}
 
 This configuration achieves approximately 0.52\% trainable parameters (41.9M parameters) relative to the full 8B model, enabling training on consumer-grade GPUs.
+
+% ========================
+% TODO: ADD IMAGE - LoRA Fine-tuning Architecture
+% Description: Diagram showing LoRA fine-tuning architecture
+%              Show the base LLaMA-3 model with LoRA adapters attached to attention layers
+%              Highlight the difference between frozen base model and trainable LoRA parameters
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_lora_finetuning.png}
+    \caption[LoRA Fine-tuning Architecture]{LoRA Fine-tuning Architecture}
+    \label{fig:lora_finetuning}
+\end{figure}
 
 % ============================================================================
 \subsection{Training Results}

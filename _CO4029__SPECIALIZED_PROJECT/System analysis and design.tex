@@ -195,6 +195,20 @@ UC-A03 & Multi-tenant Isolation & System \\
 \end{tabular}
 \end{table}
 
+% ========================
+% TODO: ADD IMAGE - Use Case Diagram
+% Description: UML Use Case diagram showing all actors and their use cases
+%              Actors: Customer, Merchant, AI Agent, Administrator
+%              Use cases from UC-C01 to UC-C05, UC-M01 to UC-M04, UC-A01 to UC-A03
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_usecase_diagram.png}
+    \caption[Use Case Diagram]{Use Case Diagram}
+    \label{fig:usecase_diagram}
+\end{figure}
+
 % ============================================================================
 \subsubsection{Use Case: Browse Products (UC-C01)}
 
@@ -371,6 +385,20 @@ updatedAt & DateTime & Last update timestamp \\
 \hline
 \end{longtable}
 
+% ========================
+% TODO: ADD IMAGE - Entity Relationship (ER) Diagram
+% Description: ER diagram showing all database entities and their relationships
+%              Store, Product, User, Order, OrderItem, Cart, CartItem, Category, Policy
+%              Show relationships: Store has Products, User owns Store, Customer places Orders, etc.
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_er_diagram.png}
+    \caption[Entity Relationship Diagram]{Entity Relationship Diagram}
+    \label{fig:er_diagram}
+\end{figure}
+
 % ============================================================================
 \subsubsection{JSONB Variant Storage}
 
@@ -542,6 +570,20 @@ Qdrant collections store documents with \texttt{storeId} in payload metadata for
 \noindent\textbf{Retrieval with Tenant Filter:}
 
 Vector search always includes storeId filter to prevent cross-tenant data leakage. The filter is applied at query time, ensuring that even if multiple stores share the same Qdrant collection, each store's documents remain isolated.
+
+% ========================
+% TODO: ADD IMAGE - Multi-Tenant Isolation Architecture
+% Description: Diagram showing how tenant isolation works at different layers
+%              Database (storeId filtering), Application (middleware), Vector DB (payload filter)
+%              Show the defense-in-depth approach
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_multitenant_isolation_architecture.png}
+    \caption[Multi-Tenant Isolation Architecture]{Multi-Tenant Isolation Architecture}
+    \label{fig:multitenant_isolation_architecture}
+\end{figure}
 
 % ============================================================================
 \subsection{Security Design}

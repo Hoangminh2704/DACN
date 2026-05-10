@@ -21,6 +21,20 @@ The proposed system follows a \textbf{Modular Monolith Architecture} combined wi
 \bigskip
 \noindent\textbf{Key Architectural Components:}
 
+% ========================
+% TODO: ADD IMAGE - System Architecture Diagram
+% Description: Block diagram showing Modular Monolith Architecture with 4 layers
+%              (Presentation, API Gateway, Business Logic, Data Persistence)
+% Suggested: Create architecture diagram using draw.io, Lucidchart, or similar
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_system_architecture.png}
+    \caption[System Architecture]{System Architecture}
+    \label{fig:system_architecture}
+\end{figure}
+
 \begin{itemize}
     \item \textbf{Presentation Layer:} Built with \textbf{React.js}, separated into two distinct applications: the Customer Storefront and the Merchant Dashboard. It utilizes a global state management system and an Axios interceptor for handling API requests and security tokens.
     
@@ -37,6 +51,19 @@ The proposed system follows a \textbf{Modular Monolith Architecture} combined wi
 
 \bigskip
 \noindent\textbf{Request Flow in Multi-Tenant System:}
+
+% ========================
+% TODO: ADD IMAGE - Multi-Tenant Request Flow Diagram
+% Description: Sequence diagram showing request flow through Nginx → JWT Auth → Tenant Resolver → Controller → Service → Database
+% Suggested: Show the defense-in-depth isolation at each layer
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_multitenant_request_flow.png}
+    \caption[Multi-Tenant Request Flow]{Multi-Tenant Request Flow}
+    \label{fig:multitenant_request_flow}
+\end{figure}
 
 When a request arrives at the system, it passes through the following stages:
 
@@ -77,6 +104,18 @@ Administrator & Human User & Platform operators with oversight capabilities (lim
 \end{table}
 \vspace{0.2cm}
 
+% ========================
+% TODO: ADD IMAGE - System Actors Diagram
+% Description: UML-style diagram showing 4 actors (Customer, Merchant, AI Agent, Administrator) and their interactions with the system
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_system_actors.png}
+    \caption[System Actors]{System Actors}
+    \label{fig:system_actors}
+\end{figure}
+
 Each actor category maps to distinct authentication roles within the system's role-based access control mechanism. The \texttt{User} database model includes a \texttt{role} field with possible values \texttt{CUSTOMER}, \texttt{MERCHANT}, and \texttt{ADMIN}. Authorization middleware examines this role field to determine permitted operations. Customers can access their own carts and orders but cannot modify products or view other customers' information. Merchants can manage products and orders for stores they own but cannot access data belonging to other merchants' stores. Administrators have read-only access across stores for monitoring purposes.
 
 The AI Agent operates with special privileges that allow read-only access to product and policy data across all stores but with mandatory filtering by the requesting customer's current store context. This ensures the agent provides accurate information while maintaining multi-tenant isolation.
@@ -86,6 +125,19 @@ The AI Agent operates with special privileges that allow read-only access to pro
 The system operates through several interconnected workflows that span multiple components and actors.
 
 \subsubsection{Customer Shopping Workflow}
+
+% ========================
+% TODO: ADD IMAGE - Customer Shopping Workflow
+% Description: Flowchart or sequence diagram showing Customer Shopping Workflow
+%              Store Discovery → Product Browsing → Product Selection → Cart → Checkout → Order Tracking
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_customer_shopping_workflow.png}
+    \caption[Customer Shopping Workflow]{Customer Shopping Workflow}
+    \label{fig:customer_shopping_workflow}
+\end{figure}
 
 This section describes the main flow for customers when they shop on our system, starting from entering a store link until placing an order and tracking it. The platform supports multiple stores on the same system, but each store can look different (white-label style), so customers feel like they are shopping in a specific store.
 
@@ -140,6 +192,18 @@ The customer shopping workflow can be summarized as: Store Discovery $\rightarro
 
 \subsubsection{Merchant Administration Workflow}
 
+% ========================
+% TODO: ADD IMAGE - Merchant Administration Workflow
+% Description: Flowchart showing Merchant workflow: Authentication → Store Selection → Product/Category/Order Management → Customization → Policy Upload
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_merchant_admin_workflow.png}
+    \caption[Merchant Administration Workflow]{Merchant Administration Workflow}
+    \label{fig:merchant_admin_workflow}
+\end{figure}
+
 This section describes the main workflow for merchants when they manage their store on the admin side. In general, the admin features are always operated under a specific store context, so all data shown is scoped to the selected store.
 
 \bigskip
@@ -187,6 +251,19 @@ Because of this synchronization process, the policy content becomes searchable f
 The merchant workflow emphasizes the store-centric nature of all operations, with every action automatically scoped to the selected store context.
 
 \subsubsection{AI Agent Workflow}
+
+% ========================
+% TODO: ADD IMAGE - AI Agent Workflow / RAG Pipeline
+% Description: Flowchart showing AI Agent workflow: Query → Embedding → Qdrant Search → Product DB → LLM → Response
+%               Or show the complete RAG pipeline architecture
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_ai_agent_workflow.png}
+    \caption[AI Agent Workflow]{AI Agent Workflow}
+    \label{fig:ai_agent_workflow}
+\end{figure}
 
 This section explains how the AI agent works when a customer uses the chat widget in the storefront. The main idea is that the agent combines retrieval (policies + sometimes products) and then uses an LLM to generate the final answer.
 
@@ -245,6 +322,19 @@ Several workflows operate across actor boundaries and provide foundational capab
 \bigskip
 \noindent\textbf{Authentication Workflow.}
 
+% ========================
+% TODO: ADD IMAGE - Authentication Workflow Sequence Diagram
+% Description: Sequence diagram showing authentication flow
+%              User → /api/auth/login → Server → JWT → Client → Subsequent requests with JWT
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_authentication_workflow.png}
+    \caption[Authentication Workflow]{Authentication Workflow}
+    \label{fig:authentication_workflow}
+\end{figure}
+
 Authentication handles both customer and merchant login through the same endpoints and mechanisms, differentiating only by the \texttt{role} field in the returned user data. JWT tokens encode user ID, email, and role, allowing the frontend to conditionally render customer or merchant interfaces based on role.
 
 The authentication workflow follows these steps:
@@ -269,6 +359,19 @@ File upload handles images for products, logos, and banners, plus PDF documents 
 
 \bigskip
 \noindent\textbf{Multi-Tenant Request Flow.}
+
+% ========================
+% TODO: ADD IMAGE - Multi-Tenant Isolation Flow
+% Description: Diagram showing how tenant isolation is maintained at every layer
+%              Request → Tenant ID → Middleware → Service Layer (with storeId filter) → Database
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_multitenant_isolation_flow.png}
+    \caption[Multi-Tenant Isolation Flow]{Multi-Tenant Isolation Flow}
+    \label{fig:multitenant_isolation_flow}
+\end{figure}
 
 The multi-tenant isolation workflow demonstrates how tenant separation is maintained throughout the request lifecycle:
 

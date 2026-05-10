@@ -19,6 +19,20 @@ The Transformer consists of two main components:
     \item \textbf{Decoder:} Generates output autoregressively, attending to both the input and previously generated tokens
 \end{itemize}
 
+% ========================
+% TODO: ADD IMAGE - Transformer Architecture Diagram
+% Description: Diagram showing the Transformer architecture
+%              Show: Input → Encoder (Multi-Head Attention + FFN) → Decoder → Output
+%              Include positional encoding, layer normalization, and attention mechanism
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_transformer_architecture.png}
+    \caption[Transformer Architecture]{Transformer Architecture}
+    \label{fig:transformer_architecture}
+\end{figure}
+
 Key components within each layer include:
 \begin{enumerate}
     \item \textbf{Multi-Head Self-Attention:} Allows the model to jointly attend to information from different representation subspaces at different positions
@@ -112,6 +126,21 @@ W = W_0 + \Delta W = W_0 + BA
 where $B \in \mathbb{R}^{d \times r}$ and $A \in \mathbb{R}^{r \times k}$ are trainable parameters, with rank $r \ll \min(d, k)$.
 
 Only $B$ and $A$ are trained, reducing trainable parameters from $d \times k$ to $r \times (d + k)$.
+
+% ========================
+% TODO: ADD IMAGE - LoRA Low-Rank Adaptation Visualization
+% Description: Diagram illustrating LoRA concept
+%              Show: Original weight matrix W₀ decomposed into B × A
+%              Show frozen vs trainable parameters visualization
+%              Include attention layer with LoRA adapters attached
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_lora_concept.png}
+    \caption[LoRA Low-Rank Adaptation]{LoRA Low-Rank Adaptation}
+    \label{fig:lora_concept}
+\end{figure}
 
 \bigskip
 \noindent\textbf{Target Modules for LoRA:}
@@ -228,6 +257,20 @@ The RAG pipeline consists of:
     \item \textbf{Fine-tuning is Static:} Knowledge is baked into weights, requires retraining to update
     \item \textbf{Hybrid Approach:} Use RAG for factual knowledge (prices, policies) and fine-tuning for behavior (tone, personalization)
 \end{itemize}
+
+% ========================
+% TODO: ADD IMAGE - RAG Pipeline Detail Diagram
+% Description: Detailed diagram showing RAG pipeline components
+%              Show: Document → Chunking → Embedding → Vector DB
+%              Query → Embedding → Similarity Search → Retrieved Context → LLM → Response
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_rag_detail.png}
+    \caption[RAG Pipeline Detail]{RAG Pipeline Detail}
+    \label{fig:rag_detail}
+\end{figure}
 
 % ============================================================
 \subsection{System Design Principles: Knowledge + Behavior}

@@ -73,6 +73,20 @@ The platform architecture comprises four main components:
 \end{itemize}
 \vspace{0.2cm}
 
+% ========================
+% TODO: ADD IMAGE - E-commerce Platform Prototype Screenshots
+% Description: Screenshots of the actual platform
+%              Show: Customer storefront with products, Merchant dashboard, Chatbot interface
+%              These are actual screenshots of the implemented system
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_platform_screenshots.png}
+    \caption[E-commerce Platform Prototype]{E-commerce Platform Prototype}
+    \label{fig:platform_screenshots}
+\end{figure}
+
 \noindent \textbf{MLOps Pipeline:} An automated training pipeline that continuously improves the LoRA adapter using real-world conversation data. The pipeline exports conversation logs from Supabase, transforms them into ChatML format, and triggers model fine-tuning using Google Colab with T4 GPU (16GB VRAM) for efficient training.
 
 \vspace{0.2cm}
@@ -93,6 +107,21 @@ The LoRA fine-tuning component adds a behavioral layer on top of RAG's knowledge
 \end{itemize}
 
 \subsection{Key Distinction: RAG vs. LoRA}
+
+% ========================
+% TODO: ADD IMAGE - Platform Architecture Overview
+% Description: High-level overview diagram showing the complete platform architecture
+%              Show: Customer Frontend ↔ Backend API ↔ Database + Vector DB
+%              Include AI Service, AI Chatbot, Merchant Dashboard
+%              This provides a big picture of the entire system
+% Place image file in: _CO4029__SPECIALIZED_PROJECT/Images/
+% ========================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Images/TODO_platform_overview.png}
+    \caption[Platform Architecture Overview]{Platform Architecture Overview}
+    \label{fig:platform_overview}
+\end{figure}
 
 The system's dual approach to AI follows a fundamental principle in AI engineering: \textbf{RAG provides Knowledge, LoRA provides Behavior}.
 
