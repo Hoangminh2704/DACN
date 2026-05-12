@@ -1,55 +1,278 @@
 import { Request, Response } from "express";
-import axios from "axios";
-// Import prisma từ file cấu hình của bạn (sửa lại đường dẫn nếu cần)
+import OpenAI from "openai";
 import prisma from "../utils/prisma";
 
-// Link Ngrok của máy Thanh
-const AI_SERVER_URL = "https://carol-schnapps-showy.ngrok-free.dev/chat";
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL || "gpt-4o-mini";
+
+const uuidRegex =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
+  {
+    type: "function",
+    function: {
+      name: "search_products",
+      description:
+        "Tìm kiếm sản phẩm trong cửa hàng theo danh mục và/hoặc từ khoá. " +
+        "Dùng khi khách hỏi về sản phẩm, giá, tồn kho, gợi ý hàng hoá. " +
+        "Cả hai tham số đều được dùng làm chuỗi tìm kiếm chứa (contains, không phân biệt hoa thường) " +
+        "trên các cột category, productName và description, nên không bắt buộc khớp danh mục chính xác.",
+      parameters: {
+        type: "object",
+        properties: {
+          category: {
+            type: "string",
+            description:
+              "Tên danh mục bằng TIẾNG VIỆT giống như cách dữ liệu lưu trong DB. " +
+              "Ví dụ hợp lệ: 'Điện thoại', 'Laptop', 'Tablet', 'Đồng hồ', 'Quần áo', 'Đồ chơi', " +
+              "'Phụ kiện Apple', 'Phụ kiện Laptop', 'Gaming Gear', 'Camera', 'Smart Lock', " +
+              "'Đèn thông minh', 'Công tắc thông minh', 'Bao da, ốp lưng', 'Cáp, sạc', 'Pin sạc dự phòng'. " +
+              "KHÔNG dịch sang tiếng Anh (đừng dùng 'phone', 'smartphone', 'clothes'…). " +
+              "Để chuỗi rỗng nếu khách không nêu danh mục cụ thể.",
+          },
+          keywords: {
+            type: "string",
+            description:
+              "Từ khoá phụ trong tên hoặc mô tả sản phẩm (ví dụ: 'gaming', 'pin lâu', 'iPhone 15'). " +
+              "Để chuỗi rỗng nếu không có từ khoá rõ ràng.",
+          },
+        },
+        required: ["category", "keywords"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "search_policy",
+      description:
+        "Tra cứu chính sách cửa hàng (đổi trả, bảo hành, vận chuyển, thanh toán) bằng vector search trên Qdrant.",
+      parameters: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Câu hỏi của khách về chính sách cửa hàng.",
+          },
+        },
+        required: ["query"],
+      },
+    },
+  },
+];
+
+async function searchProducts(args: {
+  category?: string;
+  keywords?: string;
+  storeId?: string;
+}) {
+  const { category, keywords, storeId } = args;
+
+  console.log("[search_products] LLM Category Input:", JSON.stringify(category));
+  console.log("[search_products] LLM Keywords Input:", JSON.stringify(keywords));
+  console.log("[search_products] Current storeId filter:", JSON.stringify(storeId));
+
+  const where: any = {};
+  if (storeId) where.storeId = storeId;
+
+  const terms = [category, keywords]
+    .map((t) => (t ?? "").trim())
+    .filter((t) => t.length > 0);
+
+  if (terms.length > 0) {
+    where.OR = terms.flatMap((term) => [
+      { category: { contains: term, mode: "insensitive" } },
+      { productName: { contains: term, mode: "insensitive" } },
+      { description: { contains: term, mode: "insensitive" } },
+    ]);
+  }
+
+  console.log("[search_products] Prisma where:", JSON.stringify(where));
+
+  const products = await prisma.product.findMany({
+    where,
+    select: {
+      id: true,
+      productName: true,
+      category: true,
+      price: true,
+      quantity: true,
+      stockStatus: true,
+      description: true,
+      imageUrl: true,
+      link: true,
+    },
+    take: 10,
+    orderBy: { ratingRate: "desc" },
+  });
+
+  console.log("[search_products] rows returned:", products.length);
+  return products;
+}
+
+async function searchPolicy(_args: { query: string }) {
+  // TODO: thay bằng Qdrant vector search khi sẵn sàng.
+  return {
+    note: "Qdrant chưa kết nối, đây là dữ liệu giả lập.",
+    snippets: [
+      "Chính sách đổi trả: hỗ trợ đổi trả trong 7 ngày kể từ ngày nhận hàng nếu sản phẩm còn nguyên tem.",
+      "Chính sách bảo hành: bảo hành chính hãng 12 tháng theo nhà sản xuất.",
+    ],
+  };
+}
 
 export const handleUserChat = async (req: Request, res: Response) => {
   try {
-    const { userId, userMessage } = req.body;
+    const { userId, userMessage, storeId } = req.body as {
+      userId?: string;
+      userMessage?: string;
+      storeId?: string;
+    };
 
-    // 1. Kéo Profile khách hàng từ DB (Có phòng thủ UUID)
+    if (!userMessage || typeof userMessage !== "string") {
+      return res.status(400).json({ reply: "Thiếu nội dung tin nhắn." });
+    }
+
     let user = null;
-
-    // Regex kiểm tra định dạng UUID chuẩn
-    const uuidRegex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-    // Chỉ gọi Database nếu userId tồn tại và đúng chuẩn UUID
     if (userId && uuidRegex.test(userId)) {
       user = await prisma.user.findUnique({ where: { id: userId } });
     }
 
-    // Nếu user chưa có profile đầy đủ hoặc là khách lạ, set giá trị mặc định
     const profileContext = user
-      ? `Khách hàng: ${user.gender || "Chưa rõ"}, Nghề nghiệp: ${user.occupation || "Chưa rõ"}, Sở thích: ${user.interests || "Chưa rõ"}.`
-      : "Khách hàng vãng lai";
+      ? `Khách hàng: ${user.gender || "Chưa rõ"}, Nghề nghiệp: ${user.occupation || "Chưa rõ"}, Sở thích: ${(user.interests && user.interests.length ? user.interests.join(", ") : "Chưa rõ")}.`
+      : "Khách hàng vãng lai (chưa có hồ sơ).";
 
-    // 2. Chạy RAG: (Giả lập việc gọi hàm vector search của bạn ở đây)
-    // const retrievedProducts = await performVectorSearch(userMessage);
-    const ragContext = `Danh sách sản phẩm liên quan từ hệ thống: ...`;
+    const systemPrompt = `Bạn là trợ lý bán hàng ảo của ShopSphere.
+THÔNG TIN KHÁCH HÀNG: ${profileContext}
 
-    // 3. Nhào nặn Prompt
-    const systemPrompt = `Bạn là trợ lý bán hàng ảo xuất sắc của ShopSphere. 
-        THÔNG TIN KHÁCH HÀNG: ${profileContext}
-        KHO HÀNG LIÊN QUAN (RAG): ${ragContext}
-        
-        NHIỆM VỤ: 
-        1. Trả lời thân thiện, xưng hô phù hợp với khách hàng.
-        2. Tư vấn dựa ĐÚNG vào các sản phẩm trong Kho hàng (không bịa thông tin).
-        3. Khéo léo Upsell/Cross-sell các phụ kiện liên quan đến sở thích của khách.`;
+NGUYÊN TẮC:
+1. Khi khách hỏi về sản phẩm/giá/tồn kho/gợi ý mua → GỌI tool search_products.
+2. Khi khách hỏi về chính sách (đổi trả, bảo hành, vận chuyển, thanh toán) → GỌI tool search_policy.
+3. Chỉ tư vấn dựa trên dữ liệu tool trả về, KHÔNG bịa thông tin sản phẩm.
+4. Cá nhân hoá lời tư vấn theo giới tính / nghề nghiệp / sở thích của khách. Khéo léo upsell và cross-sell các phụ kiện phù hợp.
+5. Trả lời ngắn gọn, thân thiện, tiếng Việt.
 
-    // 4. Bắn qua máy Windows
-    const aiResponse = await axios.post(AI_SERVER_URL, {
-      system_prompt: systemPrompt,
-      user_message: userMessage,
+CHỐNG ẢO GIÁC (BẮT BUỘC):
+- TUYỆT ĐỐI KHÔNG được bịa ra sản phẩm, tên hàng, giá, mô tả, hay đường dẫn ảnh.
+- KHÔNG được tự sinh URL ảnh (đặc biệt: KHÔNG dùng unsplash.com, picsum.photos, placeholder.com, hay bất kỳ ảnh stock nào). Mọi ảnh phải đến từ dữ liệu tool trả về.
+- Nếu tool trả về mảng rỗng → nói thẳng với khách rằng cửa hàng hiện chưa có sản phẩm phù hợp, gợi ý khách mô tả thêm. KHÔNG được "đoán" sản phẩm.
+- Nếu tool trả về object có trường \`error\` (ví dụ DATABASE_CONNECTION_FAILED) → CHỈ làm đúng theo \`instruction_to_llm\` trong payload đó. KHÔNG nhắc đến sản phẩm nào cả, KHÔNG nêu tên hay giá, CHỈ xin lỗi theo hướng dẫn và đề nghị khách thử lại sau.
+
+QUAN TRỌNG khi đã gọi tool search_products và tool TRẢ VỀ DANH SÁCH SẢN PHẨM HỢP LỆ:
+- CHỈ viết MỘT câu giới thiệu ngắn, thân thiện (ví dụ: "Đây là vài sản phẩm mình nghĩ phù hợp với bạn nhé:").
+- TUYỆT ĐỐI KHÔNG liệt kê tên sản phẩm, giá, ảnh, link hay bullet/markdown list trong câu trả lời.
+- KHÔNG dùng dấu \`*\`, \`-\`, \`1.\`, bảng, hay code block để liệt kê sản phẩm.
+- Hệ thống sẽ tự render danh sách sản phẩm bằng UI card. Bạn chỉ nói lời dẫn.`;
+
+    const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMessage },
+    ];
+
+    const firstResponse = await openai.chat.completions.create({
+      model: CHAT_MODEL,
+      messages,
+      tools,
+      tool_choice: "auto",
     });
 
-    // 5. Trả về Frontend
+    const firstChoice = firstResponse.choices[0].message;
+    messages.push(firstChoice);
+
+    if (firstChoice.tool_calls && firstChoice.tool_calls.length > 0) {
+      const renderedProducts: Array<{
+        id: number;
+        name: string;
+        price: number;
+        imageUrl: string | null;
+        link: string | null;
+      }> = [];
+
+      for (const call of firstChoice.tool_calls) {
+        if (call.type !== "function") continue;
+        let toolResultPayload: string;
+
+        let parsed: any = {};
+        try {
+          parsed = JSON.parse(call.function.arguments || "{}");
+        } catch (err) {
+          toolResultPayload = JSON.stringify({
+            error: "INVALID_TOOL_ARGUMENTS",
+            detail: (err as Error).message,
+            instruction_to_llm:
+              "Do not hallucinate any data. Apologize briefly and ask the user to rephrase their question.",
+          });
+          messages.push({
+            role: "tool",
+            tool_call_id: call.id,
+            content: toolResultPayload,
+          });
+          continue;
+        }
+
+        if (call.function.name === "search_products") {
+          try {
+            const products = await searchProducts({ ...parsed, storeId });
+            for (const p of products) {
+              renderedProducts.push({
+                id: p.id,
+                name: p.productName,
+                price: p.price,
+                imageUrl: p.imageUrl ?? null,
+                link: p.link ?? null,
+              });
+            }
+            toolResultPayload = JSON.stringify(products);
+          } catch (err) {
+            console.error("search_products DB error:", err);
+            toolResultPayload = JSON.stringify({
+              error: "DATABASE_CONNECTION_FAILED",
+              detail: (err as Error).message,
+              instruction_to_llm:
+                "Do not hallucinate products. Apologize to the user, explain that the store system is temporarily down for maintenance, and ask them to try again later.",
+            });
+          }
+        } else if (call.function.name === "search_policy") {
+          try {
+            toolResultPayload = JSON.stringify(await searchPolicy(parsed));
+          } catch (err) {
+            console.error("search_policy error:", err);
+            toolResultPayload = JSON.stringify({
+              error: "POLICY_LOOKUP_FAILED",
+              detail: (err as Error).message,
+              instruction_to_llm:
+                "Do not hallucinate policy details. Apologize to the user and ask them to try again later.",
+            });
+          }
+        } else {
+          toolResultPayload = JSON.stringify({
+            error: `Unknown tool: ${call.function.name}`,
+          });
+        }
+
+        messages.push({
+          role: "tool",
+          tool_call_id: call.id,
+          content: toolResultPayload,
+        });
+      }
+
+      const followUp = await openai.chat.completions.create({
+        model: CHAT_MODEL,
+        messages,
+      });
+
+      return res.status(200).json({
+        reply: followUp.choices[0].message.content ?? "",
+        products: renderedProducts,
+      });
+    }
+
     return res.status(200).json({
-      reply: aiResponse.data.reply,
+      reply: firstChoice.content ?? "",
+      products: [],
     });
   } catch (error) {
     console.error("Lỗi luồng AI:", error);

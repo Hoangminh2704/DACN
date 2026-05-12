@@ -83,7 +83,7 @@ const getStorageKey = (storeId: string | undefined): string =>
 const loadHistory = (key: string, storeName?: string): ChatItem[] => {
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return DEFAULT_WELCOME;
+    if (!raw) return makeDefaultWelcome(storeName);
     const parsed = JSON.parse(raw) as ChatItem[];
     if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     return makeDefaultWelcome(storeName);
@@ -254,13 +254,11 @@ export const ChatbotWidget: React.FC = () => {
         return navEntries[0].type === "reload";
       }
       // Fallback for older browsers
-      // @ts-ignore
       if (
         (performance as any).navigation &&
         (performance as any).navigation.type !== undefined
       ) {
         // 1 === TYPE_RELOAD
-        // @ts-ignore
         return (performance as any).navigation.type === 1;
       }
     } catch {
@@ -280,7 +278,7 @@ export const ChatbotWidget: React.FC = () => {
   const [items, setItems] = useState<ChatItem[]>(() =>
     loadHistory(storageKey, store?.name),
   );
-  const [sessionId, setSessionId] = useState<string>(() => {
+  const [, setSessionId] = useState<string>(() => {
     const stored = localStorage.getItem(sessionKey);
     if (stored) return stored;
     const newId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
@@ -451,6 +449,7 @@ export const ChatbotWidget: React.FC = () => {
           body: JSON.stringify({
             userId,
             userMessage: text,
+            storeId: store?.id,
           }),
         });
 
@@ -460,11 +459,31 @@ export const ChatbotWidget: React.FC = () => {
 
         const data = await resp.json();
         const answer = data.reply ?? "Mình không thể trả lời câu hỏi này.";
+        const products = Array.isArray(data.products)
+          ? (data.products as ApiProduct[]).map(normalizeProduct)
+          : [];
 
-        setItems((prev) => [
-          ...prev,
-          { id: Date.now() + 1, sender: "bot", type: "text", text: answer },
-        ]);
+        setItems((prev) => {
+          const next: ChatItem[] = [...prev];
+          const baseId = Date.now();
+          if (answer.trim()) {
+            next.push({
+              id: baseId + 1,
+              sender: "bot",
+              type: "text",
+              text: answer,
+            });
+          }
+          if (products.length > 0) {
+            next.push({
+              id: baseId + 2,
+              sender: "bot",
+              type: "products",
+              products,
+            });
+          }
+          return next;
+        });
       } catch (err) {
         console.error("chat API error", err);
         setItems((prev) => [
