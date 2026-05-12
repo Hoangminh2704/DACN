@@ -15,10 +15,17 @@ const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
     function: {
       name: "search_products",
       description:
-        "Tìm kiếm sản phẩm trong cửa hàng theo danh mục và/hoặc từ khoá. " +
-        "Dùng khi khách hỏi về sản phẩm, giá, tồn kho, gợi ý hàng hoá. " +
-        "Cả hai tham số đều được dùng làm chuỗi tìm kiếm chứa (contains, không phân biệt hoa thường) " +
-        "trên các cột category, productName và description, nên không bắt buộc khớp danh mục chính xác.",
+        "Tìm kiếm và sắp xếp sản phẩm trong cửa hàng. " +
+        "LUÔN LUÔN gọi tool này khi khách hỏi về sản phẩm, giá, tồn kho, gợi ý hàng hoá. " +
+        "Các tham số category và keywords được tìm kiếm chứa (contains, không phân biệt hoa thường) " +
+        "trên các cột category, productName và description.\n\n" +
+        "SẮP XẾP (rất quan trọng):\n" +
+        "- Nếu khách hỏi 'đắt nhất', 'cao cấp', 'premium', 'tốt nhất', 'nổi bật' → sortBy='price', sortOrder='desc'\n" +
+        "- Nếu khách hỏi 'rẻ nhất', 'giá rẻ', 'bình dân', 'tiết kiệm' → sortBy='price', sortOrder='asc'\n" +
+        "- Nếu khách hỏi 'mới nhất', 'hàng mới về', 'mới ra' → sortBy='createdAt', sortOrder='desc'\n" +
+        "- Nếu khách hỏi 'đánh giá cao', 'bán chạy', 'phổ biến' → sortBy='ratingRate', sortOrder='desc'\n" +
+        "- KHÔNG truyền tính từ như 'đắt', 'rẻ', 'mới', 'tốt' vào keywords — dùng sortBy/sortOrder thay thế.\n\n" +
+        "TIPS: Khi dùng sortBy, nên để take=5 vì khách chỉ cần top sản phẩm nổi bật.",
       parameters: {
         type: "object",
         properties: {
@@ -36,7 +43,26 @@ const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
             type: "string",
             description:
               "Từ khoá phụ trong tên hoặc mô tả sản phẩm (ví dụ: 'gaming', 'pin lâu', 'iPhone 15'). " +
-              "Để chuỗi rỗng nếu không có từ khoá rõ ràng.",
+              "KHÔNG dùng tính từ để so sánh (đắt, rẻ, mới, tốt) — dùng sortBy/sortOrder thay thế.",
+          },
+          sortBy: {
+            type: "string",
+            enum: ["price", "ratingRate", "createdAt"],
+            description:
+              "Trường sắp xếp. Dùng khi khách muốn xem sản phẩm nổi bật nhất theo tiêu chí nào đó. " +
+              "'price' = theo giá, 'ratingRate' = theo đánh giá, 'createdAt' = theo ngày thêm mới.",
+          },
+          sortOrder: {
+            type: "string",
+            enum: ["asc", "desc"],
+            description:
+              "Thứ tự sắp xếp. 'desc' = giảm dần (cao → thấp cho giá, mới → cũ cho ngày). " +
+              "'asc' = tăng dần (thấp → cao cho giá, cũ → mới cho ngày).",
+          },
+          take: {
+            type: "number",
+            description:
+              "Số lượng sản phẩm tối đa trả về. Mặc định 10. Khi dùng sortBy, nên dùng 5-8 để trả về top sản phẩm nổi bật.",
           },
         },
         required: ["category", "keywords"],
@@ -66,12 +92,14 @@ const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
 async function searchProducts(args: {
   category?: string;
   keywords?: string;
+  sortBy?: "price" | "ratingRate" | "createdAt";
+  sortOrder?: "asc" | "desc";
+  take?: number;
   storeId?: string;
 }) {
-  const { category, keywords, storeId } = args;
+  const { category, keywords, sortBy, sortOrder, take: takeArg, storeId } = args;
 
-  console.log("[search_products] LLM Category Input:", JSON.stringify(category));
-  console.log("[search_products] LLM Keywords Input:", JSON.stringify(keywords));
+  console.log("[search_products] LLM Inputs:", JSON.stringify({ category, keywords, sortBy, sortOrder, take: takeArg }));
   console.log("[search_products] Current storeId filter:", JSON.stringify(storeId));
 
   const where: any = {};
@@ -91,6 +119,17 @@ async function searchProducts(args: {
 
   console.log("[search_products] Prisma where:", JSON.stringify(where));
 
+  // Determine sort & take: if LLM explicitly passed sortBy, use it; otherwise default to price desc + limit 5
+  const effectiveTake = sortBy ? (takeArg ?? 5) : (takeArg ?? 5);
+  let orderBy: any;
+  if (sortBy) {
+    orderBy = { [sortBy]: sortOrder ?? "desc" };
+    console.log("[search_products] Using LLM-specified sort:", JSON.stringify(orderBy));
+  } else {
+    orderBy = { price: "desc" };
+    console.log("[search_products] Defaulting to price desc + take=", effectiveTake);
+  }
+
   const products = await prisma.product.findMany({
     where,
     select: {
@@ -104,8 +143,8 @@ async function searchProducts(args: {
       imageUrl: true,
       link: true,
     },
-    take: 10,
-    orderBy: { ratingRate: "desc" },
+    take: effectiveTake,
+    orderBy,
   });
 
   console.log("[search_products] rows returned:", products.length);
