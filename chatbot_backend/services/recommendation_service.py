@@ -214,6 +214,7 @@ class RecommendationService:
                 collection_name=QDRANT_COLLECTION,
                 query_vector=query_embedding,
                 limit=limit + len(exclude_set),
+                score_threshold=0.3,
                 query_filter={
                     "must": [
                         {
