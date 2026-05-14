@@ -18,7 +18,6 @@ import categoryRoutes from "./routes/categoryRoutes";
 import uploadRoutes from "./routes/uploadRoutes";
 import addressRoutes from "./routes/addressRoutes";
 import profileRoutes from "./routes/profileRoutes";
-import recommendationRoutes from "./routes/recommendation.routes";
 
 /**
  * Create and configure Express application
@@ -77,7 +76,6 @@ export function createApp(): Application {
   // Stats routes (Analytics Dashboard)
   app.use("/api/stats", statsRoutes);
   app.use("/api/chat", chatRoutes);
-  app.use("/api/recommendations", recommendationRoutes);
 
   // ===== ERROR HANDLERS (MUST BE LAST) =====
   app.use(notFoundHandler); // 404 handler

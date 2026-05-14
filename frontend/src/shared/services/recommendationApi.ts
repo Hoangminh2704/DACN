@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:4000/api";
+const RECOMMEND_API_BASE = "http://localhost:8000";
 
 export interface RecommendationProduct {
   id: number;
@@ -14,39 +14,57 @@ export interface RecommendationProduct {
   ratingRate: number | null;
   ratingCount: number | null;
   createdAt: string;
+  score?: number;
 }
 
 export interface RecommendationResponse {
+  keywords: string[];
   products: RecommendationProduct[];
-  source: "ai_personalized" | "newest";
+  total: number;
+  source: "ai_personalized" | "newest" | "none" | "embed_error" | "qdrant_error";
   isPersonalized: boolean;
 }
 
-const getAuthToken = (): string | null => {
-  return localStorage.getItem("auth_token");
-};
+export interface UserProfile {
+  occupation?: string;
+  interests?: string;
+  recentKeywords?: string[];
+}
 
 export const getRecommendations = async (
   storeId: string,
-  userId?: string
+  userId?: string,
+  profile?: UserProfile
 ): Promise<RecommendationResponse> => {
-  const token = getAuthToken();
-  const params: Record<string, string> = { storeId };
-  if (userId) params.userId = userId;
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+  const payload = {
+    storeId,
+    userId: userId ?? "",
+    occupation: profile?.occupation ?? "",
+    interests: profile?.interests ?? "",
+    recentKeywords: profile?.recentKeywords ?? [],
+    limit: 6,
   };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
 
-  const response = await fetch(
-    `${API_BASE_URL}/recommendations?${new URLSearchParams(params)}`,
-    { headers }
-  );
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch recommendations: ${response.statusText}`);
+  try {
+    const response = await fetch(`${RECOMMEND_API_BASE}/recommend`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch recommendations: ${response.statusText}`);
+    }
+
+    return response.json();
+  } catch (err) {
+    clearTimeout(timeoutId);
+    throw err;
   }
-
-  return response.json();
 };

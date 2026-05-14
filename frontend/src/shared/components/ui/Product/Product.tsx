@@ -28,6 +28,12 @@ interface ProductData {
   };
 }
 
+interface UserProfile {
+  occupation?: string;
+  interests?: string;
+  recentKeywords?: string[];
+}
+
 function mapProductFromAPI(p: any): ProductData {
   const imageFromUrls =
     p.imageUrls && Array.isArray(p.imageUrls) && p.imageUrls[0]
@@ -57,11 +63,23 @@ function mapProductFromAPI(p: any): ProductData {
   };
 }
 
+function getUserProfile(): UserProfile {
+  const user = AuthService.getCurrentUser();
+  if (!user) return {};
+  return {
+    occupation: (user as any).occupation || "",
+    interests: (user as any).interests || "",
+    recentKeywords: (user as any).recentKeywords || [],
+  };
+}
+
+const RECOMMEND_TIMEOUT_MS = 5000;
+
 const Product: React.FC = () => {
   const { store } = useStore();
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
-  const [isPersonalized, setIsPersonalized] = useState(false);
+  const [recommendationSource, setRecommendationSource] = useState<"ai_personalized" | "newest" | null>(null);
 
   const verticalBannerUrl = store?.verticalBanner?.imageUrl || "";
 
@@ -69,26 +87,45 @@ const Product: React.FC = () => {
     if (!store || !store.id) return;
 
     const storeId = store.id;
-    const user = AuthService.getCurrentUser();
-    const userId = user?.id;
+    const userId = AuthService.getCurrentUser()?.id;
+    const userProfile = getUserProfile();
+
+    const fetchWithTimeout = async <T,>(
+      promise: Promise<T>,
+      timeoutMs: number
+    ): Promise<T> => {
+      let timeoutId: ReturnType<typeof setTimeout>;
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("Request timed out")), timeoutMs);
+      });
+      try {
+        return await Promise.race([promise, timeoutPromise]);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    };
 
     const fetchSectionProducts = async () => {
       setLoading(true);
-      setIsPersonalized(false);
+      setRecommendationSource(null);
       try {
         let data: any[] = [];
+        let usedAI = false;
 
         if (userId) {
           try {
-            const recResponse = await getRecommendations(storeId, userId);
-            const { products: recProducts, isPersonalized: personalized } = recResponse;
+            const recResponse = await fetchWithTimeout(
+              getRecommendations(storeId, userId),
+              RECOMMEND_TIMEOUT_MS
+            );
+            const { products: recProducts } = recResponse;
 
-            if (recProducts.length > 0) {
+            if (recProducts && recProducts.length > 0) {
               data = recProducts.map(mapProductFromAPI);
-              setIsPersonalized(personalized);
+              usedAI = true;
             }
           } catch (err) {
-            console.warn("[Product] Recommendation fetch failed, falling back:", err);
+            console.warn("[Product] Recommendation fetch failed or timed out, falling back to newest products:", err);
           }
         }
 
@@ -105,9 +142,11 @@ const Product: React.FC = () => {
 
         const mapped = data.slice(0, 6).map(mapProductFromAPI).filter((x) => !!x.id);
         setProducts(mapped);
+        setRecommendationSource(usedAI ? "ai_personalized" : "newest");
       } catch (error) {
         console.error("❌ Error fetching products:", error);
         setProducts([]);
+        setRecommendationSource("newest");
       } finally {
         setLoading(false);
       }
@@ -116,10 +155,12 @@ const Product: React.FC = () => {
     fetchSectionProducts();
   }, [store]);
 
+  const isPersonalized = recommendationSource === "ai_personalized";
+
   return (
     <div className="product">
       <div className="product__header">
-        {isPersonalized ? "Gợi Ý Dành Riêng Cho Bạn" : "Sản phẩm mới nhất"}
+        {isPersonalized ? "Gợi ý dành cho bạn" : "Sản phẩm mới nhất"}
       </div>
       <div className="product__content">
         <div className="product__content-list">

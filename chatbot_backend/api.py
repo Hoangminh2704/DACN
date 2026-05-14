@@ -3,7 +3,7 @@ import random
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional, Dict
+from typing import Optional, Dict, List
 import re
 import httpx
 
@@ -458,6 +458,7 @@ async def webhook_sync(data: WebhookData):
 # Real-time Product Sync Endpoint (v2)
 # ========================================
 from services.sync_service import SyncService
+from services.recommendation_service import recommendation_service
 from models.schemas import SyncRequest, SyncResponse, SourceType
 
 sync_service = SyncService()
@@ -518,6 +519,52 @@ async def sync_product_realtime(request: SyncRequest):
             success=False,
             message=str(e)
         )
+
+
+class RecommendationRequest(BaseModel):
+    """Request model for the personalized recommendation endpoint."""
+    userId: str
+    occupation: Optional[str] = ""
+    interests: Optional[str] = ""
+    recentKeywords: Optional[List[str]] = []
+    storeId: str
+    limit: int = 6
+
+
+@app.post("/recommend")
+async def recommend_products(req: RecommendationRequest):
+    """
+    Personalized product recommendation endpoint.
+
+    Pipeline:
+      1. Call LoRA engine (ngrok) with user profile → get product keywords
+      2. Embed keywords via OpenAI text-embedding-3-small
+      3. Search shared Qdrant "products" collection for top matches
+      4. Return ranked product list
+
+    This consolidates recommendation RAG into the Python AI service.
+    Node.js backend retains only the embedding/sync responsibility.
+    """
+    exclude_ids = req.recentKeywords  # type: ignore[assignment]
+
+    result = await recommendation_service.recommend(
+        userId=req.userId,
+        occupation=req.occupation or "",
+        interests=req.interests or "",
+        recentKeywords=req.recentKeywords or [],
+        storeId=req.storeId,
+        excludeIds=exclude_ids,  # may be None — service handles None
+        limit=max(req.limit, 20),
+    )
+
+    # Trim to requested limit
+    if result.get("products"):
+        result["products"] = result["products"][: req.limit]
+
+    print(f"[POST /recommend] store={req.storeId} user={req.userId} "
+          f"→ {result.get('total', 0)} products (source: {result.get('source', 'unknown')})")
+
+    return result
 
 
 print("✅ Chatbot Backend khởi động thành công!")
