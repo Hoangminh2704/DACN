@@ -28,13 +28,11 @@ interface ProductData {
   };
 }
 
-interface UserProfile {
-  occupation?: string;
-  interests?: string;
-  recentKeywords?: string[];
-}
-
-function mapProductFromAPI(p: any): ProductData {
+/**
+ * Maps either RAG product format (chatbot_backend) or API product format (Node backend)
+ * into the internal ProductData shape used by the Card component.
+ */
+function mapProduct(p: any): ProductData {
   const imageFromUrls =
     p.imageUrls && Array.isArray(p.imageUrls) && p.imageUrls[0]
       ? p.imageUrls[0]
@@ -47,39 +45,26 @@ function mapProductFromAPI(p: any): ProductData {
     price: Number(p.price ?? p.priceV2 ?? 0) || 0,
     oldPrice: Number(p.oldPrice ?? 0) || 0,
     discount: p.discount,
-    state: p.state || (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
+    state:
+      p.state || (Number(p.quantity ?? p.qty ?? 0) > 0 ? "available" : "sold"),
     order: Number(p.order ?? 0) || 0,
     type: p.type || p.productType || "",
     brand: p.brand || "",
     size: Array.isArray(p.size) ? p.size : p.size ? [p.size] : [],
-    color: Array.isArray(p.color)
-      ? p.color
-      : p.color
-      ? [p.color]
-      : [],
+    color: Array.isArray(p.color) ? p.color : p.color ? [p.color] : [],
     quantity: Number(p.quantity ?? p.qty ?? 0) || 0,
     description: p.description || "",
     rating: p.rating || { rate: 0, count: 0 },
   };
 }
 
-function getUserProfile(): UserProfile {
-  const user = AuthService.getCurrentUser();
-  if (!user) return {};
-  return {
-    occupation: (user as any).occupation || "",
-    interests: (user as any).interests || "",
-    recentKeywords: (user as any).recentKeywords || [],
-  };
-}
-
-const RECOMMEND_TIMEOUT_MS = 5000;
+const RECOMMEND_TIMEOUT_MS = 8000;
 
 const Product: React.FC = () => {
   const { store } = useStore();
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(false);
-  const [recommendationSource, setRecommendationSource] = useState<"ai_personalized" | "newest" | null>(null);
+  const [isPersonalized, setIsPersonalized] = useState(false);
 
   const verticalBannerUrl = store?.verticalBanner?.imageUrl || "";
 
@@ -87,66 +72,39 @@ const Product: React.FC = () => {
     if (!store || !store.id) return;
 
     const storeId = store.id;
-    const userId = AuthService.getCurrentUser()?.id;
-    const userProfile = getUserProfile();
-
-    const fetchWithTimeout = async <T,>(
-      promise: Promise<T>,
-      timeoutMs: number
-    ): Promise<T> => {
-      let timeoutId: ReturnType<typeof setTimeout>;
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error("Request timed out")), timeoutMs);
-      });
-      try {
-        return await Promise.race([promise, timeoutPromise]);
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    };
 
     const fetchSectionProducts = async () => {
       setLoading(true);
-      setRecommendationSource(null);
+      setIsPersonalized(false);
+
       try {
-        let data: any[] = [];
-        let usedAI = false;
+        const user = AuthService.getCurrentUser();
+        const userId = user?.id;
+        const profile = {
+          occupation:
+            (user as { occupation?: string } | null)?.occupation || "",
+          interests: (user as { interests?: string } | null)?.interests || "",
+          recentKeywords:
+            (user as { recentKeywords?: string[] } | null)?.recentKeywords ||
+            [],
+        };
 
-        if (userId) {
-          try {
-            const recResponse = await fetchWithTimeout(
-              getRecommendations(storeId, userId),
-              RECOMMEND_TIMEOUT_MS
-            );
-            const { products: recProducts } = recResponse;
+        // ── Single call: chatbot_backend handles profile fetch + LoRA + RAG + fallback ──
+        const recResponse = await getRecommendations(storeId, userId, profile);
 
-            if (recProducts && recProducts.length > 0) {
-              data = recProducts.map(mapProductFromAPI);
-              usedAI = true;
-            }
-          } catch (err) {
-            console.warn("[Product] Recommendation fetch failed or timed out, falling back to newest products:", err);
-          }
+        const recProducts = recResponse?.products;
+        if (recProducts && recProducts.length > 0) {
+          const mapped = recProducts.map(mapProduct).filter((x) => !!x.id);
+          setProducts(mapped.slice(0, 6));
+          setIsPersonalized(recResponse.isPersonalized === true);
+        } else {
+          // Should not happen — chatbot_backend always returns newest products as fallback
+          setProducts([]);
         }
-
-        if (data.length === 0) {
-          const res = await fetch(`/api/products?storeId=${storeId}&limit=6&sort=newest`);
-          const body = await res.json();
-
-          if (Array.isArray(body)) {
-            data = body;
-          } else if (body && Array.isArray(body.products)) {
-            data = body.products;
-          }
-        }
-
-        const mapped = data.slice(0, 6).map(mapProductFromAPI).filter((x) => !!x.id);
-        setProducts(mapped);
-        setRecommendationSource(usedAI ? "ai_personalized" : "newest");
       } catch (error) {
-        console.error("❌ Error fetching products:", error);
+        console.error("[Product] fetch error:", error);
         setProducts([]);
-        setRecommendationSource("newest");
+        setIsPersonalized(false);
       } finally {
         setLoading(false);
       }
@@ -154,8 +112,6 @@ const Product: React.FC = () => {
 
     fetchSectionProducts();
   }, [store]);
-
-  const isPersonalized = recommendationSource === "ai_personalized";
 
   return (
     <div className="product">

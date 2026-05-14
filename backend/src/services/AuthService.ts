@@ -175,6 +175,7 @@ export class AuthService {
     ).toString("base64");
 
     return {
+      success: true,
       user: {
         id: user.id,
         email: user.email,
@@ -182,6 +183,8 @@ export class AuthService {
         phoneNumber: user.phoneNumber,
         address: user.address,
         role: user.role,
+        occupation: user.occupation || "",
+        interests: user.interests || [],
         createdAt: user.createdAt,
       },
       shop: user.stores.length > 0 ? user.stores[0] : null,

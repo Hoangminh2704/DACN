@@ -18,6 +18,7 @@ import categoryRoutes from "./routes/categoryRoutes";
 import uploadRoutes from "./routes/uploadRoutes";
 import addressRoutes from "./routes/addressRoutes";
 import profileRoutes from "./routes/profileRoutes";
+import recommendationRoutes from "./routes/recommendationRoutes";
 
 /**
  * Create and configure Express application
@@ -42,6 +43,9 @@ export function createApp(): Application {
 
   // Auth routes
   app.use("/api/auth", authRoutes);
+
+  // Recommendation engine routes (public, used by chatbot backend)
+  app.use("/api/auth", recommendationRoutes);
 
   // Store routes
   app.use("/api/store", storeRoutes);

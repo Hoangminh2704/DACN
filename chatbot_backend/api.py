@@ -522,13 +522,18 @@ async def sync_product_realtime(request: SyncRequest):
 
 
 class RecommendationRequest(BaseModel):
-    """Request model for the personalized recommendation endpoint."""
-    userId: str
-    occupation: Optional[str] = ""
-    interests: Optional[str] = ""
-    recentKeywords: Optional[List[str]] = []
-    storeId: str
+    """Request model for the personalized recommendation endpoint.
+
+    Simple: frontend only sends userId + storeId.
+    The chatbot backend fetches user profile from Node backend and decides
+    whether to use LoRA-based recommendation or fall back to newest products.
+    """
+    userId: Optional[str] = None
+    storeId: Optional[str] = None
     limit: int = 6
+    occupation: Optional[str] = None
+    interests: Optional[str | List[str]] = None
+    recentKeywords: Optional[List[str]] = None
 
 
 @app.post("/recommend")
@@ -536,34 +541,135 @@ async def recommend_products(req: RecommendationRequest):
     """
     Personalized product recommendation endpoint.
 
-    Pipeline:
-      1. Call LoRA engine (ngrok) with user profile → get product keywords
-      2. Embed keywords via OpenAI text-embedding-3-small
-      3. Search shared Qdrant "products" collection for top matches
-      4. Return ranked product list
+    Flow:
+      1. Fetch user profile + order count from Node backend
+         → GET /api/auth/profile/:userId
+      2. If user has NO profile set AND NO orders → return newest products
+      3. If user has profile OR orders → call LoRA to get keywords
+      4. If LoRA returns keywords → RAG search Qdrant
+      5. If Qdrant finds no products → fallback to newest products from Node backend
 
-    This consolidates recommendation RAG into the Python AI service.
-    Node.js backend retains only the embedding/sync responsibility.
+    Frontend only sends userId + storeId. No occupation/interests in the request.
     """
-    exclude_ids = req.recentKeywords  # type: ignore[assignment]
+    BACKEND_URL = os.getenv("BACKEND_API_URL", "http://localhost:4000")
 
-    result = await recommendation_service.recommend(
-        userId=req.userId,
-        occupation=req.occupation or "",
-        interests=req.interests or "",
-        recentKeywords=req.recentKeywords or [],
-        storeId=req.storeId,
-        excludeIds=exclude_ids,  # may be None — service handles None
-        limit=max(req.limit, 20),
+    if not req.storeId:
+        return {"error": "storeId is required"}
+
+    user_id = req.userId or ""
+
+    print(f"[POST /recommend] user={user_id} store={req.storeId} limit={req.limit}")
+
+    # ── Step 1: Decide whether to use payload profile or fetch from Node ─────
+    user_profile = None
+    interests_value = req.interests
+    if isinstance(interests_value, list):
+        interests_text = ", ".join([str(item) for item in interests_value if item])
+    else:
+        interests_text = interests_value or ""
+
+    has_payload_profile = bool(
+        (req.occupation and req.occupation.strip())
+        or (interests_text and interests_text.strip())
+        or (req.recentKeywords and len(req.recentKeywords) > 0)
     )
 
-    # Trim to requested limit
-    if result.get("products"):
-        result["products"] = result["products"][: req.limit]
+    if has_payload_profile:
+        user_profile = {
+            "occupation": req.occupation or "",
+            "interests": interests_text,
+            "recentProductNames": req.recentKeywords or [],
+            "orderCount": 0,
+        }
+        print(
+            "[POST /recommend] Using profile from payload: "
+            f"occupation={user_profile.get('occupation')}, interests={str(user_profile.get('interests'))[:80]}"
+        )
+    else:
+        profile_url = f"{BACKEND_URL}/api/auth/profile/{user_id}"
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                resp = await client.get(profile_url)
+            print(f"[POST /recommend] Profile response status={resp.status_code} url={profile_url}")
+            if resp.status_code == 200:
+                user_profile = resp.json()
+                print(f"[POST /recommend] Node profile: orderCount={user_profile.get('orderCount', 0)}, "
+                      f"occupation={user_profile.get('occupation')}, "
+                      f"interests={user_profile.get('interests', [])[:3]}")
+            else:
+                print(f"[POST /recommend] ⚠️ Profile API returned {resp.status_code}: {resp.text[:200]}")
+        except Exception as exc:
+            print(f"[POST /recommend] ⚠️ Could not fetch user profile from Node ({profile_url}): {exc}")
 
-    print(f"[POST /recommend] store={req.storeId} user={req.userId} "
-          f"→ {result.get('total', 0)} products (source: {result.get('source', 'unknown')})")
+    # ── Step 2: Decide recommendation strategy ───────────────────────────────
+    occupation = user_profile.get("occupation") if user_profile else None
+    interests  = user_profile.get("interests")  if user_profile else None
+    order_count = user_profile.get("orderCount", 0) if user_profile else 0
 
+    has_profile  = bool(occupation or (isinstance(interests, list) and len(interests) > 0))
+    has_orders   = order_count > 0
+
+    if not has_profile and not has_orders:
+        # ── NO profile + NO orders → return newest products immediately ─────────
+        print("[POST /recommend] No profile & no orders → returning newest products")
+        result = {
+            "keywords": [],
+            "products": [],
+            "total": 0,
+            "source": "no_profile",
+            "isPersonalized": False,
+        }
+    else:
+        # ── Has profile OR orders → run full recommendation pipeline ───────────
+        # Build interests string from array
+        interests_str = ""
+        if isinstance(interests, list) and interests:
+            interests_str = ", ".join([str(item) for item in interests if item])
+        elif isinstance(interests, str):
+            interests_str = interests
+
+        result = await recommendation_service.recommend(
+            userId=user_id,
+            occupation=occupation or "",
+            interests=interests_str,
+            recentKeywords=user_profile.get("recentProductNames", []) if user_profile else [],
+            storeId=req.storeId,
+            excludeIds=None,
+            limit=max(req.limit, 20),
+        )
+
+        # ── Step 3: If RAG returned 0 products → fallback to newest ─────────
+        if result.get("total", 0) == 0 or not result.get("products"):
+            print("[POST /recommend] RAG returned 0 products → falling back to newest products")
+            result = {
+                "keywords": result.get("keywords", []),
+                "products": [],
+                "total": 0,
+                "source": "rag_empty",
+                "isPersonalized": False,
+            }
+
+    # ── Fetch newest products if result is still empty ───────────────────────
+    if result.get("total", 0) == 0 or not result.get("products"):
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                resp = await client.get(
+                    f"{BACKEND_URL}/api/products",
+                    params={"storeId": req.storeId, "sort": "newest", "limit": req.limit},
+                    headers={"Content-Type": "application/json"},
+                )
+            if resp.status_code == 200:
+                body = resp.json()
+                fallback_products = body if isinstance(body, list) else (body.get("products") or [])
+                result["products"] = fallback_products[:req.limit]
+                result["total"] = len(fallback_products)
+                if result["source"] in ("no_profile", "rag_empty"):
+                    result["source"] = "newest_fallback"
+                print(f"[POST /recommend] Fallback returned {len(fallback_products)} newest products")
+        except Exception as exc:
+            print(f"[POST /recommend] ⚠️ Fallback fetch failed: {exc}")
+
+    print(f"[POST /recommend] → {result.get('total', 0)} products (source: {result.get('source', 'unknown')})")
     return result
 
 

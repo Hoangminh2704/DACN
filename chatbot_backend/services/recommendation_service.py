@@ -32,7 +32,11 @@ class RecommendationService:
             api_key=QDRANT_API_KEY,
         )
         self.embeddings_model = EMBEDDING_MODEL
-        print(f"[RecommendationService] Initialized — Qdrant: {QDRANT_URL}, Collection: '{QDRANT_COLLECTION}', Embedding: {EMBEDDING_MODEL}")
+        print(
+            "[RecommendationService] Initialized — "
+            f"Qdrant: {QDRANT_URL}, Collection: '{QDRANT_COLLECTION}', "
+            f"Embedding: {EMBEDDING_MODEL}, LoRA: {LORA_ENGINE_URL}"
+        )
 
     # ── Qdrant collection verification ────────────────────────────────────────
 
@@ -92,6 +96,12 @@ class RecommendationService:
             "recentKeywords": recentKeywords,
         }
 
+        print(
+            "[RecommendationService] LoRA payload: "
+            f"userId={userId}, occupation={occupation}, "
+            f"interests={str(interests)[:120]}, recentKeywords={recentKeywords}"
+        )
+
         try:
             async with httpx.AsyncClient(timeout=15.0) as client:
                 resp = await client.post(LORA_ENGINE_URL, json=payload)
@@ -121,6 +131,7 @@ class RecommendationService:
             "nhân viên",
             "freelancer",
             "túi",
+            "nghề",
         )
         cleaned = []
         for kw in keywords:
