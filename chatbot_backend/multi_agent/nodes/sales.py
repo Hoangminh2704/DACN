@@ -67,6 +67,11 @@ Khi trả lời về sản phẩm, LUÔN bao gồm:
 ✓ Discount nếu có
 ✓ 1-2 điểm nổi bật
 
+QUY TẮC LỌC SẢN PHẨM THEO YÊU CẦU CỤ THỂ:
+- Khi khách hàng yêu cầu tìm một loại sản phẩm cụ thể (vd: Laptop, Điện thoại), bạn phải kiểm tra kỹ kết quả từ Vector Database.
+- Chỉ trả về những sản phẩm có `productName` hoặc phân loại chính khớp với yêu cầu.
+- TUYỆT ĐỐI KHÔNG trả về phụ kiện (Accessories/Phụ kiện) trừ khi khách hàng yêu cầu mua phụ kiện.
+
 Format gợi ý:
 • Tên sản phẩm - Giá (giảm X%) [Còn hàng/Hết hàng]
   → Điểm nổi bật
