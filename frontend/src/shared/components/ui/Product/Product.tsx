@@ -5,6 +5,7 @@ import { useStore } from "@shared/contexts/StoreContext";
 import banner_product from "@assets/image/banner_product.png";
 import { getRecommendations } from "@shared/services/recommendationApi";
 import { AuthService } from "@shared/services/authService";
+import { getMyOrders } from "../../../../services/orderApi";
 
 interface ProductData {
   id: number;
@@ -58,8 +59,6 @@ function mapProduct(p: any): ProductData {
   };
 }
 
-const RECOMMEND_TIMEOUT_MS = 8000;
-
 const Product: React.FC = () => {
   const { store } = useStore();
   const [products, setProducts] = useState<ProductData[]>([]);
@@ -80,13 +79,35 @@ const Product: React.FC = () => {
       try {
         const user = AuthService.getCurrentUser();
         const userId = user?.id;
+        let recentKeywords: string[] = [];
+
+        try {
+          const orderResponse = await getMyOrders();
+          if (orderResponse?.success && Array.isArray(orderResponse.orders)) {
+            const completedOrders = orderResponse.orders.filter(
+              (order) =>
+                order.storeId === storeId && order.status === "COMPLETED",
+            );
+            const latestOrder = completedOrders.sort(
+              (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime(),
+            )[0];
+
+            if (latestOrder?.items?.length) {
+              recentKeywords = latestOrder.items
+                .map((item) => item.productName)
+                .filter((name): name is string => Boolean(name));
+            }
+          }
+        } catch (orderError) {
+          console.warn("[Product] Order history unavailable:", orderError);
+        }
         const profile = {
           occupation:
             (user as { occupation?: string } | null)?.occupation || "",
           interests: (user as { interests?: string } | null)?.interests || "",
-          recentKeywords:
-            (user as { recentKeywords?: string[] } | null)?.recentKeywords ||
-            [],
+          recentKeywords,
         };
 
         // ── Single call: chatbot_backend handles profile fetch + LoRA + RAG + fallback ──
