@@ -45,6 +45,27 @@ def _build_product_slug(name: str | None, product_id: str | int) -> str:
     return f"{base}-{product_id}" if base else str(product_id)
 
 
+def _detect_primary_category(query: str) -> str | None:
+    query_lower = query.lower()
+    if "laptop" in query_lower:
+        return "laptop"
+    if "điện thoại" in query_lower or "dien thoai" in query_lower:
+        return "điện thoại"
+    return None
+
+
+def _is_accessory(item: dict) -> bool:
+    category = (item.get("category") or "").lower()
+    name = (item.get("name") or "").lower()
+    return "phụ kiện" in category or "phu kien" in category or "accessory" in category or "accessory" in name
+
+
+def _matches_category(item: dict, category: str) -> bool:
+    category_value = (item.get("category") or "").lower()
+    name_value = (item.get("name") or "").lower()
+    return category in category_value or category in name_value
+
+
 @tool
 def hybrid_product_search(query: str, merchant_id: str) -> str:
     """
@@ -79,6 +100,8 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
             re.search(r"sản phẩm|product|có gì|có những|danh sách", query, re.IGNORECASE)
         )
         query_tokens = [] if generic_query else _extract_query_tokens(query)
+        primary_category = None if generic_query else _detect_primary_category(query)
+        wants_accessory = bool(re.search(r"phụ kiện|phu kien|accessory", query, re.IGNORECASE))
         
         if not qdrant_results:
             print("⚠️  Qdrant returned no results. Falling back to DB search...")
@@ -115,6 +138,15 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
             products = []
             for item in db_results:
                 if query_tokens and not _matches_query(item.get("productName", ""), query_tokens):
+                    continue
+                if primary_category and not _matches_category(
+                    {"name": item.get("productName", ""), "category": item.get("category", "")},
+                    primary_category,
+                ):
+                    continue
+                if primary_category and not wants_accessory and _is_accessory(
+                    {"name": item.get("productName", ""), "category": item.get("category", "")}
+                ):
                     continue
                 product_id = str(item.get("id", ""))
                 products.append({
@@ -154,6 +186,15 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
             )
             for item in db_matches or []:
                 if query_tokens and not _matches_query(item.get("productName", ""), query_tokens):
+                    continue
+                if primary_category and not _matches_category(
+                    {"name": item.get("productName", ""), "category": item.get("category", "")},
+                    primary_category,
+                ):
+                    continue
+                if primary_category and not wants_accessory and _is_accessory(
+                    {"name": item.get("productName", ""), "category": item.get("category", "")}
+                ):
                     continue
                 product_id = str(item.get("id", ""))
                 if not product_id or product_id in seen_ids:
@@ -226,6 +267,10 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "updatedAt": dynamic_data.get("updatedAt")
                 }
             if query_tokens and not _matches_query(product.get("name", ""), query_tokens):
+                continue
+            if primary_category and not _matches_category(product, primary_category):
+                continue
+            if primary_category and not wants_accessory and _is_accessory(product):
                 continue
             products.append(product)
         

@@ -278,7 +278,7 @@ export const ChatbotWidget: React.FC = () => {
   const [items, setItems] = useState<ChatItem[]>(() =>
     loadHistory(storageKey, store?.name),
   );
-  const [, setSessionId] = useState<string>(() => {
+  const [sessionId, setSessionId] = useState<string>(() => {
     const stored = localStorage.getItem(sessionKey);
     if (stored) return stored;
     const newId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
@@ -428,28 +428,28 @@ export const ChatbotWidget: React.FC = () => {
         return;
       }
 
-      // ── Text path: call Node.js AI backend ──────────────────────────────────
-      const userId = (() => {
-        try {
-          const userRaw = localStorage.getItem("user");
-          if (userRaw) {
-            const user = JSON.parse(userRaw);
-            return user?.id ?? "guest";
-          }
-        } catch {
-          // ignore parse errors
-        }
-        return "guest";
-      })();
-
+      // ── Text path: call FastAPI multi-agent backend ─────────────────────────
       try {
-        const resp = await fetch("http://localhost:4000/api/chat", {
+        if (!store?.id) {
+          setItems((prev) => [
+            ...prev,
+            {
+              id: Date.now() + 1,
+              sender: "bot",
+              type: "text",
+              text: "⚠️ Bạn cần chọn cửa hàng trước khi chat để hệ thống tìm đúng sản phẩm.",
+            },
+          ]);
+          return;
+        }
+
+        const resp = await fetch(`${CHATBOT_API}/ask-multi-agent`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            userId,
-            userMessage: text,
+            query: text,
             storeId: store?.id,
+            sessionId,
           }),
         });
 
@@ -458,7 +458,12 @@ export const ChatbotWidget: React.FC = () => {
         }
 
         const data = await resp.json();
-        const answer = data.reply ?? "Mình không thể trả lời câu hỏi này.";
+        if (data?.error) {
+          throw new Error(data.error);
+        }
+
+        const answer =
+          data.answer ?? data.reply ?? "Mình không thể trả lời câu hỏi này.";
         const products = Array.isArray(data.products)
           ? (data.products as ApiProduct[]).map(normalizeProduct)
           : [];
