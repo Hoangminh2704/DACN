@@ -59,9 +59,10 @@ const Dashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="dashboard-content">
-        <AdminLoading message="Loading dashboard..." />
-      </div>
+      <AdminLoading
+        message="Loading dashboard..."
+        wrapperClassName="dashboard-content"
+      />
     );
   }
 

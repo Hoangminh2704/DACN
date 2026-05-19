@@ -22,7 +22,7 @@ interface CreateProductData {
   imageUrl?: string;
   imageUrls?: string[];
   sku?: string;
-  oldPrice?: number;
+  discountPrice?: number;
   stockStatus?: "IN_STOCK" | "OUT_OF_STOCK" | "PRE_ORDER";
   brand?: string;
   discount?: number;
@@ -35,11 +35,14 @@ interface CreateProductData {
 }
 
 export class ProductService {
+  private readonly MAX_LIMIT = 100;
+  private readonly DEFAULT_NON_PAGINATED_LIMIT = 200;
+
   /**
    * Get products with filters — storeId is injected into every query.
    */
   async getProducts(filters: ProductFilters) {
-    const { storeId, search, type, brand } = filters;
+    const { storeId, search, type, brand, page, limit } = filters;
 
     const andConditions: any[] = [];
 
@@ -99,7 +102,7 @@ export class ProductService {
     // Build attributes object
     const attributes: any = {};
     if (data.brand) attributes.brand = data.brand;
-    if (data.discount) attributes.discount = String(data.discount);
+    if (data.oldPrice) attributes.oldPrice = String(data.oldPrice);
 
     const productData = {
       productName: data.productName,
@@ -196,3 +199,4 @@ export class ProductService {
 }
 
 export default new ProductService();
+

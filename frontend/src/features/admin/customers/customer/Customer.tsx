@@ -163,7 +163,10 @@ const Customer: React.FC = () => {
       {/* Table Card */}
       <div className="customer-card">
         {loading ? (
-          <AdminLoading message="Loading customers..." />
+          <AdminLoading
+            message="Loading customers..."
+            wrapperClassName="customer-content"
+          />
         ) : error ? (
           <div className="error-container">
             <span className="material-icons-outlined">error_outline</span>

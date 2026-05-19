@@ -3,6 +3,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProfileService = void 0;
 const client_1 = require("@prisma/client");
 const prisma = new client_1.PrismaClient();
+function generateVoucherCode() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = 'WELCOME';
+    for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+}
 class ProfileService {
     /**
      * Get user profile
@@ -20,6 +28,9 @@ class ProfileService {
                 dateOfBirth: true,
                 avatar: true,
                 role: true,
+                isProfileCompleted: true,
+                occupation: true,
+                interests: true,
                 createdAt: true,
                 updatedAt: true
             }
@@ -37,6 +48,9 @@ class ProfileService {
             dateOfBirth: user.dateOfBirth,
             avatar: user.avatar,
             role: user.role,
+            isProfileCompleted: user.isProfileCompleted,
+            occupation: user.occupation,
+            interests: user.interests || [],
             createdAt: user.createdAt.toISOString(),
             updatedAt: user.updatedAt.toISOString()
         };
@@ -56,6 +70,10 @@ class ProfileService {
             updateData.dateOfBirth = data.dateOfBirth;
         if (data.avatar !== undefined)
             updateData.avatar = data.avatar;
+        if (data.occupation !== undefined)
+            updateData.occupation = data.occupation;
+        if (data.interests !== undefined)
+            updateData.interests = data.interests;
         const user = await prisma.user.update({
             where: { id: userId },
             data: updateData,
@@ -69,6 +87,9 @@ class ProfileService {
                 dateOfBirth: true,
                 avatar: true,
                 role: true,
+                isProfileCompleted: true,
+                occupation: true,
+                interests: true,
                 createdAt: true,
                 updatedAt: true
             }
@@ -83,9 +104,108 @@ class ProfileService {
             dateOfBirth: user.dateOfBirth,
             avatar: user.avatar,
             role: user.role,
+            isProfileCompleted: user.isProfileCompleted,
+            occupation: user.occupation,
+            interests: user.interests || [],
             createdAt: user.createdAt.toISOString(),
             updatedAt: user.updatedAt.toISOString()
         };
+    }
+    /**
+     * Complete profile and create welcome voucher (transaction)
+     */
+    static async completeProfileAndCreateVoucher(userId, data) {
+        try {
+            const result = await prisma.$transaction(async (tx) => {
+                // 1. Update profile data
+                const updateData = {
+                    isProfileCompleted: true
+                };
+                if (data.fullName !== undefined)
+                    updateData.fullName = data.fullName;
+                if (data.phone !== undefined)
+                    updateData.phoneNumber = data.phone;
+                if (data.gender !== undefined)
+                    updateData.gender = data.gender;
+                if (data.dateOfBirth !== undefined)
+                    updateData.dateOfBirth = data.dateOfBirth;
+                if (data.avatar !== undefined)
+                    updateData.avatar = data.avatar;
+                if (data.occupation !== undefined)
+                    updateData.occupation = data.occupation;
+                if (data.interests !== undefined)
+                    updateData.interests = data.interests;
+                const user = await tx.user.update({
+                    where: { id: userId },
+                    data: updateData,
+                    select: {
+                        id: true,
+                        email: true,
+                        username: true,
+                        fullName: true,
+                        phoneNumber: true,
+                        gender: true,
+                        dateOfBirth: true,
+                        avatar: true,
+                        role: true,
+                        isProfileCompleted: true,
+                        occupation: true,
+                        interests: true,
+                        createdAt: true,
+                        updatedAt: true
+                    }
+                });
+                // 2. Create welcome voucher
+                const voucherCode = generateVoucherCode();
+                const voucher = await tx.voucher.create({
+                    data: {
+                        userId: userId,
+                        code: voucherCode,
+                        discountPercent: 10,
+                        discountAmount: 0,
+                        minOrderAmount: 100000,
+                        description: 'Mã giảm giá 10% cho đơn hàng đầu tiên - Chào mừng thành viên mới!',
+                        isUsed: false,
+                        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
+                    }
+                });
+                return { user, voucher };
+            });
+            return {
+                success: true,
+                data: {
+                    id: result.user.id,
+                    email: result.user.email,
+                    username: result.user.username,
+                    fullName: result.user.fullName,
+                    phone: result.user.phoneNumber,
+                    gender: result.user.gender,
+                    dateOfBirth: result.user.dateOfBirth,
+                    avatar: result.user.avatar,
+                    role: result.user.role,
+                    isProfileCompleted: result.user.isProfileCompleted,
+                    occupation: result.user.occupation,
+                    interests: result.user.interests || [],
+                    createdAt: result.user.createdAt.toISOString(),
+                    updatedAt: result.user.updatedAt.toISOString()
+                },
+                voucher: {
+                    code: result.voucher.code,
+                    discountPercent: result.voucher.discountPercent,
+                    minOrderAmount: result.voucher.minOrderAmount,
+                    description: result.voucher.description,
+                    expiresAt: result.voucher.expiresAt?.toISOString()
+                },
+                message: 'Hoàn tất hồ sơ và nhận voucher thành công!'
+            };
+        }
+        catch (error) {
+            console.error('Error completing profile:', error);
+            return {
+                success: false,
+                error: error.message || 'Failed to complete profile'
+            };
+        }
     }
 }
 exports.ProfileService = ProfileService;

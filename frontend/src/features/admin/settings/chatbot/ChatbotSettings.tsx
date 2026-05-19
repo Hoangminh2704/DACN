@@ -151,9 +151,10 @@ const ChatbotSettings: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="chatbot-settings">
-        <AdminLoading message="Đang tải cấu hình..." />
-      </div>
+      <AdminLoading
+        message="Đang tải cấu hình..."
+        wrapperClassName="chatbot-settings"
+      />
     );
   }
 

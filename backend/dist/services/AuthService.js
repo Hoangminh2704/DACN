@@ -120,6 +120,7 @@ class AuthService {
         // Generate JWT token (simple mock - you should use a proper JWT library in production)
         const token = Buffer.from(JSON.stringify({ userId: user.id, email: user.email, role: user.role })).toString("base64");
         return {
+            success: true,
             user: {
                 id: user.id,
                 email: user.email,
@@ -127,6 +128,8 @@ class AuthService {
                 phoneNumber: user.phoneNumber,
                 address: user.address,
                 role: user.role,
+                occupation: user.occupation || "",
+                interests: user.interests || [],
                 createdAt: user.createdAt,
             },
             shop: user.stores.length > 0 ? user.stores[0] : null,

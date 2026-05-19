@@ -40,6 +40,7 @@ const STORE_SELECT_FIELDS = {
     introSlidesDescription: true,
     introSlides: true,
     homeLayoutConfig: true,
+    marketplaceCardBanner: true,
     aboutLayoutConfig: true,
     aiConfig: true,
 };
@@ -49,6 +50,7 @@ const MARKETPLACE_STORE_SELECT_FIELDS = {
     slug: true,
     logoUrl: true,
     bannerUrl: true,
+    marketplaceCardBanner: true,
     description: true,
     themeColor: true,
     createdAt: true,

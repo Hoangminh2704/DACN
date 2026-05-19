@@ -8,6 +8,7 @@ const catchAsync_1 = require("../utils/catchAsync");
 const ProductService_1 = __importDefault(require("../services/ProductService"));
 const ChatbotSyncService_1 = require("../services/ChatbotSyncService");
 const QdrantVectorService_1 = __importDefault(require("../services/QdrantVectorService"));
+const prisma_1 = __importDefault(require("../utils/prisma"));
 class ProductController {
     constructor() {
         /**
@@ -46,7 +47,9 @@ class ProductController {
             const { id } = req.params;
             const { storeId } = req.query;
             if (!storeId || typeof storeId !== "string") {
-                return res.status(400).json({ error: "Missing required query param: storeId" });
+                return res
+                    .status(400)
+                    .json({ error: "Missing required query param: storeId" });
             }
             const productId = Number(id);
             if (isNaN(productId)) {
@@ -98,7 +101,7 @@ class ProductController {
          * Create new product
          */
         this.createProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
-            const { storeId, name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discount, } = req.body;
+            const { storeId, name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discountPrice, discount, } = req.body;
             // Validation
             if (!storeId) {
                 return res.status(400).json({ error: "Missing required field: storeId" });
@@ -118,13 +121,17 @@ class ProductController {
                 description,
                 imageUrl,
                 sku,
-                oldPrice: oldPrice ? Number(oldPrice) : undefined,
+                oldPrice: oldPrice !== undefined
+                    ? Number(oldPrice)
+                    : discountPrice !== undefined
+                        ? Number(discountPrice)
+                        : undefined,
                 // JSONB fields
                 attributes: req.body.attributes,
                 variants: req.body.variants,
             });
             // 🔄 Trigger chatbot sync (async, không chờ)
-            ChatbotSyncService_1.ChatbotSyncService.syncProducts(String(storeId), 'create').catch(err => console.error('Chatbot sync error:', err));
+            ChatbotSyncService_1.ChatbotSyncService.syncProducts(String(storeId), "create").catch((err) => console.error("Chatbot sync error:", err));
             res.status(201).json(newProduct);
         });
         /**
@@ -133,7 +140,7 @@ class ProductController {
          */
         this.updateProduct = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const { id } = req.params;
-            const { name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discount, } = req.body;
+            const { name, price, quantity, category, description, imageUrl, brand, sku, oldPrice, discountPrice, discount, } = req.body;
             const updatedProduct = await ProductService_1.default.updateProduct(Number(id), {
                 productName: name,
                 price: price ? Number(price) : undefined,
@@ -142,14 +149,18 @@ class ProductController {
                 description,
                 imageUrl,
                 sku,
-                oldPrice: oldPrice !== undefined ? Number(oldPrice) : undefined,
+                oldPrice: oldPrice !== undefined
+                    ? Number(oldPrice)
+                    : discountPrice !== undefined
+                        ? Number(discountPrice)
+                        : undefined,
                 // JSONB fields
                 attributes: req.body.attributes,
                 variants: req.body.variants,
             });
             // 🔄 Trigger chatbot sync if storeId available
             if (updatedProduct.storeId) {
-                ChatbotSyncService_1.ChatbotSyncService.syncProducts(updatedProduct.storeId, 'update').catch(err => console.error('Chatbot sync error:', err));
+                ChatbotSyncService_1.ChatbotSyncService.syncProducts(updatedProduct.storeId, "update").catch((err) => console.error("Chatbot sync error:", err));
             }
             res.json(updatedProduct);
         });
@@ -167,7 +178,7 @@ class ProductController {
          * Sync product stock status
          */
         this.syncProducts = (0, catchAsync_1.catchAsync)(async (req, res) => {
-            const products = await ProductService_1.default.getProducts({ storeId: "" });
+            const products = await prisma_1.default.product.findMany();
             // Update stock status based on quantity using service layer
             const updates = products.map(async (product) => {
                 const newStatus = product.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
@@ -184,7 +195,7 @@ class ProductController {
             const updatedCount = results.filter(Boolean).length;
             res.json({
                 message: "Stock status synchronized",
-                count: updatedCount
+                count: updatedCount,
             });
         });
         /**

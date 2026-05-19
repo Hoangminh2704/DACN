@@ -264,9 +264,10 @@ const CategoryManager: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="category-manager">
-        <AdminLoading message="Loading categories..." />
-      </div>
+      <AdminLoading
+        message="Loading categories..."
+        wrapperClassName="category-manager"
+      />
     );
   }
 

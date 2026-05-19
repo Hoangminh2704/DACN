@@ -1,4 +1,4 @@
-// src/controllers/ProductController.ts
+﻿// src/controllers/ProductController.ts
 import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import ProductService from "../services/ProductService";
@@ -19,7 +19,6 @@ export class ProductController {
       console.warn("Duplicate storeId detected, using first value");
       storeId = storeId[0];
     }
-
 
     // Validation: storeId is required
     if (!storeId) {
@@ -50,7 +49,9 @@ export class ProductController {
     const { storeId } = req.query;
 
     if (!storeId || typeof storeId !== "string") {
-      return res.status(400).json({ error: "Missing required query param: storeId" });
+      return res
+        .status(400)
+        .json({ error: "Missing required query param: storeId" });
     }
 
     const productId = Number(id);
@@ -159,15 +160,15 @@ export class ProductController {
       description,
       imageUrl,
       sku,
-      oldPrice: oldPrice ? Number(oldPrice) : undefined,
+      discountPrice: oldPrice ? Number(oldPrice) : undefined,
       // JSONB fields
       attributes: req.body.attributes,
       variants: req.body.variants,
     });
 
     // 🔄 Trigger chatbot sync (async, không chờ)
-    ChatbotSyncService.syncProducts(String(storeId), 'create').catch(err =>
-      console.error('Chatbot sync error:', err)
+    ChatbotSyncService.syncProducts(String(storeId), "create").catch((err) =>
+      console.error("Chatbot sync error:", err),
     );
 
     res.status(201).json(newProduct);
@@ -220,7 +221,7 @@ export class ProductController {
       description,
       imageUrl,
       sku,
-      oldPrice: oldPrice !== undefined ? Number(oldPrice) : undefined,
+      // oldPrice: oldPrice !== undefined ? Number(oldPrice) : undefined,
       // JSONB fields
       attributes: req.body.attributes,
       variants: req.body.variants,
@@ -330,8 +331,8 @@ export class ProductController {
     const idArray = Array.isArray(ids)
       ? ids.map((id) => Number(id))
       : String(ids)
-        .split(",")
-        .map((id) => Number(id.trim()));
+          .split(",")
+          .map((id) => Number(id.trim()));
 
     const products = await Promise.all(
       idArray.map((id) => ProductService.getProductById(id, storeId).catch(() => null))

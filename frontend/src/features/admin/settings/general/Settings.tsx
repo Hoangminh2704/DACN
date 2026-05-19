@@ -136,9 +136,10 @@ const Settings: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="settings-page">
-        <AdminLoading message="Loading settings..." />
-      </div>
+      <AdminLoading
+        message="Loading settings..."
+        wrapperClassName="settings-page"
+      />
     );
   }
 

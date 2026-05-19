@@ -6,6 +6,7 @@ import {
 } from "../../../../services/adminOrderApi";
 import type { Order, OrderStatus } from "../../../../types/order";
 import "./OrderDetail.scss";
+import AdminLoading from "../../../../components/AdminLoading/AdminLoading";
 
 const OrderDetail: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -115,14 +116,10 @@ const OrderDetail: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="order-detail-container">
-        <div className="loading-state">
-          <span className="material-icons-outlined loading-icon">
-            hourglass_empty
-          </span>
-          <p>Loading order details...</p>
-        </div>
-      </div>
+      <AdminLoading
+        message="Loading order details..."
+        wrapperClassName="order-detail-container"
+      />
     );
   }
 
@@ -175,7 +172,7 @@ const OrderDetail: React.FC = () => {
           <div className="header-right">
             <span
               className={`status-badge-large ${getStatusBadgeClass(
-                order.status
+                order.status,
               )}`}
             >
               {getStatusText(order.status)}
@@ -417,8 +414,8 @@ const OrderDetail: React.FC = () => {
                     {formatCurrency(
                       order.items.reduce(
                         (sum, item) => sum + item.price * item.quantity,
-                        0
-                      )
+                        0,
+                      ),
                     )}
                   </span>
                 </div>

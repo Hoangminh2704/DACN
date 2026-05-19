@@ -68,6 +68,33 @@ $green-text: #5b3cc4; // Purple
       }
     }
 
+    .btn-delete-selected {
+      background-color: $red-color;
+      color: white;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-left: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+
+      &:hover {
+        background-color: darken($red-color, 6%);
+      }
+
+      .material-icons-outlined {
+        font-size: 18px;
+      }
+
+      .delete-text {
+        font-size: 14px;
+      }
+    }
+
     .filters-group {
       display: flex;
       align-items: center;
@@ -301,50 +328,71 @@ $green-text: #5b3cc4; // Purple
   .pagination-wrapper {
     display: flex;
     justify-content: flex-end;
-    padding-top: 16px;
+    align-items: center;
+    gap: 14px;
+    padding-top: 18px;
 
-    .pagination {
+    .pagination-status {
+      padding: 0 2px;
+      color: $text-secondary;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .pagination-btn {
+      min-width: 10px;
+      padding: 11px 16px;
+      border: 1px solid rgba(91, 60, 196, 0.16);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%);
+      color: $primary-color;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
-      border-radius: 6px;
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(91, 60, 196, 0.08);
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
 
-      .page-item {
-        padding: 8px 16px;
-        border: 1px solid $border-color;
-        background: white;
-        color: $text-secondary;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        border-color: rgba(91, 60, 196, 0.28);
+        box-shadow: 0 12px 24px rgba(91, 60, 196, 0.14);
+        background: linear-gradient(180deg, #ffffff 0%, #f3efff 100%);
+      }
 
-        &:first-child {
-          border-top-left-radius: 6px;
-          border-bottom-left-radius: 6px;
-        }
+      &:active:not(:disabled) {
+        transform: translateY(0);
+      }
 
-        &:last-child {
-          border-top-right-radius: 6px;
-          border-bottom-right-radius: 6px;
-        }
+      &:disabled {
+        cursor: not-allowed;
+        color: #9ca3af;
+        background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+        border-color: #e5e7eb;
+        box-shadow: none;
+        opacity: 0.72;
+      }
 
-        &:not(:first-child) {
-          margin-left: -1px;
-        }
+      .pagination-btn__icon {
+        font-size: 18px;
+        line-height: 1;
+      }
 
-        // Overlap borders
+      &.pagination-btn--next {
+        padding-right: 14px;
+      }
 
-        &:hover {
-          background-color: $bg-light;
-        }
-
-        &.active {
-          background-color: $primary-color;
-          color: white;
-          border-color: $primary-color;
-          z-index: 1;
-        }
+      &.pagination-btn--prev {
+        padding-left: 14px;
       }
     }
   }

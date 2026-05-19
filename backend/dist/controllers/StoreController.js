@@ -86,6 +86,7 @@ class StoreController {
                     logoUrl: store.logoUrl,
                     faviconUrl: store.faviconUrl,
                     bannerUrl: store.bannerUrl,
+                    marketplaceCardBanner: store.marketplaceCardBanner,
                     themeColor: store.themeColor,
                     // Homepage
                     heroBanners: store.heroBanners,
@@ -409,6 +410,11 @@ class StoreController {
                     const discountBannerUrl = await StorageService_1.default.uploadFile(files.discountBanner[0], "banners/horizontal");
                     updateData.discountBanner = discountBannerUrl;
                 }
+                // 5b-3. Upload Marketplace Card Banner (single file)
+                if (files?.marketplaceCardBanner && files.marketplaceCardBanner[0]) {
+                    const mcbUrl = await StorageService_1.default.uploadFile(files.marketplaceCardBanner[0], "banners/marketplace");
+                    updateData.marketplaceCardBanner = mcbUrl;
+                }
                 // 5c. Update Horizontal Banner items (no file upload, just data)
                 if (req.body.horizontalBannerData) {
                     try {
@@ -532,6 +538,7 @@ class StoreController {
                         id: updatedStore.id,
                         logoUrl: updatedStore.logoUrl,
                         faviconUrl: updatedStore.faviconUrl,
+                        marketplaceCardBanner: updatedStore.marketplaceCardBanner,
                         themeColor: updatedStore.themeColor,
                         heroBanners: updatedStore.heroBanners,
                         featuredBanner1: updatedStore.featuredBanner1,

@@ -229,7 +229,10 @@ export const ShopPolicyPage: React.FC = () => {
 
       <div className="policy-list">
         {loading ? (
-          <AdminLoading message="Loading policies..." />
+          <AdminLoading
+            message="Loading policies..."
+            wrapperClassName="policy-page"
+          />
         ) : (
           policies.map((policy) => (
             <div key={policy.id} className="policy-card">

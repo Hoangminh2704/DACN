@@ -13,7 +13,7 @@ class ProductService {
      * Get products with filters
      */
     async getProducts(filters) {
-        const { storeId, search, type, brand } = filters;
+        const { storeId, search, type, brand, page, limit } = filters;
         // Build where clause
         const andConditions = [{ storeId }];
         // Search filter
@@ -34,11 +34,36 @@ class ProductService {
             });
         }
         const where = andConditions.length > 0 ? { AND: andConditions } : {};
-        const products = await prisma_1.default.product.findMany({
+        const shouldPaginate = Number.isFinite(page) &&
+            Number.isFinite(limit) &&
+            (page ?? 0) > 0 &&
+            (limit ?? 0) > 0;
+        const skip = shouldPaginate
+            ? (page - 1) * limit
+            : undefined;
+        const take = shouldPaginate ? limit : undefined;
+        if (shouldPaginate) {
+            const [total, products] = await Promise.all([
+                prisma_1.default.product.count({ where }),
+                prisma_1.default.product.findMany({
+                    where,
+                    orderBy: { createdAt: "desc" },
+                    skip,
+                    take,
+                }),
+            ]);
+            return {
+                products,
+                total,
+                page: page,
+                limit: limit,
+                totalPages: Math.max(1, Math.ceil(total / limit)),
+            };
+        }
+        return prisma_1.default.product.findMany({
             where,
             orderBy: { createdAt: "desc" },
         });
-        return products;
     }
     /**
      * Get product by ID

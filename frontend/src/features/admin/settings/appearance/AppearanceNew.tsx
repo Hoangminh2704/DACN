@@ -138,6 +138,20 @@ const Appearance: React.FC = () => {
     { icon: "FieldDropletIcon", text: "Tiện ích tưới nước tự động" },
     { icon: "FieldCpuIcon", text: "Quản lý thiết bị điện và tiết kiệm điện" },
   ]);
+  const fieldItemTextSuggestions = [
+    "Thời trang",
+    "Thời trang nam",
+    "Thời trang nữ",
+    "Phụ kiện thời trang",
+    "Mỹ phẩm và làm đẹp",
+    "Điện thoại và phụ kiện",
+    "Đồ gia dụng",
+    "Mẹ và bé",
+    "Thực phẩm và đồ uống",
+    "Nội thất và trang trí",
+    "Thể thao và dã ngoại",
+    "Sách và văn phòng phẩm",
+  ];
 
   // State: Process Section
   const [processDescription, setProcessDescription] = useState("");
@@ -1517,6 +1531,9 @@ const Appearance: React.FC = () => {
                         </optgroup>
                         <optgroup label="Mua sắm & Tài chính">
                           <option value="FieldCartIcon">🛒 Giỏ hàng</option>
+                          <option value="FieldBookmarkIcon">
+                            👗 Thời trang
+                          </option>
                           <option value="FieldCreditCardIcon">💳 Thẻ</option>
                           <option value="FieldDollarIcon">💵 Tiền</option>
                           <option value="FieldGiftIcon">🎁 Quà tặng</option>
@@ -1552,6 +1569,7 @@ const Appearance: React.FC = () => {
                       <input
                         type="text"
                         value={item.text}
+                        list="field-item-suggestions"
                         onChange={(e) => {
                           const updated = [...fieldItems];
                           updated[index].text = e.target.value;
@@ -1563,6 +1581,11 @@ const Appearance: React.FC = () => {
                     </div>
                   ))}
                 </div>
+                <datalist id="field-item-suggestions">
+                  {fieldItemTextSuggestions.map((suggestion) => (
+                    <option key={suggestion} value={suggestion} />
+                  ))}
+                </datalist>
               </div>
 
               {/* Process Section - Workflow Description */}
