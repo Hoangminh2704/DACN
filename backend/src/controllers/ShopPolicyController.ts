@@ -4,10 +4,9 @@
  */
 
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../utils/prisma';
 import { ChatbotSyncService } from '../services/ChatbotSyncService';
-
-const prisma = new PrismaClient();
+import { AuthenticatedRequest } from '../middlewares/authMiddleware';
 
 export class ShopPolicyController {
     /**
@@ -74,12 +73,21 @@ export class ShopPolicyController {
 
     /**
      * PUT /api/stores/:storeId/policies/:id
-     * Cập nhật policy
+     * Cập nhật policy (Cross-object guard)
      */
     async updatePolicy(req: Request, res: Response) {
         try {
             const { storeId, id } = req.params;
             const { policyType, title, content, pdfUrl, description, isActive } = req.body;
+
+            // Cross-object mutation guard
+            const existing = await prisma.shopPolicy.findUnique({ where: { id } });
+            if (!existing) {
+                return res.status(404).json({ error: 'Policy not found' });
+            }
+            if (existing.storeId !== storeId) {
+                return res.status(403).json({ error: 'Forbidden — this policy does not belong to your store' });
+            }
 
             const policy = await prisma.shopPolicy.update({
                 where: { id, storeId },
@@ -107,11 +115,20 @@ export class ShopPolicyController {
 
     /**
      * DELETE /api/stores/:storeId/policies/:id
-     * Xóa policy
+     * Xóa policy (Cross-object guard)
      */
     async deletePolicy(req: Request, res: Response) {
         try {
             const { storeId, id } = req.params;
+
+            // Cross-object mutation guard
+            const existing = await prisma.shopPolicy.findUnique({ where: { id } });
+            if (!existing) {
+                return res.status(404).json({ error: 'Policy not found' });
+            }
+            if (existing.storeId !== storeId) {
+                return res.status(403).json({ error: 'Forbidden — this policy does not belong to your store' });
+            }
 
             await prisma.shopPolicy.delete({
                 where: { id, storeId }

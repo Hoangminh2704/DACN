@@ -4,9 +4,7 @@
  */
 
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../utils/prisma';
 
 /**
  * Chuyển string tiếng Việt thành slug
@@ -141,17 +139,21 @@ export class CategoryController {
 
     /**
      * PUT /api/stores/:storeId/categories/:id
-     * Cập nhật category
+     * Cập nhật category (Cross-object guard: category must belong to storeId)
      */
     async updateCategory(req: Request, res: Response) {
         try {
             const { storeId, id } = req.params;
             const { name, slug, description, imageUrl, isActive, order } = req.body;
 
-            // Check if category exists
-            const existing = await prisma.category.findUnique({
-                where: { id, storeId }
-            });
+            // Cross-object mutation guard
+            const existing = await prisma.category.findUnique({ where: { id } });
+            if (!existing) {
+                return res.status(404).json({ error: 'Category not found' });
+            }
+            if (existing.storeId !== storeId) {
+                return res.status(403).json({ error: 'Forbidden — this category does not belong to your store' });
+            }
 
             if (!existing) {
                 return res.status(404).json({ error: 'Category not found' });
@@ -200,18 +202,19 @@ export class CategoryController {
 
     /**
      * DELETE /api/stores/:storeId/categories/:id
-     * Xóa category
+     * Xóa category (Cross-object guard)
      */
     async deleteCategory(req: Request, res: Response) {
         try {
             const { storeId, id } = req.params;
 
-            const category = await prisma.category.findUnique({
-                where: { id, storeId }
-            });
-
-            if (!category) {
+            // Cross-object mutation guard
+            const existing = await prisma.category.findUnique({ where: { id } });
+            if (!existing) {
                 return res.status(404).json({ error: 'Category not found' });
+            }
+            if (existing.storeId !== storeId) {
+                return res.status(403).json({ error: 'Forbidden — this category does not belong to your store' });
             }
 
             await prisma.category.delete({

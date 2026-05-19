@@ -1,6 +1,9 @@
 import { PrismaClient } from "@prisma/client";
 import { fakerVI as faker } from "@faker-js/faker";
 
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const laptopSeedData = require("./laptop_seed");
+
 const prisma = new PrismaClient();
 
 async function main() {
@@ -20,6 +23,58 @@ async function main() {
 
   const storeId = store.id;
   console.log(`✅ Đã tìm thấy cửa hàng: ${store.name || storeId}`);
+
+  // 0. SEED LAPTOP DATA
+  console.log("💻 Đang seed danh sách laptop mẫu...");
+  for (const item of laptopSeedData as Array<Record<string, any>>) {
+    const resolvedStoreId = item.storeId || storeId;
+    const existing = await prisma.product.findFirst({
+      where: {
+        storeId: resolvedStoreId,
+        OR: [
+          item.sku ? { sku: item.sku } : undefined,
+          { productName: item.productName },
+        ].filter(Boolean) as Array<Record<string, any>>,
+      },
+    });
+
+    if (existing) {
+      await prisma.product.update({
+        where: { id: existing.id },
+        data: {
+          storeId: resolvedStoreId,
+          sku: item.sku,
+          productName: item.productName,
+          category: item.category,
+          price: item.price,
+          oldPrice: item.oldPrice,
+          quantity: item.quantity ?? 0,
+          imageUrl: item.imageUrl,
+          description: item.description,
+          ratingRate: item.ratingRate,
+          ratingCount: item.ratingCount,
+          attributes: item.attributes,
+        },
+      });
+    } else {
+      await prisma.product.create({
+        data: {
+          storeId: resolvedStoreId,
+          sku: item.sku,
+          productName: item.productName,
+          category: item.category,
+          price: item.price,
+          oldPrice: item.oldPrice,
+          quantity: item.quantity ?? 0,
+          imageUrl: item.imageUrl,
+          description: item.description,
+          ratingRate: item.ratingRate,
+          ratingCount: item.ratingCount,
+          attributes: item.attributes,
+        },
+      });
+    }
+  }
 
   // 1. TẠO SẢN PHẨM MẪU (Sửa 'name' thành 'productName')
   console.log("📦 Đang tạo sản phẩm mẫu...");

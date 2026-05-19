@@ -6,7 +6,7 @@ import AddProductPopup from "../components/addProductPopup/addProductPopup";
 import ProductDetailModal from "../components/productDetailPopup/productDetailPopup";
 import type { ProductType } from "@shared/types/product"; // Interface gốc của bạn
 import { useAdmin } from "@shared/contexts/AdminContext";
-import axios from "axios";
+import { getProducts, createProduct, updateProduct, deleteProduct } from "@services/adminProductApi";
 
 // Format tiền tệ
 const formatVND = (value: number) => {
@@ -51,39 +51,21 @@ const ProductManager: React.FC = () => {
     if (!shop?.id) return;
 
     setLoading(true);
-    // setError(null);
     try {
-      const res = await axios.get(`http://localhost:4000/api/products`, {
-        params: {
-          storeId: shop.id,
-          page: currentPage,
-          limit: PAGE_SIZE,
-        },
+      const data = await getProducts({
+        storeId: shop.id,
+        page: currentPage,
+        limit: PAGE_SIZE,
       });
 
-      const body = res.data;
-      let data: any[] = [];
-      let total = 0;
-
-      if (Array.isArray(body)) {
-        data = body;
-        total = body.length;
-      } else {
-        data = body.products || [];
-        total = body.total || data.length;
-      }
-
-      // FIX: Thêm name và image vào mapped object
       const mapped: ProductType[] = data.map((p: any) => {
         const isStockAvailable = Number(p.quantity) > 0;
         const statusString = isStockAvailable ? "In Stock" : "Out of Stock";
 
         return {
           id: p.id,
-          // FIX: Thêm name và image (alias cho productName và imageUrl)
           name: p.productName || p.name || "No Name",
           image: p.imageUrl || p.image || "https://placehold.co/150",
-
           productName: p.productName || p.name || "No Name",
           productType: p.productType || "General",
           sku: p.sku || `SKU-${p.id}`,
@@ -99,17 +81,16 @@ const ProductManager: React.FC = () => {
           discount: p.discount || 0,
           brand: p.brand || "",
           color: p.color || [],
-          // JSONB fields
           attributes: p.attributes || undefined,
           variants: p.variants || undefined,
         };
       });
 
       setProducts(mapped);
-      setTotalPages(Math.ceil(total / PAGE_SIZE) || 1);
+      setTotalPages(Math.ceil(data.length / PAGE_SIZE) || 1);
     } catch (err: any) {
       console.error("Fetch error:", err);
-      // setError("Không thể tải danh sách sản phẩm.");
+      alert(`Lỗi tải sản phẩm: ${err.response?.data?.error || err.message}`);
     } finally {
       setLoading(false);
     }
@@ -127,21 +108,17 @@ const ProductManager: React.FC = () => {
     }
 
     try {
-      const payload = {
+      await createProduct({
         ...formData,
         price: Number(formData.price),
         quantity: Number(formData.quantity),
         storeId: shop.id,
-      };
-
-      await axios.post("http://localhost:4000/api/products", payload);
+      });
       alert("✅ Thêm sản phẩm thành công!");
       setIsAddPopupOpen(false);
       setRefreshKey((prev) => prev + 1);
-    } catch (error: any) {
-      const errorMsg =
-        error.response?.data?.error || error.message || "Unknown error";
-      alert(`❌ Thêm sản phẩm thất bại!\n\nLỗi: ${errorMsg}`);
+    } catch (err: any) {
+      alert(`❌ Thêm sản phẩm thất bại!\n\nLỗi: ${err.response?.data?.error || err.message}`);
     }
   };
 
@@ -153,24 +130,17 @@ const ProductManager: React.FC = () => {
     }
 
     try {
-      const payload = {
+      await updateProduct(editingProduct.id, {
         ...formData,
         price: Number(formData.price),
         quantity: Number(formData.quantity),
-      };
-
-      await axios.put(
-        `http://localhost:4000/api/products/${editingProduct.id}`,
-        payload,
-      );
+      });
       alert("✅ Cập nhật sản phẩm thành công!");
       setIsEditPopupOpen(false);
       setEditingProduct(null);
       setRefreshKey((prev) => prev + 1);
-    } catch (error: any) {
-      const errorMsg =
-        error.response?.data?.error || error.message || "Unknown error";
-      alert(`❌ Cập nhật sản phẩm thất bại!\n\nLỗi: ${errorMsg}`);
+    } catch (err: any) {
+      alert(`❌ Cập nhật sản phẩm thất bại!\n\nLỗi: ${err.response?.data?.error || err.message}`);
     }
   };
 
@@ -179,12 +149,11 @@ const ProductManager: React.FC = () => {
     if (!window.confirm("Bạn có chắc chắn muốn xóa sản phẩm này?")) return;
 
     try {
-      await axios.delete(`http://localhost:4000/api/products/${productId}`);
+      await deleteProduct(Number(productId));
       alert("Đã xóa thành công!");
       setRefreshKey((prev) => prev + 1);
-    } catch (error) {
-      console.error("Delete error:", error);
-      alert("Xóa thất bại!");
+    } catch (err: any) {
+      alert(`Xóa thất bại: ${err.response?.data?.error || err.message}`);
     }
   };
 

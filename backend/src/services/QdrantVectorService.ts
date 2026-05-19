@@ -20,6 +20,7 @@ function getQdrantClient(): QdrantClient {
       url: process.env.QDRANT_URL || "http://localhost:6333",
       apiKey: process.env.QDRANT_API_KEY || undefined,
       checkCompatibility: false,
+      timeout: 5000, // 5s timeout — prevents server hang if Qdrant is unreachable
     });
   }
   return qdrantClient;
@@ -32,6 +33,7 @@ function getOpenAIClient(): OpenAI {
     }
     openaiClient = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
+      timeout: 10000, // 10s timeout — prevents hanging if OpenAI is slow/unreachable
     });
   }
   return openaiClient;

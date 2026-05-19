@@ -222,17 +222,18 @@ export class CartService {
 
   /**
    * Update cart item quantity
-   * Validates stock limit
+   * Validates stock limit AND verifies item belongs to the requesting user (BOLA protection)
    */
-  static async updateItemQuantity(itemId: string, quantity: number) {
+  static async updateItemQuantity(itemId: string, quantity: number, userId: string) {
     if (quantity < 1) {
       throw new Error("Quantity must be at least 1");
     }
 
-    // Get item with product info
+    // Get item with product info + cart to verify ownership
     const item = await prisma.cartItem.findUnique({
       where: { id: itemId },
       include: {
+        cart: { select: { userId: true } },
         product: {
           select: { quantity: true, productName: true },
         },
@@ -241,6 +242,11 @@ export class CartService {
 
     if (!item) {
       throw new Error("Cart item not found");
+    }
+
+    // BOLA protection: item must belong to the requesting user
+    if (item.cart.userId !== userId) {
+      throw new Error("Forbidden — this item does not belong to your cart");
     }
 
     // Validate stock
@@ -273,8 +279,24 @@ export class CartService {
 
   /**
    * Remove item from cart
+   * BOLA protection: item must belong to the requesting user
    */
-  static async removeItem(itemId: string) {
+  static async removeItem(itemId: string, userId: string) {
+    // Verify item exists and belongs to this user
+    const item = await prisma.cartItem.findUnique({
+      where: { id: itemId },
+      include: { cart: { select: { userId: true } } },
+    });
+
+    if (!item) {
+      throw new Error("Cart item not found");
+    }
+
+    // BOLA protection
+    if (item.cart.userId !== userId) {
+      throw new Error("Forbidden — this item does not belong to your cart");
+    }
+
     const deletedItem = await prisma.cartItem.delete({
       where: { id: itemId },
     });

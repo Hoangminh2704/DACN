@@ -228,7 +228,7 @@ export class CartController {
 
   /**
    * PATCH /api/cart/:itemId
-   * Update cart item quantity
+   * Update cart item quantity (BOLA-protected: item must belong to requesting user)
    */
   static updateQuantity = catchAsync(
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
@@ -253,29 +253,35 @@ export class CartController {
         );
       }
 
-      // Update quantity
-      const updatedItem = await CartService.updateItemQuantity(
-        itemId,
-        quantity
-      );
+      try {
+        const updatedItem = await CartService.updateItemQuantity(
+          itemId,
+          quantity,
+          userId
+        );
 
-      return ApiResponse.success(res, {
-        item: updatedItem,
-        message: "Cart item updated successfully",
-      });
+        return ApiResponse.success(res, {
+          item: updatedItem,
+          message: "Cart item updated successfully",
+        });
+      } catch (err: any) {
+        if (err.message.includes("does not belong to your cart") || err.message === "Cart item not found") {
+          return ApiResponse.error(res, err.message, 403);
+        }
+        throw err;
+      }
     }
   );
 
   /**
    * DELETE /api/cart/:itemId
-   * Remove item from cart
+   * Remove item from cart (BOLA-protected: item must belong to requesting user)
    */
   static removeItem = catchAsync(
     async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       const userId = req.userId;
       const itemId = req.params.itemId;
 
-      // Validate required parameters
       if (!userId) {
         return ApiResponse.error(res, "User not authenticated", 401);
       }
@@ -284,12 +290,18 @@ export class CartController {
         return ApiResponse.error(res, "itemId is required", 400);
       }
 
-      // Remove item
-      await CartService.removeItem(itemId);
+      try {
+        await CartService.removeItem(itemId, userId);
 
-      return ApiResponse.success(res, {
-        message: "Item removed from cart successfully",
-      });
+        return ApiResponse.success(res, {
+          message: "Item removed from cart successfully",
+        });
+      } catch (err: any) {
+        if (err.message.includes("does not belong to your cart") || err.message === "Cart item not found") {
+          return ApiResponse.error(res, err.message, 403);
+        }
+        throw err;
+      }
     }
   );
 

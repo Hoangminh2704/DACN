@@ -119,6 +119,36 @@ export const updateOrderStatus = async (
 };
 
 /**
+ * Get pending orders count (for sidebar badge)
+ * GET /api/orders/pending-count?storeId=xxx
+ */
+export interface PendingCountResponse {
+  success: boolean;
+  count: number;
+}
+
+export const getPendingOrdersCount = async (
+  storeId: string,
+): Promise<number> => {
+  const token = getAuthToken();
+
+  if (!token) {
+    throw new Error("No authentication token found. Please login first.");
+  }
+
+  const response = await axios.get<PendingCountResponse>(
+    `${API_BASE_URL}/orders/pending-count?storeId=${encodeURIComponent(storeId)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  return response.data.count;
+};
+
+/**
  * Get order statistics (for dashboard)
  */
 export interface OrderStats {

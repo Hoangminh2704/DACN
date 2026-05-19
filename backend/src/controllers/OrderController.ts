@@ -2,6 +2,7 @@
 import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import OrderService from "../services/OrderService";
+import prisma from "../utils/prisma";
 
 export class OrderController {
   /**
@@ -55,7 +56,7 @@ export class OrderController {
 
   /**
    * GET /api/orders
-   * Get orders by store ID
+   * Get orders by store ID (merchant — ownership verified by middleware)
    */
   getOrders = catchAsync(async (req: Request, res: Response) => {
     const { storeId } = req.query;
@@ -68,7 +69,6 @@ export class OrderController {
 
     const orders = await OrderService.getOrdersByStoreId(String(storeId));
 
-    // Return consistent response format for admin
     res.json({
       success: true,
       count: orders.length,
@@ -78,23 +78,37 @@ export class OrderController {
 
   /**
    * GET /api/orders/:id
-   * Get order by ID
+   * Get order by ID (merchant — must own the store)
    */
   getOrderById = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const userId = (req as any).userId;
 
-    const order = await OrderService.getOrderById(id);
+    // Load order and verify the requesting user owns the store
+    const order = await prisma.order.findUnique({ where: { id } });
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    const store = await prisma.store.findUnique({
+      where: { id: order.storeId },
+      select: { ownerId: true },
+    });
+    if (!store || store.ownerId !== userId) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
 
     res.json(order);
   });
 
   /**
    * PATCH /api/orders/:id/status
-   * Update order status
+   * Update order status (merchant — must own the store)
    */
   updateOrderStatus = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params;
     const { status } = req.body;
+    const userId = (req as any).userId;
 
     if (!status) {
       return res.status(400).json({ error: "Missing required field: status" });
@@ -111,6 +125,20 @@ export class OrderController {
       return res.status(400).json({
         error: `Invalid status. Must be one of: ${validStatuses.join(", ")}`,
       });
+    }
+
+    // Verify ownership before updating
+    const order = await prisma.order.findUnique({ where: { id } });
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    const store = await prisma.store.findUnique({
+      where: { id: order.storeId },
+      select: { ownerId: true },
+    });
+    if (!store || store.ownerId !== userId) {
+      return res.status(403).json({ error: "Forbidden — you do not own this store" });
     }
 
     const updatedOrder = await OrderService.updateOrderStatus(id, status);
@@ -174,18 +202,22 @@ export class OrderController {
 
   /**
    * GET /api/orders/pending-count
-   * Get count of pending orders for a store
+   * Get count of pending orders for the authenticated user's store.
+   * Route is protected by authenticate + ownershipGuard middleware,
+   * so storeId is already verified to belong to the caller.
    */
   getPendingCount = catchAsync(async (req: Request, res: Response) => {
-    const { storeId } = req.query;
+    // ownershipGuard verified the user owns this store and attached it here
+    const storeId = (req as any).verifiedStoreId;
 
     if (!storeId) {
       return res.status(400).json({
-        error: "Missing required parameter: storeId",
+        success: false,
+        error: "Missing storeId — ownership not verified",
       });
     }
 
-    const count = await OrderService.getPendingOrdersCount(String(storeId));
+    const count = await OrderService.getPendingOrdersCount(storeId);
 
     res.json({
       success: true,

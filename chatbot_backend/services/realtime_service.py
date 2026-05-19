@@ -15,7 +15,9 @@ class RealtimeService:
     """Service để query dữ liệu động (realtime) từ database"""
     
     def __init__(self):
-        base_url = settings.DIRECT_URL or settings.DATABASE_URL
+        # Dùng DATABASE_URL (pgbouncer=true, port 6543) — pool_size cao hơn nhiều
+        # so với DIRECT_URL (port 5432, pool_size=15 của Supabase session pooler)
+        base_url = settings.DATABASE_URL
         self.db_url = self._clean_database_url(base_url)
     
     def _clean_database_url(self, url: str) -> str:

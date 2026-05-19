@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { AuthService } from "@shared/services/authService";
 import { useAdmin } from "@shared/contexts/AdminContext";
-import axios from "axios";
+import { getPendingOrdersCount } from "@services/adminOrderApi";
 import "./Sidebar.scss";
 
 interface SidebarProps {
@@ -20,12 +20,8 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
       if (!shop?.id) return;
 
       try {
-        const response = await axios.get(
-          `http://localhost:4000/api/orders/pending-count?storeId=${shop.id}`,
-        );
-        if (response.data.success) {
-          setPendingOrdersCount(response.data.count);
-        }
+        const count = await getPendingOrdersCount(shop.id);
+        setPendingOrdersCount(count);
       } catch (error) {
         console.error("Error fetching pending orders count:", error);
       }

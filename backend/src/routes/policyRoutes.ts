@@ -5,19 +5,23 @@
 
 import { Router } from 'express';
 import ShopPolicyController from '../controllers/ShopPolicyController';
+import { authenticate } from '../middlewares/authMiddleware';
+import { ownershipGuard } from '../middlewares/ownershipGuard';
 
 const router = Router();
 
-// Lấy tất cả policies của 1 shop
-router.get('/:storeId/policies', ShopPolicyController.getPolicies.bind(ShopPolicyController));
+// ===== READ OPERATIONS — Public =====
+// GET /api/stores/:storeId/policies
+router.get('/:storeId/policies', ShopPolicyController.getPolicies);
 
-// Tạo policy mới
-router.post('/:storeId/policies', ShopPolicyController.createPolicy.bind(ShopPolicyController));
+// ===== WRITE OPERATIONS — Protected =====
+// POST /api/stores/:storeId/policies
+router.post('/:storeId/policies', authenticate, ownershipGuard(), ShopPolicyController.createPolicy);
 
-// Cập nhật policy
-router.put('/:storeId/policies/:id', ShopPolicyController.updatePolicy.bind(ShopPolicyController));
+// PUT /api/stores/:storeId/policies/:id
+router.put('/:storeId/policies/:id', authenticate, ownershipGuard(), ShopPolicyController.updatePolicy);
 
-// Xóa policy
-router.delete('/:storeId/policies/:id', ShopPolicyController.deletePolicy.bind(ShopPolicyController));
+// DELETE /api/stores/:storeId/policies/:id
+router.delete('/:storeId/policies/:id', authenticate, ownershipGuard(), ShopPolicyController.deletePolicy);
 
 export default router;
