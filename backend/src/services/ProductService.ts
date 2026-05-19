@@ -22,6 +22,7 @@ interface CreateProductData {
   imageUrl?: string;
   imageUrls?: string[];
   sku?: string;
+  oldPrice?: number;
   discountPrice?: number;
   stockStatus?: "IN_STOCK" | "OUT_OF_STOCK" | "PRE_ORDER";
   brand?: string;
@@ -63,12 +64,14 @@ export class ProductService {
       });
     }
 
-    const where = andConditions.length > 0
-      ? { AND: andConditions, storeId }
-      : { storeId };
+    const where =
+      andConditions.length > 0 ? { AND: andConditions, storeId } : { storeId };
 
     // Inject storeId into the findMany args
-    const args = injectStoreId({ where, orderBy: { createdAt: "desc" } as any }, storeId);
+    const args = injectStoreId(
+      { where, orderBy: { createdAt: "desc" } as any },
+      storeId,
+    );
     const products = await (prisma.product.findMany as any)(args);
 
     return products;
@@ -114,7 +117,8 @@ export class ProductService {
       imageUrls: data.imageUrls || [],
       sku: data.sku || `SKU-${Date.now()}`,
       oldPrice: data.oldPrice,
-      stockStatus: data.stockStatus || (data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK"),
+      stockStatus:
+        data.stockStatus || (data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK"),
       attributes: data.attributes || undefined,
       variants: data.variants || undefined,
       order: data.order,
@@ -136,7 +140,11 @@ export class ProductService {
   /**
    * Update product — storeId is validated and injected.
    */
-  async updateProduct(id: number, storeId: string, data: Partial<CreateProductData>) {
+  async updateProduct(
+    id: number,
+    storeId: string,
+    data: Partial<CreateProductData>,
+  ) {
     // Validate product exists under this storeId
     const existing = await (prisma.product.findUnique as any)(
       injectStoreId({ where: { id } }, storeId),
@@ -147,15 +155,18 @@ export class ProductService {
 
     const updateData: any = {};
 
-    if (data.productName !== undefined) updateData.productName = data.productName;
+    if (data.productName !== undefined)
+      updateData.productName = data.productName;
     if (data.price !== undefined) updateData.price = data.price;
     if (data.quantity !== undefined) {
       updateData.quantity = data.quantity;
       updateData.stockStatus = data.quantity > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
     }
-    if (data.stockStatus !== undefined) updateData.stockStatus = data.stockStatus;
+    if (data.stockStatus !== undefined)
+      updateData.stockStatus = data.stockStatus;
     if (data.category !== undefined) updateData.category = data.category;
-    if (data.description !== undefined) updateData.description = data.description;
+    if (data.description !== undefined)
+      updateData.description = data.description;
     if (data.imageUrl !== undefined) updateData.imageUrl = data.imageUrl;
     if (data.imageUrls !== undefined) updateData.imageUrls = data.imageUrls;
     if (data.sku !== undefined) updateData.sku = data.sku;
@@ -164,7 +175,8 @@ export class ProductService {
     if (data.variants !== undefined) updateData.variants = data.variants;
     if (data.order !== undefined) updateData.order = data.order;
     if (data.ratingRate !== undefined) updateData.ratingRate = data.ratingRate;
-    if (data.ratingCount !== undefined) updateData.ratingCount = data.ratingCount;
+    if (data.ratingCount !== undefined)
+      updateData.ratingCount = data.ratingCount;
     if (data.link !== undefined) updateData.link = data.link;
 
     const args = injectStoreId({ where: { id }, data: updateData }, storeId);
@@ -199,4 +211,3 @@ export class ProductService {
 }
 
 export default new ProductService();
-

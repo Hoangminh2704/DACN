@@ -1,6 +1,7 @@
 // src/app.ts - Express Application Setup
 import express, { Application } from "express";
 import cors from "cors";
+import rateLimit from "express-rate-limit";
 import path from "path";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
 
@@ -33,6 +34,18 @@ export function createApp(): Application {
 
   // Serve static files (uploads)
   app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+
+  // ===== RATE LIMIT (ANTI-DOS) =====
+  const limiter = rateLimit({
+    windowMs: 1 * 60 * 1000, // 1 minute
+    max: 100, // limit each IP to 100 requests per windowMs
+    message: {
+      error: "Too many requests from this IP, please try again after 1 minute",
+    },
+  });
+
+  // Apply rate limit to all API routes
+  app.use("/api", limiter);
 
   // ===== ROUTES =====
 
