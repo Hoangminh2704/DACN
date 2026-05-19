@@ -283,8 +283,13 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
     }
   };
 
-  const handleBulkUpdate = (field: "price" | "stock", val: number) => {
-    const updated = variants.map((variant) => ({ ...variant, [field]: val }));
+  const handleBulkUpdate = (
+    updates: Partial<Pick<ProductVariant, "price" | "stock">>,
+  ) => {
+    const updated = variants.map((variant) => ({
+      ...variant,
+      ...updates,
+    }));
     setVariants(updated);
     savedVariantsRef.current = updated;
 
@@ -411,12 +416,18 @@ const ProductVariants: React.FC<ProductVariantsProps> = ({
                 type="button"
                 className="bulk-edit-apply-btn"
                 onClick={() => {
+                  const updates: Partial<
+                    Pick<ProductVariant, "price" | "stock">
+                  > = {};
                   const price = parseFloat(bulkPrice);
                   const stock = parseInt(bulkStock);
-                  if (bulkPrice && !isNaN(price))
-                    handleBulkUpdate("price", price);
-                  if (bulkStock && !isNaN(stock))
-                    handleBulkUpdate("stock", stock);
+                  if (bulkPrice && !isNaN(price)) updates.price = price;
+                  if (bulkStock && !isNaN(stock)) updates.stock = stock;
+
+                  if (Object.keys(updates).length > 0) {
+                    handleBulkUpdate(updates);
+                  }
+
                   setBulkPrice("");
                   setBulkStock("");
                 }}

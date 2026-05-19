@@ -86,6 +86,7 @@ router.patch("/appearance/:storeId", uploadMemory.fields([
     { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
     { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
     { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
+    { name: "marketplaceCardBanner", maxCount: 1 }, // NEW: Marketplace card banner image
 ]), StoreController_1.default.updateAppearance);
 // Generic routes (these should come last)
 router.get("/:slug", StoreController_1.default.getStoreBySlug);
@@ -93,6 +94,7 @@ router.get("/:slug", StoreController_1.default.getStoreBySlug);
 router.put("/:idOrSlug", uploadMemory.fields([
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
+    { name: "marketplaceCardBanner", maxCount: 1 },
 ]), StoreController_1.default.updateStore);
 // Layout configuration routes
 // GET /api/stores/:storeId/layout - Get layout configuration

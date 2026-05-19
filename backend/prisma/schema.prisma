@@ -1,4 +1,4 @@
-generator client {
+﻿generator client {
   provider      = "prisma-client-js"
   binaryTargets = ["native", "darwin", "windows"]
 }
@@ -55,18 +55,6 @@ model Store {
   products        Product[]
   ShopPolicy      ShopPolicy[]
   owner           User         @relation("StoreOwner", fields: [ownerId], references: [id])
-  marketplaceCardBanner  String?  // Thêm dòng này vào model Store
-}
-model PasswordResetToken {
-  id        String    @id @default(uuid())
-  userId    String    @db.Uuid
-  tokenHash String
-  expiresAt DateTime
-  usedAt    DateTime? // Có dấu ? vì trong ảnh của bạn cột này có giá trị NULL
-  createdAt DateTime  @default(now())
-
-  // Thiết lập mối quan hệ với bảng User
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Product {
@@ -76,7 +64,7 @@ model Product {
   productName String
   category    String?
   price       Float       @default(0)
-  oldPrice    Float?
+  discountPrice    Float?
   quantity    Int         @default(0)
   imageUrl    String?
   imageUrls   String[]    @default([])
@@ -95,6 +83,7 @@ model Product {
   store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@index([storeId])
+  @@index([storeId, createdAt])
   @@index([category])
   @@index([stockStatus])
   @@index([attributes], type: Gin)
@@ -115,6 +104,8 @@ model Order {
   customer      User?       @relation("CustomerOrders", fields: [customerId], references: [id])
   store         Store       @relation(fields: [storeId], references: [id])
   items         OrderItem[]
+
+  @@index([storeId, createdAt])
 }
 
 model OrderItem {
@@ -152,24 +143,6 @@ model User {
   orders              Order[]   @relation("CustomerOrders")
   stores              Store[]   @relation("StoreOwner")
   vouchers            Voucher[]
-  passwordResetTokens PasswordResetToken[]
-  id           String    @id @default(uuid()) @db.Uuid
-  username     String?
-  email        String    @unique
-  passwordHash String
-  phoneNumber  String?
-  address      String?
-  role         String    @default("CUSTOMER")
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  avatar       String?
-  dateOfBirth  String?
-  fullName     String?
-  gender       String?
-  Address      Address[]
-  cart         Cart?     @relation("UserCart")
-  orders       Order[]   @relation("CustomerOrders")
-  stores       Store[]   @relation("StoreOwner")
   passwordResetTokens PasswordResetToken[]
 }
 
@@ -290,3 +263,4 @@ enum StockStatus {
   OUT_OF_STOCK @map("Out of Stock")
   PRE_ORDER    @map("Pre-order")
 }
+

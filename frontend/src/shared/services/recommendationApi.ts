@@ -1,4 +1,4 @@
-const RECOMMEND_API_BASE = "http://localhost:8000";
+const RECOMMEND_API_BASE ="http://localhost:8000/";
 
 export interface RecommendationProduct {
   id: number;

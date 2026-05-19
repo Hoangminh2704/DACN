@@ -31,9 +31,13 @@ const ProductManager: React.FC = () => {
   // const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
-  const PAGE_SIZE = 8;
+  const PAGE_SIZE = 15;
 
   const [refreshKey, setRefreshKey] = useState(0);
+  // Selected product ids for bulk actions
+  const [selectedIds, setSelectedIds] = useState<Set<number | string>>(
+    new Set(),
+  );
 
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -119,6 +123,12 @@ const ProductManager: React.FC = () => {
     fetchProducts();
   }, [fetchProducts, refreshKey]);
 
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
   // --- 2. HÀM THÊM SẢN PHẨM ---
   const handleAddProduct = async (formData: any) => {
     if (!shop?.id) {
@@ -202,6 +212,43 @@ const ProductManager: React.FC = () => {
     setIsEditPopupOpen(true);
   };
 
+  // --- BULK SELECT / DELETE HANDLERS ---
+  const toggleSelect = (id: number | string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    setSelectedIds((prev) => {
+      if (prev.size === products.length) return new Set();
+      return new Set(products.map((p) => p.id));
+    });
+  };
+
+  const handleDeleteSelected = async () => {
+    if (selectedIds.size === 0) return;
+    if (!window.confirm(`Xóa ${selectedIds.size} sản phẩm đã chọn?`)) return;
+
+    try {
+      const ids = Array.from(selectedIds);
+      await Promise.all(
+        ids.map((id) =>
+          axios.delete(`http://localhost:4000/api/products/${id}`),
+        ),
+      );
+      alert(`Đã xóa ${ids.length} sản phẩm.`);
+      setSelectedIds(new Set());
+      setRefreshKey((r) => r + 1);
+    } catch (err) {
+      console.error("Bulk delete error:", err);
+      alert("Xóa thất bại. Vui lòng thử lại.");
+    }
+  };
+
   // Fake usage để TypeScript không báo lỗi unused variables (nếu bạn chưa dùng tới UI pagination)
   // Bạn có thể xóa dòng này khi đã gắn UI pagination
   console.log("Pagination info:", currentPage, totalPages);
@@ -209,9 +256,11 @@ const ProductManager: React.FC = () => {
   // --- RENDER UI ---
   if (adminLoading)
     return (
-      <div className="p-4 text-center">
-        <AdminLoading message="Loading admin..." small />
-      </div>
+      <AdminLoading
+        message="Loading admin..."
+        small
+        wrapperClassName="product-manager-content"
+      />
     );
   if (!shop)
     return (
@@ -234,7 +283,21 @@ const ProductManager: React.FC = () => {
           <span className="material-icons-outlined">add</span>
           Add New Product
         </button>
-        <div className="filters-group">{/* Filter cũ của bạn */}</div>
+        <div className="filters-group">
+          {/* Filter cũ của bạn */}
+          {selectedIds.size > 0 && (
+            <button
+              className="btn-delete-selected"
+              onClick={handleDeleteSelected}
+              aria-label={`Delete ${selectedIds.size} selected products`}
+            >
+              <span className="material-icons-outlined">delete</span>
+              <span className="delete-text">
+                Delete ({selectedIds.size} products)
+              </span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Table */}
@@ -243,7 +306,13 @@ const ProductManager: React.FC = () => {
           <thead>
             <tr>
               <th className="checkbox-col">
-                <input type="checkbox" />
+                <input
+                  type="checkbox"
+                  checked={
+                    selectedIds.size === products.length && products.length > 0
+                  }
+                  onChange={toggleSelectAll}
+                />
               </th>
               <th>Image</th>
               <th>Product Name</th>
@@ -257,7 +326,7 @@ const ProductManager: React.FC = () => {
             {loading ? (
               <tr>
                 <td colSpan={7} className="text-center p-4">
-                  <AdminLoading message="Đang tải dữ liệu..." />
+                  <AdminLoading message="Đang tải dữ liệu..." small inline />
                 </td>
               </tr>
             ) : products.length === 0 ? (
@@ -270,7 +339,11 @@ const ProductManager: React.FC = () => {
               products.map((product) => (
                 <tr key={product.id}>
                   <td className="checkbox-col">
-                    <input type="checkbox" />
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(product.id)}
+                      onChange={() => toggleSelect(product.id)}
+                    />
                   </td>
                   <td>
                     <div className="img-wrapper">
@@ -335,20 +408,31 @@ const ProductManager: React.FC = () => {
       <div className="pagination-wrapper">
         {/* Nếu bạn có code pagination, hãy dùng setCurrentPage ở đây */}
         <button
+          className="pagination-btn pagination-btn--prev"
           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
           disabled={currentPage === 1}
         >
-          Prev
+          <span
+            className="material-icons-outlined pagination-btn__icon"
+            title="Previous Page"
+          >
+            chevron_left
+          </span>
         </button>
-        <span>
-          {" "}
+        <span className="pagination-status">
           Page {currentPage} of {totalPages}{" "}
         </span>
         <button
+          className="pagination-btn pagination-btn--next"
           onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
           disabled={currentPage === totalPages}
         >
-          Next
+          <span
+            className="material-icons-outlined pagination-btn__icon"
+            title="Next Page"
+          >
+            chevron_right
+          </span>
         </button>
       </div>
 

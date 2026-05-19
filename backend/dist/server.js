@@ -4,7 +4,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 // src/server.ts - Server Entry Point
-require("dotenv/config"); // Load .env first
+const dotenv_1 = require("dotenv");
+const path_1 = __importDefault(require("path"));
+// Load .env from the same directory as this file (always resolves correctly)
+(0, dotenv_1.config)({ path: path_1.default.resolve(__dirname, "../.env") });
 const app_1 = __importDefault(require("./app"));
 const prisma_1 = __importDefault(require("./utils/prisma"));
 const QdrantVectorService_1 = __importDefault(require("./services/QdrantVectorService"));

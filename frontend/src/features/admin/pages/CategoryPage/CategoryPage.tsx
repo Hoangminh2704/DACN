@@ -350,7 +350,10 @@ const CategoryPage: React.FC = () => {
 
       <div className="category-list">
         {loading ? (
-          <AdminLoading message="Đang tải danh mục..." />
+          <AdminLoading
+            message="Đang tải danh mục..."
+            wrapperClassName="category-page"
+          />
         ) : categories.length === 0 ? (
           <div className="category-empty">
             <p>Chưa có danh mục nào. Nhấn "Thêm Danh mục" để tạo mới.</p>

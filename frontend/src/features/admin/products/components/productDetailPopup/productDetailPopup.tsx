@@ -17,6 +17,13 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 }) => {
   if (!isOpen || !product) return null;
 
+  const formatCurrency = (amount: number): string => {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(amount);
+  };
+
   return (
     <div className="detail-modal-overlay" onClick={onClose}>
       <div
@@ -71,14 +78,16 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             {/* Price */}
             <div className="price-row">
-              <p className="current-price">${product.price}</p>
+              <p className="current-price">{formatCurrency(product.price)}</p>
               {product.oldPrice > product.price && (
                 <>
-                  <p className="old-price">${product.oldPrice}</p>
+                  <p className="old-price">
+                    {formatCurrency(product.oldPrice)}
+                  </p>
                   <span className="discount-tag">
                     {Math.round(
                       ((product.oldPrice - product.price) / product.oldPrice) *
-                        100
+                        100,
                     )}
                     % OFF
                   </span>
@@ -94,7 +103,9 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
                 <div>
                   <p className="label">Category</p>
-                  <p className="value">{product.category || product.productType || "N/A"}</p>
+                  <p className="value">
+                    {product.category || product.productType || "N/A"}
+                  </p>
                 </div>
               </div>
 
@@ -120,19 +131,20 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
 
             {/* Product Attributes (Dynamic Specifications) */}
-            {product.attributes && Object.keys(product.attributes).length > 0 && (
-              <div className="attributes-section">
-                <h3>Product Specifications</h3>
-                <div className="attributes-grid">
-                  {Object.entries(product.attributes).map(([key, value]) => (
-                    <div key={key} className="attribute-item">
-                      <span className="attr-label">{key}:</span>
-                      <span className="attr-value">{String(value)}</span>
-                    </div>
-                  ))}
+            {product.attributes &&
+              Object.keys(product.attributes).length > 0 && (
+                <div className="attributes-section">
+                  <h3>Product Specifications</h3>
+                  <div className="attributes-grid">
+                    {Object.entries(product.attributes).map(([key, value]) => (
+                      <div key={key} className="attribute-item">
+                        <span className="attr-label">{key}:</span>
+                        <span className="attr-value">{String(value)}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
             {/* Product Variants */}
             {product.variants && product.variants.length > 0 && (
@@ -143,8 +155,12 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     <thead>
                       <tr>
                         <th>SKU</th>
-                        {product.variants.some(v => v.tier1) && <th>Tier 1</th>}
-                        {product.variants.some(v => v.tier2) && <th>Tier 2</th>}
+                        {product.variants.some((v) => v.tier1) && (
+                          <th>Tier 1</th>
+                        )}
+                        {product.variants.some((v) => v.tier2) && (
+                          <th>Tier 2</th>
+                        )}
                         <th>Price</th>
                         <th>Stock</th>
                       </tr>
@@ -153,13 +169,17 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       {product.variants.map((variant, index) => (
                         <tr key={variant.id || index}>
                           <td className="sku-cell">{variant.sku}</td>
-                          {product.variants && product.variants.some(v => v.tier1) && (
-                            <td>{variant.tier1 || "-"}</td>
-                          )}
-                          {product.variants && product.variants.some(v => v.tier2) && (
-                            <td>{variant.tier2 || "-"}</td>
-                          )}
-                          <td className="price-cell">${variant.price}</td>
+                          {product.variants &&
+                            product.variants.some((v) => v.tier1) && (
+                              <td>{variant.tier1 || "-"}</td>
+                            )}
+                          {product.variants &&
+                            product.variants.some((v) => v.tier2) && (
+                              <td>{variant.tier2 || "-"}</td>
+                            )}
+                          <td className="price-cell">
+                            {formatCurrency(variant.price)}
+                          </td>
                           <td className="stock-cell">{variant.stock}</td>
                         </tr>
                       ))}

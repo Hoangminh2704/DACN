@@ -194,9 +194,10 @@ const Appearance: React.FC = () => {
   // Loading state
   if (loading) {
     return (
-      <div className="store-appearance store-appearance--loading">
-        <AdminLoading message="Loading store information..." />
-      </div>
+      <AdminLoading
+        message="Loading store information..."
+        wrapperClassName="store-appearance store-appearance--loading"
+      />
     );
   }
 

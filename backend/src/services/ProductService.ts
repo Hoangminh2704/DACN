@@ -1,4 +1,4 @@
-// src/services/ProductService.ts
+﻿// src/services/ProductService.ts
 import prisma from "../utils/prisma";
 import { AppError } from "../middlewares/errorHandler";
 import QdrantVectorService from "./QdrantVectorService"; // Qdrant Vector Sync
@@ -22,10 +22,10 @@ interface CreateProductData {
   imageUrl?: string;
   imageUrls?: string[];
   sku?: string;
-  oldPrice?: number;
+  discountPrice?: number;
   stockStatus?: "IN_STOCK" | "OUT_OF_STOCK" | "PRE_ORDER";
   brand?: string;
-  discount?: number;
+  oldPrice?: number;
   // JSONB fields
   attributes?: Record<string, any>;
   variants?: any[];
@@ -37,11 +37,14 @@ interface CreateProductData {
 }
 
 export class ProductService {
+  private readonly MAX_LIMIT = 100;
+  private readonly DEFAULT_NON_PAGINATED_LIMIT = 200;
+
   /**
    * Get products with filters
    */
   async getProducts(filters: ProductFilters) {
-    const { storeId, search, type, brand } = filters;
+    const { storeId, search, type, brand, page, limit } = filters;
 
     // Build where clause
     const andConditions: any[] = [{ storeId }];
@@ -67,19 +70,53 @@ export class ProductService {
 
     const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
-    const products = await prisma.product.findMany({
+    const normalizedPage =
+      Number.isFinite(page) && (page ?? 0) > 0 ? Math.floor(page as number) : undefined;
+    const normalizedLimit =
+      Number.isFinite(limit) && (limit ?? 0) > 0
+        ? Math.min(Math.floor(limit as number), this.MAX_LIMIT)
+        : undefined;
+
+    const shouldPaginate =
+      Number.isFinite(normalizedPage) && Number.isFinite(normalizedLimit);
+    const skip = shouldPaginate
+      ? ((normalizedPage as number) - 1) * (normalizedLimit as number)
+      : undefined;
+    const take = shouldPaginate
+      ? (normalizedLimit as number)
+      : normalizedLimit ?? this.DEFAULT_NON_PAGINATED_LIMIT;
+
+    if (shouldPaginate) {
+      const [total, products] = await Promise.all([
+        prisma.product.count({ where }),
+        prisma.product.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take,
+        }),
+      ]);
+
+      return {
+        products,
+        total,
+        page: normalizedPage as number,
+        limit: normalizedLimit as number,
+        totalPages: Math.max(1, Math.ceil(total / (normalizedLimit as number))),
+      };
+    }
+
+    return prisma.product.findMany({
       where,
       orderBy: { createdAt: "desc" },
+      take,
     });
-
-    return products;
   }
 
   /**
    * Get product by ID
    */
   async getProductById(id: number) {
-
     const product = await prisma.product.findUnique({
       where: { id },
     });
@@ -95,7 +132,6 @@ export class ProductService {
    * Create new product
    */
   async createProduct(data: CreateProductData) {
-
     // Validate storeId exists
     const store = await prisma.store.findUnique({
       where: { id: data.storeId },
@@ -108,7 +144,7 @@ export class ProductService {
     // Build attributes object for extra fields
     const attributes: any = {};
     if (data.brand) attributes.brand = data.brand;
-    if (data.discount) attributes.discount = String(data.discount);
+    if (data.oldPrice) attributes.oldPrice = String(data.oldPrice);
 
     const product = await prisma.product.create({
       data: {
@@ -135,7 +171,6 @@ export class ProductService {
       },
     });
 
-
     // Sync to Qdrant immediately after creation (non-blocking)
     void QdrantVectorService.syncProductToVectorDB(product);
 
@@ -146,7 +181,6 @@ export class ProductService {
    * Update product
    */
   async updateProduct(id: number, data: Partial<CreateProductData>) {
-
     // Check if product exists
     const existing = await prisma.product.findUnique({ where: { id } });
     if (!existing) {
@@ -190,7 +224,6 @@ export class ProductService {
       data: updateData,
     });
 
-
     void QdrantVectorService.syncProductToVectorDB(product);
 
     return product;
@@ -200,7 +233,6 @@ export class ProductService {
    * Delete product
    */
   async deleteProduct(id: number) {
-
     // Check if product exists
     const existing = await prisma.product.findUnique({ where: { id } });
     if (!existing) {
@@ -216,3 +248,4 @@ export class ProductService {
 }
 
 export default new ProductService();
+

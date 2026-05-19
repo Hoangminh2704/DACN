@@ -192,9 +192,10 @@ const OrderList: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="order-list-container">
-        <AdminLoading message="Loading orders..." />
-      </div>
+      <AdminLoading
+        message="Loading orders..."
+        wrapperClassName="order-list-container"
+      />
     );
   }
 
