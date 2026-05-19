@@ -6,7 +6,12 @@ import AddProductPopup from "../components/addProductPopup/addProductPopup";
 import ProductDetailModal from "../components/productDetailPopup/productDetailPopup";
 import type { ProductType } from "@shared/types/product"; // Interface gốc của bạn
 import { useAdmin } from "@shared/contexts/AdminContext";
-import { getProducts, createProduct, updateProduct, deleteProduct } from "@services/adminProductApi";
+import {
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from "@services/adminProductApi";
 
 // Format tiền tệ
 const formatVND = (value: number) => {
@@ -118,7 +123,9 @@ const ProductManager: React.FC = () => {
       setIsAddPopupOpen(false);
       setRefreshKey((prev) => prev + 1);
     } catch (err: any) {
-      alert(`❌ Thêm sản phẩm thất bại!\n\nLỗi: ${err.response?.data?.error || err.message}`);
+      alert(
+        `❌ Thêm sản phẩm thất bại!\n\nLỗi: ${err.response?.data?.error || err.message}`,
+      );
     }
   };
 
@@ -140,7 +147,9 @@ const ProductManager: React.FC = () => {
       setEditingProduct(null);
       setRefreshKey((prev) => prev + 1);
     } catch (err: any) {
-      alert(`❌ Cập nhật sản phẩm thất bại!\n\nLỗi: ${err.response?.data?.error || err.message}`);
+      alert(
+        `❌ Cập nhật sản phẩm thất bại!\n\nLỗi: ${err.response?.data?.error || err.message}`,
+      );
     }
   };
 
