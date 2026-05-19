@@ -18,6 +18,7 @@ _INTENT_MAP: dict[str, str] = {
     "support": "Support_Agent",
     "sales":   "Sales_Agent",
     "policy":  "Policy_Agent",
+    "analytics": "Analytics_Agent",
     "general": "__end__",
 }
 
@@ -32,6 +33,10 @@ Examples:
   User: "sản phẩm nào dưới 5 triệu?"        → intent: sales
   User: "mua 10 cái thì có giảm giá không?"  → intent: sales
   User: "còn hàng không?"                    → intent: sales
+    User: "shop hiện có tổng cộng bao nhiêu sản phẩm?" → intent: analytics
+    User: "giá cao nhất của shop là bao nhiêu?"        → intent: analytics
+    User: "giá thấp nhất hiện tại?"                    → intent: analytics
+    User: "tổng số sản phẩm còn hàng là bao nhiêu?"    → intent: analytics
   # ── Follow-up / contextual examples (requires conversation history) ──
   Bot:  "iPhone 15 Pro Max có: 256GB/Đen, 512GB/Đen, 256GB/Tự nhiên"
   User: "tôi chọn loại 1"                   → intent: sales   (continuing order flow)
@@ -98,11 +103,33 @@ def _classify_intent(state: AgentState) -> str:
     ):
         return "sales"
 
+    # Hard rule: statistical / aggregate questions should go to Analytics.
+    if any(
+        phrase in normalized_last
+        for phrase in (
+            "tổng cộng",
+            "tổng số",
+            "bao nhiêu sản phẩm",
+            "đếm số",
+            "bao nhiêu mặt hàng",
+            "giá cao nhất",
+            "giá thấp nhất",
+            "đắt nhất",
+            "rẻ nhất",
+            "tồn kho",
+            "còn hàng bao nhiêu",
+            "thống kê",
+        )
+    ):
+        return "analytics"
+
+    # If no hard-rule matched, fall back to the LLM classifier.
     classification_prompt = f"""You are an intent classifier for an e-commerce chatbot.
 Given the conversation context and the latest user message below, classify the user's
 intent into ONE of:
   - support  : the user asks about shop policies, return/warranty/shipping/payment rules, or needs help with an existing order
   - sales    : the user browses or inquires about products, prices, stock, discounts, or wants to place / confirm an order — INCLUDING follow-up replies in an ongoing sales conversation (e.g. "tôi chọn loại 1", "lấy 2 cái", "thêm size M")
+  - analytics: the user asks for counts/statistics/aggregations or realtime stock analysis (e.g. total products, how many in stock, highest/lowest price). MUST use SQL/DB tools and MUST NOT extract product keywords
   - general  : greeting, goodbye, off-topic, or anything not covered by support or sales
 
 {history_ctx}
@@ -115,11 +142,11 @@ Respond with ONLY one line: intent: <word>"""
     response = _router_llm.invoke(classification_prompt)
     raw = response.content.strip().lower()
 
-    # Parse "intent: <word>"
-    for word in ("support", "sales", "policy", "general"):
+    # Parse "intent: <word>" — default to sales if unclear (never return None)
+    for word in ("support", "sales", "policy", "analytics", "general"):
         if word in raw:
-            return word
-    return "general"
+            return "sales" if word == "general" else word
+    return "sales"
 
 
 def router_node(state: AgentState) -> AgentState:
@@ -134,6 +161,7 @@ def router_node(state: AgentState) -> AgentState:
     support → Support_Agent
     sales   → Sales_Agent
     policy  → Policy_Agent
+    analytics → Analytics_Agent
     general → __end__  (answer is written directly)
     """
     intent = _classify_intent(state)

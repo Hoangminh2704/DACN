@@ -38,7 +38,7 @@ export function createApp(): Application {
   // ===== RATE LIMIT (ANTI-DOS) =====
   const limiter = rateLimit({
     windowMs: 1 * 60 * 1000, // 1 minute
-    max: 100, // limit each IP to 100 requests per windowMs
+    max: 1000, // limit each IP to 100 requests per windowMs
     message: {
       error: "Too many requests from this IP, please try again after 1 minute",
     },

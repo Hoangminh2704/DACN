@@ -19,8 +19,9 @@ Graph topology
            │  next_agent ==              │
            ├─────────────────────────────┤
            │ "Support_Agent" ────────────┼───────► support_node
-           │ "Sales_Agent"   ────────────┼───────► sales_node
+           │ "Sales_Agent"   ────────────┼───────► sales_node   (Qdrant / hybrid search)
            │ "Policy_Agent"  ────────────┼───────► policy_node
+           │ "Analytics_Agent" ──────────┼───────► analytics_node (SQL stats)
            │ "__end__"       ────────────┼───────► [terminal]
            └─────────────────────────────┘
 
@@ -31,7 +32,7 @@ from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
 
 from multi_agent.state import AgentState
-from multi_agent.nodes   import router_node, support_node, sales_node, policy_node
+from multi_agent.nodes   import router_node, support_node, sales_node, policy_node, analytics_node
 
 
 def _route(state: AgentState) -> str:
@@ -53,11 +54,12 @@ _builder.add_node("router",  router_node)
 _builder.add_node("support",  support_node)
 _builder.add_node("sales",    sales_node)
 _builder.add_node("policy",   policy_node)
+_builder.add_node("analytics", analytics_node)
 
 # Entry point
 _builder.set_entry_point("router")
 
-# Conditional edges from router (→ Support, Sales, Policy, or END)
+# Conditional edges from router (→ Support, Sales/Qdrant, Analytics, or END)
 _builder.add_conditional_edges(
     source="router",
     path=_route,
@@ -65,6 +67,7 @@ _builder.add_conditional_edges(
         "Support_Agent": "support",
         "Sales_Agent":   "sales",
         "Policy_Agent":  "policy",
+        "Analytics_Agent": "analytics",
         "__end__":        END,
     },
 )
@@ -84,6 +87,12 @@ _builder.add_conditional_edges(
 
 _builder.add_conditional_edges(
     source="policy",
+    path=_route,
+    path_map={"__end__": END},
+)
+
+_builder.add_conditional_edges(
+    source="analytics",
     path=_route,
     path_map={"__end__": END},
 )

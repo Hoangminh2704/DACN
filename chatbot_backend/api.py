@@ -229,7 +229,10 @@ async def ask_multi_agent(req: MultiAgentRequest):
             config,
         )
 
-        answer = result.get("answer", "Không tìm thấy câu trả lời.")
+        answer = result.get("answer")
+        if not answer and result.get("messages"):
+            answer = result["messages"][-1].content
+        safe_answer = answer if answer else "Không có câu trả lời"
         intent = result.get("intent", "unknown")
         products = result.get("products")
 
@@ -242,12 +245,12 @@ async def ask_multi_agent(req: MultiAgentRequest):
                     trimmed["imageUrl"] = image_url[:120] + "..."
                 safe_products.append(trimmed)
 
-        print(f"🤖 [Multi-Agent] Intent: {intent} | Answer: {answer[:80]}...")
+        print(f"🤖 [Multi-Agent] Intent: {intent} | Answer: {safe_answer[:80]}...")
         if safe_products:
             print(f"🧾 [Multi-Agent] Products sample: {safe_products[:2]}")
 
         return {
-            "answer":   answer,
+            "answer":   safe_answer,
             "storeId":  store_id,
             "intent":   intent,
             "products": products,
