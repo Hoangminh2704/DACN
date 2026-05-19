@@ -171,7 +171,11 @@ describe("CartController", () => {
       await CartController.updateQuantity(req, res, jest.fn());
 
       expect(res.status).not.toHaveBeenCalledWith(400);
-      expect(CartService.updateItemQuantity).toHaveBeenCalledWith("item-1", 3);
+      expect(CartService.updateItemQuantity).toHaveBeenCalledWith(
+        "item-1",
+        3,
+        "user-1",
+      );
     });
 
     it("removes item", async () => {
@@ -181,7 +185,7 @@ describe("CartController", () => {
 
       await CartController.removeItem(req, res, jest.fn());
 
-      expect(CartService.removeItem).toHaveBeenCalledWith("item-1");
+      expect(CartService.removeItem).toHaveBeenCalledWith("item-1", "user-1");
     });
 
     it("clears cart", async () => {

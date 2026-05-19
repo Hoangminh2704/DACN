@@ -193,33 +193,35 @@ describe("CartService", () => {
 
   describe("updateItemQuantity", () => {
     it("rejects quantity less than 1", async () => {
-      await expect(CartService.updateItemQuantity("item-1", 0)).rejects.toThrow(
-        "Quantity must be at least 1",
-      );
+      await expect(
+        CartService.updateItemQuantity("item-1", 0, "user-1"),
+      ).rejects.toThrow("Quantity must be at least 1");
     });
 
     it("throws when item does not exist", async () => {
       (prisma.cartItem.findUnique as jest.Mock).mockResolvedValue(null);
 
-      await expect(CartService.updateItemQuantity("item-1", 2)).rejects.toThrow(
-        "Cart item not found",
-      );
+      await expect(
+        CartService.updateItemQuantity("item-1", 2, "user-1"),
+      ).rejects.toThrow("Cart item not found");
     });
 
     it("throws when requested quantity exceeds stock", async () => {
       (prisma.cartItem.findUnique as jest.Mock).mockResolvedValue({
         id: "item-1",
+        cart: { userId: "user-1" },
         product: { quantity: 2, productName: "Phone" },
       });
 
-      await expect(CartService.updateItemQuantity("item-1", 3)).rejects.toThrow(
-        "Cannot set quantity to 3. Only 2 items available",
-      );
+      await expect(
+        CartService.updateItemQuantity("item-1", 3, "user-1"),
+      ).rejects.toThrow("Cannot set quantity to 3. Only 2 items available");
     });
 
     it("updates quantity when valid", async () => {
       (prisma.cartItem.findUnique as jest.Mock).mockResolvedValue({
         id: "item-1",
+        cart: { userId: "user-1" },
         product: { quantity: 5, productName: "Phone" },
       });
       (prisma.cartItem.update as jest.Mock).mockResolvedValue({
@@ -227,7 +229,11 @@ describe("CartService", () => {
         quantity: 4,
       });
 
-      const result = await CartService.updateItemQuantity("item-1", 4);
+      const result = await CartService.updateItemQuantity(
+        "item-1",
+        4,
+        "user-1",
+      );
 
       expect(result.quantity).toBe(4);
       expect(prisma.cartItem.update).toHaveBeenCalledWith({
@@ -240,9 +246,13 @@ describe("CartService", () => {
 
   describe("remove/clear/count", () => {
     it("removes an item", async () => {
+      (prisma.cartItem.findUnique as jest.Mock).mockResolvedValue({
+        id: "item-1",
+        cart: { userId: "user-1" },
+      });
       (prisma.cartItem.delete as jest.Mock).mockResolvedValue({ id: "item-1" });
 
-      const result = await CartService.removeItem("item-1");
+      const result = await CartService.removeItem("item-1", "user-1");
 
       expect(result).toEqual({ id: "item-1" });
     });

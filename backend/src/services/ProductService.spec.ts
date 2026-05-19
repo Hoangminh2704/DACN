@@ -17,6 +17,22 @@ jest.mock("../utils/prisma", () => ({
       findUnique: jest.fn(),
     },
   },
+  injectStoreId: (args: any, storeId: string) => {
+    if (args == null) return args;
+    if ("where" in args) {
+      return { ...args, where: { ...(args.where ?? {}), storeId } };
+    }
+    if ("data" in args && !Array.isArray(args.data)) {
+      return { ...args, data: { ...args.data, storeId } };
+    }
+    if ("data" in args && Array.isArray(args.data)) {
+      return {
+        ...args,
+        data: args.data.map((item: any) => ({ ...item, storeId })),
+      };
+    }
+    return args;
+  },
 }));
 jest.mock("./QdrantVectorService", () => ({
   __esModule: true,
@@ -47,7 +63,6 @@ describe("ProductService", () => {
     expect(prisma.product.findMany).toHaveBeenCalledWith({
       where: {
         AND: [
-          { storeId: "store-1" },
           {
             OR: [
               { productName: { contains: "phone", mode: "insensitive" } },
@@ -58,6 +73,7 @@ describe("ProductService", () => {
           },
           { category: { equals: "Electronics", mode: "insensitive" } },
         ],
+        storeId: "store-1",
       },
       orderBy: { createdAt: "desc" },
     });
@@ -109,14 +125,14 @@ describe("ProductService", () => {
       stockStatus: "IN_STOCK",
     });
 
-    const result = await ProductService.updateProduct(10, {
+    const result = await ProductService.updateProduct(10, "store-1", {
       quantity: 3,
       productName: "Updated Phone",
     });
 
     expect(result.stockStatus).toBe("IN_STOCK");
     expect(prisma.product.update).toHaveBeenCalledWith({
-      where: { id: 10 },
+      where: { id: 10, storeId: "store-1" },
       data: expect.objectContaining({
         quantity: 3,
         productName: "Updated Phone",
@@ -131,21 +147,23 @@ describe("ProductService", () => {
   it("throws when product does not exist", async () => {
     (prisma.product.findUnique as jest.Mock).mockResolvedValue(null);
 
-    await expect(ProductService.getProductById(999)).rejects.toBeInstanceOf(
-      AppError,
-    );
+    await expect(
+      ProductService.getProductById(999, "store-1"),
+    ).rejects.toBeInstanceOf(AppError);
   });
 
   it("deletes a product and clears vector data", async () => {
     (prisma.product.findUnique as jest.Mock).mockResolvedValue({ id: 10 });
     (prisma.product.delete as jest.Mock).mockResolvedValue({});
 
-    const result = await ProductService.deleteProduct(10);
+    const result = await ProductService.deleteProduct(10, "store-1");
 
     expect(result).toEqual({ message: "Product deleted successfully" });
     expect(QdrantVectorService.deleteProductFromVectorDB).toHaveBeenCalledWith(
       10,
     );
-    expect(prisma.product.delete).toHaveBeenCalledWith({ where: { id: 10 } });
+    expect(prisma.product.delete).toHaveBeenCalledWith({
+      where: { id: 10, storeId: "store-1" },
+    });
   });
 });

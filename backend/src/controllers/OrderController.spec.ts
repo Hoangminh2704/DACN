@@ -1,6 +1,3 @@
-import OrderController from "./OrderController";
-import OrderService from "../services/OrderService";
-
 jest.mock("../services/OrderService", () => ({
   __esModule: true,
   default: {
@@ -14,6 +11,22 @@ jest.mock("../services/OrderService", () => ({
     getPendingOrdersCount: jest.fn(),
   },
 }));
+
+jest.mock("../utils/prisma", () => ({
+  __esModule: true,
+  default: {
+    order: {
+      findUnique: jest.fn(),
+    },
+    store: {
+      findUnique: jest.fn(),
+    },
+  },
+}));
+
+const OrderController = require("./OrderController").default;
+const OrderService = require("../services/OrderService").default;
+const prismaMock = require("../utils/prisma").default;
 
 const createMockRes = () => {
   const res: any = {};
@@ -148,13 +161,22 @@ describe("OrderController", () => {
         id: "order-1",
         status: "CONFIRMED",
       });
+      (prismaMock.order.findUnique as jest.Mock).mockResolvedValue({
+        id: "order-1",
+        storeId: "store-1",
+      });
+      (prismaMock.store.findUnique as jest.Mock).mockResolvedValue({
+        ownerId: "user-1",
+      });
       const req: any = {
+        userId: "user-1",
         params: { id: "order-1" },
         body: { status: "CONFIRMED" },
       };
       const res = createMockRes();
 
       await OrderController.updateOrderStatus(req, res, jest.fn());
+      await new Promise(setImmediate);
 
       expect(OrderService.updateOrderStatus).toHaveBeenCalledWith(
         "order-1",

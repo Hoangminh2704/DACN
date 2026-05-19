@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // Variables (Nên đưa vào file variable chung, nhưng tạm để đây cho bạn dễ copy)
 $primary-color: #5b3cc4; // Purple theme
 $primary-hover: #4a2fa3;
@@ -83,7 +85,7 @@ $green-text: #5b3cc4; // Purple
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 
       &:hover {
-        background-color: darken($red-color, 6%);
+        background-color: color.adjust($red-color, $lightness: -6%);
       }
 
       .material-icons-outlined {
