@@ -1,5 +1,4 @@
 from langchain_openai import OpenAIEmbeddings
-# from langchain_community.vectorstores import Chroma
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
 from langchain_chroma import Chroma
@@ -8,7 +7,6 @@ import sys
 import os
 from datetime import datetime
 
-# Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from config.settings import settings
 
@@ -24,23 +22,21 @@ class VectorStoreService:
     def _initialize(self):
         """Khởi tạo vector stores"""
         try:
-            # Main vector store (products)
             self.vector_db = Chroma(
                 persist_directory=settings.VECTOR_STORE_DIR,
                 embedding_function=self.embeddings,
-                collection_name="products"  # Collection name cho products
+                collection_name="products"
             )
             print("✓ Đã tải Vector Store sản phẩm thành công.")
         except Exception as e:
             print(f"❌ Lỗi khi tải Vector Store: {e}")
             raise
         
-        # Policy vector store
         try:
             self.policy_db = Chroma(
                 persist_directory=settings.VECTOR_STORE_DIR,
                 embedding_function=self.embeddings,
-                collection_name="shop_policies"  # Collection riêng cho policies
+                collection_name="shop_policies"
             )
             print(f"✓ Đã tải Policy Vector Store: shop_policies")
         except Exception as e:
@@ -63,13 +59,11 @@ class VectorStoreService:
         """Tìm kiếm semantic trong vector store"""
         if not self.vector_db:
             raise ValueError("Vector DB chưa được khởi tạo")
-        # Allow optional category filter across all stores
         if category:
             try:
                 return self.vector_db.similarity_search(query, k=k, filter={"category": category})
             except Exception as e:
                 print(f"⚠️ similarity_search with category filter failed: {e}")
-                # fallback to unfiltered search
         return self.vector_db.similarity_search(query, k=k)
     
     def similarity_search_by_store(self, query: str, store_id: str, k: int = 10, category: Optional[str] = None) -> List:
@@ -87,8 +81,6 @@ class VectorStoreService:
         if not self.vector_db:
             raise ValueError("Vector DB chưa được khởi tạo")
         
-        # ChromaDB filter by metadata (merchant + optional category)
-        # When filtering on multiple fields, Chroma expects a logical operator.
         filt = {"merchant_id": store_id}
         if category:
             filt = {
@@ -106,7 +98,6 @@ class VectorStoreService:
             )
         except Exception as e:
             print(f"⚠️ similarity_search_by_store with filter failed: {e}")
-            # fallback to unfiltered store-limited search
             results = self.vector_db.similarity_search(query, k=k, filter={"merchant_id": store_id})
         return results
     
@@ -130,16 +121,12 @@ class VectorStoreService:
             results = self.policy_db.similarity_search(
                 query,
                 k=k,
-                filter={"merchant_id": store_id}  # ◄─── Filter policies theo merchant
+                filter={"merchant_id": store_id}
             )
             return results
         except Exception as e:
             print(f"❌ Lỗi khi search policies: {e}")
             return []
-    
-    # ========================================
-    # INDEXING METHODS - Multi-merchant support
-    # ========================================
     
     def index_product(
         self,
@@ -166,10 +153,8 @@ class VectorStoreService:
             True nếu thành công
         """
         try:
-            # Xóa vectors cũ của product này (nếu có)
             self.delete_vectors_by_source(merchant_id, "PRODUCT", product_id)
             
-            # Tạo text content từ STATIC data only
             text_parts = []
             
             if product_data.get("productName"):
@@ -178,16 +163,13 @@ class VectorStoreService:
             if product_data.get("category"):
                 text_parts.append(f"Danh mục: {product_data['category']}")
             
-            # Description - STATIC content
             if product_data.get("description"):
                 text_parts.append(f"Mô tả: {product_data['description']}")
             
-            # Attributes - STATIC specs (không phải price/stock)
             if product_data.get("attributes"):
                 attrs = product_data["attributes"]
                 if isinstance(attrs, dict):
                     for key, value in attrs.items():
-                        # Skip dynamic fields
                         if key.lower() not in ['price', 'stock', 'quantity', 'discount']:
                             text_parts.append(f"{key}: {value}")
             
@@ -197,7 +179,6 @@ class VectorStoreService:
             
             text_content = "\n".join(text_parts)
             
-            # Metadata - CHỈ static info
             metadata = {
                 "merchant_id": merchant_id,
                 "source_type": "PRODUCT",
@@ -206,11 +187,8 @@ class VectorStoreService:
                 "category": product_data.get("category", ""),
                 "version": product_data.get("version", 1),
                 "updated_at": datetime.utcnow().isoformat(),
-                # NOTE: Không lưu price, quantity, stockStatus vào metadata
-                # Vì data này sẽ stale và phải query realtime
             }
             
-            # Add to vector store
             self.vector_db.add_texts(
                 texts=[text_content],
                 metadatas=[metadata]
@@ -243,14 +221,12 @@ class VectorStoreService:
             True nếu thành công
         """
         try:
-            # Xóa vectors cũ của policy này (nếu có)
             self.delete_vectors_by_source(merchant_id, "POLICY_PDF", policy_id)
             
             if not chunks:
                 print(f"⚠️  No chunks to index for policy {policy_id}")
                 return True
             
-            # Prepare texts và metadatas
             texts = chunks
             metadatas = []
             
@@ -265,9 +241,7 @@ class VectorStoreService:
                 }
                 metadatas.append(metadata)
             
-            # Add to policy vector store
             if not self.policy_db:
-                # Initialize policy_db if not exists
                 self.policy_db = Chroma(
                     persist_directory=settings.VECTOR_STORE_DIR,
                     embedding_function=self.embeddings,
@@ -304,7 +278,6 @@ class VectorStoreService:
             True nếu thành công
         """
         try:
-            # Chọn đúng vector store
             if source_type == "PRODUCT":
                 db = self.vector_db
             elif source_type == "POLICY_PDF":
@@ -317,8 +290,6 @@ class VectorStoreService:
                 print(f"⚠️  Vector store for {source_type} not initialized")
                 return False
             
-            # ChromaDB: Get IDs matching filter, then delete
-            # ChromaDB requires $and operator for multiple conditions
             try:
                 results = db.get(
                     where={
@@ -330,14 +301,12 @@ class VectorStoreService:
                     }
                 )
             except Exception as filter_error:
-                # Fallback: Try without filter, get all and filter manually
                 print(f"⚠️  Filter failed, trying alternative approach: {filter_error}")
                 all_results = db.get()
                 if not all_results or not all_results.get("ids"):
                     print(f"ℹ️  No vectors found for {source_type} {source_id}")
                     return True
                 
-                # Manual filter
                 ids_to_delete = []
                 metadatas = all_results.get("metadatas", [])
                 ids = all_results.get("ids", [])
@@ -380,13 +349,11 @@ class VectorStoreService:
             True nếu thành công
         """
         try:
-            # Delete products
             try:
                 product_results = self.vector_db.get(
                     where={"merchant_id": {"$eq": merchant_id}}
                 )
             except:
-                # Fallback: get all and filter manually
                 product_results = self.vector_db.get()
                 if product_results and product_results.get("ids"):
                     ids_to_delete = []
@@ -403,14 +370,12 @@ class VectorStoreService:
                 self.vector_db.delete(ids=product_results["ids"])
                 print(f"✅ Deleted {len(product_results['ids'])} product vectors for merchant {merchant_id}")
             
-            # Delete policies
             if self.policy_db:
                 try:
                     policy_results = self.policy_db.get(
                         where={"merchant_id": {"$eq": merchant_id}}
                     )
                 except:
-                    # Fallback: get all and filter manually
                     policy_results = self.policy_db.get()
                     if policy_results and policy_results.get("ids"):
                         ids_to_delete = []
@@ -433,5 +398,4 @@ class VectorStoreService:
             print(f"❌ Failed to delete merchant data: {e}")
             return False
 
-# Singleton instance
 vector_service = VectorStoreService()

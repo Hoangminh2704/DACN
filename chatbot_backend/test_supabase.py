@@ -14,8 +14,7 @@ print(f"KEY: {SUPABASE_KEY[:20]}..." if SUPABASE_KEY else "KEY: None")
 try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
     print("✅ Supabase client created successfully")
-    
-    # Test với các tên bảng có thể
+
     for table_name in ["products", "Product", "Product", "product"]:
         try:
             print(f"\n🔍 Testing table: '{table_name}'...")

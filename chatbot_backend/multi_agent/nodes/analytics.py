@@ -1,9 +1,4 @@
-"""
-Analytics Node — handles statistical / database queries (SQL) for a store.
-
-By design, this node MUST NOT call vector search.
-It routes queries like "tổng cộng bao nhiêu sản phẩm" to SQL-only tools.
-"""
+"""Analytics node for SQL-only store stats."""
 from langchain_core.messages import AIMessage
 
 from multi_agent.state import AgentState
@@ -27,12 +22,6 @@ def _infer_query_type(message: str) -> str:
 
 
 def analytics_node(state: AgentState) -> AgentState:
-    """
-    Analytics_Agent node:
-      1. Infers query type (count / min / max / stock).
-      2. Calls StoreAnalyticsTool (SQL-only).
-      3. Returns answer and ends the graph.
-    """
     store_id = state.get("store_id") or ""
     last_message = state["messages"][-1].content if state.get("messages") else ""
 

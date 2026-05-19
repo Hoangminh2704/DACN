@@ -1,6 +1,4 @@
-"""
-Sync service - Handle automatic indexing when data changes
-"""
+"""Sync service for automatic indexing jobs."""
 import asyncio
 from typing import Dict, Any, Optional
 from datetime import datetime
@@ -16,7 +14,6 @@ class SyncService:
     """Service để sync dữ liệu giữa database và vector store"""
     
     def __init__(self):
-        # In-memory job tracking (production nên dùng database hoặc Redis)
         self.jobs: Dict[str, IndexingJob] = {}
     
     async def sync_product(
@@ -26,19 +23,6 @@ class SyncService:
         action: str,
         product_data: Optional[Dict[str, Any]] = None
     ) -> str:
-        """
-        Sync một product: add, update, hoặc delete
-        
-        Args:
-            merchant_id: Merchant ID
-            product_id: Product ID
-            action: "add", "update", hoặc "delete"
-            product_data: Product data (for add/update)
-            
-        Returns:
-            Job ID
-        """
-        # Create job
         job_id = f"job_{uuid.uuid4().hex[:12]}"
         job = IndexingJob(
             id=job_id,
@@ -50,7 +34,6 @@ class SyncService:
         )
         self.jobs[job_id] = job
         
-        # Process asynchronously
         asyncio.create_task(self._process_product_job(job, product_data))
         
         return job_id
@@ -60,7 +43,6 @@ class SyncService:
         job: IndexingJob,
         product_data: Optional[Dict[str, Any]]
     ):
-        """Process product indexing job"""
         try:
             job.status = IndexStatus.PROCESSING
             
@@ -74,7 +56,6 @@ class SyncService:
                     if not product_data:
                         raise ValueError("product_data is required for add/update")
                 
-                # Index product
                 success = vector_service.index_product(
                     merchant_id=job.merchant_id,
                     product_id=job.source_id,
@@ -85,7 +66,6 @@ class SyncService:
                     raise Exception("Failed to index product")
                 
             elif job.action == "delete":
-                # Delete vectors
                 success = vector_service.delete_vectors_by_source(
                     merchant_id=job.merchant_id,
                     source_type="PRODUCT",
@@ -98,7 +78,6 @@ class SyncService:
             else:
                 raise ValueError(f"Unknown action: {job.action}")
             
-            # Mark as completed
             job.status = IndexStatus.COMPLETED
             job.completed_at = datetime.utcnow()
             print(f"✅ Job {job.id} completed: {job.action} product {job.source_id}")
@@ -109,12 +88,11 @@ class SyncService:
             job.completed_at = datetime.utcnow()
             print(f"❌ Job {job.id} failed: {e}")
             
-            # Retry logic (optional)
             if job.retry_count < 3:
                 job.retry_count += 1
                 job.status = IndexStatus.PENDING
                 print(f"🔄 Retrying job {job.id} (attempt {job.retry_count})")
-                await asyncio.sleep(5)  # Wait before retry
+                await asyncio.sleep(5)
                 await self._process_product_job(job, None)
     
     async def sync_policy(
@@ -124,19 +102,6 @@ class SyncService:
         action: str,
         policy_data: Optional[Dict[str, Any]] = None
     ) -> str:
-        """
-        Sync một policy PDF: add, update, hoặc delete
-        
-        Args:
-            merchant_id: Merchant ID
-            policy_id: Policy ID
-            action: "add", "update", hoặc "delete"
-            policy_data: Policy data gồm file_path, policy_type, title (for add/update)
-            
-        Returns:
-            Job ID
-        """
-        # Create job
         job_id = f"job_{uuid.uuid4().hex[:12]}"
         job = IndexingJob(
             id=job_id,
@@ -148,7 +113,6 @@ class SyncService:
         )
         self.jobs[job_id] = job
         
-        # Process asynchronously
         asyncio.create_task(self._process_policy_job(job, policy_data))
         
         return job_id
@@ -158,7 +122,6 @@ class SyncService:
         job: IndexingJob,
         policy_data: Optional[Dict[str, Any]]
     ):
-        """Process policy indexing job"""
         try:
             job.status = IndexStatus.PROCESSING
             
@@ -166,13 +129,11 @@ class SyncService:
                 if not policy_data:
                     raise ValueError("policy_data is required for add/update")
                 
-                # Validate required fields
                 required_fields = ["file_path", "policy_type", "title"]
                 for field in required_fields:
                     if field not in policy_data:
                         raise ValueError(f"Missing required field: {field}")
                 
-                # Process PDF
                 result = pdf_processor.process_pdf(
                     file_path=policy_data["file_path"],
                     merchant_id=job.merchant_id,
@@ -181,7 +142,6 @@ class SyncService:
                     title=policy_data["title"]
                 )
                 
-                # Index chunks
                 success = vector_service.index_policy_chunks(
                     merchant_id=job.merchant_id,
                     policy_id=job.source_id,
@@ -192,12 +152,10 @@ class SyncService:
                 if not success:
                     raise Exception("Failed to index policy chunks")
                 
-                # Store checksum in job metadata
                 job.metadata["checksum"] = result["checksum"]
                 job.metadata["chunk_count"] = result["chunk_count"]
                 
             elif job.action == "delete":
-                # Delete vectors
                 success = vector_service.delete_vectors_by_source(
                     merchant_id=job.merchant_id,
                     source_type="POLICY_PDF",
@@ -210,7 +168,6 @@ class SyncService:
             else:
                 raise ValueError(f"Unknown action: {job.action}")
             
-            # Mark as completed
             job.status = IndexStatus.COMPLETED
             job.completed_at = datetime.utcnow()
             print(f"✅ Job {job.id} completed: {job.action} policy {job.source_id}")
@@ -221,16 +178,15 @@ class SyncService:
             job.completed_at = datetime.utcnow()
             print(f"❌ Job {job.id} failed: {e}")
             
-            # Retry logic (optional)
             if job.retry_count < 3:
                 job.retry_count += 1
                 job.status = IndexStatus.PENDING
                 print(f"🔄 Retrying job {job.id} (attempt {job.retry_count})")
-                await asyncio.sleep(5)  # Wait before retry
+                await asyncio.sleep(5)
                 await self._process_policy_job(job, policy_data)
     
     def get_job_status(self, job_id: str) -> Optional[IndexingJob]:
-        """Get job status by ID"""
+        """Get job status by ID."""
         return self.jobs.get(job_id)
     
     async def bulk_sync_merchant(
@@ -239,28 +195,15 @@ class SyncService:
         products: list[Dict[str, Any]],
         policies: list[Dict[str, Any]]
     ) -> Dict[str, list[str]]:
-        """
-        Bulk sync toàn bộ dữ liệu của một merchant
-        (Dùng cho initial setup hoặc full re-index)
-        
-        Args:
-            merchant_id: Merchant ID
-            products: List of product data
-            policies: List of policy data
-            
-        Returns:
-            Dict với job_ids: {"product_jobs": [...], "policy_jobs": [...]}
-        """
+        """Bulk sync toàn bộ dữ liệu của một merchant."""
         job_ids = {
             "product_jobs": [],
             "policy_jobs": []
         }
         
-        # Delete all existing data for this merchant
         print(f"🗑️  Deleting existing data for merchant {merchant_id}")
         vector_service.delete_all_merchant_data(merchant_id)
         
-        # Index products
         for product in products:
             job_id = await self.sync_product(
                 merchant_id=merchant_id,
@@ -270,7 +213,6 @@ class SyncService:
             )
             job_ids["product_jobs"].append(job_id)
         
-        # Index policies
         for policy in policies:
             job_id = await self.sync_policy(
                 merchant_id=merchant_id,
@@ -287,5 +229,4 @@ class SyncService:
         return job_ids
 
 
-# Singleton instance
 sync_service = SyncService()

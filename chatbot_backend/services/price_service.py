@@ -17,21 +17,18 @@ class PriceService:
         query = query.lower()
         price_filter = {}
         
-        # Pattern 1: "dưới X triệu"
         match = re.search(settings.PRICE_PATTERNS["under"], query)
         if match:
             amount = float(match.group(1))
             price_filter["max"] = int(amount * 1_000_000)
             return price_filter
         
-        # Pattern 2: "trên X triệu"
         match = re.search(settings.PRICE_PATTERNS["over"], query)
         if match:
             amount = float(match.group(1))
             price_filter["min"] = int(amount * 1_000_000)
             return price_filter
         
-        # Pattern 3: "từ X đến Y triệu"
         match = re.search(settings.PRICE_PATTERNS["range_words"], query)
         if match:
             min_amount = float(match.group(1))
@@ -40,7 +37,6 @@ class PriceService:
             price_filter["max"] = int(max_amount * 1_000_000)
             return price_filter
         
-        # Pattern 4: "X-Y triệu"
         match = re.search(settings.PRICE_PATTERNS["range_dash"], query)
         if match:
             min_amount = float(match.group(1))
@@ -49,7 +45,6 @@ class PriceService:
             price_filter["max"] = int(max_amount * 1_000_000)
             return price_filter
         
-        # Pattern 5: "khoảng X triệu" (±10%)
         match = re.search(settings.PRICE_PATTERNS["approx"], query)
         if match:
             amount = float(match.group(1))
@@ -58,7 +53,6 @@ class PriceService:
             price_filter["max"] = int(base_price * 1.1)
             return price_filter
         
-        # Pattern 6: "X triệu" (±5%)
         match = re.search(settings.PRICE_PATTERNS["exact"], query)
         if match:
             amount = float(match.group(1))

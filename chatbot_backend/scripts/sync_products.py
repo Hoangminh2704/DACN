@@ -21,14 +21,12 @@ def sync_products(store_id: str = None):
         store_id: Nếu có, chỉ sync products của shop này. Nếu None, sync tất cả.
     """
     print("🔄 Bắt đầu sync products...")
-    
-    # Kết nối PostgreSQL
+
     db_url = settings.DIRECT_URL or settings.DATABASE_URL
     cleaned_url = re.sub(r'\?.*$', '', db_url)
     conn = psycopg2.connect(cleaned_url)
     cursor = conn.cursor()
-    
-    # Query products
+
     if store_id:
         query = """
             SELECT id, "storeId", "productName", price, category, 
@@ -55,45 +53,39 @@ def sync_products(store_id: str = None):
         print("⚠️  Không có products nào để sync")
         conn.close()
         return
-    
-    # Khởi tạo Embeddings và ChromaDB
+
     embeddings = OpenAIEmbeddings()
     vector_db = Chroma(
         persist_directory=settings.VECTOR_STORE_DIR,
         embedding_function=embeddings,
-        collection_name="products"  # Collection name
+        collection_name="products"
     )
-    
-    # Xóa products cũ của shop này (nếu có store_id)
+
     if store_id:
         try:
-            # ChromaDB delete by filter
             vector_db._collection.delete(
                 where={"merchant_id": store_id}
             )
             print(f"🗑️  Đã xóa products cũ của shop {store_id}")
         except Exception as e:
             print(f"⚠️  Lỗi khi xóa: {e}")
-    
-    # Chuẩn bị documents và metadata
+
     documents = []
     metadatas = []
     ids = []
     
     for row in products:
         product_id, store_id_val, name, price, cat, desc, img, rate, count, attrs, variants = row
-        
-        # Xử lý attributes và variants (JSON)
+
         attrs_text = ""
         if attrs:
             try:
                 attrs_dict = json.loads(attrs) if isinstance(attrs, str) else attrs
-                # Extract key features
                 if isinstance(attrs_dict, dict):
                     attrs_text = " ".join([f"{k}: {v}" for k, v in attrs_dict.items() if v])
             except:
                 pass
-        
+
         variants_text = ""
         if variants:
             try:
@@ -102,8 +94,7 @@ def sync_products(store_id: str = None):
                     variants_text = " ".join([str(v) for v in variants_list])
             except:
                 pass
-        
-        # Document text - Mô tả chi tiết để embedding
+
         doc_text = f"""
 Sản phẩm: {name}
 Danh mục: {cat or 'N/A'}
@@ -116,7 +107,7 @@ Mô tả: {desc or 'N/A'}
         documents.append(doc_text)
         metadatas.append({
             "id": str(product_id),
-            "merchant_id": store_id_val,  # ◄─── QUAN TRỌNG: Filter theo shop
+            "merchant_id": store_id_val,
             "productName": name or "",
             "price": float(price) if price else 0.0,
             "category": cat or "",
@@ -124,8 +115,7 @@ Mô tả: {desc or 'N/A'}
             "rating": float(rate) if rate else 0.0,
         })
         ids.append(f"product_{product_id}")
-    
-    # Add vào ChromaDB theo batch để tránh giới hạn token
+
     batch_size = 25
     print(f"📤 Đang upload {len(documents)} products vào vector store (batch_size={batch_size})...")
     for start in range(0, len(documents), batch_size):

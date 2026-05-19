@@ -1,7 +1,4 @@
-"""
-Vision Service - Image Search using GPT-4o Vision
-Analyzes uploaded images to find matching products in the store
-"""
+"""Vision service for image-based product search."""
 import base64
 import json
 import re
@@ -10,9 +7,8 @@ from langchain_openai import ChatOpenAI
 from config.settings import settings
 from services.product_service import product_service
 
-# GPT-4o Vision model
 vision_llm = ChatOpenAI(
-    model="gpt-4o",  # GPT-4o has vision capabilities
+    model="gpt-4o",
     temperature=0.1,
     max_tokens=500
 )
@@ -41,17 +37,7 @@ def _category_matches(product_category: Optional[str], detected_category: Option
 
 
 def extract_image_description(image_base64: str, query: Optional[str] = None) -> Dict[str, Any]:
-    """
-    Use GPT-4o Vision to analyze image and extract product characteristics.
-    
-    Returns:
-        {
-            "description": "iPhone 15 Pro Max, silver color, 256GB",
-            "category": "smartphone",
-            "keywords": ["iPhone", "Apple", "smartphone", "phone"],
-            "raw_analysis": "..."
-        }
-    """
+    """Analyze image with GPT-4o and extract product characteristics."""
     user_query = query or "Phân tích sản phẩm trong ảnh này"
     
     prompt = f"""Bạn là chuyên gia phân tích sản phẩm. Hãy phân tích ảnh được gửi kèm và trả lời câu hỏi: "{user_query}"
@@ -73,10 +59,8 @@ Trả lời theo format JSON:
 
 CHỈ trả lời JSON, không giải thích thêm."""
 
-    # Prepare image data for GPT-4o
     image_data = image_base64
     if image_base64.startswith("data:image"):
-        # Extract base64 part from data URL
         image_data = image_base64.split(",", 1)[1]
     
     try:
@@ -92,19 +76,16 @@ CHỈ trả lời JSON, không giải thích thêm."""
                         "type": "image_url",
                         "image_url": {
                             "url": f"data:image/jpeg;base64,{image_data}",
-                            "detail": "high"  # High resolution for better analysis
+                                "detail": "high"
                         }
                     }
                 ]
             }
         ])
         
-        # Parse JSON response
         content = response.content.strip()
         
-        # Try to extract JSON from the response
         if content.startswith("```"):
-            # Remove markdown code blocks
             content = re.sub(r"```json\n?", "", content)
             content = re.sub(r"```\n?", "", content)
         
@@ -113,7 +94,6 @@ CHỈ trả lời JSON, không giải thích thêm."""
         
     except json.JSONDecodeError as e:
         print(f"❌ JSON parse error: {e}")
-        # Try to extract meaningful keywords anyway
         return {
             "description": content[:200] if content else "Không phân tích được ảnh",
             "category": "general",
@@ -136,41 +116,21 @@ def search_products_by_image(
     merchant_id: Optional[str] = None,
     limit: int = 10
 ) -> Dict[str, Any]:
-    """
-    Main function: Analyze image and search for matching products.
-    
-    Args:
-        image_base64: Base64 encoded image (with or without data URL prefix)
-        query: Optional text query to refine search
-        merchant_id: Store/Merchant ID for filtering products
-        limit: Maximum number of results
-        
-    Returns:
-        {
-            "success": True/False,
-            "results": [...],
-            "analysis": {...},
-            "warning": "..." (if any)
-        }
-    """
+    """Analyze image and search for matching products."""
     print(f"\n🔍 Image Search starting...")
     print(f"   Merchant: {merchant_id or 'all'}")
     print(f"   Query: {query or 'none'}")
     
     try:
-        # Step 1: Analyze image with GPT-4o Vision
         print("   📸 Analyzing image with GPT-4o Vision...")
         analysis = extract_image_description(image_base64, query)
         print(f"   ✅ Analysis: {analysis.get('description', 'N/A')}")
         
-        # Step 2: Build search query from analysis
         search_keywords = analysis.get("keywords", [])
         
         if query:
-            # Combine image analysis with user query
             search_query = f"{query} {' '.join(search_keywords[:5])}"
         else:
-            # Use only image analysis keywords
             search_query = " ".join(search_keywords[:5])
         
         if not search_query.strip():
@@ -178,7 +138,6 @@ def search_products_by_image(
         
         print(f"   🔎 Search query: {search_query}")
         
-        # Step 3: Search products using hybrid search (pass detected category to improve precision)
         detected_category = analysis.get("category") if isinstance(analysis, dict) else None
         search_results = product_service.search_products(
             query=search_query,
@@ -192,7 +151,6 @@ def search_products_by_image(
 
         print(f"   📦 Found {total} products")
 
-        # Step 4: Build response
         detected_category = analysis.get("category") if isinstance(analysis, dict) else None
         exact_matches = []
         fallback_matches = []
@@ -229,7 +187,6 @@ def search_products_by_image(
                 f"Mình gửi bạn một vài sản phẩm gần giống hơn bên dưới."
             )
         else:
-            # Last fallback: try a broader textual search without category preference
             broad_search = product_service.search_products(
                 query=search_query or analysis.get("description", ""),
                 limit=max(3, limit),
@@ -279,8 +236,6 @@ def search_products_by_image(
             "total": 0
         }
 
-
-# Legacy function for backward compatibility
 def analyze_product_image(image_base64: str) -> Dict[str, Any]:
-    """Legacy function - just analyze without searching"""
+    """Analyze image without searching."""
     return extract_image_description(image_base64)

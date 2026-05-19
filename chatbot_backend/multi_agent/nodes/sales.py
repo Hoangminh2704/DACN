@@ -14,7 +14,6 @@ from langchain_core.tools import tool as lc_tool
 
 from multi_agent.state import AgentState
 
-# ── Import existing tools (they already filter by merchant_id) ────────────────
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
@@ -27,7 +26,6 @@ from tools.document_search import document_search_tool as _doc_search
 from services.store_config_service import get_store_ai_config, build_custom_system_prompt
 
 
-# ── Sales system prompt ────────────────────────────────────────────────────────
 _BASE_SALES_PROMPT = """
 Bạn là trợ lý bán hàng THÔNG MINH cho một shop cụ thể trên nền tảng ShopSphere.
 
@@ -206,10 +204,8 @@ def _summarize_categories(products: list[dict]) -> tuple[list[str], list[str]]:
         if category:
             categories.append(_format_category_label(category))
         elif name:
-            # Fallback: infer a broad category from the product name itself
             categories.append(name)
 
-    # keep stable order while deduplicating
     seen = set()
     unique_categories = []
     for category in categories:
@@ -345,25 +341,20 @@ def sales_node(state: AgentState) -> AgentState:
     store_id     = state["store_id"]
     store_name   = state.get("store_name") or "shop này"
     last_message = state["messages"][-1].content
-    chat_history = state.get("messages", [])[:-1]  # exclude the latest HumanMessage
+    chat_history = state.get("messages", [])[:-1]
 
-    # Load per-store AI config (cached internally)
     try:
         ai_config = asyncio.run(get_store_ai_config(store_id))
     except RuntimeError:
-        # Fallback if an event loop is already running
         ai_config = asyncio.get_event_loop().run_until_complete(get_store_ai_config(store_id))
     store_prompt = _BASE_SALES_PROMPT.replace("ShopSphere", store_name)
     system_prompt = build_custom_system_prompt(store_prompt, ai_config)
 
-    # Build merchant-scoped tools
     tools = _build_sales_tools(store_id, ai_config)
 
-    # LLM bound to tools
     llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.3, max_tokens=512)
     llm_with_tools = llm.bind_tools(tools)
 
-    # ── Tool-calling loop ───────────────────────────────────────────────────
     max_iterations = 5
     iteration      = 0
     messages       = list(chat_history) + [HumanMessage(content=last_message)]
@@ -374,7 +365,6 @@ def sales_node(state: AgentState) -> AgentState:
         ai_msg = llm_with_tools.invoke(messages)
 
         if not ai_msg.tool_calls:
-            # LLM returned a final text response
             final_answer = ai_msg.content.strip()
             if not final_answer:
                 fallback_details = _format_products_fallback(latest_products)
@@ -419,7 +409,6 @@ def sales_node(state: AgentState) -> AgentState:
                     else:
                         final_answer = _build_product_answer(latest_products)
 
-                    # ── BUY SIGNAL: keep looping so LLM can call create_draft_order ──
                     buy_signals = (
                         "mua", "đặt", "order", "mình sẽ", "tôi sẽ",
                         "lấy", "ship", "giao", "thanh toán", "mang",
@@ -427,13 +416,10 @@ def sales_node(state: AgentState) -> AgentState:
                     is_buy_intent = any(signal in last_message.lower() for signal in buy_signals)
 
                     if is_buy_intent:
-                        # Append search results to history and continue loop
                         messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
                         messages.append(ToolMessage(content=str(tool_result), tool_call_id=tool_id))
-                        # LLM will now see search results + original buy request → call create_draft_order
                         continue
                     else:
-                        # Browsing intent — return product list immediately
                         return {
                             "messages":   [AIMessage(content=final_answer)],
                             "answer":      final_answer,
@@ -453,7 +439,6 @@ def sales_node(state: AgentState) -> AgentState:
             messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
             messages.append(ToolMessage(content=str(tool_result), tool_call_id=tool_id))
 
-    # Max iterations reached without a plain text response
     fallback = (
         "Mình đang gặp chút vấn đề khi xử lý câu hỏi của bạn. "
         "Bạn vui lòng thử lại sau hoặc liên hệ trực tiếp với shop nhé!"

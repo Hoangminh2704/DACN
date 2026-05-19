@@ -1,4 +1,3 @@
-// src/services/ProductService.ts
 import { AppError } from "../middlewares/errorHandler";
 import QdrantVectorService from "./QdrantVectorService";
 import prisma, { injectStoreId } from "../utils/prisma";
@@ -39,9 +38,6 @@ export class ProductService {
   private readonly MAX_LIMIT = 100;
   private readonly DEFAULT_NON_PAGINATED_LIMIT = 200;
 
-  /**
-   * Get products with filters — storeId is injected into every query.
-   */
   async getProducts(filters: ProductFilters) {
     const { storeId, search, type, brand, page, limit } = filters;
 
@@ -67,7 +63,6 @@ export class ProductService {
     const where =
       andConditions.length > 0 ? { AND: andConditions, storeId } : { storeId };
 
-    // Inject storeId into the findMany args
     const args = injectStoreId(
       { where, orderBy: { createdAt: "desc" } as any },
       storeId,
@@ -77,9 +72,6 @@ export class ProductService {
     return products;
   }
 
-  /**
-   * Get product by ID — storeId is validated for tenant isolation.
-   */
   async getProductById(id: number, storeId: string) {
     const args = injectStoreId({ where: { id } }, storeId);
     const product = await (prisma.product.findUnique as any)(args);
@@ -90,11 +82,7 @@ export class ProductService {
     return product;
   }
 
-  /**
-   * Create new product — storeId is injected into the data payload.
-   */
   async createProduct(data: CreateProductData) {
-    // Store existence check (system-level, no extension)
     const store = await prisma.store.findUnique({
       where: { id: data.storeId },
     });
@@ -102,7 +90,6 @@ export class ProductService {
       throw new AppError("Store not found", 404);
     }
 
-    // Build attributes object
     const attributes: any = {};
     if (data.brand) attributes.brand = data.brand;
     if (data.oldPrice) attributes.oldPrice = String(data.oldPrice);
@@ -127,7 +114,6 @@ export class ProductService {
       link: data.link,
     };
 
-    // Inject storeId into create data
     const args = injectStoreId({ data: productData }, data.storeId);
     const product = await (prisma.product.create as any)(args);
 
@@ -137,15 +123,11 @@ export class ProductService {
     return product;
   }
 
-  /**
-   * Update product — storeId is validated and injected.
-   */
   async updateProduct(
     id: number,
     storeId: string,
     data: Partial<CreateProductData>,
   ) {
-    // Validate product exists under this storeId
     const existing = await (prisma.product.findUnique as any)(
       injectStoreId({ where: { id } }, storeId),
     );
@@ -188,9 +170,6 @@ export class ProductService {
     return product;
   }
 
-  /**
-   * Delete product — storeId is validated and injected.
-   */
   async deleteProduct(id: number, storeId: string) {
     const existing = await (prisma.product.findUnique as any)(
       injectStoreId({ where: { id } }, storeId),

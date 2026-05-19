@@ -1,7 +1,4 @@
-/**
- * VectorSyncService - Sync products to the Python chatbot backend.
- * This service sends webhook requests for product create/update/delete.
- */
+// Sync products to the chatbot backend (webhook style)
 
 import axios from "axios";
 

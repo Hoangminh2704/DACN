@@ -1,20 +1,16 @@
-"""
-Qdrant Vector Service for Chatbot
-Queries products from Qdrant Vector DB (synced by Node.js backend)
-"""
+"""Qdrant vector search service."""
 import os
 from typing import List, Dict, Any, Optional
 from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 from langchain_openai import OpenAIEmbeddings
 
-# Configuration
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 COLLECTION_NAME = "products"
 
 
 class QdrantService:
-    """Service to query products from Qdrant Vector DB"""
+    """Service to query products from Qdrant."""
     
     def __init__(self):
         self.client = QdrantClient(url=QDRANT_URL)
@@ -27,24 +23,11 @@ class QdrantService:
         store_id: str, 
         k: int = 5
     ) -> List[Dict[str, Any]]:
-        """
-        Search products in Qdrant filtered by store_id
-        
-        Args:
-            query: Search query text
-            store_id: Store ID for multi-tenancy filtering
-            k: Number of results to return
-            
-        Returns:
-            List of product dicts with metadata
-        """
         try:
             print(f"🔍 Qdrant search: '{query}' for store {store_id}")
             
-            # Generate embedding for query
             query_embedding = self.embeddings.embed_query(query)
             
-            # Search in Qdrant with store_id filter using query_points
             results = self.client.query_points(
                 collection_name=COLLECTION_NAME,
                 query=query_embedding,
@@ -62,7 +45,6 @@ class QdrantService:
             
             print(f"✅ Qdrant found {len(results.points)} products")
             
-            # Convert to list of dicts matching expected format
             products = []
             for point in results.points:
                 payload = point.payload or {}
@@ -85,7 +67,7 @@ class QdrantService:
             return []
     
     def check_collection_exists(self) -> bool:
-        """Check if products collection exists in Qdrant"""
+        """Check if products collection exists in Qdrant."""
         try:
             collections = self.client.get_collections()
             exists = any(c.name == COLLECTION_NAME for c in collections.collections)
@@ -96,7 +78,7 @@ class QdrantService:
             return False
     
     def get_collection_count(self, store_id: Optional[str] = None) -> int:
-        """Get number of products in collection (optionally filtered by store)"""
+        """Get number of products in collection (optionally filtered by store)."""
         try:
             if store_id:
                 result = self.client.count(
@@ -118,5 +100,4 @@ class QdrantService:
             return 0
 
 
-# Singleton instance
 qdrant_service = QdrantService()

@@ -16,10 +16,8 @@ from services.vector_service import vector_service
 from agents.sales_agent import create_sales_agent_for_store
 from langchain_core.messages import HumanMessage, AIMessage
 
-# Router
 router = APIRouter(prefix="/api/v2", tags=["Multi-Merchant API"])
 
-# Chat histories per merchant
 merchant_chat_histories: Dict[str, List] = {}
 
 
@@ -38,15 +36,12 @@ async def chat_with_merchant_bot(request: ChatRequest):
     print(f"\n💬 [Merchant: {merchant_id}] User: {message}")
     
     try:
-        # Create agent for this merchant
         agent = create_sales_agent_for_store(merchant_id)
         
-        # Get chat history for this merchant
         if merchant_id not in merchant_chat_histories:
             merchant_chat_histories[merchant_id] = []
         history = merchant_chat_histories[merchant_id]
         
-        # Invoke agent
         result = await agent.ainvoke({
             "input": message,
             "chat_history": history
@@ -54,21 +49,16 @@ async def chat_with_merchant_bot(request: ChatRequest):
         
         answer = result.get('output', 'Không tìm thấy câu trả lời.')
         
-        # Update history
         history.append(HumanMessage(content=message))
         history.append(AIMessage(content=answer))
         
-        # Keep history reasonable size
         if len(history) > 20:
             history = history[-20:]
         merchant_chat_histories[merchant_id] = history
         
-        # Extract sources (nếu có trong intermediate_steps)
         sources = []
         if "intermediate_steps" in result:
             for step in result["intermediate_steps"]:
-                # Parse tool results to extract sources
-                # (Tùy thuộc vào cấu trúc của agent)
                 pass
         
         return ChatResponse(
@@ -220,7 +210,6 @@ async def delete_merchant_data(merchant_id: str):
         success = vector_service.delete_all_merchant_data(merchant_id)
         
         if success:
-            # Clear chat history
             if merchant_id in merchant_chat_histories:
                 del merchant_chat_histories[merchant_id]
             
@@ -257,7 +246,6 @@ async def search_merchant_data(
         results = []
         
         if not source_type or source_type == "PRODUCT":
-            # Search products
             product_results = vector_service.similarity_search_by_store(
                 query=query,
                 store_id=merchant_id,
@@ -271,7 +259,6 @@ async def search_merchant_data(
                 })
         
         if not source_type or source_type == "POLICY_PDF":
-            # Search policies
             policy_results = vector_service.search_policies_by_store(
                 query=query,
                 store_id=merchant_id,

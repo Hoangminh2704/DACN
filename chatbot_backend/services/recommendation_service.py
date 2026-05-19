@@ -1,28 +1,15 @@
-"""
-Recommendation Service
-Handles the full recommendation RAG pipeline:
-  1. Call LoRA engine (ngrok) to get keyword suggestions from user profile
-  2. Embed keywords via OpenAI text-embedding-3-small
-  3. Search Qdrant shared vector DB for matching products
-  4. Return ranked product list
-
-Qdrant is shared with the Node.js backend (both use collection "products").
-Node.js is responsible ONLY for embedding/upserting products on CRUD.
-This service is responsible ONLY for retrieval based on LoRA keywords.
-"""
+"""Recommendation service for LoRA + Qdrant retrieval."""
 import os
 import httpx
 from typing import List, Dict, Any, Optional
 
 from qdrant_client import QdrantClient
 
-# ── Configuration ──────────────────────────────────────────────────────────
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 QDRANT_COLLECTION = "products"
 EMBEDDING_MODEL = "text-embedding-3-small"
 LORA_ENGINE_URL = os.getenv("LORA_ENGINE_URL", "http://localhost:8000")
-# ─────────────────────────────────────────────────────────────────────────────
 
 
 class RecommendationService:
@@ -37,8 +24,6 @@ class RecommendationService:
             f"Qdrant: {QDRANT_URL}, Collection: '{QDRANT_COLLECTION}', "
             f"Embedding: {EMBEDDING_MODEL}, LoRA: {LORA_ENGINE_URL}"
         )
-
-    # ── Qdrant collection verification ────────────────────────────────────────
 
     def _verify_collection(self) -> bool:
         """Verify the collection exists by name only."""
@@ -57,8 +42,6 @@ class RecommendationService:
             print(f"[RecommendationService] ❌ Failed to verify collection: {e}")
             return False
 
-    # ── OpenAI embedding ────────────────────────────────────────────────────
-
     def _embed_keywords(self, text: str) -> List[float]:
         """
         Embed text using OpenAI text-embedding-3-small.
@@ -75,8 +58,6 @@ class RecommendationService:
             import traceback
             traceback.print_exc()
             raise
-
-    # ── LoRA keyword extraction ───────────────────────────────────────────────
 
     async def get_lora_keywords(
         self,
@@ -147,8 +128,6 @@ class RecommendationService:
         """Fallback: convert interests string to keyword list."""
         return [kw.strip() for kw in interests.replace(",", " ").split() if kw.strip()]
 
-    # ── RAG search in Qdrant ────────────────────────────────────────────────
-
     async def recommend(
         self,
         userId: str,
@@ -159,16 +138,9 @@ class RecommendationService:
         excludeIds: Optional[List[int]] = None,
         limit: int = 20,
     ) -> Dict[str, Any]:
-        """
-        Full recommendation pipeline:
-
-        1. Get keywords from LoRA engine
-        2. Embed and search Qdrant (shared "products" collection)
-        3. Return products ranked by vector similarity
-        """
+        """Full recommendation pipeline."""
         exclude_set = set(excludeIds or [])
 
-        # Step 1: LoRA keywords
         print(f"[RecommendationService] === recommend() start — userId={userId}, storeId={storeId}, limit={limit} ===")
         keywords = await self.get_lora_keywords(userId, occupation, interests, recentKeywords)
 
@@ -182,7 +154,6 @@ class RecommendationService:
                 "isPersonalized": False,
             }
 
-        # Step 2: Embed combined keywords
         combined_query = ". ".join(keywords)
         print(f"[RecommendationService] Step 2 — embedding query: '{combined_query}'")
         query_embedding: List[float]
@@ -198,18 +169,15 @@ class RecommendationService:
                 "isPersonalized": False,
             }
 
-        # Step 3: Search Qdrant
         print(f"[RecommendationService] Step 3 — searching Qdrant collection '{QDRANT_COLLECTION}' with filter store_id={storeId}")
         results: List[Any] = []
         try:
-            # Verify collection exists first
             if not self._verify_collection():
                 raise RuntimeError(
                     f"Collection '{QDRANT_COLLECTION}' not found in Qdrant at {QDRANT_URL}. "
                     f"Make sure the Node.js backend has synced products first."
                 )
 
-            # Search with a single query vector
             results = self.qdrant.search(
                 collection_name=QDRANT_COLLECTION,
                 query_vector=query_embedding,
@@ -235,7 +203,6 @@ class RecommendationService:
             import traceback
             traceback.print_exc()
 
-            # Provide actionable hints based on common error patterns
             hint = ""
             if "Connection" in error_msg or "connect" in error_msg.lower():
                 hint = " — Is Qdrant running? Check QDRANT_URL in .env (currently: " + QDRANT_URL + ")"
@@ -252,7 +219,6 @@ class RecommendationService:
                 "isPersonalized": False,
             }
 
-        # Step 4: Map results to product dicts
         matched: List[Dict[str, Any]] = []
         for point in results:
             payload = point.payload or {}
@@ -292,5 +258,4 @@ class RecommendationService:
         }
 
 
-# Singleton instance
 recommendation_service = RecommendationService()

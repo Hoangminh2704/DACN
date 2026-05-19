@@ -6,7 +6,6 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from config.settings import settings
 
-# Import Supabase nếu có
 try:
     from supabase import create_client, Client
     supabase_client: Optional[Client] = None
@@ -19,13 +18,7 @@ except Exception as e:
 
 @tool
 def inventory_check_tool(product_name: str) -> str:
-    """
-    Kiểm tra số lượng tồn kho của một sản phẩm.
-    Args:
-        product_name: Tên sản phẩm cần kiểm tra
-    Returns:
-        JSON string với thông tin tồn kho
-    """
+    """Kiểm tra số lượng tồn kho của một sản phẩm."""
     print(f"[Inventory Check] Product: '{product_name}'")
     
     if supabase_client:
@@ -44,7 +37,6 @@ def inventory_check_tool(product_name: str) -> str:
         except Exception as e:
             print(f"[Inventory Check] Error: {e}")
     
-    # Fallback mock data
     import random
     stock = random.randint(0, 50)
     status = "còn hàng" if stock > 0 else "hết hàng"

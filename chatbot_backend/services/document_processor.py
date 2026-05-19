@@ -1,7 +1,4 @@
-"""
-Document Processing Service
-Handles PDF upload, text extraction, and vector embedding
-"""
+"""Document processing service for PDF embeddings."""
 import os
 import uuid
 from typing import List, Dict, Any
@@ -39,7 +36,6 @@ class DocumentProcessor:
         )
         self.collection_name = settings.QDRANT_COLLECTION_NAME
 
-        # Create collection if it doesn't exist
         self._ensure_collection_exists()
 
     async def process_pdf(
@@ -50,11 +46,7 @@ class DocumentProcessor:
         document_type: str,
         file_name: str
     ) -> Dict[str, Any]:
-        """
-        Process PDF file: extract text, chunk, embed, and store in vector DB
-        """
         try:
-            # 1. Load PDF using PyPDF2
             from PyPDF2 import PdfReader
 
             reader = PdfReader(file_path)
@@ -69,10 +61,8 @@ class DocumentProcessor:
             if not full_text.strip():
                 raise ValueError("PDF file is empty or could not be read")
 
-            # 2. Split into chunks
             chunks = split_text_simple(full_text)
 
-            # 3. Prepare embeddings and metadata
             points = []
             texts = []
 
@@ -98,10 +88,8 @@ class DocumentProcessor:
                     "text": chunk
                 })
 
-            # 4. Generate embeddings
             embeddings = self.embeddings.embed_documents(texts)
 
-            # 5. Upload to Qdrant
             qdrant_points = [
                 PointStruct(
                     id=point["id"],
@@ -156,7 +144,7 @@ class DocumentProcessor:
             return False
 
     def _ensure_collection_exists(self):
-        """Create collection if it doesn't exist"""
+        """Create collection if it doesn't exist."""
         try:
             from qdrant_client.models import Distance, VectorParams
 
@@ -184,5 +172,4 @@ class DocumentProcessor:
             print(f"⚠️ Error ensuring collection exists: {str(e)}")
 
 
-# Singleton instance
 document_processor = DocumentProcessor()

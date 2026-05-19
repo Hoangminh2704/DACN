@@ -6,11 +6,6 @@ from datetime import datetime
 from typing import Optional, Dict, Any
 from pydantic import BaseModel, Field
 
-
-# ========================================
-# ENUMS
-# ========================================
-
 class SourceType(str, Enum):
     """Loại nguồn dữ liệu"""
     PRODUCT = "PRODUCT"
@@ -23,11 +18,6 @@ class IndexStatus(str, Enum):
     PROCESSING = "PROCESSING"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
-
-
-# ========================================
-# POLICY DOCUMENT MODEL
-# ========================================
 
 class PolicyDocument(BaseModel):
     """Metadata cho policy PDF của merchant"""
@@ -63,11 +53,6 @@ class PolicyDocument(BaseModel):
             }
         }
 
-
-# ========================================
-# VECTOR METADATA MODEL
-# ========================================
-
 class VectorMetadata(BaseModel):
     """Metadata chuẩn cho mỗi vector trong vector store"""
     merchant_id: str = Field(..., description="Merchant ID (REQUIRED for filtering)")
@@ -77,7 +62,6 @@ class VectorMetadata(BaseModel):
     version: int = Field(default=1, description="Version để track changes")
     updated_at: str = Field(..., description="ISO timestamp")
     
-    # Optional fields
     product_name: Optional[str] = None
     category: Optional[str] = None
     policy_type: Optional[str] = None
@@ -96,11 +80,6 @@ class VectorMetadata(BaseModel):
             }
         }
 
-
-# ========================================
-# INDEXING JOB LOG
-# ========================================
-
 class IndexingJob(BaseModel):
     """Log job indexing để tracking"""
     id: str = Field(..., description="Job ID")
@@ -114,11 +93,6 @@ class IndexingJob(BaseModel):
     error_message: Optional[str] = None
     retry_count: int = Field(default=0)
     metadata: Optional[Dict[str, Any]] = Field(default_factory=dict)
-
-
-# ========================================
-# API REQUEST/RESPONSE MODELS
-# ========================================
 
 class ChatRequest(BaseModel):
     """Request cho chat endpoint"""

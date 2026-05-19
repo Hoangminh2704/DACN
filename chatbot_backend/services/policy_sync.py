@@ -1,7 +1,4 @@
-"""
-Policy Sync Service
-Sync manual policies from database (ShopPolicy table) to Qdrant for AI search
-"""
+"""Sync manual policies to Qdrant."""
 import os
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
@@ -34,34 +31,17 @@ class PolicySyncService:
         content: str,
         description: str = None
     ) -> Dict[str, Any]:
-        """
-        Sync a single policy to Qdrant vector DB
-        
-        Args:
-            policy_id: Policy ID from database
-            store_id: Store ID
-            policy_type: Type of policy (return, warranty, etc.)
-            title: Policy title
-            content: Full policy content
-            description: Optional description
-            
-        Returns:
-            Dict with sync results
-        """
         try:
-            # Combine title, description, and content for better search
             full_text = f"{title}\n\n"
             if description:
                 full_text += f"{description}\n\n"
             full_text += content
             
-            # Generate embedding
             embedding = self.embeddings.embed_query(full_text)
             
-            # Prepare metadata
             metadata = {
                 "store_id": store_id,
-                "content_type": "policy_manual",  # Different from "document" (PDF)
+                "content_type": "policy_manual",
                 "policy_id": policy_id,
                 "policy_type": policy_type,
                 "title": title,
@@ -70,14 +50,12 @@ class PolicySyncService:
                 "source": "database"
             }
             
-            # Create point
             point = PointStruct(
-                id=policy_id,  # Use policy ID as point ID
+                id=policy_id,
                 vector=embedding,
                 payload=metadata
             )
             
-            # Upsert to Qdrant
             self.qdrant_client.upsert(
                 collection_name=self.collection_name,
                 points=[point]
@@ -99,7 +77,7 @@ class PolicySyncService:
             }
     
     async def delete_policy_from_vector_db(self, policy_id: str, store_id: str):
-        """Delete policy from Qdrant"""
+        """Delete policy from Qdrant."""
         try:
             self.qdrant_client.delete(
                 collection_name=self.collection_name,
@@ -123,5 +101,4 @@ class PolicySyncService:
             return False
 
 
-# Global instance
 policy_sync_service = PolicySyncService()

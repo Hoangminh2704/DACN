@@ -17,7 +17,6 @@ def policy_search_tool(query: str) -> str:
     Returns:
         Thông tin chính sách của shop
     """
-    # Get store_id from context (will be injected by agent)
     store_id = getattr(policy_search_tool, '_store_id', None)
     
     if not store_id:
@@ -32,7 +31,6 @@ def policy_search_tool(query: str) -> str:
     if not results:
         return "Shop hiện chưa có chính sách liên quan. Vui lòng liên hệ trực tiếp với shop để biết thêm chi tiết."
     
-    # Format response
     response = "Chính sách của shop:\n\n"
     
     for i, doc in enumerate(results, 1):

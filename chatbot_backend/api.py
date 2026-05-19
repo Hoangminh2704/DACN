@@ -15,20 +15,16 @@ from langchain_core.messages import HumanMessage, AIMessage
 import asyncio
 import subprocess
 
-# Multi-agent LangGraph
 from multi_agent import shop_graph as _multi_agent_graph
 
-# Import new multi-merchant routes
 from routes.merchant_routes import router as merchant_router
 from routes.documents import router as documents_router
 from routes.policy_sync import router as policy_sync_router
 
 print("🚀 Đang khởi động Chatbot Backend...")
 
-# Validate settings
 settings.validate()
 
-# Initialize FastAPI
 app = FastAPI(title="Chatbot RAG API", version="3.0.0 (Multi-Store)")
 
 app.add_middleware(
@@ -39,12 +35,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include multi-merchant routes
 app.include_router(merchant_router)
 app.include_router(documents_router, prefix="/api", tags=["documents"])
 app.include_router(policy_sync_router, prefix="/api", tags=["policy-sync"])
 
-# Chat history per store (dict of store_id -> history)
 chat_histories = {}
 
 
@@ -64,30 +58,26 @@ async def get_store_display_name(store_id: str) -> Optional[str]:
         print(f"⚠️ Could not fetch store display name for {store_id}: {exc}")
     return None
 
-# ========================================
-# API ENDPOINTS (Legacy - v1)
-# ========================================
-
 class Question(BaseModel):
     query: str
-    storeId: Optional[str] = None  # ◄─── MỚI: Store ID (optional for backward compat)
+    storeId: Optional[str] = None
 
 class SemanticSearchRequest(BaseModel):
     query:   str
     limit:   int = 10
-    storeId: Optional[str] = None   # ◄─── thêm: filter theo store
+    storeId: Optional[str] = None
 
 class ImageSearchRequest(BaseModel):
     """Request model for image search endpoint"""
-    image: str  # Base64 encoded image (with or without data URL prefix)
-    query: Optional[str] = None  # Optional text query to refine search
-    storeId: Optional[str] = None  # Store/Merchant ID for filtering products
-    limit: int = 10  # Maximum number of results
+    image: str
+    query: Optional[str] = None
+    storeId: Optional[str] = None
+    limit: int = 10
 
 class WebhookData(BaseModel):
     """Webhook payload từ backend"""
-    action: str  # "create", "update", "delete"
-    entityType: str  # "product", "policy"
+    action: str
+    entityType: str
     storeId: str
     entityId: Optional[str] = None
 
@@ -120,17 +110,14 @@ async def ask_question(question: Question):
         print(f"🏪 Store: {store_id}")
     
     try:
-        # Lấy AI config từ store (nếu có storeId)
         ai_config = None
         store_name = None
         if store_id:
             ai_config = await get_store_ai_config(store_id)
             store_name = await get_store_display_name(store_id)
         
-        # Tạo agent cho shop cụ thể với AI config
         agent = create_sales_agent_for_store(store_id, ai_config) if store_id else sales_agent
         
-        # Lấy chat history của shop này
         if store_id:
             if store_id not in chat_histories:
                 chat_histories[store_id] = []
@@ -147,11 +134,9 @@ async def ask_question(question: Question):
         
         answer = result.get('output', 'Không tìm thấy câu trả lời.')
         
-        # Update history
         history.append(HumanMessage(content=question.query))
         history.append(AIMessage(content=answer))
         
-        # Giữ tối đa 6 messages (3 turns)
         if len(history) > 6:
             if store_id:
                 chat_histories[store_id] = history[-6:]
@@ -169,15 +154,11 @@ async def ask_question(question: Question):
         return {"error": str(e)}
 
 
-# ========================================
-# MULTI-AGENT ENDPOINT (LangGraph)
-# ========================================
-
 class MultiAgentRequest(BaseModel):
     """Request model for the multi-agent LangGraph endpoint."""
     query:     str
-    storeId:   str                      # REQUIRED — enforces tenant isolation
-    sessionId: Optional[str] = None     # Optional — enables conversation memory across turns
+    storeId:   str
+    sessionId: Optional[str] = None
 
 
 @app.post("/ask-multi-agent")
@@ -197,7 +178,7 @@ async def ask_multi_agent(req: MultiAgentRequest):
     """
     store_id   = req.storeId
     query      = req.query.strip()
-    session_id = req.sessionId  # defaults to None if not provided by frontend
+    session_id = req.sessionId
 
     print(f"\n💬 [Multi-Agent] Store: {store_id} | Query: {query}")
 
@@ -205,11 +186,9 @@ async def ask_multi_agent(req: MultiAgentRequest):
         return {"error": "storeId is required for multi-agent endpoint"}
 
     try:
-        # Load per-store AI config
         ai_config = await get_store_ai_config(store_id)
         store_name = await get_store_display_name(store_id)
 
-        # Initialise state
         initial_state = {
             "messages":   [HumanMessage(content=query)],
             "store_id":   store_id,
@@ -219,10 +198,8 @@ async def ask_multi_agent(req: MultiAgentRequest):
             "answer":     None,
         }
 
-        # Build config: use session_id as thread_id for memory persistence
         config = {"configurable": {"thread_id": session_id}} if session_id else {}
 
-        # Invoke the compiled LangGraph (checkpointer auto-saves/loads conversation history)
         result = await asyncio.to_thread(
             _multi_agent_graph.invoke,
             initial_state,
@@ -289,9 +266,6 @@ async def semantic_search(request: SemanticSearchRequest):
         print(f"❌ Semantic Search Error: {e}")
         return {"error": str(e), "products": [], "total": 0}
 
-# ========================================
-# IMAGE SEARCH ENDPOINT
-# ========================================
 from services.vision_service import search_products_by_image
 
 @app.post("/image-search")
@@ -322,7 +296,6 @@ async def image_search(request: ImageSearchRequest):
     print(f"   Image size: {len(request.image)} bytes")
 
     try:
-        # Validate image data
         if not request.image or len(request.image) < 100:
             return {
                 "success": False,
@@ -330,7 +303,6 @@ async def image_search(request: ImageSearchRequest):
                 "error": "Image data is too short or empty"
             }
 
-        # Call vision service
         result = search_products_by_image(
             image_base64=request.image,
             query=request.query,
@@ -359,10 +331,6 @@ def health_check():
         "agent": "ready"
     }
 
-# ========================================
-# AI CONFIG ENDPOINTS
-# ========================================
-
 class ClearCacheRequest(BaseModel):
     storeId: Optional[str] = None
 
@@ -380,10 +348,6 @@ async def clear_ai_config_cache(request: ClearCacheRequest):
         "message": f"Cleared AI config cache for {request.storeId or 'all stores'}"
     }
 
-# ========================================
-# WEBHOOK ENDPOINTS - AUTO SYNC
-# ========================================
-
 @app.post("/webhook/sync")
 async def webhook_sync(data: WebhookData):
     """
@@ -396,7 +360,6 @@ async def webhook_sync(data: WebhookData):
     
     try:
         if data.entityType == "product":
-            # Sync lại products của shop này
             print(f"🔄 Syncing products for store: {data.storeId}")
             result = subprocess.run(
                 ["python", "scripts/sync_products.py", "--store-id", data.storeId],
@@ -420,7 +383,6 @@ async def webhook_sync(data: WebhookData):
                 }
         
         elif data.entityType == "policy":
-            # Sync lại policies của shop này
             print(f"🔄 Syncing policies for store: {data.storeId}")
             result = subprocess.run(
                 ["python", "scripts/sync_policies.py", "--store-id", data.storeId],
@@ -457,9 +419,6 @@ async def webhook_sync(data: WebhookData):
         }
 
 
-# ========================================
-# Real-time Product Sync Endpoint (v2)
-# ========================================
 from services.sync_service import SyncService
 from services.recommendation_service import recommendation_service
 from models.schemas import SyncRequest, SyncResponse, SourceType
@@ -498,7 +457,6 @@ async def sync_product_realtime(request: SyncRequest):
                 message=f"Unsupported source type: {request.source_type}"
             )
         
-        # Call sync service
         job_id = await sync_service.sync_product(
             merchant_id=request.merchant_id,
             product_id=request.source_id,
@@ -563,7 +521,6 @@ async def recommend_products(req: RecommendationRequest):
 
     print(f"[POST /recommend] user={user_id} store={req.storeId} limit={req.limit}")
 
-    # ── Step 1: Decide whether to use payload profile or fetch from Node ─────
     user_profile = None
     interests_value = req.interests
     if isinstance(interests_value, list):
@@ -604,7 +561,6 @@ async def recommend_products(req: RecommendationRequest):
         except Exception as exc:
             print(f"[POST /recommend] ⚠️ Could not fetch user profile from Node ({profile_url}): {exc}")
 
-    # ── Step 2: Decide recommendation strategy ───────────────────────────────
     occupation = user_profile.get("occupation") if user_profile else None
     interests  = user_profile.get("interests")  if user_profile else None
     order_count = user_profile.get("orderCount", 0) if user_profile else 0
@@ -613,7 +569,6 @@ async def recommend_products(req: RecommendationRequest):
     has_orders   = order_count > 0
 
     if not has_profile and not has_orders:
-        # ── NO profile + NO orders → return newest products immediately ─────────
         print("[POST /recommend] No profile & no orders → returning newest products")
         result = {
             "keywords": [],
@@ -623,8 +578,6 @@ async def recommend_products(req: RecommendationRequest):
             "isPersonalized": False,
         }
     else:
-        # ── Has profile OR orders → run full recommendation pipeline ───────────
-        # Build interests string from array
         interests_str = ""
         if isinstance(interests, list) and interests:
             interests_str = ", ".join([str(item) for item in interests if item])
@@ -641,7 +594,6 @@ async def recommend_products(req: RecommendationRequest):
             limit=max(req.limit, 20),
         )
 
-        # ── Step 3: If RAG returned 0 products → fallback to newest ─────────
         if result.get("total", 0) == 0 or not result.get("products"):
             print("[POST /recommend] RAG returned 0 products → falling back to newest products")
             result = {
@@ -652,7 +604,6 @@ async def recommend_products(req: RecommendationRequest):
                 "isPersonalized": False,
             }
 
-    # ── Fetch newest products if result is still empty ───────────────────────
     if result.get("total", 0) == 0 or not result.get("products"):
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:

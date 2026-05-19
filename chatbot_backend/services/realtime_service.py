@@ -1,7 +1,4 @@
-"""
-Realtime service - Query dynamic data directly from database
-Handles price, stock, variants, discounts (không dùng vector store cho data này)
-"""
+"""Realtime service for dynamic product data."""
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from typing import Optional, List, Dict, Any
@@ -15,30 +12,17 @@ class RealtimeService:
     """Service để query dữ liệu động (realtime) từ database"""
     
     def __init__(self):
-        # Dùng DATABASE_URL (pgbouncer=true, port 6543) — pool_size cao hơn nhiều
-        # so với DIRECT_URL (port 5432, pool_size=15 của Supabase session pooler)
         base_url = settings.DATABASE_URL
         self.db_url = self._clean_database_url(base_url)
     
     def _clean_database_url(self, url: str) -> str:
-        """
-        Clean database URL để compatible với psycopg2
-        Strip các query parameters mà psycopg2 không support (như pgbouncer)
-        
-        Args:
-            url: Original database URL
-            
-        Returns:
-            Cleaned URL
-        """
-        # Remove ?pgbouncer=true và các params tương tự
-        # Giữ lại schema, auth, host, port, database
+        """Clean database URL to be psycopg2-compatible."""
         cleaned = re.sub(r'\?.*$', '', url)
         print(f"🔗 Database URL cleaned: {cleaned[:50]}...")
         return cleaned
     
     def _get_connection(self):
-        """Get database connection"""
+        """Get database connection."""
         return psycopg2.connect(self.db_url)
     
     def get_product_dynamic_data(
@@ -46,16 +30,7 @@ class RealtimeService:
         merchant_id: str,
         product_id: str
     ) -> Optional[Dict[str, Any]]:
-        """
-        Lấy dữ liệu ĐỘNG của product (price, stock, variants)
-        
-        Args:
-            merchant_id: Merchant ID
-            product_id: Product ID
-            
-        Returns:
-            Dict chứa giá, stock, variants hiện tại (REALTIME)
-        """
+        """Fetch realtime product data (price, stock, variants)."""
         try:
             conn = self._get_connection()
             cursor = conn.cursor(cursor_factory=RealDictCursor)
@@ -87,7 +62,6 @@ class RealtimeService:
             if not product:
                 return None
             
-            # Extract dynamic data
             result = {
                 "id": product["id"],
                 "productName": product["productName"],
@@ -102,7 +76,6 @@ class RealtimeService:
                 "updatedAt": product["updatedAt"].isoformat() if product.get("updatedAt") else None
             }
             
-            # Calculate discount nếu có oldPrice
             if result["oldPrice"] and result["oldPrice"] > result["price"]:
                 discount_percent = ((result["oldPrice"] - result["price"]) / result["oldPrice"]) * 100
                 result["discount"] = f"{int(discount_percent)}%"
@@ -118,10 +91,7 @@ class RealtimeService:
         merchant_id: str,
         product_id: str
     ) -> Optional[Dict[str, Any]]:
-        """
-        Lấy dữ liệu đầy đủ của product để indexing
-        Bao gồm static + dynamic fields cần cho vector store
-        """
+        """Fetch full product data for indexing."""
         try:
             conn = self._get_connection()
             cursor = conn.cursor(cursor_factory=RealDictCursor)
@@ -172,17 +142,7 @@ class RealtimeService:
         search_term: str,
         limit: int = 10
     ) -> List[Dict[str, Any]]:
-        """
-        Tìm products theo tên (realtime search cho giá/stock)
-        
-        Args:
-            merchant_id: Merchant ID
-            search_term: Từ khóa tìm kiếm
-            limit: Số lượng kết quả
-            
-        Returns:
-            List of products với dynamic data
-        """
+        """Search products by name for realtime data."""
         try:
             conn = self._get_connection()
             cursor = conn.cursor(cursor_factory=RealDictCursor)
@@ -227,7 +187,6 @@ class RealtimeService:
                     "link": p.get("link")
                 }
                 
-                # Calculate discount
                 if product["oldPrice"] and product["oldPrice"] > product["price"]:
                     discount = ((product["oldPrice"] - product["price"]) / product["oldPrice"]) * 100
                     product["discount"] = f"{int(discount)}%"
@@ -289,7 +248,6 @@ class RealtimeService:
             results = []
             for p in products:
                 product = dict(p)
-                # Calculate discount
                 if product.get("oldPrice") and product["oldPrice"] > product["price"]:
                     discount = ((product["oldPrice"] - product["price"]) / product["oldPrice"]) * 100
                     product["discount"] = f"{int(discount)}%"
@@ -389,7 +347,6 @@ class RealtimeService:
             if not product:
                 return {"available": False, "reason": "Product not found"}
             
-            # Check general stock
             if product["quantity"] <= 0:
                 return {
                     "available": False,
@@ -397,10 +354,7 @@ class RealtimeService:
                     "stockStatus": product["stockStatus"]
                 }
             
-            # Check variant availability nếu có
             if variant_options and product.get("variants"):
-                # Logic để check variant cụ thể
-                # (Tùy thuộc vào cấu trúc variants trong DB)
                 pass
             
             return {
@@ -415,5 +369,4 @@ class RealtimeService:
             return {"available": False, "reason": str(e)}
 
 
-# Singleton instance
 realtime_service = RealtimeService()

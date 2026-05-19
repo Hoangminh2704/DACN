@@ -11,14 +11,12 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from config.settings import settings
 
-# LLM
 llm = ChatOpenAI(
     model_name=settings.OPENAI_MODEL,
     temperature=settings.OPENAI_TEMPERATURE,
     max_tokens=settings.OPENAI_MAX_TOKENS
 )
 
-# ===== SYSTEM PROMPT CẢI TIẾN (HYBRID RAG) =====
 system_prompt = """
 Bạn là trợ lý bán hàng THÔNG MINH cho 1 shop cụ thể trên nền tảng BKU Ecommerce.
 
@@ -124,21 +122,18 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
     else:
         print(f"🏪 Agent configured for merchant: {store_id}")
 
-    # Build custom system prompt from ai_config
     from services.store_config_service import build_custom_system_prompt
     custom_prompt = build_custom_system_prompt(system_prompt, ai_config or {})
 
     if ai_config:
         print(f"🎭 Using custom AI config: persona='{ai_config.get('persona', '')[:50]}...'")
 
-    # Create dynamic prompt
     prompt = ChatPromptTemplate.from_messages([
         ("system", custom_prompt),
         MessagesPlaceholder(variable_name="chat_history", optional=True),
         ("human", "{input}"),
     ])
 
-    # Create tools for this store
     @tool
     def hybrid_product_search(query: str) -> str:
         """Search products for this specific store using hybrid search (vector + DB)."""
@@ -159,7 +154,6 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
 
     tools = [hybrid_product_search, get_product_price_and_stock, search_documents]
 
-    # Bind tools to LLM
     llm_with_tools = llm.bind_tools(tools)
 
     def _normalize_history(chat_history: Optional[List[Any]]) -> List[BaseMessage]:
@@ -185,27 +179,22 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
         messages = _normalize_history(chat_history)
         messages.append(HumanMessage(content=input_text))
 
-        # Run with tool calling
         max_iterations = 5
         iteration = 0
 
         while iteration < max_iterations:
             iteration += 1
 
-            # Get LLM response with tools
             ai_msg = llm_with_tools.invoke(messages)
 
-            # If no tool calls, return the response
             if not ai_msg.tool_calls:
                 return ai_msg.content
 
-            # Handle tool calls
             for tool_call in ai_msg.tool_calls:
                 tool_name = tool_call["name"]
                 tool_args = tool_call["args"]
                 tool_id = tool_call["id"]
 
-                # Find and call the tool
                 result = "Tool not found"
                 for t in tools:
                     if t.name == tool_name:
@@ -218,7 +207,6 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
                 messages.append(AIMessage(content=ai_msg.content, tool_calls=[tool_call]))
                 messages.append(ToolMessage(content=str(result), tool_call_id=tool_id))
 
-        # Return final response
         return ai_msg.content if ai_msg.content else "Xin lỗi, tôi không thể xử lý yêu cầu này."
 
     class SalesAgentRunner:
@@ -234,7 +222,6 @@ def create_sales_agent_for_store(store_id: Optional[str] = None, ai_config: Opti
     return SalesAgentRunner()
 
 
-# Default agent (backward compatibility)
 sales_agent = create_sales_agent_for_store(store_id="default")
 
 print("✓ Sales Agent đã sẵn sàng (Hybrid RAG - Multi-Store Support)")

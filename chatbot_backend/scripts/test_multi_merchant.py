@@ -21,7 +21,6 @@ def test_sync_product():
         "data": {
             "productName": "iPhone 15 Pro Max",
             "category": "Điện thoại",
-            # ✅ Static data - index vào vector
             "description": "iPhone 15 Pro Max 256GB - Titan tự nhiên. Màn hình Super Retina XDR 6.7 inch. Chip A17 Pro. Camera 48MP.",
             "attributes": {
                 "screen": "6.7 inch Super Retina XDR",
@@ -30,10 +29,6 @@ def test_sync_product():
                 "ram": "8GB",
                 "storage": "256GB"
             },
-            # ❌ Dynamic data - KHÔNG index (sẽ query realtime từ DB)
-            # "price": 29990000,
-            # "quantity": 50,
-            # "stockStatus": "IN_STOCK"
         }
     }
     
@@ -45,8 +40,7 @@ def test_sync_product():
     if result.get("success"):
         job_id = result.get("job_id")
         print(f"\n✅ Sync job created: {job_id}")
-        
-        # Wait and check status
+
         time.sleep(3)
         status_response = requests.get(f"{BASE_URL}/api/v2/sync/status/{job_id}")
         status = status_response.json()
@@ -79,7 +73,7 @@ def test_chat():
     
     for idx, query in enumerate(test_queries, 1):
         print(f"\n--- Query {idx}: {query['description']} ---")
-        
+
         payload = {
             "merchant_id": "test_merchant_001",
             "message": query["message"]
@@ -95,8 +89,8 @@ def test_chat():
         else:
             print(f"❌ Error: {response.text}")
             return False
-        
-        time.sleep(2)  # Delay between queries
+
+        time.sleep(2)
     
     return True
 
@@ -162,30 +156,25 @@ def main():
     print(f"Base URL: {BASE_URL}")
     
     try:
-        # Test 1: Sync product
         if test_sync_product():
             print("\n✅ Test 1: PASSED - Sync Product")
         else:
             print("\n❌ Test 1: FAILED - Sync Product")
             return
-        
-        # Wait for indexing
+
         print("\n⏳ Waiting for indexing to complete...")
         time.sleep(5)
-        
-        # Test 2: Search
+
         if test_search():
             print("\n✅ Test 2: PASSED - Search")
         else:
             print("\n❌ Test 2: FAILED - Search")
-        
-        # Test 3: Chat
+
         if test_chat():
             print("\n✅ Test 3: PASSED - Chat")
         else:
             print("\n❌ Test 3: FAILED - Chat")
-        
-        # Test 4: Delete
+
         if test_delete_product():
             print("\n✅ Test 4: PASSED - Delete Product")
         else:

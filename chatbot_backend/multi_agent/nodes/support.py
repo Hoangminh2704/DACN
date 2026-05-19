@@ -9,7 +9,6 @@ from langchain_openai import ChatOpenAI
 
 from multi_agent.state import AgentState
 
-# ── Qdrant client ─────────────────────────────────────────────────────────────
 from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -89,7 +88,6 @@ def _rag_search(query: str, store_id: str, top_k: int = 5) -> str:
         return f"Lỗi khi truy vấn tài liệu: {exc}"
 
 
-# ── Support LLM (no tools — uses direct RAG) ──────────────────────────────────
 _support_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.3, max_tokens=512)
 
 _SUPPORT_SYSTEM_PROMPT = """Bạn là trợ lý hỗ trợ khách hàng của một shop trên nền tảng ShopSphere.

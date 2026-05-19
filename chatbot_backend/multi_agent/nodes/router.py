@@ -6,14 +6,12 @@ from langchain_openai import ChatOpenAI
 
 from multi_agent.state import AgentState
 
-# Router uses a cheaper/faster model; no tools needed here.
 _router_llm = ChatOpenAI(
     model="gpt-4o-mini",
     temperature=0.0,
     max_tokens=20,
 )
 
-# Intent → routing label mapping
 _INTENT_MAP: dict[str, str] = {
     "support": "Support_Agent",
     "sales":   "Sales_Agent",
@@ -22,7 +20,6 @@ _INTENT_MAP: dict[str, str] = {
     "general": "__end__",
 }
 
-# Few-shot examples — include follow-up examples to teach contextual routing
 _EXAMPLES = """
 Examples:
   User: "chính sách đổi trả như thế nào?"  → intent: support
@@ -37,14 +34,12 @@ Examples:
     User: "giá cao nhất của shop là bao nhiêu?"        → intent: analytics
     User: "giá thấp nhất hiện tại?"                    → intent: analytics
     User: "tổng số sản phẩm còn hàng là bao nhiêu?"    → intent: analytics
-  # ── Follow-up / contextual examples (requires conversation history) ──
   Bot:  "iPhone 15 Pro Max có: 256GB/Đen, 512GB/Đen, 256GB/Tự nhiên"
   User: "tôi chọn loại 1"                   → intent: sales   (continuing order flow)
   Bot:  "iPhone 15 Pro Max 256GB Đen — 29.990.000đ [Còn hàng]"
   User: "mình lấy 2 cái"                   → intent: sales   (purchase intent)
   User: "cảm ơn, tạm biệt"                → intent: general
   User: "bạn là ai?"                         → intent: general
-  # ── Policy-specific examples (detailed policy explanations) ──
   User: "cho tôi biết chi tiết về chính sách bảo hành" → intent: policy
   User: "quy trình đổi trả sản phẩm như thế nào?"        → intent: policy
   User: "điều kiện để được hoàn tiền là gì?"              → intent: policy
@@ -62,10 +57,9 @@ def _format_conversation_history(messages: list) -> str:
     """
     lines = []
     shown = 0
-    for msg in reversed(messages[:-1]):  # skip the current (last) message
+    for msg in reversed(messages[:-1]):
         if isinstance(msg, (HumanMessage, AIMessage)):
             role = "User" if isinstance(msg, HumanMessage) else "Bot"
-            # Truncate long contents
             content = msg.content
             if len(content) > 300:
                 content = content[:300] + "..."
@@ -89,7 +83,6 @@ def _classify_intent(state: AgentState) -> str:
     history_ctx  = _format_conversation_history(all_messages)
     normalized_last = last_message.strip().lower()
 
-    # Hard rule: questions asking what the shop sells should go to Sales.
     if any(
         phrase in normalized_last
         for phrase in (
@@ -103,7 +96,6 @@ def _classify_intent(state: AgentState) -> str:
     ):
         return "sales"
 
-    # Hard rule: statistical / aggregate questions should go to Analytics.
     if any(
         phrase in normalized_last
         for phrase in (
@@ -123,7 +115,6 @@ def _classify_intent(state: AgentState) -> str:
     ):
         return "analytics"
 
-    # If no hard-rule matched, fall back to the LLM classifier.
     classification_prompt = f"""You are an intent classifier for an e-commerce chatbot.
 Given the conversation context and the latest user message below, classify the user's
 intent into ONE of:
@@ -142,7 +133,6 @@ Respond with ONLY one line: intent: <word>"""
     response = _router_llm.invoke(classification_prompt)
     raw = response.content.strip().lower()
 
-    # Parse "intent: <word>" — default to sales if unclear (never return None)
     for word in ("support", "sales", "policy", "analytics", "general"):
         if word in raw:
             return "sales" if word == "general" else word
@@ -167,7 +157,6 @@ def router_node(state: AgentState) -> AgentState:
     intent = _classify_intent(state)
     route  = _INTENT_MAP.get(intent, "__end__")
 
-    # If intent is general, answer immediately without handing off
     if intent == "general":
         store_name = state.get("store_name") or "shop này"
         general_answer = (

@@ -1,7 +1,4 @@
-"""
-Hybrid search tool - Combines Qdrant vector store with realtime DB data
-Uses Qdrant (synced by Node.js backend) for semantic search
-"""
+"""Hybrid search tool combining vector search with realtime DB data."""
 from langchain_core.tools import tool
 from typing import Optional, List, Dict, Any
 import json
@@ -10,7 +7,7 @@ import unicodedata
 
 from services.qdrant_service import qdrant_service
 from services.realtime_service import realtime_service
-from services.vector_service import vector_service  # For policy search (ChromaDB)
+from services.vector_service import vector_service
 from services.product_service import product_service
 
 
@@ -28,8 +25,6 @@ def _matches_query(name: str, tokens: list[str]) -> bool:
     if not name or not tokens:
         return False
     haystack = _normalize_text(name)
-    # Be permissive: a product should match if it contains at least one meaningful token.
-    # Strict all-token matching is too harsh for modifier queries like "pin trâu".
     return any(token in haystack for token in tokens)
 
 
@@ -68,28 +63,10 @@ def _matches_category(item: dict, category: str) -> bool:
 
 @tool
 def hybrid_product_search(query: str, merchant_id: str) -> str:
-    """
-    Tìm kiếm sản phẩm với HYBRID approach:
-    1. Dùng Qdrant vector store để tìm sản phẩm liên quan (semantic search)
-    2. Query DB để lấy dynamic data (giá, stock, variants) REALTIME
-    3. Combine cả hai trong response
-    
-    Use this tool when user asks about products, especially when asking about:
-    - Price, discount, promotion
-    - Stock availability
-    - Product variants (size, color)
-    
-    Args:
-        query: User's search query
-        merchant_id: Merchant ID to scope the search
-    
-    Returns:
-        JSON string containing products with both static and dynamic data
-    """
+    """Tìm kiếm sản phẩm bằng hybrid search (vector + realtime DB)."""
     try:
         print(f"🔍 Hybrid search (Qdrant): '{query}' for merchant {merchant_id}")
         
-        # Step 1: Qdrant semantic search
         qdrant_results = qdrant_service.similarity_search_by_store(
             query=query,
             store_id=merchant_id,
@@ -111,15 +88,12 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                 limit=5
             )
 
-            # Fallback only for generic queries like "có những sản phẩm nào"
             if not db_results and generic_query:
                 db_results = realtime_service.get_latest_products(
                     merchant_id=merchant_id,
                     limit=5
                 )
 
-            # Final fallback: reuse the same semantic product search used by /semantic-search
-            # so multi-agent can still return relevant products even when Qdrant is sparse.
             if not db_results:
                 fallback_result = product_service.search_products(
                     query=query,
@@ -173,11 +147,9 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                 "warning": "Đang dùng dữ liệu realtime từ DB vì vector store chưa được sync."
             }, ensure_ascii=False)
         
-        # Step 2: Lấy dynamic data từ DB cho mỗi product
         products = []
         seen_ids: set[str] = set()
 
-        # If query is specific, pull keyword matches from DB and prefer them
         if not generic_query:
             db_matches = realtime_service.search_products_by_name(
                 merchant_id=merchant_id,
@@ -227,14 +199,12 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                 continue
             seen_ids.add(str(product_id))
             
-            # Get REALTIME data from DB
             dynamic_data = realtime_service.get_product_dynamic_data(
                 merchant_id=merchant_id,
                 product_id=product_id
             )
             
             if not dynamic_data:
-                # Fallback to Qdrant data if DB query fails
                 product = {
                     "id": product_id,
                     "name": result.get("name", ""),
@@ -249,7 +219,6 @@ def hybrid_product_search(query: str, merchant_id: str) -> str:
                     "source": "qdrant_only"
                 }
             else:
-                # Combine Qdrant + DB data
                 product = {
                     "id": product_id,
                     "name": dynamic_data.get("productName", result.get("name", "")),
@@ -404,8 +373,6 @@ def search_policy(query: str, merchant_id: str) -> str:
             "error": str(e)
         }, ensure_ascii=False)
 
-
-# Export tools
 hybrid_tools = [
     hybrid_product_search,
     get_product_price_and_stock,

@@ -12,12 +12,10 @@ def clean_database_url(url: str) -> str:
     """Remove query params from URL"""
     return re.sub(r'\?.*$', '', url)
 
-# Connect
 url = clean_database_url(os.getenv('DATABASE_URL'))
 conn = psycopg2.connect(url)
 cur = conn.cursor()
 
-# Get stores
 cur.execute("""
     SELECT 
         s.id, 
@@ -47,7 +45,6 @@ else:
         print(f'   ID: {store_id}')
         print(f'   Products: {count}')
 
-# Check Thanh Le Shop specifically
 print('\n' + '='*70)
 print('🔍 THANH LE SHOP DETAILS')
 print('='*70)
@@ -72,7 +69,6 @@ if thanh_le:
     print(f'   Products: {thanh_le[3]}')
     
     if thanh_le[3] > 0:
-        # Get sample products
         cur.execute("""
             SELECT id, "productName", category, price, quantity
             FROM "Product"

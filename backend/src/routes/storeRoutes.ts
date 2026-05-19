@@ -1,4 +1,3 @@
-// src/routes/storeRoutes.ts
 import express from "express";
 import multer from "multer";
 import path from "path";
@@ -8,7 +7,6 @@ import { authenticate } from "../middlewares/authMiddleware";
 
 const router = express.Router();
 
-// Multer configuration for file upload
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadDir = path.join(__dirname, "../../uploads/stores");
@@ -21,7 +19,6 @@ const storage = multer.diskStorage({
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
     const ext = path.extname(file.originalname);
 
-    // Clean filename
     const basename = path
       .basename(file.originalname, ext)
       .toLowerCase()
@@ -55,22 +52,15 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // Max 10MB
 });
 
-// Multer memory storage for Supabase uploads (appearance endpoint)
 const uploadMemory = multer({
   storage: multer.memoryStorage(),
   fileFilter: fileFilter,
   limits: { fileSize: 10 * 1024 * 1024 }, // Max 10MB
 });
 
-// Routes
-// Specific routes first (to avoid being caught by /:slug wildcard)
-// GET /api/store/marketplace - Public marketplace store list
+// Specific routes first (avoid /:slug wildcard)
 router.get("/marketplace", StoreController.getMarketplaceStores);
-
-// GET /api/store/settings/:storeId - Get full store settings
 router.get("/settings/:storeId", StoreController.getStoreSettings);
-
-// PATCH /api/store/settings/:storeId - Update store settings (Supabase)
 router.patch(
   "/settings/:storeId",
   uploadMemory.fields([
@@ -80,7 +70,6 @@ router.patch(
   StoreController.updateStoreSettings,
 );
 
-// PATCH /api/store/appearance/:storeId - Update appearance with Supabase Storage
 router.patch(
   "/appearance/:storeId",
   uploadMemory.fields([
@@ -90,22 +79,19 @@ router.patch(
     { name: "featuredBanner1", maxCount: 1 },
     { name: "featuredBanner2", maxCount: 1 },
     { name: "introCover", maxCount: 1 },
-    { name: "introShopImage", maxCount: 1 }, // NEW: Shop image for About System
-    { name: "introSlideImage1", maxCount: 1 }, // NEW: Slide image 1 for MainProductImage
-    { name: "introSlideImage2", maxCount: 1 }, // NEW: Slide image 2 for MainProductImage
-    { name: "introSlideImage3", maxCount: 1 }, // NEW: Slide image 3 for MainProductImage
-    { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
-    { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
-    { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
-    { name: "marketplaceCardBanner", maxCount: 1 }, // NEW: Marketplace card banner image
+    { name: "introShopImage", maxCount: 1 },
+    { name: "introSlideImage1", maxCount: 1 },
+    { name: "introSlideImage2", maxCount: 1 },
+    { name: "introSlideImage3", maxCount: 1 },
+    { name: "categoryBanners", maxCount: 10 },
+    { name: "verticalBanner", maxCount: 1 },
+    { name: "discountBanner", maxCount: 1 },
+    { name: "marketplaceCardBanner", maxCount: 1 },
   ]),
   StoreController.updateAppearance,
 );
 
-// Generic routes (these should come last)
 router.get("/:slug", StoreController.getStoreBySlug);
-
-// PUT /api/store/:idOrSlug - Legacy update endpoint (Supabase)
 router.put(
   "/:idOrSlug",
   uploadMemory.fields([
@@ -116,25 +102,15 @@ router.put(
   StoreController.updateStore,
 );
 
-// Layout configuration routes
-// GET /api/stores/:storeId/layout - Get layout configuration
 router.get("/:storeId/layout", StoreController.getLayoutConfig);
-
-// PUT /api/stores/:storeId/layout - Update layout configuration (protected)
 router.put(
   "/:storeId/layout",
   authenticate,
   StoreController.updateLayoutConfig,
 );
 
-// AI Chatbot configuration routes
-// GET /api/store/:storeId/ai-config - Get AI config
 router.get("/:storeId/ai-config", StoreController.getAiConfig);
-
-// PUT /api/store/:storeId/ai-config - Update AI config (protected)
 router.put("/:storeId/ai-config", authenticate, StoreController.updateAiConfig);
-
-// POST /api/store/:storeId/cleanup-storage - Cleanup unused storage files (protected)
 router.post(
   "/:storeId/cleanup-storage",
   authenticate,

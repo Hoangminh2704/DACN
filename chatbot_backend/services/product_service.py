@@ -12,9 +12,8 @@ from services.realtime_service import realtime_service
 class ProductService:
     """Xử lý logic tìm kiếm và scoring sản phẩm"""
 
-    # ── Relevance scoring thresholds ────────────────────────────────────────────
-    _MIN_SCORE         = 10    # was 20 — too strict for short queries
-    _GOOD_SCORE        = 25    # boost priority for high-relevance matches
+    _MIN_SCORE         = 10
+    _GOOD_SCORE        = 25
 
     @staticmethod
     def expand_query(query: str) -> str:
@@ -35,7 +34,6 @@ class ProductService:
         content  = doc_content.lower()
         score    = 0
 
-        # Base score: mỗi keyword match
         for kw in keywords:
             if kw in content:
                 score += 10
@@ -73,45 +71,30 @@ class ProductService:
         if overlap:
             return True
 
-        # Fallback: direct substring on normalized text for descriptive categories.
         haystack = f"{product_category_norm} {product_name.lower()} {product_desc.lower()}"
         return ProductService._normalize_text(detected_category) in haystack
 
     @staticmethod
     def search_products(query: str, store_id: str = None, limit: int = 10, category: Optional[str] = None):
-        """
-        Tìm kiếm semantic — thứ tự ưu tiên:
-          1. Vector search (ChromaDB) nếu có store_id
-          2. DB ILIKE fallback nếu vector returned < 3 kết quả
-          3. Kết quả mới nhất nếu cả hai đều 0
-
-        Args:
-            query:    Câu truy vấn
-            store_id: ID của shop (filter theo shop)
-            limit:    Số lượng kết quả
-        """
-        # 1. Phân tích giá
+        """Tìm kiếm semantic theo vector + fallback DB."""
         price_filters = price_service.extract_price_from_query(query)
         print(f"[Product Service] Price filters: {price_filters}")
 
-        # 2. Mở rộng query
         expanded_query = ProductService.expand_query(query)
         print(f"[Product Service] Expanded query: '{expanded_query}'")
 
-        # 3. Vector search (filter theo shop nếu có)
         if store_id:
             print(f"[Product Service] Vector search in store: {store_id} (category={category})")
             results = vector_service.similarity_search_by_store(
                 expanded_query,
                 store_id=store_id,
-                k=limit * 3,   # fetch nhiều hơn để lọc
+                k=limit * 3,
             )
         else:
             print(f"[Product Service] Vector search across all stores (category={category})")
             results = vector_service.similarity_search(expanded_query, k=limit * 3)
 
-        # 4. Deduplicate và lọc theo score
-        products_dict: dict[str, dict] = {}   # id → product
+        products_dict: dict[str, dict] = {}
 
         raw_products: list[dict[str, object]] = []
 
@@ -123,7 +106,6 @@ class ProductService:
             if not product_id or str(product_id) in products_dict:
                 continue
 
-            # Filter theo giá
             if price_filters and not price_service.is_price_in_range(product_price, price_filters):
                 continue
 
@@ -148,7 +130,6 @@ class ProductService:
                 "_source":          "vector",
             })
 
-        # If image category exists, prefer products that match the detected category.
         if category and raw_products:
             matched = [
                 p for p in raw_products
@@ -171,7 +152,6 @@ class ProductService:
 
         print(f"[Product Service] Vector search → {len(products_dict)} products above threshold")
 
-        # 5. DB fallback — bổ sung khi vector search yếu
         if len(products_dict) < 3 and store_id:
             print(f"[Product Service] Vector returned {len(products_dict)} results, supplementing with DB search...")
 
@@ -188,7 +168,6 @@ class ProductService:
                 if product_id in products_dict:
                     continue
 
-                # If category provided, filter DB matches by category
                 if category and products_dict:
                     if not ProductService._category_matches(
                         item.get("category"),
@@ -198,13 +177,12 @@ class ProductService:
                     ):
                         continue
 
-                # Lightweight score for DB results (just keyword presence)
                 name   = (item.get("productName") or "").lower()
                 desc   = (item.get("description") or "").lower()
                 text   = name + " " + desc
                 score  = sum(10 for kw in score_kws if kw in text)
                 if score < ProductService._MIN_SCORE:
-                    score = ProductService._MIN_SCORE  # accept all DB matches as supplemental
+                    score = ProductService._MIN_SCORE
 
                 products_dict[product_id] = {
                     "id":               item["id"],
@@ -220,7 +198,6 @@ class ProductService:
 
             print(f"[Product Service] DB fallback → {len(products_dict)} total products")
 
-            # 6. Last resort: return newest products if still nothing
             if len(products_dict) == 0:
                 print("[Product Service] No results at all — returning newest products from store")
                 latest = realtime_service.get_latest_products(merchant_id=store_id, limit=limit)
@@ -238,14 +215,12 @@ class ProductService:
                         "_source":         "latest",
                     }
 
-        # 7. Sort và trả về
         sorted_products = sorted(
             products_dict.values(),
             key=lambda x: (x["relevance_score"], x["_source"] != "db"),
             reverse=True
         )[:limit]
 
-        # Strip internal field
         for p in sorted_products:
             p.pop("_source", None)
 

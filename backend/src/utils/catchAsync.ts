@@ -1,15 +1,9 @@
-// src/utils/catchAsync.ts
 import { Request, Response, NextFunction } from "express";
-
-/**
- * Wrapper for async route handlers
- * Catches errors and passes them to error handling middleware
- */
 
 type AsyncHandler = (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => Promise<any>;
 
 export const catchAsync = (fn: AsyncHandler) => {

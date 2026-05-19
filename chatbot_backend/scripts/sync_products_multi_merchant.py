@@ -10,7 +10,6 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 import re
 
-# Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 from config.settings import settings
@@ -37,12 +36,10 @@ def fetch_products_by_merchant(merchant_id: str) -> List[Dict[str, Any]]:
         List of product dictionaries
     """
     try:
-        # Connect to database
         db_url = clean_database_url(settings.DATABASE_URL)
         conn = psycopg2.connect(db_url)
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        
-        # Query products for this merchant only
+
         query = """
             SELECT 
                 id,
@@ -71,8 +68,7 @@ def fetch_products_by_merchant(merchant_id: str) -> List[Dict[str, Any]]:
         
         cursor.close()
         conn.close()
-        
-        # Convert to dict
+
         product_list = []
         for row in products:
             product = dict(row)
@@ -124,18 +120,15 @@ async def sync_merchant_products(merchant_id: str):
     print(f"\n{'='*60}")
     print(f"🔄 Syncing products for merchant: {merchant_id}")
     print(f"{'='*60}")
-    
-    # Fetch products
+
     products = fetch_products_by_merchant(merchant_id)
     
     if not products:
         print(f"⚠️  No products found for merchant {merchant_id}")
         return
-    
-    # Sync each product
+
     job_ids = []
     for product in products:
-        # Convert product to format expected by sync_service
         product_data = {
             "id": product["id"],
             "productName": product.get("productName", ""),
@@ -156,11 +149,9 @@ async def sync_merchant_products(merchant_id: str):
         job_ids.append(job_id)
     
     print(f"✅ Created {len(job_ids)} sync jobs for merchant {merchant_id}")
-    
-    # Wait a bit for jobs to complete
+
     await asyncio.sleep(2)
-    
-    # Check job statuses
+
     completed = 0
     failed = 0
     for job_id in job_ids:
@@ -191,7 +182,7 @@ async def sync_all_merchants():
     
     for merchant_id in merchant_ids:
         await sync_merchant_products(merchant_id)
-        await asyncio.sleep(1)  # Small delay between merchants
+        await asyncio.sleep(1)
     
     print("\n" + "="*60)
     print("✅ ALL MERCHANTS SYNCED")

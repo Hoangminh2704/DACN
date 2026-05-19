@@ -1,23 +1,16 @@
-// src/routes/recommendationRoutes.ts
-// Public endpoint for chatbot_backend to fetch user profile + order history
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router, Request, Response } from "express";
+import { PrismaClient } from "@prisma/client";
 
 const router = Router();
 const prisma = new PrismaClient();
 
-/**
- * GET /api/auth/profile/:userId
- * Returns user profile + order count for recommendation engine.
- * This endpoint is intentionally public — the chatbot backend uses it
- * internally and never exposes it to the browser.
- */
-router.get('/profile/:userId', async (req: Request, res: Response) => {
+// Public endpoint for chatbot backend to fetch user profile + order count
+router.get("/profile/:userId", async (req: Request, res: Response) => {
   try {
     const { userId } = req.params;
 
     if (!userId) {
-      return res.status(400).json({ error: 'userId is required' });
+      return res.status(400).json({ error: "userId is required" });
     }
 
     const user = await prisma.user.findUnique({
@@ -31,7 +24,7 @@ router.get('/profile/:userId', async (req: Request, res: Response) => {
         interests: true,
         isProfileCompleted: true,
         orders: {
-          where: { status: { not: 'CANCELLED' } },
+          where: { status: { not: "CANCELLED" } },
           select: {
             id: true,
             items: {
@@ -46,12 +39,11 @@ router.get('/profile/:userId', async (req: Request, res: Response) => {
     });
 
     if (!user) {
-      return res.status(404).json({ error: 'User not found' });
+      return res.status(404).json({ error: "User not found" });
     }
 
     const orderCount = user.orders.length;
 
-    // Build recommendation signal from recent orders
     const recentProductNames = user.orders
       .flatMap((o) => o.items.map((i) => i.productName))
       .filter(Boolean)
@@ -69,8 +61,11 @@ router.get('/profile/:userId', async (req: Request, res: Response) => {
       recentProductNames,
     });
   } catch (error: any) {
-    console.error('[RecommendationRoutes] /profile/:userId error:', error.message);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error(
+      "[RecommendationRoutes] /profile/:userId error:",
+      error.message,
+    );
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 

@@ -1,20 +1,9 @@
-"""
-Policy Node — Specialized agent for detailed policy explanations.
-
-Unlike Support Agent (general queries), Policy Agent focuses on:
-- Detailed policy explanations with structured answers
-- Step-by-step guides for complex procedures
-- Policy comparisons and eligibility checks
-- FAQ-style policy knowledge base
-
-Uses the same Qdrant store_documents collection with enhanced formatting.
-"""
+"""Policy node for structured policy explanations."""
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_openai import ChatOpenAI
 
 from multi_agent.state import AgentState
 
-# ── Qdrant client ─────────────────────────────────────────────────────────────
 from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -116,7 +105,6 @@ def _rag_search_with_context(query: str, store_id: str, top_k: int = 8) -> dict:
         }
 
 
-# ── Policy LLM (enhanced for structured policy answers) ──────────────────────
 _policy_llm = ChatOpenAI(model="gpt-4o", temperature=0.3, max_tokens=1024)
 
 _POLICY_SYSTEM_PROMPT = """Bạn là chuyên gia tư vấn CHÍNH SÁCH của một shop trên nền tảng ShopSphere.
@@ -155,7 +143,6 @@ def policy_node(state: AgentState) -> AgentState:
     store_id = state["store_id"]
     last_message = state["messages"][-1].content
 
-    # Enhanced RAG search
     rag_data = _rag_search_with_context(last_message, store_id, top_k=8)
 
     if not rag_data["found"]:
@@ -172,7 +159,6 @@ def policy_node(state: AgentState) -> AgentState:
             "next_agent": "__end__",
         }
 
-    # Build context for the LLM
     context_parts = []
     for idx, result in enumerate(rag_data["results"], 1):
         context_parts.append(
