@@ -3,8 +3,9 @@ import random
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional, Dict
+from typing import Optional, Dict, List
 import re
+import httpx
 
 from config.settings import settings
 from services.product_service import product_service
@@ -13,6 +14,9 @@ from agents.sales_agent import sales_agent, create_sales_agent_for_store
 from langchain_core.messages import HumanMessage, AIMessage
 import asyncio
 import subprocess
+
+# Multi-agent LangGraph
+from multi_agent import shop_graph as _multi_agent_graph
 
 # Import new multi-merchant routes
 from routes.merchant_routes import router as merchant_router
@@ -43,6 +47,23 @@ app.include_router(policy_sync_router, prefix="/api", tags=["policy-sync"])
 # Chat history per store (dict of store_id -> history)
 chat_histories = {}
 
+
+async def get_store_display_name(store_id: str) -> Optional[str]:
+    """Fetch a human-friendly store name from the main backend."""
+    backend_url = os.getenv("BACKEND_API_URL", "http://localhost:4000")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(f"{backend_url}/api/store/settings/{store_id}", timeout=5.0)
+            if response.status_code != 200:
+                return None
+            payload = response.json() or {}
+            data = payload.get("data") or payload
+            if isinstance(data, dict):
+                return data.get("name") or data.get("storeName") or data.get("shopName")
+    except Exception as exc:
+        print(f"⚠️ Could not fetch store display name for {store_id}: {exc}")
+    return None
+
 # ========================================
 # API ENDPOINTS (Legacy - v1)
 # ========================================
@@ -52,8 +73,16 @@ class Question(BaseModel):
     storeId: Optional[str] = None  # ◄─── MỚI: Store ID (optional for backward compat)
 
 class SemanticSearchRequest(BaseModel):
-    query: str
-    limit: int = 10
+    query:   str
+    limit:   int = 10
+    storeId: Optional[str] = None   # ◄─── thêm: filter theo store
+
+class ImageSearchRequest(BaseModel):
+    """Request model for image search endpoint"""
+    image: str  # Base64 encoded image (with or without data URL prefix)
+    query: Optional[str] = None  # Optional text query to refine search
+    storeId: Optional[str] = None  # Store/Merchant ID for filtering products
+    limit: int = 10  # Maximum number of results
 
 class ImageSearchRequest(BaseModel):
     """Request model for image search endpoint"""
@@ -100,8 +129,10 @@ async def ask_question(question: Question):
     try:
         # Lấy AI config từ store (nếu có storeId)
         ai_config = None
+        store_name = None
         if store_id:
             ai_config = await get_store_ai_config(store_id)
+            store_name = await get_store_display_name(store_id)
         
         # Tạo agent cho shop cụ thể với AI config
         agent = create_sales_agent_for_store(store_id, ai_config) if store_id else sales_agent
@@ -144,6 +175,98 @@ async def ask_question(question: Question):
         traceback.print_exc()
         return {"error": str(e)}
 
+
+# ========================================
+# MULTI-AGENT ENDPOINT (LangGraph)
+# ========================================
+
+class MultiAgentRequest(BaseModel):
+    """Request model for the multi-agent LangGraph endpoint."""
+    query:     str
+    storeId:   str                      # REQUIRED — enforces tenant isolation
+    sessionId: Optional[str] = None     # Optional — enables conversation memory across turns
+
+
+@app.post("/ask-multi-agent")
+async def ask_multi_agent(req: MultiAgentRequest):
+    """
+    Multi-Agent chat endpoint using LangGraph.
+
+    Flow:
+      1. router_node  → classifies intent (support / sales / general)
+      2a. Support_Agent → Qdrant RAG (store_documents, filtered by store_id)
+      2b. Sales_Agent   → tool-calling loop (hybrid search, price/stock)
+      3. Returns final answer.
+
+    Body:
+        query:   Câu hỏi của khách
+        storeId: ID của shop (bắt buộc — đảm bảo data isolation)
+    """
+    store_id   = req.storeId
+    query      = req.query.strip()
+    session_id = req.sessionId  # defaults to None if not provided by frontend
+
+    print(f"\n💬 [Multi-Agent] Store: {store_id} | Query: {query}")
+
+    if not store_id:
+        return {"error": "storeId is required for multi-agent endpoint"}
+
+    try:
+        # Load per-store AI config
+        ai_config = await get_store_ai_config(store_id)
+        store_name = await get_store_display_name(store_id)
+
+        # Initialise state
+        initial_state = {
+            "messages":   [HumanMessage(content=query)],
+            "store_id":   store_id,
+            "store_name": store_name,
+            "next_agent": None,
+            "intent":     None,
+            "answer":     None,
+        }
+
+        # Build config: use session_id as thread_id for memory persistence
+        config = {"configurable": {"thread_id": session_id}} if session_id else {}
+
+        # Invoke the compiled LangGraph (checkpointer auto-saves/loads conversation history)
+        result = await asyncio.to_thread(
+            _multi_agent_graph.invoke,
+            initial_state,
+            config,
+        )
+
+        answer = result.get("answer", "Không tìm thấy câu trả lời.")
+        intent = result.get("intent", "unknown")
+        products = result.get("products")
+
+        safe_products = []
+        for product in products or []:
+            if isinstance(product, dict):
+                trimmed = dict(product)
+                image_url = trimmed.get("imageUrl")
+                if isinstance(image_url, str) and len(image_url) > 120:
+                    trimmed["imageUrl"] = image_url[:120] + "..."
+                safe_products.append(trimmed)
+
+        print(f"🤖 [Multi-Agent] Intent: {intent} | Answer: {answer[:80]}...")
+        if safe_products:
+            print(f"🧾 [Multi-Agent] Products sample: {safe_products[:2]}")
+
+        return {
+            "answer":   answer,
+            "storeId":  store_id,
+            "intent":   intent,
+            "products": products,
+        }
+
+    except Exception as e:
+        print(f"❌ Multi-Agent Error: {e}")
+        import traceback
+        traceback.print_exc()
+        return {"error": str(e)}
+
+
 @app.post("/semantic-search")
 async def semantic_search(request: SemanticSearchRequest):
     """Endpoint semantic search với price filtering"""
@@ -155,8 +278,8 @@ async def semantic_search(request: SemanticSearchRequest):
             return {"products": [], "total": 0, "query": query}
         
         print(f"\n🔍 Semantic Search: '{query}' (limit: {limit})")
-        
-        result = product_service.search_products(query, limit)
+
+        result = product_service.search_products(query, store_id=request.storeId, limit=limit)
         
         print(f"✅ Found {result['total']} products")
         
@@ -342,6 +465,7 @@ async def webhook_sync(data: WebhookData):
 # Real-time Product Sync Endpoint (v2)
 # ========================================
 from services.sync_service import SyncService
+from services.recommendation_service import recommendation_service
 from models.schemas import SyncRequest, SyncResponse, SourceType
 
 sync_service = SyncService()
@@ -402,6 +526,158 @@ async def sync_product_realtime(request: SyncRequest):
             success=False,
             message=str(e)
         )
+
+
+class RecommendationRequest(BaseModel):
+    """Request model for the personalized recommendation endpoint.
+
+    Simple: frontend only sends userId + storeId.
+    The chatbot backend fetches user profile from Node backend and decides
+    whether to use LoRA-based recommendation or fall back to newest products.
+    """
+    userId: Optional[str] = None
+    storeId: Optional[str] = None
+    limit: int = 6
+    occupation: Optional[str] = None
+    interests: Optional[str | List[str]] = None
+    recentKeywords: Optional[List[str]] = None
+
+
+@app.post("/recommend")
+async def recommend_products(req: RecommendationRequest):
+    """
+    Personalized product recommendation endpoint.
+
+    Flow:
+      1. Fetch user profile + order count from Node backend
+         → GET /api/auth/profile/:userId
+      2. If user has NO profile set AND NO orders → return newest products
+      3. If user has profile OR orders → call LoRA to get keywords
+      4. If LoRA returns keywords → RAG search Qdrant
+      5. If Qdrant finds no products → fallback to newest products from Node backend
+
+    Frontend only sends userId + storeId. No occupation/interests in the request.
+    """
+    BACKEND_URL = os.getenv("BACKEND_API_URL", "http://localhost:4000")
+
+    if not req.storeId:
+        return {"error": "storeId is required"}
+
+    user_id = req.userId or ""
+
+    print(f"[POST /recommend] user={user_id} store={req.storeId} limit={req.limit}")
+
+    # ── Step 1: Decide whether to use payload profile or fetch from Node ─────
+    user_profile = None
+    interests_value = req.interests
+    if isinstance(interests_value, list):
+        interests_text = ", ".join([str(item) for item in interests_value if item])
+    else:
+        interests_text = interests_value or ""
+
+    has_payload_profile = bool(
+        (req.occupation and req.occupation.strip())
+        or (interests_text and interests_text.strip())
+        or (req.recentKeywords and len(req.recentKeywords) > 0)
+    )
+
+    if has_payload_profile:
+        user_profile = {
+            "occupation": req.occupation or "",
+            "interests": interests_text,
+            "recentProductNames": req.recentKeywords or [],
+            "orderCount": 0,
+        }
+        print(
+            "[POST /recommend] Using profile from payload: "
+            f"occupation={user_profile.get('occupation')}, interests={str(user_profile.get('interests'))[:80]}"
+        )
+    else:
+        profile_url = f"{BACKEND_URL}/api/auth/profile/{user_id}"
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                resp = await client.get(profile_url)
+            print(f"[POST /recommend] Profile response status={resp.status_code} url={profile_url}")
+            if resp.status_code == 200:
+                user_profile = resp.json()
+                print(f"[POST /recommend] Node profile: orderCount={user_profile.get('orderCount', 0)}, "
+                      f"occupation={user_profile.get('occupation')}, "
+                      f"interests={user_profile.get('interests', [])[:3]}")
+            else:
+                print(f"[POST /recommend] ⚠️ Profile API returned {resp.status_code}: {resp.text[:200]}")
+        except Exception as exc:
+            print(f"[POST /recommend] ⚠️ Could not fetch user profile from Node ({profile_url}): {exc}")
+
+    # ── Step 2: Decide recommendation strategy ───────────────────────────────
+    occupation = user_profile.get("occupation") if user_profile else None
+    interests  = user_profile.get("interests")  if user_profile else None
+    order_count = user_profile.get("orderCount", 0) if user_profile else 0
+
+    has_profile  = bool(occupation or (isinstance(interests, list) and len(interests) > 0))
+    has_orders   = order_count > 0
+
+    if not has_profile and not has_orders:
+        # ── NO profile + NO orders → return newest products immediately ─────────
+        print("[POST /recommend] No profile & no orders → returning newest products")
+        result = {
+            "keywords": [],
+            "products": [],
+            "total": 0,
+            "source": "no_profile",
+            "isPersonalized": False,
+        }
+    else:
+        # ── Has profile OR orders → run full recommendation pipeline ───────────
+        # Build interests string from array
+        interests_str = ""
+        if isinstance(interests, list) and interests:
+            interests_str = ", ".join([str(item) for item in interests if item])
+        elif isinstance(interests, str):
+            interests_str = interests
+
+        result = await recommendation_service.recommend(
+            userId=user_id,
+            occupation=occupation or "",
+            interests=interests_str,
+            recentKeywords=user_profile.get("recentProductNames", []) if user_profile else [],
+            storeId=req.storeId,
+            excludeIds=None,
+            limit=max(req.limit, 20),
+        )
+
+        # ── Step 3: If RAG returned 0 products → fallback to newest ─────────
+        if result.get("total", 0) == 0 or not result.get("products"):
+            print("[POST /recommend] RAG returned 0 products → falling back to newest products")
+            result = {
+                "keywords": result.get("keywords", []),
+                "products": [],
+                "total": 0,
+                "source": "rag_empty",
+                "isPersonalized": False,
+            }
+
+    # ── Fetch newest products if result is still empty ───────────────────────
+    if result.get("total", 0) == 0 or not result.get("products"):
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                resp = await client.get(
+                    f"{BACKEND_URL}/api/products",
+                    params={"storeId": req.storeId, "sort": "newest", "limit": req.limit},
+                    headers={"Content-Type": "application/json"},
+                )
+            if resp.status_code == 200:
+                body = resp.json()
+                fallback_products = body if isinstance(body, list) else (body.get("products") or [])
+                result["products"] = fallback_products[:req.limit]
+                result["total"] = len(fallback_products)
+                if result["source"] in ("no_profile", "rag_empty"):
+                    result["source"] = "newest_fallback"
+                print(f"[POST /recommend] Fallback returned {len(fallback_products)} newest products")
+        except Exception as exc:
+            print(f"[POST /recommend] ⚠️ Fallback fetch failed: {exc}")
+
+    print(f"[POST /recommend] → {result.get('total', 0)} products (source: {result.get('source', 'unknown')})")
+    return result
 
 
 print("✅ Chatbot Backend khởi động thành công!")

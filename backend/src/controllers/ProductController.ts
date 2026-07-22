@@ -1,8 +1,9 @@
-// src/controllers/ProductController.ts
+﻿// src/controllers/ProductController.ts
 import { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
 import ProductService from "../services/ProductService";
 import { ChatbotSyncService } from "../services/ChatbotSyncService";
+import QdrantVectorService from "../services/QdrantVectorService";
 import prisma from "../utils/prisma";
 
 export class ProductController {
@@ -15,16 +16,9 @@ export class ProductController {
 
     // Fix duplicate storeId issue (if Frontend sends array)
     if (Array.isArray(storeId)) {
-      console.warn("⚠️ Duplicate storeId detected, using first value");
+      console.warn("Duplicate storeId detected, using first value");
       storeId = storeId[0];
     }
-
-    console.log("🔍 Controller: Fetching products", {
-      storeId,
-      search,
-      type,
-      brand,
-    });
 
     // Validation: storeId is required
     if (!storeId) {
@@ -43,6 +37,70 @@ export class ProductController {
     });
 
     res.json(products);
+  });
+
+  /**
+   * GET /api/products/recommend/:id?storeId=xxx
+   * Get similar products using Qdrant Recommend API.
+   * Multi-tenant: always filtered by storeId from query param.
+   */
+  getSimilarProducts = catchAsync(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { storeId } = req.query;
+
+    if (!storeId || typeof storeId !== "string") {
+      return res
+        .status(400)
+        .json({ error: "Missing required query param: storeId" });
+    }
+
+    const productId = Number(id);
+    if (isNaN(productId)) {
+      return res.status(400).json({ error: "Invalid product id" });
+    }
+
+    // 1. Fetch similar products from Qdrant
+    const qdrantResults = await QdrantVectorService.getSimilarProducts(
+      productId,
+      storeId,
+      4,
+    );
+
+    // 2. If Qdrant returned results, enrich with fresh DB data
+    if (qdrantResults.length > 0) {
+      const productIds = qdrantResults.map((r: any) => r.id).filter(Boolean);
+      // Fetch fresh product data from DB (same pattern as getProductsByIds controller)
+      const dbProducts = await Promise.all(
+        productIds.map((pid: number) =>
+          ProductService.getProductById(pid).catch(() => null),
+        ),
+      );
+      const ordered = productIds
+        .map((pid: number) => dbProducts.find((p: any) => p?.id === pid))
+        .filter(Boolean);
+
+      return res.json(ordered);
+    }
+
+    // 3. Fallback: same category products from DB
+    try {
+      const current = await ProductService.getProductById(productId);
+      if (current?.category) {
+        const allProducts = await ProductService.getProducts({
+          storeId,
+          type: current.category,
+          limit: 10,
+        });
+        const fallback = (allProducts as any[])
+          .filter((p: any) => p.id !== productId)
+          .slice(0, 4);
+        return res.json(fallback);
+      }
+    } catch (_) {
+      // ignore fallback errors
+    }
+
+    res.json([]);
   });
 
   /**
@@ -76,8 +134,6 @@ export class ProductController {
       discount,
     } = req.body;
 
-    console.log("📝 Controller: Creating product", { storeId, name, price });
-
     // Validation
     if (!storeId) {
       return res.status(400).json({ error: "Missing required field: storeId" });
@@ -100,15 +156,15 @@ export class ProductController {
       description,
       imageUrl,
       sku,
-      oldPrice: oldPrice ? Number(oldPrice) : undefined,
+      discountPrice: oldPrice ? Number(oldPrice) : undefined,
       // JSONB fields
       attributes: req.body.attributes,
       variants: req.body.variants,
     });
 
     // 🔄 Trigger chatbot sync (async, không chờ)
-    ChatbotSyncService.syncProducts(String(storeId), 'create').catch(err =>
-      console.error('Chatbot sync error:', err)
+    ChatbotSyncService.syncProducts(String(storeId), "create").catch((err) =>
+      console.error("Chatbot sync error:", err),
     );
 
     res.status(201).json(newProduct);
@@ -133,8 +189,6 @@ export class ProductController {
       discount,
     } = req.body;
 
-    console.log("📝 Controller: Updating product", id);
-
     const updatedProduct = await ProductService.updateProduct(Number(id), {
       productName: name,
       price: price ? Number(price) : undefined,
@@ -143,7 +197,7 @@ export class ProductController {
       description,
       imageUrl,
       sku,
-      oldPrice: oldPrice !== undefined ? Number(oldPrice) : undefined,
+      // oldPrice: oldPrice !== undefined ? Number(oldPrice) : undefined,
       // JSONB fields
       attributes: req.body.attributes,
       variants: req.body.variants,
@@ -151,8 +205,8 @@ export class ProductController {
 
     // 🔄 Trigger chatbot sync if storeId available
     if (updatedProduct.storeId) {
-      ChatbotSyncService.syncProducts(updatedProduct.storeId, 'update').catch(err =>
-        console.error('Chatbot sync error:', err)
+      ChatbotSyncService.syncProducts(updatedProduct.storeId, "update").catch(
+        (err) => console.error("Chatbot sync error:", err),
       );
     }
 
@@ -166,8 +220,6 @@ export class ProductController {
   deleteProduct = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params;
 
-    console.log("🗑️ Controller: Deleting product", id);
-
     const result = await ProductService.deleteProduct(Number(id));
 
     res.json(result);
@@ -178,9 +230,7 @@ export class ProductController {
    * Sync product stock status
    */
   syncProducts = catchAsync(async (req: Request, res: Response) => {
-    console.log("🔄 Controller: Syncing product stock status");
-
-    const products = await ProductService.getProducts({ storeId: "" });
+    const products = await prisma.product.findMany();
 
     // Update stock status based on quantity using service layer
     const updates = products.map(async (product: any) => {
@@ -201,7 +251,7 @@ export class ProductController {
 
     res.json({
       message: "Stock status synchronized",
-      count: updatedCount
+      count: updatedCount,
     });
   });
 
@@ -219,14 +269,12 @@ export class ProductController {
     const idArray = Array.isArray(ids)
       ? ids.map((id) => Number(id))
       : String(ids)
-        .split(",")
-        .map((id) => Number(id.trim()));
+          .split(",")
+          .map((id) => Number(id.trim()));
 
-    console.log("📥 Controller: Fetching products by IDs", idArray);
-
-    // For now, fetch one by one (can be optimized later)
+    // fetch one by one to handle not found case gracefully
     const products = await Promise.all(
-      idArray.map((id) => ProductService.getProductById(id).catch(() => null))
+      idArray.map((id) => ProductService.getProductById(id).catch(() => null)),
     );
 
     const validProducts = products.filter((p: any) => p !== null);

@@ -1,4 +1,4 @@
-// src/services/ProductService.ts
+﻿// src/services/ProductService.ts
 import prisma from "../utils/prisma";
 import { AppError } from "../middlewares/errorHandler";
 import QdrantVectorService from "./QdrantVectorService"; // Qdrant Vector Sync
@@ -22,10 +22,10 @@ interface CreateProductData {
   imageUrl?: string;
   imageUrls?: string[];
   sku?: string;
-  oldPrice?: number;
+  discountPrice?: number;
   stockStatus?: "IN_STOCK" | "OUT_OF_STOCK" | "PRE_ORDER";
   brand?: string;
-  discount?: number;
+  oldPrice?: number;
   // JSONB fields
   attributes?: Record<string, any>;
   variants?: any[];
@@ -37,13 +37,14 @@ interface CreateProductData {
 }
 
 export class ProductService {
+  private readonly MAX_LIMIT = 100;
+  private readonly DEFAULT_NON_PAGINATED_LIMIT = 200;
+
   /**
    * Get products with filters
    */
   async getProducts(filters: ProductFilters) {
-    const { storeId, search, type, brand } = filters;
-
-    console.log("🔍 Service: Fetching products with filters:", filters);
+    const { storeId, search, type, brand, page, limit } = filters;
 
     // Build where clause
     const andConditions: any[] = [{ storeId }];
@@ -67,50 +68,63 @@ export class ProductService {
       });
     }
 
-    // Brand filter - note: brand is now stored in attributes JSONB field
-    // This is a placeholder for future JSONB query implementation
-    if (brand && brand.trim()) {
-      console.log(
-        "⚠️ Brand filter needs JSONB query support - feature pending"
-      );
-    }
-
     const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
-    console.log("📋 Prisma WHERE:", JSON.stringify(where, null, 2));
+    const normalizedPage =
+      Number.isFinite(page) && (page ?? 0) > 0 ? Math.floor(page as number) : undefined;
+    const normalizedLimit =
+      Number.isFinite(limit) && (limit ?? 0) > 0
+        ? Math.min(Math.floor(limit as number), this.MAX_LIMIT)
+        : undefined;
 
-    const products = await prisma.product.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-    });
+    const shouldPaginate =
+      Number.isFinite(normalizedPage) && Number.isFinite(normalizedLimit);
+    const skip = shouldPaginate
+      ? ((normalizedPage as number) - 1) * (normalizedLimit as number)
+      : undefined;
+    const take = shouldPaginate
+      ? (normalizedLimit as number)
+      : normalizedLimit ?? this.DEFAULT_NON_PAGINATED_LIMIT;
 
-    console.log(`✅ Found ${products.length} products for storeId: ${storeId}`);
+    if (shouldPaginate) {
+      const [total, products] = await Promise.all([
+        prisma.product.count({ where }),
+        prisma.product.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take,
+        }),
+      ]);
 
-    // Debug: Check if attributes and variants are returned
-    if (products.length > 0) {
-      console.log("🔍 Sample product attributes:", products[0].attributes);
-      console.log("🔍 Sample product variants:", products[0].variants);
+      return {
+        products,
+        total,
+        page: normalizedPage as number,
+        limit: normalizedLimit as number,
+        totalPages: Math.max(1, Math.ceil(total / (normalizedLimit as number))),
+      };
     }
 
-    return products;
+    return prisma.product.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take,
+    });
   }
 
   /**
    * Get product by ID
    */
   async getProductById(id: number) {
-    console.log("📥 Service: Fetching product with ID:", id);
-
     const product = await prisma.product.findUnique({
       where: { id },
     });
 
     if (!product) {
-      console.warn("⚠️ Product not found for ID:", id);
       throw new AppError("Product not found", 404);
     }
 
-    console.log("✅ Product found:", product.productName);
     return product;
   }
 
@@ -118,8 +132,6 @@ export class ProductService {
    * Create new product
    */
   async createProduct(data: CreateProductData) {
-    console.log("📝 Service: Creating product:", data.productName);
-
     // Validate storeId exists
     const store = await prisma.store.findUnique({
       where: { id: data.storeId },
@@ -132,7 +144,7 @@ export class ProductService {
     // Build attributes object for extra fields
     const attributes: any = {};
     if (data.brand) attributes.brand = data.brand;
-    if (data.discount) attributes.discount = String(data.discount);
+    if (data.oldPrice) attributes.oldPrice = String(data.oldPrice);
 
     const product = await prisma.product.create({
       data: {
@@ -159,13 +171,8 @@ export class ProductService {
       },
     });
 
-    console.log("✅ Product created:", product.id);
-
-    // 🔥 Real-time Vector DB Sync to Qdrant
     // Sync to Qdrant immediately after creation (non-blocking)
-    QdrantVectorService.syncProductToVectorDB(product).catch((error: any) => {
-      console.error("Vector sync failed but product was created:", error);
-    });
+    void QdrantVectorService.syncProductToVectorDB(product);
 
     return product;
   }
@@ -174,8 +181,6 @@ export class ProductService {
    * Update product
    */
   async updateProduct(id: number, data: Partial<CreateProductData>) {
-    console.log("📝 Service: Updating product:", id);
-
     // Check if product exists
     const existing = await prisma.product.findUnique({ where: { id } });
     if (!existing) {
@@ -219,12 +224,7 @@ export class ProductService {
       data: updateData,
     });
 
-    console.log("✅ Product updated:", product.id);
-
-    // 🔥 Real-time Vector DB Sync to Qdrant
-    QdrantVectorService.syncProductToVectorDB(product).catch((error: any) => {
-      console.error("Vector sync failed but product was updated:", error);
-    });
+    void QdrantVectorService.syncProductToVectorDB(product);
 
     return product;
   }
@@ -233,29 +233,19 @@ export class ProductService {
    * Delete product
    */
   async deleteProduct(id: number) {
-    console.log("🗑️ Service: Deleting product:", id);
-
     // Check if product exists
     const existing = await prisma.product.findUnique({ where: { id } });
     if (!existing) {
       throw new AppError("Product not found", 404);
     }
 
-    // 🔥 Remove from Qdrant before deleting from database
-    QdrantVectorService.deleteProductFromVectorDB(existing.id).catch(
-      (error: any) => {
-        console.error(
-          "Vector deletion failed but proceeding with DB deletion:",
-          error
-        );
-      }
-    );
+    void QdrantVectorService.deleteProductFromVectorDB(existing.id);
 
     await prisma.product.delete({ where: { id } });
 
-    console.log("✅ Product deleted:", id);
     return { message: "Product deleted successfully" };
   }
 }
 
 export default new ProductService();
+

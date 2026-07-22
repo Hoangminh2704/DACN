@@ -68,6 +68,7 @@ class RealtimeService:
                     "stockStatus",
                     variants,
                     "imageUrl",
+                    link,
                     "createdAt",
                     "updatedAt"
                 FROM "Product"
@@ -95,6 +96,7 @@ class RealtimeService:
                 "stockStatus": product["stockStatus"],
                 "variants": product.get("variants", []),
                 "imageUrl": product.get("imageUrl"),
+                "link": product.get("link"),
                 "updatedAt": product["updatedAt"].isoformat() if product.get("updatedAt") else None
             }
             
@@ -193,7 +195,8 @@ class RealtimeService:
                     quantity,
                     "stockStatus",
                     variants,
-                    "imageUrl"
+                    "imageUrl",
+                    link
                 FROM "Product"
                 WHERE "storeId" = %s 
                   AND "productName" ILIKE %s
@@ -218,7 +221,8 @@ class RealtimeService:
                     "quantity": p["quantity"],
                     "stockStatus": p["stockStatus"],
                     "variants": p.get("variants", []),
-                    "imageUrl": p.get("imageUrl")
+                    "imageUrl": p.get("imageUrl"),
+                    "link": p.get("link")
                 }
                 
                 # Calculate discount

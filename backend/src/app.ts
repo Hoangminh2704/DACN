@@ -5,6 +5,7 @@ import path from "path";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
 
 // Import routes
+import chatRoutes from "./routes/chat.routes";
 import authRoutes from "./routes/auth";
 import storeRoutes from "./routes/storeRoutes";
 import productRoutes from "./routes/products";
@@ -17,6 +18,7 @@ import categoryRoutes from "./routes/categoryRoutes";
 import uploadRoutes from "./routes/uploadRoutes";
 import addressRoutes from "./routes/addressRoutes";
 import profileRoutes from "./routes/profileRoutes";
+import recommendationRoutes from "./routes/recommendationRoutes";
 
 /**
  * Create and configure Express application
@@ -31,10 +33,6 @@ export function createApp(): Application {
 
   // Serve static files (uploads)
   app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
-  console.log(
-    "📁 Static files served from:",
-    path.join(__dirname, "../uploads")
-  );
 
   // ===== ROUTES =====
 
@@ -45,6 +43,9 @@ export function createApp(): Application {
 
   // Auth routes
   app.use("/api/auth", authRoutes);
+
+  // Recommendation engine routes (public, used by chatbot backend)
+  app.use("/api/auth", recommendationRoutes);
 
   // Store routes
   app.use("/api/store", storeRoutes);
@@ -78,6 +79,7 @@ export function createApp(): Application {
 
   // Stats routes (Analytics Dashboard)
   app.use("/api/stats", statsRoutes);
+  app.use("/api/chat", chatRoutes);
 
   // ===== ERROR HANDLERS (MUST BE LAST) =====
   app.use(notFoundHandler); // 404 handler

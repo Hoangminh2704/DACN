@@ -13,8 +13,7 @@ class ProductService {
      * Get products with filters
      */
     async getProducts(filters) {
-        const { storeId, search, type, brand } = filters;
-        console.log("🔍 Service: Fetching products with filters:", filters);
+        const { storeId, search, type, brand, page, limit } = filters;
         // Build where clause
         const andConditions = [{ storeId }];
         // Search filter
@@ -34,45 +33,54 @@ class ProductService {
                 category: { equals: type, mode: "insensitive" },
             });
         }
-        // Brand filter - note: brand is now stored in attributes JSONB field
-        // This is a placeholder for future JSONB query implementation
-        if (brand && brand.trim()) {
-            console.log("⚠️ Brand filter needs JSONB query support - feature pending");
-        }
         const where = andConditions.length > 0 ? { AND: andConditions } : {};
-        console.log("📋 Prisma WHERE:", JSON.stringify(where, null, 2));
-        const products = await prisma_1.default.product.findMany({
+        const shouldPaginate = Number.isFinite(page) &&
+            Number.isFinite(limit) &&
+            (page ?? 0) > 0 &&
+            (limit ?? 0) > 0;
+        const skip = shouldPaginate
+            ? (page - 1) * limit
+            : undefined;
+        const take = shouldPaginate ? limit : undefined;
+        if (shouldPaginate) {
+            const [total, products] = await Promise.all([
+                prisma_1.default.product.count({ where }),
+                prisma_1.default.product.findMany({
+                    where,
+                    orderBy: { createdAt: "desc" },
+                    skip,
+                    take,
+                }),
+            ]);
+            return {
+                products,
+                total,
+                page: page,
+                limit: limit,
+                totalPages: Math.max(1, Math.ceil(total / limit)),
+            };
+        }
+        return prisma_1.default.product.findMany({
             where,
             orderBy: { createdAt: "desc" },
         });
-        console.log(`✅ Found ${products.length} products for storeId: ${storeId}`);
-        // Debug: Check if attributes and variants are returned
-        if (products.length > 0) {
-            console.log("🔍 Sample product attributes:", products[0].attributes);
-            console.log("🔍 Sample product variants:", products[0].variants);
-        }
-        return products;
     }
     /**
      * Get product by ID
      */
     async getProductById(id) {
-        console.log("📥 Service: Fetching product with ID:", id);
         const product = await prisma_1.default.product.findUnique({
             where: { id },
         });
         if (!product) {
-            console.warn("⚠️ Product not found for ID:", id);
             throw new errorHandler_1.AppError("Product not found", 404);
         }
-        console.log("✅ Product found:", product.productName);
         return product;
     }
     /**
      * Create new product
      */
     async createProduct(data) {
-        console.log("📝 Service: Creating product:", data.productName);
         // Validate storeId exists
         const store = await prisma_1.default.store.findUnique({
             where: { id: data.storeId },
@@ -109,19 +117,14 @@ class ProductService {
                 link: data.link,
             },
         });
-        console.log("✅ Product created:", product.id);
-        // 🔥 Real-time Vector DB Sync to Qdrant
         // Sync to Qdrant immediately after creation (non-blocking)
-        QdrantVectorService_1.default.syncProductToVectorDB(product).catch((error) => {
-            console.error("Vector sync failed but product was created:", error);
-        });
+        void QdrantVectorService_1.default.syncProductToVectorDB(product);
         return product;
     }
     /**
      * Update product
      */
     async updateProduct(id, data) {
-        console.log("📝 Service: Updating product:", id);
         // Check if product exists
         const existing = await prisma_1.default.product.findUnique({ where: { id } });
         if (!existing) {
@@ -170,29 +173,20 @@ class ProductService {
             where: { id },
             data: updateData,
         });
-        console.log("✅ Product updated:", product.id);
-        // 🔥 Real-time Vector DB Sync to Qdrant
-        QdrantVectorService_1.default.syncProductToVectorDB(product).catch((error) => {
-            console.error("Vector sync failed but product was updated:", error);
-        });
+        void QdrantVectorService_1.default.syncProductToVectorDB(product);
         return product;
     }
     /**
      * Delete product
      */
     async deleteProduct(id) {
-        console.log("🗑️ Service: Deleting product:", id);
         // Check if product exists
         const existing = await prisma_1.default.product.findUnique({ where: { id } });
         if (!existing) {
             throw new errorHandler_1.AppError("Product not found", 404);
         }
-        // 🔥 Remove from Qdrant before deleting from database
-        QdrantVectorService_1.default.deleteProductFromVectorDB(existing.id).catch((error) => {
-            console.error("Vector deletion failed but proceeding with DB deletion:", error);
-        });
+        void QdrantVectorService_1.default.deleteProductFromVectorDB(existing.id);
         await prisma_1.default.product.delete({ where: { id } });
-        console.log("✅ Product deleted:", id);
         return { message: "Product deleted successfully" };
     }
 }

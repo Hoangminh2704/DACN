@@ -34,7 +34,14 @@ const storage = multer_1.default.diskStorage({
     },
 });
 const fileFilter = (req, file, cb) => {
-    const allowedMimes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
+    const allowedMimes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/svg+xml",
+    ];
     if (allowedMimes.includes(file.mimetype)) {
         cb(null, true);
     }
@@ -55,6 +62,8 @@ const uploadMemory = (0, multer_1.default)({
 });
 // Routes
 // Specific routes first (to avoid being caught by /:slug wildcard)
+// GET /api/store/marketplace - Public marketplace store list
+router.get("/marketplace", StoreController_1.default.getMarketplaceStores);
 // GET /api/store/settings/:storeId - Get full store settings
 router.get("/settings/:storeId", StoreController_1.default.getStoreSettings);
 // PATCH /api/store/settings/:storeId - Update store settings (Supabase)
@@ -77,6 +86,7 @@ router.patch("/appearance/:storeId", uploadMemory.fields([
     { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
     { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
     { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
+    { name: "marketplaceCardBanner", maxCount: 1 }, // NEW: Marketplace card banner image
 ]), StoreController_1.default.updateAppearance);
 // Generic routes (these should come last)
 router.get("/:slug", StoreController_1.default.getStoreBySlug);
@@ -84,6 +94,7 @@ router.get("/:slug", StoreController_1.default.getStoreBySlug);
 router.put("/:idOrSlug", uploadMemory.fields([
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
+    { name: "marketplaceCardBanner", maxCount: 1 },
 ]), StoreController_1.default.updateStore);
 // Layout configuration routes
 // GET /api/stores/:storeId/layout - Get layout configuration

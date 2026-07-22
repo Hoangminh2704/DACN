@@ -1,5 +1,10 @@
 // src/server.ts - Server Entry Point
-import "dotenv/config"; // Load .env first
+import { config } from "dotenv";
+import path from "path";
+
+// Load .env from the same directory as this file (always resolves correctly)
+config({ path: path.resolve(__dirname, "../.env") });
+
 import createApp from "./app";
 import prisma from "./utils/prisma";
 import QdrantVectorService from "./services/QdrantVectorService";
@@ -28,7 +33,6 @@ async function startServer() {
 
     // Create Express app
     const app = createApp();
-
     // Start listening
     app.listen(PORT, () => {
       console.log(`🚀 Backend server running on http://localhost:${PORT}`);

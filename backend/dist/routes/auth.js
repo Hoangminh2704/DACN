@@ -14,6 +14,10 @@ router.post("/register", AuthController_1.default.registerCustomer);
 router.post("/register-merchant", AuthController_1.default.registerMerchant);
 // POST /api/auth/login - User login
 router.post("/login", AuthController_1.default.login);
+// POST /api/auth/forgot-password - Request password reset email
+router.post("/forgot-password", AuthController_1.default.forgotPassword);
+// POST /api/auth/reset-password - Reset password with token
+router.post("/reset-password", AuthController_1.default.resetPassword);
 // POST /api/auth/migrate - Migrate local users (bulk import)
 router.post("/migrate", AuthController_1.default.migrateUsers);
 exports.default = router;

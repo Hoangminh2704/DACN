@@ -50,7 +50,10 @@ build/
 # Python
 # ==========================================
 __pycache__/
+**/__pycache__/
 *.py[cod]
+**/*.py[cod]
+*.cpython-*.pyc
 *$py.class
 *.so
 .Python
@@ -59,22 +62,26 @@ venv/
 *.egg-info/
 .eggs/
 *.egg
+*.pyc
+# Python virtual environments
+.venv/
+venv/
+env/
 
 # ==========================================
 # Qdrant Vector DB storage (very large)
 # ==========================================
-**/qdrant_storage/
-**/qdrant_data/
+vector_store/
+*/vector_store/
+qdrant_storage/
+*/qdrant_storage/
 
-# ==========================================
-# Logs
-# ==========================================
+node_modules/
+.env
+dist/
+build/
+coverage/
 *.log
-logs/
-
-# ==========================================
-# Cursor/Cline agent files
-# ==========================================
-.agent/
-agent-transcripts/
-cursor-projects/
+# Ignore Vector Database
+chatbot_backend/vector_store/
+*.sqlite3

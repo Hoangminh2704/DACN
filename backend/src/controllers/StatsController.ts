@@ -18,8 +18,6 @@ class StatsController {
       });
     }
 
-    console.log(`📊 [StatsController] GET /api/stats/dashboard`, { storeId });
-
     const stats = await StatsService.getDashboardStats(storeId);
 
     res.json({

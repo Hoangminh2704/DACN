@@ -24,7 +24,6 @@ const authenticate = (req, res, next) => {
             // Attach userId and role to request object
             req.userId = decoded.userId;
             req.userRole = decoded.role;
-            console.log("✅ Authenticated user:", req.userId, `(${req.userRole})`);
             next();
         }
         catch (decodeError) {

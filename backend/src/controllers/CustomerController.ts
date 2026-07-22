@@ -30,13 +30,6 @@ class CustomerController {
             });
         }
 
-        console.log(`📥 [CustomerController] GET /api/customers`, {
-            page,
-            limit,
-            search,
-            status,
-            storeId,
-        });
 
         const result = await CustomerService.getCustomers({
             page: parseInt(page),
@@ -59,8 +52,6 @@ class CustomerController {
     getCustomerById = catchAsync(async (req: Request, res: Response) => {
         const { id } = req.params;
 
-        console.log(`📥 [CustomerController] GET /api/customers/${id}`);
-
         const customer = await CustomerService.getCustomerById(id);
 
         res.json({
@@ -76,11 +67,6 @@ class CustomerController {
     updateCustomerStatus = catchAsync(async (req: Request, res: Response) => {
         const { id } = req.params;
         const { status } = req.body as { status: "ACTIVE" | "BLOCKED" };
-
-        console.log(
-            `📥 [CustomerController] PATCH /api/customers/${id}/status`,
-            status
-        );
 
         if (!status || !["ACTIVE", "BLOCKED"].includes(status)) {
             return res.status(400).json({

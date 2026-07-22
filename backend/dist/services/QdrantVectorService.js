@@ -20,6 +20,7 @@ function getQdrantClient() {
         qdrantClient = new js_client_rest_1.QdrantClient({
             url: process.env.QDRANT_URL || "http://localhost:6333",
             apiKey: process.env.QDRANT_API_KEY || undefined,
+            checkCompatibility: false,
         });
     }
     return qdrantClient;
@@ -38,12 +39,10 @@ function getOpenAIClient() {
 class QdrantVectorService {
     async initializeCollection() {
         try {
-            console.log("🔍 Checking Qdrant collection...");
             const qdrant = getQdrantClient();
             const collections = await qdrant.getCollections();
             const exists = collections.collections.some((c) => c.name === COLLECTION_NAME);
             if (!exists) {
-                console.log("📦 Creating collection: " + COLLECTION_NAME);
                 await qdrant.createCollection(COLLECTION_NAME, {
                     vectors: { size: VECTOR_SIZE, distance: "Cosine" },
                 });
@@ -51,26 +50,18 @@ class QdrantVectorService {
                     field_name: "store_id",
                     field_schema: "keyword",
                 });
-                console.log("✅ Qdrant collection created with store_id index");
-            }
-            else {
-                console.log("✅ Qdrant collection already exists");
             }
         }
         catch (error) {
-            console.error("❌ Qdrant initialization error:", error);
+            console.error("Qdrant initialization error:", error);
         }
     }
     async generateEmbedding(text) {
-        console.log("🤖 Generating embedding (" + text.length + " chars)...");
         const openai = getOpenAIClient();
         const response = await openai.embeddings.create({
             model: EMBEDDING_MODEL,
             input: text,
         });
-        console.log("✅ Embedding generated (" +
-            response.data[0].embedding.length +
-            " dimensions)");
         return response.data[0].embedding;
     }
     constructProductText(product) {
@@ -90,9 +81,7 @@ class QdrantVectorService {
     }
     async syncProductToVectorDB(product) {
         try {
-            console.log("🚀 Starting Qdrant sync for product: " + product.id);
             const productText = this.constructProductText(product);
-            console.log("📝 Product text: " + productText.slice(0, 100) + "...");
             const embedding = await this.generateEmbedding(productText);
             const qdrant = getQdrantClient();
             await qdrant.upsert(COLLECTION_NAME, {
@@ -115,73 +104,69 @@ class QdrantVectorService {
                     },
                 ],
             });
-            console.log("✅ Product " + product.id + " synced to Qdrant successfully");
         }
         catch (error) {
-            console.error("❌ Vector sync failed for product " + product.id + ":", {
+            console.error("Vector sync failed for product " + product.id + ":", {
                 message: error.message,
                 stack: error.stack?.split("\n").slice(0, 3).join("\n"),
             });
         }
     }
-    /**
-     * Sync ALL products from a store to Qdrant
-     * Use this to sync existing products that were created before real-time sync
-     */
     async syncAllProductsForStore(products) {
-        console.log(`🔄 Bulk syncing ${products.length} products to Qdrant...`);
         let success = 0;
         let failed = 0;
         for (const product of products) {
             try {
                 await this.syncProductToVectorDB(product);
                 success++;
-                // Small delay to avoid rate limiting
                 await new Promise((resolve) => setTimeout(resolve, 200));
             }
             catch (error) {
                 failed++;
-                console.error(`Failed to sync product ${product.id}`);
             }
         }
-        console.log(`✅ Bulk sync complete: ${success} success, ${failed} failed`);
         return { success, failed };
     }
     async deleteProductFromVectorDB(productId) {
         try {
-            console.log("🗑️ Deleting product " + productId + " from Qdrant...");
             const qdrant = getQdrantClient();
             await qdrant.delete(COLLECTION_NAME, {
                 wait: true,
                 points: [productId],
             });
-            console.log("✅ Product " + productId + " deleted from Qdrant");
         }
         catch (error) {
-            console.error("❌ Vector deletion failed for product " + productId + ":", {
+            console.error("Vector deletion failed for product " + productId + ":", {
                 message: error.message,
             });
         }
     }
-    async searchProducts(query, storeId, limit = 5) {
+    async getSimilarProducts(productId, storeId, limit = 4) {
         try {
-            console.log("🔍 Searching products: " + query + " for store " + storeId);
-            const queryEmbedding = await this.generateEmbedding(query);
+            // Sử dụng API recommend chuẩn của Qdrant JS Client
             const qdrant = getQdrantClient();
-            const results = await qdrant.search(COLLECTION_NAME, {
-                vector: queryEmbedding,
-                limit,
+            const results = await qdrant.recommend(COLLECTION_NAME, {
+                positive: [productId], // Lấy Vector của sản phẩm này làm gốc để tìm kiếm
+                limit: limit,
                 filter: {
-                    must: [{ key: "store_id", match: { value: storeId } }],
+                    must: [
+                        {
+                            key: "store_id",
+                            match: { value: storeId }, // Bắt buộc phải cùng cửa hàng
+                        },
+                    ],
                 },
-                with_payload: true,
             });
-            console.log("✅ Found " + results.length + " products");
-            return results.map((r) => ({ score: r.score, ...r.payload }));
+            // Qdrant recommend trả về thẳng một mảng (array), ta thêm : any cho biến p để fix lỗi TypeScript
+            return results.map((p) => ({
+                id: p.id,
+                payload: p.payload,
+                score: p.score,
+            }));
         }
         catch (error) {
-            console.error("❌ Search failed:", error.message);
-            return [];
+            console.error("Lỗi khi tìm sản phẩm tương tự trên Qdrant:", error);
+            return []; // Trả về mảng rỗng nếu lỗi để hệ thống tự động Fallback
         }
     }
 }

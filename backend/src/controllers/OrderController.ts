@@ -23,12 +23,6 @@ export class OrderController {
     // Try to get userId from token (if authenticated)
     const userId = (req as any).userId || null;
 
-    console.log(`📦 Controller: Creating order for storeId: ${storeId}`);
-    if (userId) {
-      console.log(`👤 Authenticated user: ${userId}`);
-    } else {
-      console.log(`👤 Guest checkout`);
-    }
 
     // Validation
     if (!storeId) {
@@ -53,7 +47,7 @@ export class OrderController {
       items,
       total,
       storeId,
-      customerId: userId, // ✅ Pass customerId if authenticated
+      customerId: userId, 
     });
 
     res.status(201).json(newOrder);
@@ -136,8 +130,6 @@ export class OrderController {
     // userId is attached by authenticate middleware
     const userId = (req as any).userId;
 
-    console.log(`📥 Controller: Fetching orders for customerId: ${userId}`);
-
     const orders = await OrderService.getMyOrders(userId);
 
     res.json({
@@ -155,10 +147,6 @@ export class OrderController {
     const userId = (req as any).userId;
     const { id } = req.params;
 
-    console.log(
-      `📥 Controller: Fetching order ${id} for customerId: ${userId}`
-    );
-
     const order = await OrderService.getMyOrderDetail(userId, id);
 
     res.json({
@@ -174,10 +162,6 @@ export class OrderController {
   cancelMyOrder = catchAsync(async (req: Request, res: Response) => {
     const userId = (req as any).userId;
     const { id } = req.params;
-
-    console.log(
-      `🚫 Controller: Cancelling order ${id} for customerId: ${userId}`
-    );
 
     const cancelledOrder = await OrderService.cancelMyOrder(userId, id);
 

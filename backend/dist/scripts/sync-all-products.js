@@ -11,7 +11,6 @@ require("dotenv/config");
 const prisma_1 = __importDefault(require("../utils/prisma"));
 const QdrantVectorService_1 = __importDefault(require("../services/QdrantVectorService"));
 async function syncAllProducts() {
-    console.log("🚀 Starting bulk sync of all products to Qdrant...\n");
     try {
         // Initialize Qdrant collection
         await QdrantVectorService_1.default.initializeCollection();
@@ -19,7 +18,6 @@ async function syncAllProducts() {
         const products = await prisma_1.default.product.findMany({
             orderBy: { createdAt: "desc" },
         });
-        console.log(`📦 Found ${products.length} products in database\n`);
         if (products.length === 0) {
             console.log("No products to sync.");
             return;
@@ -30,18 +28,17 @@ async function syncAllProducts() {
             acc[p.storeId].push(p);
             return acc;
         }, {});
-        console.log(`🏪 Products grouped by ${Object.keys(storeGroups).length} stores\n`);
         // Sync all products
         const result = await QdrantVectorService_1.default.syncAllProductsForStore(products);
         console.log("\n" + "=".repeat(50));
-        console.log("📊 SYNC COMPLETE");
+        console.log("SYNC COMPLETE");
         console.log("=".repeat(50));
-        console.log(`✅ Success: ${result.success}`);
-        console.log(`❌ Failed: ${result.failed}`);
-        console.log(`📦 Total: ${products.length}`);
+        console.log(`Success: ${result.success}`);
+        console.log(`Failed: ${result.failed}`);
+        console.log(`Total: ${products.length}`);
     }
     catch (error) {
-        console.error("❌ Sync failed:", error);
+        console.error("Sync failed:", error);
     }
     finally {
         await prisma_1.default.$disconnect();

@@ -20,13 +20,6 @@ class CustomerController {
                     error: "storeId is required",
                 });
             }
-            console.log(`📥 [CustomerController] GET /api/customers`, {
-                page,
-                limit,
-                search,
-                status,
-                storeId,
-            });
             const result = await CustomerService_1.default.getCustomers({
                 page: parseInt(page),
                 limit: parseInt(limit),
@@ -45,7 +38,6 @@ class CustomerController {
          */
         this.getCustomerById = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const { id } = req.params;
-            console.log(`📥 [CustomerController] GET /api/customers/${id}`);
             const customer = await CustomerService_1.default.getCustomerById(id);
             res.json({
                 success: true,
@@ -59,7 +51,6 @@ class CustomerController {
         this.updateCustomerStatus = (0, catchAsync_1.catchAsync)(async (req, res) => {
             const { id } = req.params;
             const { status } = req.body;
-            console.log(`📥 [CustomerController] PATCH /api/customers/${id}/status`, status);
             if (!status || !["ACTIVE", "BLOCKED"].includes(status)) {
                 return res.status(400).json({
                     success: false,

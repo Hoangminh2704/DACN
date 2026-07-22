@@ -1,4 +1,4 @@
-generator client {
+﻿generator client {
   provider      = "prisma-client-js"
   binaryTargets = ["native", "darwin", "windows"]
 }
@@ -33,6 +33,7 @@ model Store {
   categoryBanners Json?        @default("[]")
   verticalBanner  Json?
   discountBanner  String?
+  marketplaceCardBanner String?
   horizontalBanner Json?
   introContent    String?
   introCoverUrl   String?
@@ -63,7 +64,7 @@ model Product {
   productName String
   category    String?
   price       Float       @default(0)
-  oldPrice    Float?
+  discountPrice    Float?
   quantity    Int         @default(0)
   imageUrl    String?
   imageUrls   String[]    @default([])
@@ -82,6 +83,7 @@ model Product {
   store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@index([storeId])
+  @@index([storeId, createdAt])
   @@index([category])
   @@index([stockStatus])
   @@index([attributes], type: Gin)
@@ -102,6 +104,8 @@ model Order {
   customer      User?       @relation("CustomerOrders", fields: [customerId], references: [id])
   store         Store       @relation(fields: [storeId], references: [id])
   items         OrderItem[]
+
+  @@index([storeId, createdAt])
 }
 
 model OrderItem {
@@ -118,23 +122,41 @@ model OrderItem {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  username     String?
-  email        String    @unique
-  passwordHash String
-  phoneNumber  String?
-  address      String?
-  role         String    @default("CUSTOMER")
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  avatar       String?
-  dateOfBirth  String?
-  fullName     String?
-  gender       String?
-  Address      Address[]
-  cart         Cart?     @relation("UserCart")
-  orders       Order[]   @relation("CustomerOrders")
-  stores       Store[]   @relation("StoreOwner")
+  id                  String    @id @default(uuid()) @db.Uuid
+  username            String?
+  email               String    @unique
+  passwordHash        String
+  phoneNumber         String?
+  address             String?
+  role                String    @default("CUSTOMER")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  avatar              String?
+  dateOfBirth         String?
+  fullName            String?
+  gender              String?
+  isProfileCompleted Boolean?  @default(false) @map("is_profile_completed")
+  occupation          String?
+  interests           String[]
+  Address             Address[]
+  cart                Cart?     @relation("UserCart")
+  orders              Order[]   @relation("CustomerOrders")
+  stores              Store[]   @relation("StoreOwner")
+  vouchers            Voucher[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id         String   @id @default(uuid())
+  userId     String   @db.Uuid
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Cart {
@@ -219,8 +241,26 @@ model Address {
   @@index([userId, isDefault])
 }
 
+model Voucher {
+  id          String   @id @default(uuid())
+  userId      String   @db.Uuid
+  code        String   @unique
+  discountPercent Int   @default(10)
+  discountAmount  Float @default(0)
+  minOrderAmount  Float @default(0)
+  description String?
+  isUsed      Boolean  @default(false)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([code])
+}
+
 enum StockStatus {
   IN_STOCK     @map("In Stock")
   OUT_OF_STOCK @map("Out of Stock")
   PRE_ORDER    @map("Pre-order")
 }
+

@@ -53,7 +53,7 @@ class ShopPolicyController {
                     isActive: true
                 }
             });
-            // 🔄 Trigger chatbot sync
+            // Trigger chatbot sync
             ChatbotSyncService_1.ChatbotSyncService.syncPolicies(storeId, 'create').catch(err => console.error('Chatbot sync error:', err));
             res.status(201).json(policy);
         }
@@ -81,7 +81,7 @@ class ShopPolicyController {
                     isActive
                 }
             });
-            // 🔄 Trigger chatbot sync
+            // Trigger chatbot sync
             ChatbotSyncService_1.ChatbotSyncService.syncPolicies(storeId, 'update').catch(err => console.error('Chatbot sync error:', err));
             res.json(policy);
         }
@@ -100,7 +100,7 @@ class ShopPolicyController {
             await prisma.shopPolicy.delete({
                 where: { id, storeId }
             });
-            // 🔄 Trigger chatbot sync
+            // Trigger chatbot sync
             ChatbotSyncService_1.ChatbotSyncService.syncPolicies(storeId, 'delete').catch(err => console.error('Chatbot sync error:', err));
             res.json({ message: 'Policy deleted successfully' });
         }

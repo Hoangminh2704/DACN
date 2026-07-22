@@ -10,6 +10,7 @@ const cors_1 = __importDefault(require("cors"));
 const path_1 = __importDefault(require("path"));
 const errorHandler_1 = require("./middlewares/errorHandler");
 // Import routes
+const chat_routes_1 = __importDefault(require("./routes/chat.routes"));
 const auth_1 = __importDefault(require("./routes/auth"));
 const storeRoutes_1 = __importDefault(require("./routes/storeRoutes"));
 const products_1 = __importDefault(require("./routes/products"));
@@ -22,6 +23,7 @@ const categoryRoutes_1 = __importDefault(require("./routes/categoryRoutes"));
 const uploadRoutes_1 = __importDefault(require("./routes/uploadRoutes"));
 const addressRoutes_1 = __importDefault(require("./routes/addressRoutes"));
 const profileRoutes_1 = __importDefault(require("./routes/profileRoutes"));
+const recommendationRoutes_1 = __importDefault(require("./routes/recommendationRoutes"));
 /**
  * Create and configure Express application
  */
@@ -33,7 +35,6 @@ function createApp() {
     app.use(express_1.default.urlencoded({ limit: "50mb", extended: true }));
     // Serve static files (uploads)
     app.use("/uploads", express_1.default.static(path_1.default.join(__dirname, "../uploads")));
-    console.log("📁 Static files served from:", path_1.default.join(__dirname, "../uploads"));
     // ===== ROUTES =====
     // Health check
     app.get("/health", (_req, res) => {
@@ -41,6 +42,8 @@ function createApp() {
     });
     // Auth routes
     app.use("/api/auth", auth_1.default);
+    // Recommendation engine routes (public, used by chatbot backend)
+    app.use("/api/auth", recommendationRoutes_1.default);
     // Store routes
     app.use("/api/store", storeRoutes_1.default);
     // Shop Policy routes
@@ -63,6 +66,7 @@ function createApp() {
     app.use("/api/customer/addresses", addressRoutes_1.default);
     // Stats routes (Analytics Dashboard)
     app.use("/api/stats", stats_1.default);
+    app.use("/api/chat", chat_routes_1.default);
     // ===== ERROR HANDLERS (MUST BE LAST) =====
     app.use(errorHandler_1.notFoundHandler); // 404 handler
     app.use(errorHandler_1.errorHandler); // Global error handler

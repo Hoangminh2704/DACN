@@ -42,9 +42,6 @@ export const authenticate = (
       // Attach userId and role to request object
       req.userId = decoded.userId;
       req.userRole = decoded.role;
-
-      console.log("✅ Authenticated user:", req.userId, `(${req.userRole})`);
-
       next();
     } catch (decodeError) {
       throw new AppError("Invalid or expired token", 401);

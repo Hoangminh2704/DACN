@@ -22,8 +22,6 @@ export class ChatbotSyncService {
      */
     static async syncProducts(storeId: string, action: 'create' | 'update' | 'delete' = 'update') {
         try {
-            console.log(`🔄 Triggering chatbot product sync for store: ${storeId}`);
-
             const payload: WebhookPayload = {
                 action,
                 entityType: 'product',
@@ -34,11 +32,8 @@ export class ChatbotSyncService {
                 timeout: 30000, // 30s timeout
             });
 
-            console.log(`✅ Chatbot sync response:`, response.data);
             return response.data;
         } catch (error) {
-            console.error(`❌ Failed to sync chatbot for store ${storeId}:`, error);
-            // Don't throw - không muốn block main process nếu chatbot lỗi
             return null;
         }
     }
@@ -48,8 +43,6 @@ export class ChatbotSyncService {
      */
     static async syncPolicies(storeId: string, action: 'create' | 'update' | 'delete' = 'update') {
         try {
-            console.log(`🔄 Triggering chatbot policy sync for store: ${storeId}`);
-
             const payload: WebhookPayload = {
                 action,
                 entityType: 'policy',
@@ -60,10 +53,9 @@ export class ChatbotSyncService {
                 timeout: 30000,
             });
 
-            console.log(`✅ Chatbot policy sync response:`, response.data);
             return response.data;
         } catch (error) {
-            console.error(`❌ Failed to sync chatbot policies for store ${storeId}:`, error);
+            console.error(`Failed to sync chatbot policies for store ${storeId}:`, error);
             return null;
         }
     }
@@ -78,7 +70,7 @@ export class ChatbotSyncService {
             });
             return response.data.status === 'healthy';
         } catch (error) {
-            console.error('❌ Chatbot health check failed:', error);
+            console.error('Chatbot health check failed:', error);
             return false;
         }
     }

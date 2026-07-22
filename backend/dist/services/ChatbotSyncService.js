@@ -18,7 +18,6 @@ class ChatbotSyncService {
      */
     static async syncProducts(storeId, action = 'update') {
         try {
-            console.log(`🔄 Triggering chatbot product sync for store: ${storeId}`);
             const payload = {
                 action,
                 entityType: 'product',
@@ -27,12 +26,9 @@ class ChatbotSyncService {
             const response = await axios_1.default.post(`${CHATBOT_API_URL}/webhook/sync`, payload, {
                 timeout: 30000, // 30s timeout
             });
-            console.log(`✅ Chatbot sync response:`, response.data);
             return response.data;
         }
         catch (error) {
-            console.error(`❌ Failed to sync chatbot for store ${storeId}:`, error);
-            // Don't throw - không muốn block main process nếu chatbot lỗi
             return null;
         }
     }
@@ -41,7 +37,6 @@ class ChatbotSyncService {
      */
     static async syncPolicies(storeId, action = 'update') {
         try {
-            console.log(`🔄 Triggering chatbot policy sync for store: ${storeId}`);
             const payload = {
                 action,
                 entityType: 'policy',
@@ -50,11 +45,10 @@ class ChatbotSyncService {
             const response = await axios_1.default.post(`${CHATBOT_API_URL}/webhook/sync`, payload, {
                 timeout: 30000,
             });
-            console.log(`✅ Chatbot policy sync response:`, response.data);
             return response.data;
         }
         catch (error) {
-            console.error(`❌ Failed to sync chatbot policies for store ${storeId}:`, error);
+            console.error(`Failed to sync chatbot policies for store ${storeId}:`, error);
             return null;
         }
     }
@@ -69,7 +63,7 @@ class ChatbotSyncService {
             return response.data.status === 'healthy';
         }
         catch (error) {
-            console.error('❌ Chatbot health check failed:', error);
+            console.error('Chatbot health check failed:', error);
             return false;
         }
     }

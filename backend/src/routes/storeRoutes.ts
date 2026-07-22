@@ -34,7 +34,14 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req: any, file: any, cb: any) => {
-  const allowedMimes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
+  const allowedMimes = [
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+    "image/svg+xml",
+  ];
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
@@ -57,6 +64,9 @@ const uploadMemory = multer({
 
 // Routes
 // Specific routes first (to avoid being caught by /:slug wildcard)
+// GET /api/store/marketplace - Public marketplace store list
+router.get("/marketplace", StoreController.getMarketplaceStores);
+
 // GET /api/store/settings/:storeId - Get full store settings
 router.get("/settings/:storeId", StoreController.getStoreSettings);
 
@@ -67,7 +77,7 @@ router.patch(
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
   ]),
-  StoreController.updateStoreSettings
+  StoreController.updateStoreSettings,
 );
 
 // PATCH /api/store/appearance/:storeId - Update appearance with Supabase Storage
@@ -87,8 +97,9 @@ router.patch(
     { name: "categoryBanners", maxCount: 10 }, // NEW: Category banners (multiple)
     { name: "verticalBanner", maxCount: 1 }, // NEW: Vertical banner (product sidebar)
     { name: "discountBanner", maxCount: 1 }, // NEW: Discount banner (horizontal background)
+    { name: "marketplaceCardBanner", maxCount: 1 }, // NEW: Marketplace card banner image
   ]),
-  StoreController.updateAppearance
+  StoreController.updateAppearance,
 );
 
 // Generic routes (these should come last)
@@ -100,8 +111,9 @@ router.put(
   uploadMemory.fields([
     { name: "logo", maxCount: 1 },
     { name: "banner", maxCount: 1 },
+    { name: "marketplaceCardBanner", maxCount: 1 },
   ]),
-  StoreController.updateStore
+  StoreController.updateStore,
 );
 
 // Layout configuration routes
@@ -112,7 +124,7 @@ router.get("/:storeId/layout", StoreController.getLayoutConfig);
 router.put(
   "/:storeId/layout",
   authenticate,
-  StoreController.updateLayoutConfig
+  StoreController.updateLayoutConfig,
 );
 
 // AI Chatbot configuration routes
@@ -126,7 +138,7 @@ router.put("/:storeId/ai-config", authenticate, StoreController.updateAiConfig);
 router.post(
   "/:storeId/cleanup-storage",
   authenticate,
-  StoreController.cleanupStorage
+  StoreController.cleanupStorage,
 );
 
 export default router;

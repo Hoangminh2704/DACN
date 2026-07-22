@@ -18,6 +18,28 @@ vision_llm = ChatOpenAI(
 )
 
 
+def _normalize_text(value: Optional[str]) -> str:
+    return (value or "").strip().lower()
+
+
+def _category_matches(product_category: Optional[str], detected_category: Optional[str], product_name: str = "", product_desc: str = "") -> bool:
+    detected_tokens = {token for token in _normalize_text(detected_category).replace("-", " ").split() if len(token) > 1}
+    if not detected_tokens:
+        return False
+
+    haystack_tokens = {
+        token
+        for token in f"{_normalize_text(product_category)} {product_name} {product_desc}".replace("-", " ").lower().split()
+        if len(token) > 1
+    }
+
+    if detected_tokens.intersection(haystack_tokens):
+        return True
+
+    haystack = f"{_normalize_text(product_category)} {product_name.lower()} {product_desc.lower()}"
+    return _normalize_text(detected_category) in haystack
+
+
 def extract_image_description(image_base64: str, query: Optional[str] = None) -> Dict[str, Any]:
     """
     Use GPT-4o Vision to analyze image and extract product characteristics.
@@ -156,41 +178,81 @@ def search_products_by_image(
         
         print(f"   🔎 Search query: {search_query}")
         
-        # Step 3: Search products using hybrid search
+        # Step 3: Search products using hybrid search (pass detected category to improve precision)
+        detected_category = analysis.get("category") if isinstance(analysis, dict) else None
         search_results = product_service.search_products(
             query=search_query,
             limit=limit,
-            merchant_id=merchant_id
+            store_id=merchant_id,
+            category=detected_category,
         )
         
         products = search_results.get("products", [])
         total = search_results.get("total", 0)
-        
+
         print(f"   📦 Found {total} products")
-        
+
         # Step 4: Build response
-        results = []
+        detected_category = analysis.get("category") if isinstance(analysis, dict) else None
+        exact_matches = []
+        fallback_matches = []
+
         for product in products:
-            results.append({
+            item = {
                 "id": product.get("id"),
                 "name": product.get("productName") or product.get("name"),
                 "price": product.get("price"),
                 "imageUrl": product.get("imageUrl") or product.get("image"),
-                "score": product.get("score", 0) * 100,  # Convert to percentage
+                "score": product.get("relevance_score", product.get("score", 0)),
                 "category": product.get("category"),
-                "matched_keywords": [k for k in search_keywords if 
-                    (product.get("productName") or "").lower().find(k.lower()) >= 0 or
+                "matched_keywords": [k for k in search_keywords if
+                    (product.get("productName") or product.get("name") or "").lower().find(k.lower()) >= 0 or
                     (product.get("description") or "").lower().find(k.lower()) >= 0
                 ]
-            })
-        
-        # Sort by score
-        results.sort(key=lambda x: x["score"], reverse=True)
-        
-        # Step 5: Add warning if no results
+            }
+            fallback_matches.append(item)
+            if _category_matches(product.get("category"), detected_category, item["name"] or "", product.get("description") or ""):
+                exact_matches.append(item)
+
+        exact_matches.sort(key=lambda x: x["score"], reverse=True)
+        fallback_matches.sort(key=lambda x: x["score"], reverse=True)
+
         warning = None
-        if not results:
-            warning = f"Không tìm thấy sản phẩm phù hợp với '{analysis.get('description', query)}'. Hãy thử ảnh rõ ràng hơn hoặc mô tả thêm bằng text."
+        results = []
+
+        if exact_matches:
+            results = exact_matches[:2]
+        elif fallback_matches:
+            results = fallback_matches[:3]
+            warning = (
+                f"Không tìm thấy sản phẩm tương tự đúng với '{analysis.get('description', query)}'. "
+                f"Mình gửi bạn một vài sản phẩm gần giống hơn bên dưới."
+            )
+        else:
+            # Last fallback: try a broader textual search without category preference
+            broad_search = product_service.search_products(
+                query=search_query or analysis.get("description", ""),
+                limit=max(3, limit),
+                store_id=merchant_id,
+                category=None,
+            )
+            broad_products = broad_search.get("products", [])
+            for product in broad_products:
+                fallback_matches.append({
+                    "id": product.get("id"),
+                    "name": product.get("name"),
+                    "price": product.get("price"),
+                    "imageUrl": product.get("imageUrl"),
+                    "score": product.get("relevance_score", 0),
+                    "category": product.get("category"),
+                    "matched_keywords": [],
+                })
+            fallback_matches.sort(key=lambda x: x["score"], reverse=True)
+            results = fallback_matches[:3]
+            warning = (
+                f"Không tìm thấy sản phẩm tương tự đúng với '{analysis.get('description', query)}'. "
+                f"Mình gửi bạn một vài sản phẩm khác có thể liên quan."
+            )
         
         return {
             "success": True,

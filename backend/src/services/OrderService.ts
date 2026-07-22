@@ -20,7 +20,7 @@ interface CreateOrderData {
   items: OrderItem[];
   total: number;
   storeId: string;
-  customerId?: string; // ✅ NEW: Optional customerId for logged-in users
+  customerId?: string;
 }
 
 export class OrderService {
@@ -43,7 +43,6 @@ export class OrderService {
       return null;
     }
 
-    // ✅ NEW FORMAT: { tier1: "Red", tier2: "L", stock: 10, price: 20000 }
     const newFormatVariant = variantsJson.find((v: any) => {
       const colorMatch = !selectedColor || v.tier1 === selectedColor;
       const sizeMatch = !selectedSize || v.tier2 === selectedSize;
@@ -54,7 +53,6 @@ export class OrderService {
       return newFormatVariant;
     }
 
-    // ✅ OLD FORMAT: { colors: ["Red", "Blue"], sizes: [], stock: 45 }
     // For old format, return the first (and only) variant if color is in colors array
     const oldFormatVariant = variantsJson.find((v: any) => {
       if (v.colors && Array.isArray(v.colors)) {
@@ -88,7 +86,6 @@ export class OrderService {
 
     // Create a copy to modify
     const updatedVariants = variantsJson.map((v: any) => {
-      // ✅ NEW FORMAT: Match by tier1/tier2
       if (v.tier1 !== undefined) {
         const colorMatch = !selectedColor || v.tier1 === selectedColor;
         const sizeMatch = !selectedSize || v.tier2 === selectedSize;
@@ -102,7 +99,6 @@ export class OrderService {
         return v;
       }
 
-      // ✅ OLD FORMAT: Has colors/sizes arrays
       if (v.colors && Array.isArray(v.colors)) {
         // For old format, just decrement the total stock
         // (since it's shared across all colors)
@@ -142,15 +138,9 @@ export class OrderService {
       items,
       total,
       storeId,
-      customerId, // ✅ Optional customerId for logged-in users
+      customerId,
     } = data;
 
-    console.log(`📦 Service: Creating order for storeId: ${storeId}`);
-    if (customerId) {
-      console.log(`👤 Customer ID: ${customerId} (Logged-in user)`);
-    } else {
-      console.log(`👤 Guest checkout (No customer ID)`);
-    }
 
     // Validate store exists
     const store = await prisma.store.findUnique({
@@ -161,7 +151,6 @@ export class OrderService {
       throw new AppError("Store not found", 404);
     }
 
-    // 🔥 MAIN TRANSACTION: Create order + Update stock + Clear cart
     const result = await prisma.$transaction(
       async (tx) => {
         // ==========================================
@@ -171,7 +160,7 @@ export class OrderService {
 
         for (const item of items) {
           if (!item.id) {
-            console.warn(`⚠️ Skipping item without productId`);
+            console.warn(`Skipping item without productId`);
             continue;
           }
 
@@ -196,16 +185,8 @@ export class OrderService {
             throw new AppError(`Product with ID ${productId} not found`, 404);
           }
 
-          console.log(`📦 Processing: ${product.productName}`);
-          console.log(`   Requested quantity: ${quantity}`);
-          console.log(
-            `   Selected: ${selectedColor || "N/A"} / ${selectedSize || "N/A"}`
-          );
-
           // --- CASE A: SIMPLE PRODUCT (No variants) ---
           if (!product.variants || product.variants === null) {
-            console.log(`   Type: Simple Product`);
-            console.log(`   Available stock: ${product.quantity}`);
 
             if (product.quantity < quantity) {
               throw new AppError(
@@ -228,12 +209,9 @@ export class OrderService {
               })
             );
 
-            console.log(`   ✅ Stock will be decremented by ${quantity}`);
           }
-          // --- CASE B: VARIANT PRODUCT (Has variants JSON) ---
-          else {
-            console.log(`   Type: Variant Product`);
 
+          else {
             let variantsArray: any[];
             try {
               // Parse JSON (it might be already parsed by Prisma)
@@ -247,8 +225,6 @@ export class OrderService {
                 500
               );
             }
-
-            console.log(`   Total variants: ${variantsArray.length}`);
 
             // Find matching variant
             const matchingVariant = this.findVariantInJson(
@@ -264,9 +240,6 @@ export class OrderService {
               );
             }
 
-            console.log(`   Found variant:`, matchingVariant);
-            console.log(`   Available stock: ${matchingVariant.stock}`);
-
             if (matchingVariant.stock < quantity) {
               throw new AppError(
                 `Insufficient stock for "${product.productName}" (${selectedColor || "N/A"} / ${selectedSize || "N/A"}). Available: ${matchingVariant.stock}, Requested: ${quantity}`,
@@ -281,8 +254,6 @@ export class OrderService {
               selectedSize,
               quantity
             );
-
-            console.log(`   ✅ Variant stock will be updated`);
 
             // Calculate new total quantity (sum of all variant stocks)
             const newTotalQuantity = updatedVariants.reduce(
@@ -308,7 +279,6 @@ export class OrderService {
         // ==========================================
         // STEP 2: CREATE ORDER
         // ==========================================
-        console.log(`📝 Creating order...`);
         const newOrder = await tx.order.create({
           data: {
             id: this.generateOrderId(),
@@ -336,20 +306,16 @@ export class OrderService {
           },
         });
 
-        console.log(`✅ Order created: ${newOrder.id}`);
 
         // ==========================================
         // STEP 3: UPDATE STOCK
         // ==========================================
-        console.log(`📦 Updating stock for ${stockUpdates.length} products...`);
         await Promise.all(stockUpdates);
-        console.log(`✅ Stock updated successfully`);
 
         // ==========================================
         // STEP 4: CLEAR USER'S CART (if logged in)
         // ==========================================
         if (customerId) {
-          console.log(`🛒 Clearing cart for customer: ${customerId}`);
 
           // Find user's cart
           const userCart = await tx.cart.findUnique({
@@ -361,7 +327,6 @@ export class OrderService {
             await tx.cartItem.deleteMany({
               where: { cartId: userCart.id },
             });
-            console.log(`✅ Cart cleared`);
           }
         }
 
@@ -373,7 +338,6 @@ export class OrderService {
       }
     );
 
-    console.log("✅ Order created successfully:", result.id);
     return result;
   }
 
@@ -381,10 +345,6 @@ export class OrderService {
    * Get orders by store ID
    */
   async getOrdersByStoreId(storeId: string) {
-    console.log(`📥 Service: Fetching orders for storeId: ${storeId}`);
-    console.log(`🔍 StoreId type: ${typeof storeId}`);
-    console.log(`🔍 StoreId length: ${storeId.length}`);
-    console.log(`🔍 StoreId trimmed: "${storeId.trim()}"`);
 
     // Debug: Check if any orders exist with similar storeId
     const allOrders = await prisma.order.findMany({
@@ -396,7 +356,6 @@ export class OrderService {
       take: 5,
       orderBy: { createdAt: "desc" },
     });
-    console.log(`🔍 Sample orders in database:`, allOrders);
 
     const orders = await prisma.order.findMany({
       where: { storeId },
@@ -404,18 +363,15 @@ export class OrderService {
       orderBy: { createdAt: "desc" },
     });
 
-    console.log(`✅ Found ${orders.length} orders for store: ${storeId}`);
 
     // Debug: If no orders found, try case-insensitive search
     if (orders.length === 0) {
-      console.log(`⚠️ No orders found, trying case-insensitive search...`);
       const ordersInsensitive = await prisma.$queryRaw<any[]>`
         SELECT id, "storeId", "customerName", total, status 
         FROM "Order" 
         WHERE LOWER("storeId") = LOWER(${storeId})
         LIMIT 5
       `;
-      console.log(`🔍 Case-insensitive results:`, ordersInsensitive);
     }
 
     return orders;
@@ -438,7 +394,6 @@ export class OrderService {
    * Get order by ID
    */
   async getOrderById(orderId: string) {
-    console.log(`📥 Service: Fetching order with ID: ${orderId}`);
 
     const order = await prisma.order.findUnique({
       where: { id: orderId },
@@ -449,7 +404,6 @@ export class OrderService {
       throw new AppError("Order not found", 404);
     }
 
-    console.log("✅ Order found:", order.id);
     return order;
   }
 
@@ -460,7 +414,6 @@ export class OrderService {
     orderId: string,
     status: "PENDING" | "CONFIRMED" | "SHIPPING" | "COMPLETED" | "CANCELLED"
   ) {
-    console.log(`📝 Service: Updating order ${orderId} to status: ${status}`);
 
     const order = await prisma.order.update({
       where: { id: orderId },
@@ -468,7 +421,6 @@ export class OrderService {
       include: { items: true },
     });
 
-    console.log("✅ Order status updated:", order.id);
     return order;
   }
 
@@ -480,7 +432,6 @@ export class OrderService {
    * Get orders for a specific customer
    */
   async getMyOrders(customerId: string) {
-    console.log(`📥 Service: Fetching orders for customerId: ${customerId}`);
 
     const orders = await prisma.order.findMany({
       where: { customerId },
@@ -509,7 +460,6 @@ export class OrderService {
       orderBy: { createdAt: "desc" },
     });
 
-    console.log(`✅ Found ${orders.length} orders for customer: ${customerId}`);
     return orders;
   }
 
@@ -518,14 +468,10 @@ export class OrderService {
    * Ensures customer can only access their own orders
    */
   async getMyOrderDetail(customerId: string, orderId: string) {
-    console.log(
-      `📥 Service: Fetching order ${orderId} for customerId: ${customerId}`
-    );
-
     const order = await prisma.order.findFirst({
       where: {
         id: orderId,
-        customerId: customerId, // ✅ Security: Only return if order belongs to customer
+        customerId: customerId,
       },
       include: {
         store: {
@@ -562,7 +508,6 @@ export class OrderService {
       );
     }
 
-    console.log("✅ Order found:", order.id);
     return order;
   }
 
@@ -570,10 +515,6 @@ export class OrderService {
    * Cancel order (only if status is PENDING)
    */
   async cancelMyOrder(customerId: string, orderId: string) {
-    console.log(
-      `🚫 Service: Cancelling order ${orderId} for customerId: ${customerId}`
-    );
-
     // Check if order exists and belongs to customer
     const order = await prisma.order.findFirst({
       where: {
@@ -613,7 +554,6 @@ export class OrderService {
       },
     });
 
-    console.log("✅ Order cancelled:", updatedOrder.id);
     return updatedOrder;
   }
 }

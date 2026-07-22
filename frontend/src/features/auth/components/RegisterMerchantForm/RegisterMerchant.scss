@@ -1,0 +1,366 @@
+/* RegisterPage.scss */
+
+// Import Fonts
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
+
+// --- Variables ---
+$font-family: "Inter", sans-serif;
+
+// Colors (Light Mode)
+$primary: #4a90e2;
+$primary-hover: #357abd;
+$bg-light: #f4f5f7;
+$card-light: #ffffff;
+$text-primary-light: #172b4d;
+$text-secondary-light: #6b778c;
+$border-light: #dbe0e6;
+$input-bg-light: #f4f5f7; // Input background often matches page bg in this design
+
+// Colors (Dark Mode)
+$bg-dark: #101922;
+$card-dark: #1e293b;
+$text-primary-dark: #ffffff;
+$text-secondary-dark: #94a3b8;
+$border-dark: #334155;
+$input-bg-dark: #101922;
+
+// --- Reset & Base ---
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: $font-family;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+  font-size: 24px;
+}
+
+// Reset body padding khi ở Register page
+body:has(.register-page) {
+  padding-top: 0 !important;
+}
+
+// --- Main Styles ---
+
+.register-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: $bg-light;
+  color: $text-primary-light;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+
+  // Dark Mode Logic
+  &.dark,
+  .dark & {
+    background-color: $bg-dark;
+    color: $text-primary-dark;
+
+    .title {
+      color: $text-primary-dark;
+    }
+    .subtitle {
+      color: $text-secondary-dark;
+    }
+
+    .card {
+      background-color: $card-dark;
+      border-color: $border-dark;
+    }
+
+    .form-group label {
+      color: $text-primary-dark;
+    }
+
+    .form-input {
+      background-color: $input-bg-dark;
+      border-color: $border-dark;
+      color: $text-primary-dark;
+
+      &::placeholder {
+        color: $text-secondary-dark;
+      }
+    }
+
+    .toggle-password {
+      color: $text-secondary-dark;
+    }
+
+    .shop-url-preview {
+      color: $text-secondary-dark;
+    }
+    .url-suffix {
+      color: $text-primary-dark;
+    }
+
+    .footer {
+      color: $text-secondary-dark;
+    }
+  }
+}
+
+.register-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.content-wrapper {
+  width: 100%;
+  max-width: 450px; // max-w-md
+}
+
+// --- Header ---
+.header {
+  text-align: center;
+  margin-bottom: 2rem;
+
+  .title {
+    font-size: 2rem; // 32px
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: $text-primary-light;
+  }
+
+  .subtitle {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    color: $text-secondary-light;
+    font-weight: 400;
+  }
+}
+
+// --- Card ---
+.card {
+  background-color: $card-light;
+  border: 1px solid $border-light;
+  border-radius: 0.75rem; // xl
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+
+  @media (min-width: 640px) {
+    padding: 2rem;
+  }
+}
+
+// --- Form ---
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem; // 5 * 4px
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+
+  label {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: $text-primary-light;
+  }
+}
+
+.form-text {
+  font-size: 0.875rem;
+}
+
+.form-input {
+  width: 100%;
+  height: 3.5rem; // 14
+  padding: 15px;
+  border-radius: 0.5rem;
+  border: 1px solid $border-light;
+  background-color: $bg-light;
+  font-size: 1rem;
+  color: $text-primary-light;
+  outline: none;
+  transition: all 0.2s;
+
+  &::placeholder {
+    color: $text-secondary-light;
+  }
+
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 2px rgba($primary, 0.5);
+  }
+
+  &.is-invalid {
+    border-color: #dc2626;
+    background-color: #fef2f2;
+
+    &:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.5);
+    }
+  }
+}
+
+// Password specific - removed toggle button
+
+/* Password strength and rules */
+.password-strength {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  width: 100%;
+
+  .strength-bar {
+    flex: 1;
+    height: 6px;
+    background: #e6e6e6;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .strength-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 200ms ease;
+  }
+
+  &.weak .strength-fill {
+    width: 30%;
+    background: #f97316; /* orange */
+  }
+  &.medium .strength-fill {
+    width: 66%;
+    background: #f59e0b; /* amber */
+  }
+  &.strong .strength-fill {
+    width: 100%;
+    background: #16a34a; /* green */
+  }
+
+  .strength-label {
+    text-transform: capitalize;
+    font-size: 0.875rem;
+    color: $text-secondary-light;
+    min-width: 50px;
+    text-align: right;
+    min-height: 1.25rem;
+    line-height: 1.25rem;
+  }
+}
+
+.password-rules {
+  margin-top: 0.75rem;
+  list-style: disc;
+  padding-left: 1.5rem;
+  display: block;
+  gap: 0;
+
+  li {
+    font-size: 0.875rem;
+    color: $text-secondary-light;
+    line-height: 1.4;
+  }
+
+  li.ok {
+    color: #16a34a;
+    font-weight: 500;
+  }
+
+  li.fail {
+    color: $text-secondary-light;
+  }
+}
+
+// Shop URL Preview
+.shop-url-preview {
+  margin-top: 0.5rem;
+  padding-left: 0.25rem;
+  font-size: 0.875rem; // sm
+  color: $text-secondary-light;
+
+  .url-suffix {
+    font-weight: 500;
+    color: $text-primary-light;
+  }
+}
+
+// Button
+.btn-submit {
+  margin-top: 1rem;
+  width: 100%;
+  height: 3.5rem;
+  background-color: $primary;
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: $primary-hover;
+  }
+}
+
+// Utility classes
+.text-danger {
+  color: #dc2626;
+}
+
+.text-muted {
+  color: $text-secondary-light;
+}
+
+.d-block {
+  display: block;
+}
+
+.mt-1 {
+  margin-top: 0.25rem;
+}
+
+.mt-2 {
+  margin-top: 0.5rem;
+}
+
+.mb-0 {
+  margin-bottom: 0;
+}
+
+.mb-1 {
+  margin-bottom: 0.25rem;
+}
+
+.ps-3 {
+  padding-left: 1rem;
+}
+
+// --- Footer ---
+.footer {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: $text-secondary-light;
+
+  a {
+    color: $primary;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

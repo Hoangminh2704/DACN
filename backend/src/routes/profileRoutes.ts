@@ -48,14 +48,16 @@ router.put('/', authenticate, async (req: Request, res: Response) => {
             return res.status(401).json({ error: 'User not authenticated' });
         }
 
-        const { fullName, phone, gender, dateOfBirth, avatar } = req.body;
+        const { fullName, phone, gender, dateOfBirth, avatar, occupation, interests } = req.body;
 
         const profile = await ProfileService.updateProfile(userId, {
             fullName,
             phone,
             gender,
             dateOfBirth,
-            avatar
+            avatar,
+            occupation,
+            interests
         });
 
         res.json({
@@ -68,6 +70,44 @@ router.put('/', authenticate, async (req: Request, res: Response) => {
         res.status(500).json({
             success: false,
             error: 'Failed to update profile'
+        });
+    }
+});
+
+/**
+ * POST /api/customer/profile/complete
+ * Complete profile (mark as done and create welcome voucher)
+ */
+router.post('/complete', authenticate, async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+
+        if (!userId) {
+            return res.status(401).json({ error: 'User not authenticated' });
+        }
+
+        const { fullName, phone, gender, dateOfBirth, avatar, occupation, interests } = req.body;
+
+        const result = await ProfileService.completeProfileAndCreateVoucher(userId, {
+            fullName,
+            phone,
+            gender,
+            dateOfBirth,
+            avatar,
+            occupation,
+            interests
+        });
+
+        if (!result.success) {
+            return res.status(400).json(result);
+        }
+
+        res.json(result);
+    } catch (error: any) {
+        console.error('Complete profile error:', error);
+        res.status(500).json({
+            success: false,
+            error: error.message || 'Failed to complete profile'
         });
     }
 });

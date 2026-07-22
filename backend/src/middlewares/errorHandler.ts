@@ -26,7 +26,7 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  console.error("❌ ERROR:", err);
+  console.error("ERROR:", err);
 
   // Default error values
   let statusCode = 500;
